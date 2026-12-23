@@ -48,5 +48,9 @@
       "answer": "recovers",
       "restart_minutes": 10
     }
-  }
+  },
+  "agent_facts": [
+    "Our support desk answers within 15 minutes, day and night.",
+    "During an outage we post updates every 30 minutes."
+  ]
 }

@@ -6,17 +6,28 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, firefox } from "playwright";
 import { build } from "../../scripts/build.js";
-import { localHosts } from "../../scripts/hosts.js";
+import { localHosts, SITES } from "../../scripts/hosts.js";
+import { localProxy } from "../../scripts/local-proxy.js";
+import { scriptedModel } from "../../scripts/scripted-model.js";
 import { createSiteServer } from "../../scripts/serve.js";
 
 /**
- * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string) => void> }} [extra]
+ * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string) => void>, changes?: Record<string, (folder: string) => void>, ai?: object, callsPerVisitor?: number }} [extra]
  *   `handlers` answer for a site by code. `copies` start from Telecom T's built site and change it.
+ *   `changes` edit one of our own built sites.
+ *   `ai` is the model behind the proxy.
  */
-export async function startSites({ handlers = {}, copies = {} } = {}) {
+export async function startSites({
+  handlers = {},
+  copies = {},
+  changes = {},
+  ai = scriptedModel(),
+  callsPerVisitor,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), "fallback-"));
   const requests = [];
-  const server = createSiteServer({ root, handlers });
+  const proxy = localProxy({ ai, callsPerVisitor, origins: () => SITES.map((site) => `http://${host(site)}`) });
+  const server = createSiteServer({ root, handlers: { proxy, ...handlers } });
   server.prependListener("request", (request) => {
     requests.push({ host: request.headers.host, path: request.url, headers: request.headers });
   });
@@ -35,6 +46,8 @@ export async function startSites({ handlers = {}, copies = {} } = {}) {
     cpSync(join(root, "telecom-t"), join(root, site), { recursive: true });
     change(join(root, site));
   }
+
+  for (const [site, change] of Object.entries(changes)) change(join(root, site));
 
   return {
     host,

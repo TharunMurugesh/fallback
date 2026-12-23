@@ -16,10 +16,12 @@ const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.
  * @param {string} host A company ID.
  * @param {{ drill: string, failure: string, lasts_minutes: number }} question
  * @param {string[]} approved The company IDs the visitor approved for this question.
+ * @param {(network: string) => void} [foundNetwork] Told the name of the company's agent network, which
+ *   a later challenge needs.
  * @returns {Promise<object>} The answer, or `{ missing: reason }`. It never rejects because of
  *   something the company did.
  */
-export async function ask(host, question, approved) {
+export async function ask(host, question, approved, foundNetwork = () => {}) {
   if (companyId(host) !== host || !approved.includes(host)) {
     throw new Error(`${host} wasn't approved, so it can't be asked`);
   }
@@ -32,19 +34,22 @@ export async function ask(host, question, approved) {
     const outOfTime = new Promise((resolve) => {
       stop.signal.addEventListener("abort", () => resolve(NO_ANSWER), { once: true });
     });
-    return await Promise.race([outOfTime, askWithin(stop.signal, host, question, checkReply)]);
+    return await Promise.race([outOfTime, askWithin(stop.signal, host, question, checkReply, foundNetwork)]);
   } finally {
     clearTimeout(timer);
     stop.abort();
   }
 }
 
-async function askWithin(signal, host, question, checkReply) {
+async function askWithin(signal, host, question, checkReply, foundNetwork) {
   const manifest = await readManifest(originOf(host), signal);
   if (manifest.missing) return manifest;
 
   const bridgeUrl = ownBridgeUrl(manifest.content, originOf(host));
   if (!bridgeUrl) return NO_FORMAT;
+
+  const network = manifest.content.networks?.[0]?.name;
+  if (typeof network === "string" && /^[\w-]{1,80}$/.test(network)) foundNetwork(network);
 
   const bridge = await openBridge(bridgeUrl, signal);
   if (!bridge) return NO_ANSWER; // It closes when the signal stops, whatever happens next.

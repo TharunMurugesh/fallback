@@ -1,6 +1,6 @@
 # Fallback: architecture
 
-Version 1.9, 2026-12-23. Status: design approved, wording still a draft. It includes the fixes from the project's own reviews. Nobody outside the project has reviewed it.
+Version 2.0, 2026-12-23. Status: design approved, wording still a draft. It includes the fixes from the project's own reviews. Nobody outside the project has reviewed it.
 
 This document shows how the parts of Fallback work together, from the first click to the final verdict. The [requirements](requirements.md) say what it must do, and the [specification](specification.md) lists the technology. Section 15 gives the reasons behind the main decisions. If they disagree, the requirements win.
 
@@ -205,7 +205,7 @@ A drill has at most two rounds: the suppliers, then the companies they need. Aft
 6. If the bridge's list has no `answer_drill`, record `no format`.
 7. Call it once with the drill ID, failure and length.
 8. Close the frame, whatever happened.
-9. Pass the reply to `answer.js`: at most 8 KB, valid format, right question. If not, record `invalid`.
+9. Pass the reply to `reply.js`: at most 8 KB, valid format, right question. If not, record `invalid`.
 
 A browser reports a blocked site and a dead site as the same error. Step 3 usually tells them apart with a second request that asks only whether the host responds, and reads nothing. A few live sites block even that and look dead.
 

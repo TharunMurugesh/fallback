@@ -1,6 +1,6 @@
 # Fallback: technical specification
 
-Version 1.8, 2026-12-23. Status: design approved, wording still a draft. It matches version 1.9 of the [requirements](requirements.md) and [architecture](architecture.md).
+Version 1.9, 2026-12-23. Status: design approved, wording still a draft. It matches version 1.9 of the [requirements](requirements.md) and version 2.0 of the [architecture](architecture.md).
 
 This document says what Fallback is built with. The [requirements](requirements.md) say what it must do, and the [architecture](architecture.md) shows how the parts work together and why the main choices were made. If they disagree, the requirements win. Codes such as FR-12 point to the requirements.
 
@@ -109,9 +109,9 @@ kit/                  what a supplier copies, plus its README
 checker/              command that tests a supplier's answers
 cases/                the known-answer set (QR-01), the simulator and its seeds
 recordings/           one real challenge, exported from a live run, for visitors without a key
-vendor/               challenge runtime and schema checker, unchanged, with licences
+vendor/               challenge runtime, its network builder and the schema checker, unchanged, with licences
 proxy/                the free model proxy (FR-67)
-scripts/              build, local server, deploy
+scripts/              build, local server with a scripted model, deploy
 tests/                one folder for each phase of the implementation plan
 docs/                 requirements, this document, architecture, implementation plan, test results
 ```
@@ -138,7 +138,10 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
 | `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
 | `assistant.js` | Loads the runtime late, sets the default model, replaces its prompts | Edit the runtime |
-| `challenge.js` | Resets the link, guards the challenge, pins the reply, plays the recording | Change the verdict |
+| `challenge.js` | Fills and empties the links, shows the cards, pins the replies | Change the verdict |
+| `guard.js` | Stands in front of `fetch` during a challenge: who can be reached, 16 model calls, 90 seconds | Let anything through once it has stopped |
+| `challenge-facts.js` | Picks whom to challenge, and cuts the result down to short facts for our agents | Pass on a supplier's free text |
+| `result-store.js` | Holds what `read_result` may show. The page writes it and the agents' action reads it | Hold anything else |
 
 `judge.js`, `plan.js`, `answer.js` and `host.js` have no browser code in them, so Node tests, the checker and the page all run the same files.
 
@@ -255,7 +258,7 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 | Requests it accepts | Our six origins, the one model named in the network files, and a capped size. It drops any `Authorization` header and sets the output cap itself |
 | Limits | 48 model calls a day for each visitor (about four challenges), and the plan's daily units for everyone |
 | Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps a count for each visitor's scrambled address for one day, and no chat text |
-| Before a challenge | The page asks it whether 16 calls are left. If not, the challenge doesn't start |
+| Before a challenge | The page asks it whether 16 calls are left (`GET /v1/allowance`). If not, the challenge doesn't start |
 | When it runs out | Status 200 and a chat reply asking for the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
 | When the model fails | It tries the stand-in once, if nothing has been sent back yet |
 | Money at risk | None. There is no paid plan behind it |
@@ -270,10 +273,10 @@ If no live challenge can run, the page says when the allowance returns and how t
 |---|---|---|---|
 | **Lead** | Fallback | `read_result`, and the challenger (which can contact nobody outside a challenge). `run_drill` if FR-07 is built | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. If FR-04 is built, turn a worry into a failure the format supports, or say it doesn't fit |
 | **Challenger** | Fallback | `read_result`, and up to two partners: a supplier from this drill and one company it needs | List up to three gaps no field covers, pick the one that matters most for the user's note, and say why in one line. Ask one question of up to 140 characters. If the reply depends on the company behind, ask that company one question too, without naming the supplier. Say what the replies mean together. The page shows each company's own words |
-| **A company's agent** | Each company site | Its own facts | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
+| **A company's agent** | Each company site | The facts in its instructions. On its own page also `read_drill_answers`, because the challenge's checker fails a site whose agent has no tool. Another site's challenge doesn't get it, which saves a model call | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
 
 - Networks are written in the Neuro SAN HOCON format the challenge uses, and published as JSON.
-- Fallback's `peer_policy` is `open` and its challenger has two link slots, so that any supplier can be pasted (C-06). The build prints warnings about slots and open policy. A test fails on any other warning. Suppliers' policies are `closed`. Fallback's manifest also lists the five company sites in `allowed_peers`. The runtime ignores that list when the policy is open, so it changes nothing for a visitor, but it shows people and tools which sites are connected (CR-01).
+- Fallback's `peer_policy` is `open` and its challenger has two link slots, so that any supplier can be pasted (C-06). The build expects five of the challenge builder's warnings, each listed with its reason in `scripts/build.js`, such as those about slots and open policy. It stops on any other. Suppliers' policies are `closed`. Fallback's manifest also lists the five company sites in `allowed_peers`. The runtime ignores that list when the policy is open, so it changes nothing for a visitor, but it shows people and tools which sites are connected (CR-01).
 - All instructions are public, so they hold no secrets (C-09).
 
 ## 8. Hosting and security headers

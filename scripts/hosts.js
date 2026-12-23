@@ -12,7 +12,7 @@ export const NAMES = listed.names;
 
 /** Every site on one local port, each on its own origin. Cloud X has no site anywhere. */
 export function localHosts(port) {
-  const hosts = Object.fromEntries(SITES.map((site) => [site, `${site}.localhost:${port}`]));
+  const hosts = Object.fromEntries([...SITES, "proxy"].map((site) => [site, `${site}.localhost:${port}`]));
   return { ...hosts, "cloud-x": listed.live["cloud-x"] };
 }
 

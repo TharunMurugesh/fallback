@@ -8,7 +8,9 @@ import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, DEFAULT_PORT } from "./build.js";
 import { headersFor, parseHeaders } from "./headers.js";
-import { localHosts } from "./hosts.js";
+import { localHosts, SITES } from "./hosts.js";
+import { localProxy } from "./local-proxy.js";
+import { scriptedModel } from "./scripted-model.js";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -72,7 +74,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const hosts = localHosts(DEFAULT_PORT);
   build({ out: root, hosts, localHosts: Object.values(hosts).filter((host) => host.includes(".localhost")) });
   // Only this computer can reach it.
-  createSiteServer({ root }).listen(DEFAULT_PORT, "127.0.0.1", () => {
+  const origins = SITES.map((site) => `http://${hosts[site]}`);
+  const proxy = localProxy({ ai: scriptedModel(), origins: () => origins });
+  createSiteServer({ root, handlers: { proxy } }).listen(DEFAULT_PORT, "127.0.0.1", () => {
     console.log(`Fallback: http://${hosts.fallback}\nStop with Ctrl+C`);
   });
 }

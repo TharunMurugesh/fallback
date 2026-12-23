@@ -2,27 +2,42 @@
 //   node scripts/build.js             for the local server
 //   node scripts/build.js live        for the real hosts in sites/hosts.json
 
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseHocon } from "../vendor/runtime/hocon.js";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "./hosts.js";
+import { MODELS } from "./local-proxy.js";
 
 export const DEFAULT_PORT = 4173;
+// What the challenge's builder warns about on purpose. Any other warning stops the build.
+const EXPECTED_WARNINGS = [
+  /^No "cruse" block/, // Forms and charts in the chat would cost about 2,000 characters a call.
+  /^link_slots makes the chat ask/, // The visitor picks the companies, and challenge.js refuses that prompt.
+  /^Manifest: peer_policy\.mode is "open"/, // Any supplier can be pasted.
+  /^Manifest: allowed_peers lists/, // Shows which sites are connected (CR-01).
+  /^challenger: calls a partner, but its instructions lack \{partner_rules\}/, // It has its own, shorter ones.
+];
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 /**
- * @param {{ out: string, hosts: Record<string, string>, localHosts?: string[] }} options
- *   `localHosts` are the hosts that may use http. Leave it out for the live sites.
+ * @param {{ out: string, hosts: Record<string, string>, localHosts?: string[], model?: string }} options
+ *   `localHosts` are the hosts that may use http. Leave it out for the live sites. `model` is what
+ *   every agent runs on when the visitor has no key.
  */
-export function build({ out, hosts, localHosts = [] }) {
+export function build({ out, hosts, localHosts = [], model = MODELS.default }) {
+  const web = (site) => `${localHosts.includes(hosts[site]) ? "http" : "https"}://${hosts[site]}`;
+  if (!hosts.proxy) throw new Error("No host for the model proxy");
+  const setup = { hosts, model, proxyUrl: `${web("proxy")}/v1` };
   rmSync(out, { recursive: true, force: true });
-  for (const site of COMPANIES) buildCompany(site, join(out, site), hosts);
-  buildFallback(join(out, "fallback"), hosts, localHosts);
+  for (const site of COMPANIES) buildCompany(site, join(out, site), setup);
+  buildFallback(join(out, "fallback"), setup, localHosts, COMPANIES.map(web));
   checkNothingLeft(out);
 }
 
 /** A company site is the kit, unchanged, plus the company's own files. */
-function buildCompany(site, folder, hosts) {
+function buildCompany(site, folder, { hosts, model, proxyUrl }) {
   copy("kit", folder);
   copy("vendor/runtime", join(folder, "runtime"));
   copy(`sites/${site}`, folder);
@@ -32,20 +47,21 @@ function buildCompany(site, folder, hosts) {
   const page = join(folder, "index.html");
   writeFileSync(page, fillHosts(readFileSync(page, "utf8"), { brand: NAMES[site] }));
 
-  const networks = [{ name: `${site.replaceAll("-", "_")}_assistant` }];
-  const actions = { version: 1, agentTools: ["answer_drill"] };
-  writeJson(join(folder, "agent-manifest.json"), {
+  const name = `${site.replaceAll("-", "_")}_assistant`;
+  const listFacts = (facts.agent_facts ?? []).map((fact) => `- ${fact}`).join("\n");
+  const words = { brand: NAMES[site], model, service: facts.service, agent_facts: listFacts || "- (none)" };
+  moveAndFill(folder, "assistant.hocon", `${name}.hocon`, words);
+  buildNetwork(folder, {
     brand: NAMES[site],
-    networks,
-    actions: { ...actions, bridge: "./bridge/action-bridge.html" },
-  });
-  writeJson(join(folder, "bridge/agent-manifest.json"), {
-    networks,
-    actions: { ...actions, module: "./bridge-actions.js" },
+    name,
+    frontMan: "company_assistant",
+    proxyUrl,
+    peers: { allowed_peers: [], peer_policy: { mode: "closed", deny_origins: [] } },
+    actions: { module: "./site-actions.js", agentTools: ["read_drill_answers"] },
   });
 }
 
-function buildFallback(folder, hosts, localHosts) {
+function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOrigins) {
   copy("sites/fallback", folder);
   copy("format", join(folder, "format"));
   copy("vendor/runtime", join(folder, "runtime"));
@@ -58,10 +74,78 @@ function buildFallback(folder, hosts, localHosts) {
       `export const COMPANIES = ${JSON.stringify(COMPANIES.map(company), null, 2)};\n` +
       `export const CLOUD_X = ${JSON.stringify(company("cloud-x"))};\n`,
   );
+  moveAndFill(folder, "fallback_assistant.hocon", "fallback_assistant.hocon", { model });
+  buildNetwork(folder, {
+    brand: "Fallback",
+    name: "fallback_assistant",
+    frontMan: "lead",
+    proxyUrl,
+    peers: { allowed_peers: companyOrigins, peer_policy: { mode: "open", deny_origins: [] } },
+    actions: { module: "./site-actions.js", agentTools: ["read_result"] },
+  });
   if (localHosts.length > 0) {
     const code = `// Written by scripts/build.js for a local build.\nexport const LOCAL_HOSTS = ${JSON.stringify(localHosts)};\n`;
     writeFileSync(join(folder, "core/local-hosts.js"), code);
   }
+}
+
+/** Writes the manifest, then lets the challenge's own builder check it and write the published files. */
+function buildNetwork(folder, { brand, name, frontMan, proxyUrl, peers, actions }) {
+  const source = join(folder, `${name}.hocon`);
+  const { metadata } = parseHocon(readFileSync(source, "utf8"));
+  writeJson(join(folder, "agent-manifest.json"), {
+    brand,
+    networks: [
+      {
+        name,
+        front_man: frontMan,
+        hocon: `./${name}.network.json`,
+        description: metadata.description,
+        tags: ["agentified-website"],
+        sample_queries: metadata.sample_queries,
+      },
+    ],
+    llm_router: {
+      base_url: proxyUrl,
+      publisher_funded: true,
+      mock: false,
+      byok_router: "https://api.otari.ai/api/v1",
+    },
+    ...peers,
+    agent_mcp: {
+      protocol: "fallback-agent-mcp/v1",
+      network: name,
+      front_man: frontMan,
+      available: false,
+      reason: "This is a static site.",
+    },
+    linking: {
+      protocol: "fallback-link/v1",
+      exports: [{ network: name, front_man: frontMan, aliases: [name], url: name }],
+      imports: [],
+      link_updates: { mode: "browser-local" },
+    },
+    deployment: { mode: "static", self_contained_runtime: true, browser_mock: false, direct_byok: true },
+    actions: { version: 1, agentTools: [], ...actions, bridge: "./bridge/action-bridge.html" },
+  });
+  writeJson(join(folder, "links.json"), { version: 1, networks: { [name]: {} } });
+
+  const args = [source, "--manifest", join(folder, "agent-manifest.json"), "--runtime", join(folder, "runtime")];
+  let report;
+  try {
+    const options = { encoding: "utf8", stdio: "pipe" };
+    report = execFileSync(process.execPath, [join(ROOT, "vendor/scripts/build_network.mjs"), ...args], options);
+  } catch (error) {
+    throw new Error(`${name} doesn't build:\n${error.stdout}${error.stderr}`);
+  }
+  const warnings = report.split("\n").filter((line) => line.startsWith("WARNING: "));
+  const unexpected = warnings.filter((line) => !EXPECTED_WARNINGS.some((known) => known.test(line.slice(9))));
+  if (unexpected.length > 0) throw new Error(`${name}: ${unexpected.join("\n")}`);
+}
+
+function moveAndFill(folder, from, to, words) {
+  writeFileSync(join(folder, to), fillHosts(readFileSync(join(folder, from), "utf8"), words));
+  if (from !== to) rmSync(join(folder, from));
 }
 
 /** A host that wasn't filled in would only show up as a wrong verdict, so stop the build instead. */

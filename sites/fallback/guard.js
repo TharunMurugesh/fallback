@@ -1,0 +1,100 @@
+// @ts-check
+// Stands in front of fetch while a challenge runs. The runtime trusts a company's agent network
+// more than we can: left alone, it could contact any address or make endless model calls.
+
+export const MAX_MODEL_CALLS = 16;
+export const TIME_LIMIT_MS = 90_000;
+const STOPPED_HEADER = "X-Fallback-Stopped"; // Set by proxy/proxy.js.
+
+/** @typedef {"time" | "calls" | "allowance" | "model" | "user"} StopReason */
+
+export class Guard {
+  /** @type {StopReason | null} */
+  stopped = null;
+  modelCalls = 0;
+  /** Which model answered, if our proxy says so. */
+  model = "";
+  #approved = new Set();
+  #abort = new AbortController();
+  #timeLeft;
+  #resumedAt = 0;
+  #timer;
+
+  /**
+   * @param {{ fetch: typeof fetch, ownOrigin: string, modelUrl: string, onStop: (reason: StopReason) => void, timeLimit?: number }} options
+   *   `modelUrl` is the chosen provider's base address.
+   */
+  constructor({ fetch, ownOrigin, modelUrl, onStop, timeLimit = TIME_LIMIT_MS }) {
+    this.realFetch = fetch;
+    this.ownOrigin = ownOrigin;
+    this.modelEndpoint = `${modelUrl.replace(/\/$/, "")}/chat/completions`;
+    this.onStop = onStop;
+    this.#timeLeft = timeLimit;
+    this.resume();
+  }
+
+  /** Lets the challenge reach one more company. @param {string} origin */
+  approve(origin) {
+    this.#approved.add(origin);
+  }
+
+  /** The time a visitor spends reading a card isn't the agents' time. */
+  pause() {
+    clearTimeout(this.#timer);
+    if (this.#resumedAt) this.#timeLeft -= Date.now() - this.#resumedAt;
+    this.#resumedAt = 0;
+  }
+
+  resume() {
+    if (this.stopped || this.#resumedAt) return;
+    this.#resumedAt = Date.now();
+    this.#timer = setTimeout(() => this.stop("time"), this.#timeLeft);
+  }
+
+  /** Refuses everything from now on, and ends what is still open. @param {StopReason} reason */
+  stop(reason) {
+    if (this.stopped) return;
+    this.stopped = reason;
+    clearTimeout(this.#timer);
+    this.#abort.abort(new Error(`The challenge was stopped: ${reason}`));
+    this.onStop(reason);
+  }
+
+  /** Stops the clock when a challenge ends by itself. */
+  finish() {
+    clearTimeout(this.#timer);
+  }
+
+  /** @type {typeof fetch} */
+  fetch = async (input, init = {}) => {
+    if (this.stopped) throw new Error(`The challenge was stopped: ${this.stopped}`);
+    const request = input instanceof Request ? input : null;
+    const url = new URL(request ? request.url : String(input), `${this.ownOrigin}/`);
+    const isModelCall = url.href === this.modelEndpoint;
+    const isOwn = url.origin === this.ownOrigin;
+    if (!isModelCall && !isOwn && !this.#approved.has(url.origin)) {
+      throw new Error(`Blocked: the visitor didn't approve ${url.origin}`);
+    }
+    if (isModelCall && this.modelCalls >= MAX_MODEL_CALLS) {
+      this.stop("calls");
+      throw new Error("Blocked: too many model calls in one challenge");
+    }
+    if (isModelCall) this.modelCalls += 1;
+
+    const theirs = init.signal ?? request?.signal;
+    const signal = theirs ? AbortSignal.any([theirs, this.#abort.signal]) : this.#abort.signal;
+    // An approved company could otherwise pass the request on to one that wasn't approved.
+    const response = await this.realFetch(input, { ...init, signal, ...(!isOwn && { redirect: "error" }) });
+    if (isModelCall) this.#checkModelReply(response);
+    return response;
+  };
+
+  /** Our proxy's own messages look like chat. They must never be shown as a company's words. */
+  #checkModelReply(response) {
+    this.model = response.headers.get("X-Fallback-Model") ?? this.model;
+    const reason = response.headers.get(STOPPED_HEADER);
+    if (reason === null) return;
+    this.stop(reason === "allowance" ? "allowance" : "model");
+    throw new Error("The free model isn't available");
+  }
+}

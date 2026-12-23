@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node scripts/serve.js",
     "build": "node scripts/build.js",
+    "deploy": "node scripts/deploy.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "check": "biome check . && tsc",
     "gate": "node scripts/gate.js",

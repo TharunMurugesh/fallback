@@ -12,7 +12,7 @@ after(() => rmSync(out, { recursive: true, force: true }));
 const read = (path) => readFileSync(join(out, path), "utf8");
 
 describe("T1.6 the build fills in every host", () => {
-  const live = Object.fromEntries([...SITES, "cloud-x"].map((site) => [site, `${site}-demo.pages.dev`]));
+  const live = Object.fromEntries([...SITES, "proxy", "cloud-x"].map((site) => [site, `${site}-demo.pages.dev`]));
 
   test("a live build names only live hosts, and accepts no local one", () => {
     build({ out, hosts: live });

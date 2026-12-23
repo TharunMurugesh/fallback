@@ -1,0 +1,16 @@
+{
+  // The free model proxy. scripts/deploy.js adds ALLOWED_ORIGINS from sites/hosts.json.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "fallback-models",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-15",
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "VISITORS", "class_name": "VisitorCounter" }] },
+  "exports": { "VisitorCounter": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": {
+    "ALLOWED_ORIGINS": "",
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "STAND_IN": "@cf/zai-org/glm-4.7-flash",
+    "CALLS_PER_VISITOR": "48"
+  }
+}

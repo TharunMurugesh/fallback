@@ -5,12 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{brand}}</title>
     <link rel="icon" href="data:,">
+    <script type="module" src="assistant.js"></script>
+    <style>
+      body { margin: 0 auto; max-width: 60rem; padding: 1.5rem 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+      #assistant [data-ns-slot="chat"] { height: 32rem; }
+    </style>
   </head>
   <body>
     <main>
       <h1>{{brand}}</h1>
       <p>This company is made up. It belongs to the demo of Fallback, and it answers drill questions.</p>
       <p><a href="facts.json">What it says about itself</a></p>
+      <h2>Ask {{brand}}</h2>
+      <p id="assistant-status" role="status">Loading the assistant.</p>
+      <div id="assistant">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
     </main>
   </body>
 </html>

@@ -28,5 +28,9 @@
     "{{telecom-u}}": {
       "answer": "works"
     }
-  }
+  },
+  "agent_facts": [
+    "Business customers can add up to 10,000 texts an hour once our systems are back.",
+    "Our desk changes routes at any hour."
+  ]
 }

@@ -6,13 +6,50 @@
     <title>Fallback: trial page</title>
     <link rel="icon" href="data:,">
     <script type="module" src="trial.js"></script>
+    <script type="module" src="challenge-trial.js"></script>
+    <style>
+      body { margin: 0 auto; max-width: 60rem; padding: 1.5rem 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+      #assistant [data-ns-slot="chat"] { height: 32rem; }
+      pre { white-space: pre-wrap; }
+      dialog { max-width: 36rem; }
+    </style>
   </head>
   <body>
     <main>
       <h1>Fallback: trial page</h1>
+      <h2>Exact answers</h2>
       <p>Asks five made-up companies one question: if Cloud X fails for 4 hours, do you still work?</p>
       <button type="button" id="ask">Ask all five</button>
       <ul id="answers" aria-live="polite"></ul>
+
+      <h2>A challenge</h2>
+      <p>Cloud X fails for 4 hours. The main supplier's backup is the second one. You accept 1 hour of downtime.</p>
+      <button type="button" id="drill">Run the drill</button>
+      <p id="verdict" aria-live="polite"></p>
+      <p>
+        <label for="note">Anything about how you use them?</label><br>
+        <input id="note" size="60" value="We send about 60,000 codes an hour">
+      </p>
+      <button type="button" id="challenge" disabled>Challenge this verdict</button>
+      <button type="button" id="stop" disabled>Stop</button>
+      <p id="progress" role="status"></p>
+      <ol id="replies"></ol>
+      <p id="summary"></p>
+      <pre id="record"></pre>
+
+      <h2>Assistant</h2>
+      <div id="assistant">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
     </main>
+    <dialog id="card" aria-labelledby="card-title">
+      <h2 id="card-title">Ask this company?</h2>
+      <p>Company: <strong id="card-host"></strong></p>
+      <p>The whole question: <q id="card-question"></q></p>
+      <button type="button" id="card-ask">Ask</button>
+      <button type="button" id="card-refuse">Don't ask</button>
+    </dialog>
   </body>
 </html>

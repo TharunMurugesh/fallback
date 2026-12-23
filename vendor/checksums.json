@@ -47,5 +47,8 @@
   "runtime/turn-control.js": "f291b4733b3b08860b3516f6feffca433b9d7b3939993aa626e9996ebe6eabca",
   "runtime/turn-status.js": "378393e6a8939c5f1cd5dc3bc659c4e6835d6fb6aeff5adf09900db9986edbc0",
   "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
-  "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361"
+  "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361",
+  "scripts/build_network.mjs": "e38aaac9c24109fb09f50196d4e935a04130c4121403550a0ae3f9eac546f430",
+  "templates/bridge/action-bridge.html": "eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3",
+  "templates/network.hocon": "302e80ced1d75dfb892d1edc232665f622ca7b669d9e3539901c6e3902987f58"
 }

@@ -14,6 +14,7 @@
     "backup-two": null,
     "telecom-t": null,
     "telecom-u": null,
-    "cloud-x": "cloud-x.example"
+    "cloud-x": "cloud-x.example",
+    "proxy": null
   }
 }

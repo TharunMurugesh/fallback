@@ -28,5 +28,9 @@
     "{{telecom-u}}": {
       "answer": "works"
     }
-  }
+  },
+  "agent_facts": [
+    "New standby customers can send up to 40,000 codes an hour from the first hour.",
+    "Moving your traffic to us takes about 30 minutes, at any hour."
+  ]
 }

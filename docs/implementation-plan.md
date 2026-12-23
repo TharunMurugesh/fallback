@@ -1,6 +1,6 @@
 # Fallback: implementation plan
 
-Version 1.0, 2026-12-23. It turns the [order of building](architecture.md#13-order-of-building) into phases, each with its tasks, its tests and a gate. The [requirements](requirements.md) say what must be true. This document says when it is built and how we know it works.
+Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-order-of-building) into phases, each with its tasks, its tests and a gate. The [requirements](requirements.md) say what must be true. This document says when it is built and how we know it works.
 
 ## How to use it
 
@@ -15,9 +15,9 @@ Version 1.0, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | Phase | By | What runs at the end | Status |
 |---|---|---|---|
 | [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | Tools, licences and workflow done. Needs accounts and names |
-| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | Works on the local server, 23 Dec. T1.7 needs live hosts |
+| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | Works on the local server in Chrome and Firefox, 23 Dec. T1.7 needs live hosts |
 | [2. Verdict rules](#phase-2-verdict-rules) | 26 Dec | Verdicts are right in Node | **Done, 23 Dec** |
-| [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | Not started |
+| [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | Built, and works locally with a scripted model, 23 Dec. T3.5 to T3.7 need the live sites |
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Not started |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Not started |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Not started |
@@ -115,6 +115,18 @@ Version 1.0, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | T3.5 | manual | Five live runs each on Gemma and GLM. A model passes if at least four finish and ask about the right gap | FR-61, FR-67 |
 | T3.6 | manual | One challenge uses under 330 of the 10,000 free units a day | FR-67 |
 | T3.7 | manual | The challenge's checker passes on Fallback and one supplier, live, with no key set | CR-01, CR-02 |
+
+**Running the live trial**
+1. Sign in with `npx wrangler login`. Put the names and the seven hosts in `sites/hosts.json`. The proxy's host is `fallback-models.<your subdomain>.workers.dev`.
+2. Run `npm run deploy -- --create` once. If Cloudflare gives a project a different host, correct the file.
+3. Run `npm run deploy -- --trial`. This lifts the limit for each visitor, for the trial only.
+4. On the live page, press "Run the drill", then "Challenge this verdict", five times. The page shows a record of each run: the time, the model calls, the model and every reply. Copy each one to the test results. **Check the model in each record:** the proxy may have used the second one.
+5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first.
+6. Read the units used from the Workers AI page of the Cloudflare dashboard before and after a run.
+7. Run the challenge's checker on Fallback and one supplier. Both pass on a local server.
+8. Finish with `npm run deploy`, which brings the limits back.
+
+A scripted model stands in for the free ones in our tests. It proves that the page, the guard and the proxy work. It says nothing about whether a real model picks the right gap.
 
 **Gate, 27 December:** T3.1 to T3.7 pass. This is the go or no-go point.
 - **If only the second question fails:** ask one company (cut 1).
