@@ -9,12 +9,18 @@ test("every Must in the requirements is proved by at least one test in the plan"
   const proved = new Set(planned.flatMap((entry) => entry.proves));
   const musts = readMustRequirements();
   assert.ok(musts.length >= 60, `only ${musts.length} Musts were found`);
-  assert.deepEqual(musts.filter((id) => !proved.has(id)), []);
+  assert.deepEqual(
+    musts.filter((id) => !proved.has(id)),
+    [],
+  );
 });
 
 test("every test in the plan has its own ID", () => {
   const ids = planned.map((entry) => entry.id);
-  assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
+  assert.deepEqual(
+    ids.filter((id, index) => ids.indexOf(id) !== index),
+    [],
+  );
 });
 
 test("the automatic tests in the plan and in the test files are the same", () => {

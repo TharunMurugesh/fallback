@@ -133,7 +133,8 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `host.js` | Checks addresses and compares names | The same |
 | `drill.js` | Holds the drill's state, from the first card to the last answer | Decide a verdict |
 | `ask.js` | Asks one host over the bridge, with a 20-second limit | Trust what comes back |
-| `answer.js` | Checks size (8 KB), format, and that the answer matches this drill's question | Repair a bad answer |
+| `reply.js` | Checks a reply's size (8 KB) and format before anything uses it | Repair a bad answer |
+| `answer.js` | Checks that the answer matches this drill's question, and reads what it says | The same |
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
 | `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
 | `assistant.js` | Loads the runtime late, sets the default model, replaces its prompts | Edit the runtime |

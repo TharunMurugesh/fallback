@@ -7,8 +7,12 @@ import { judge, setupProblem } from "../../sites/fallback/core/judge.js";
 import { nextToAsk } from "../../sites/fallback/core/plan.js";
 
 const question = {
-  drill: "d1", failure: "cloud-x.example", failure_name: "Cloud X",
-  lasts_minutes: 240, accept_minutes: 60, today: "2026-12-23",
+  drill: "d1",
+  failure: "cloud-x.example",
+  failure_name: "Cloud X",
+  lasts_minutes: 240,
+  accept_minutes: 60,
+  today: "2026-12-23",
 };
 const setup = { question, main: "main.example", backup: "backup.example" };
 
@@ -43,7 +47,9 @@ describe("T2.5 who to ask next", () => {
     answer,
     reviewed_on: "2026-11-01",
     needs: groups.map((names) => ({
-      for: "x", any_of: names.map((name) => ({ host: `${name}.example`, name })), switch_minutes: 5,
+      for: "x",
+      any_of: names.map((name) => ({ host: `${name}.example`, name })),
+      switch_minutes: 5,
     })),
   });
   const next = (answers) => nextToAsk({ ...setup, answers });
@@ -70,7 +76,10 @@ describe("T2.5 who to ask next", () => {
   test("at most six, covering every group before any gets a second", () => {
     const backup = needing("works", ["a", "b", "c", "d"], ["e", "f"], ["g"]);
     const asked = next({ ...mainStops, "backup.example": backup });
-    assert.deepEqual(asked, ["a", "e", "g", "b", "f", "c"].map((name) => `${name}.example`));
+    assert.deepEqual(
+      asked,
+      ["a", "e", "g", "b", "f", "c"].map((name) => `${name}.example`),
+    );
     const all = Object.fromEntries(asked.map((host) => [host, { missing: "no answer" }]));
     assert.deepEqual(next({ ...mainStops, "backup.example": backup, ...all }), []);
   });
@@ -109,19 +118,24 @@ describe("T2.9 company IDs and names", () => {
 
 test("T2.10 the core imports only itself and uses no clock, network, page or chance", () => {
   const folder = new URL("../../sites/fallback/core/", import.meta.url);
-  const forbidden = /\b(fetch|document|window|localStorage|sessionStorage|XMLHttpRequest|setTimeout|process|require)\b|Date\.now|new Date\(\)|Math\.random|import\(/;
+  const forbidden =
+    /\b(fetch|document|window|localStorage|sessionStorage|XMLHttpRequest|setTimeout|process|require)\b|Date\.now|new Date\(\)|Math\.random|import\(/;
   const files = readdirSync(folder);
-  assert.deepEqual(files.sort(), ["answer.js", "host.js", "judge.js", "plan.js"]);
+  assert.deepEqual(files.sort(), ["answer.js", "host.js", "judge.js", "local-hosts.js", "plan.js"]);
   for (const file of files) {
     const code = readFileSync(new URL(file, folder), "utf8").replace(/^\s*(\/\/|\/?\*).*$/gm, "");
-    for (const [, path] of code.matchAll(/from "([^"]+)"/g)) assert.match(path, /^\.\/\w+\.js$/, file);
+    for (const [, path] of code.matchAll(/from "([^"]+)"/g)) assert.match(path, /^\.\/[\w-]+\.js$/, file);
     assert.doesNotMatch(code, forbidden, file);
   }
 });
 
 describe("T2.11 the kit turns facts into answers", () => {
   const facts = {
-    service: "Codes", plan: "Enterprise", hosting: "own", basis: { type: "statement" }, reviewed_on: "2026-11-01",
+    service: "Codes",
+    plan: "Enterprise",
+    hosting: "own",
+    basis: { type: "statement" },
+    reviewed_on: "2026-11-01",
     needs: [{ for: "texts", any_of: [{ host: "t.example", name: "Telecom T" }] }],
     answers: {
       "works.example": { answer: "works" },

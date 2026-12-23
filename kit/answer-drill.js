@@ -1,7 +1,8 @@
+// @ts-check
 // Turns a supplier's facts into its answer to one drill question. Pure, so it needs no server.
 
 /**
- * @param {object} facts The supplier's facts.json.
+ * @param {Record<string, any>} facts The supplier's facts.json.
  * @param {{ drill: string, failure: string, lasts_minutes: number }} question
  */
 export function answerDrill(facts, { drill, failure, lasts_minutes }) {

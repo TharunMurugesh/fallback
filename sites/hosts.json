@@ -1,0 +1,19 @@
+{
+  "names": {
+    "main-supplier": "Main supplier",
+    "backup-one": "First backup",
+    "backup-two": "Second backup",
+    "telecom-t": "Telecom T",
+    "telecom-u": "Telecom U",
+    "cloud-x": "Cloud X"
+  },
+  "live": {
+    "fallback": null,
+    "main-supplier": null,
+    "backup-one": null,
+    "backup-two": null,
+    "telecom-t": null,
+    "telecom-u": null,
+    "cloud-x": "cloud-x.example"
+  }
+}

@@ -1,53 +1,21 @@
-// The made-up companies of the demo, as facts for the kit. Cloud X is only a name that can fail.
-// Phase 1 moves these facts to sites/<name>/facts.json, with the real host names.
+// The made-up companies of the demo, from the same facts their sites publish.
 
-export const CLOUD_X = { host: "cloud-x.example", name: "Cloud X" };
-export const TELECOM_T = { host: "telecom-t.example", name: "Telecom T" };
-export const TELECOM_U = { host: "telecom-u.example", name: "Telecom U" };
-export const MAIN = "main-supplier.example";
-export const FIRST_BACKUP = "backup-one.example";
-export const SECOND_BACKUP = "backup-two.example";
+import { readFileSync } from "node:fs";
+import { COMPANIES, fillHosts, NAMES } from "../scripts/hosts.js";
 
-const WORKS = { answer: "works" };
-const STOPS = { answer: "stops" };
-const RECOVERS = { answer: "recovers", restart_minutes: 10 };
+const HOSTS = Object.fromEntries(Object.keys(NAMES).map((site) => [site, `${site}.example`]));
+const company = (site) => ({ host: HOSTS[site], name: NAMES[site] });
 
-const common = { plan: "Enterprise", basis: { type: "statement" }, reviewed_on: "2026-11-01" };
-const needs = (purpose, company) => ({ for: purpose, any_of: [company] });
+export const CLOUD_X = company("cloud-x"); // Only a name that can fail. It has no site.
+export const TELECOM_T = company("telecom-t");
+export const TELECOM_U = company("telecom-u");
+export const MAIN = HOSTS["main-supplier"];
+export const FIRST_BACKUP = HOSTS["backup-one"];
+export const SECOND_BACKUP = HOSTS["backup-two"];
 
-export const FACTS = {
-  [MAIN]: {
-    ...common,
-    service: "Login codes by text",
-    hosting: "listed",
-    needs: [needs("hosting", CLOUD_X), needs("texts at home", TELECOM_T), needs("texts abroad", TELECOM_U)],
-    answers: { [CLOUD_X.host]: RECOVERS, [TELECOM_T.host]: RECOVERS, [TELECOM_U.host]: RECOVERS },
-  },
-  [FIRST_BACKUP]: {
-    ...common,
-    service: "Login codes by text",
-    hosting: "own",
-    needs: [needs("text delivery", TELECOM_T)],
-    answers: { [CLOUD_X.host]: WORKS, [TELECOM_T.host]: RECOVERS, [TELECOM_U.host]: WORKS },
-  },
-  [SECOND_BACKUP]: {
-    ...common,
-    service: "Login codes by text",
-    hosting: "own",
-    needs: [needs("text delivery", TELECOM_U)],
-    answers: { [CLOUD_X.host]: WORKS, [TELECOM_T.host]: WORKS, [TELECOM_U.host]: RECOVERS },
-  },
-  [TELECOM_T.host]: {
-    ...common,
-    service: "Business texts",
-    hosting: "listed",
-    needs: [needs("hosting", CLOUD_X)],
-    answers: { [CLOUD_X.host]: RECOVERS, [TELECOM_T.host]: STOPS, [TELECOM_U.host]: WORKS },
-  },
-  [TELECOM_U.host]: {
-    ...common,
-    service: "Business texts",
-    hosting: "own",
-    answers: { [CLOUD_X.host]: WORKS, [TELECOM_T.host]: WORKS, [TELECOM_U.host]: STOPS },
-  },
-};
+export const FACTS = Object.fromEntries(COMPANIES.map((site) => [HOSTS[site], readFacts(site)]));
+
+function readFacts(site) {
+  const text = readFileSync(new URL(`../sites/${site}/facts.json`, import.meta.url), "utf8");
+  return JSON.parse(fillHosts(text, HOSTS));
+}

@@ -3,7 +3,13 @@
 
 import { judge } from "../sites/fallback/core/judge.js";
 import {
-  createRandom, createWorld, hasSite, hopefulAnswer, randomNeeds, trueDowntime, truthfulAnswer,
+  createRandom,
+  createWorld,
+  hasSite,
+  hopefulAnswer,
+  randomNeeds,
+  trueDowntime,
+  truthfulAnswer,
 } from "./random-world.js";
 import { runDrill } from "./run-drill.js";
 
@@ -121,7 +127,10 @@ function randomClaims(random, { question, main, backup }) {
       ...(says === "recovers" && { back_after_minutes: random.pick([3, 20, 90]) }),
       reviewed_on: "2026-11-01",
       ...((isSupplier || random.chance(0.75)) && {
-        needs: randomNeeds(random, everyone.filter((other) => other !== host)),
+        needs: randomNeeds(
+          random,
+          everyone.filter((other) => other !== host),
+        ),
       }),
     };
   }
@@ -164,5 +173,10 @@ function reverseEverything(answers) {
 
 function createCounter() {
   const totals = {};
-  return { totals, add: (name) => { totals[name] = (totals[name] ?? 0) + 1; } };
+  return {
+    totals,
+    add: (name) => {
+      totals[name] = (totals[name] ?? 0) + 1;
+    },
+  };
 }

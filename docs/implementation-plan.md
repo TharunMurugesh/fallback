@@ -14,8 +14,8 @@ Version 1.0, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 
 | Phase | By | What runs at the end | Status |
 |---|---|---|---|
-| [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | Not started |
-| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | Kit function done |
+| [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | Tools, licences and workflow done. Needs accounts and names |
+| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | Works on the local server, 23 Dec. T1.7 needs live hosts |
 | [2. Verdict rules](#phase-2-verdict-rules) | 26 Dec | Verdicts are right in Node | **Done, 23 Dec** |
 | [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | Not started |
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Not started |
@@ -63,7 +63,7 @@ Version 1.0, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | T1.1 | auto | Each of the five companies answers the same question from its own origin and its own files | FR-10, FR-11 |
 | T1.2 | auto | Each kind of answer fits the published schema, and says what it covers, what it is based on, its date and where it runs | FR-14, FR-15, FR-50 |
 | T1.3 | auto | A site that hangs becomes "no answer" after 20 seconds. One without the format is told apart from one that is down | FR-16, FR-53 |
-| T1.4 | auto | A host that wasn't approved is refused. A redirect, or a manifest that points to another host, is never followed | FR-12, QR-32 |
+| T1.4 | auto | A host that wasn't approved is refused. A redirected manifest, or one that points to another host, is never used | FR-12, QR-32 |
 | T1.5 | auto | An answer that is over 8 KB, malformed or for another question is rejected with the reason | QR-31 |
 | T1.6 | auto | The build fills in every host, fails if one is left, and accepts `.localhost` only in a local build | FR-11 |
 | T1.7 | manual | A bare page gets exact answers from three live hosts, in Chrome and in Firefox | FR-11, QR-24 |

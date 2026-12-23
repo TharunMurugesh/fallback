@@ -17,7 +17,9 @@ export function readPlannedTests() {
 
 /** The IDs of every Must in the requirements. */
 export function readMustRequirements() {
-  return [...read("docs/requirements.md").matchAll(/^\| ((?:FR|QR|CR)-\d+) \| .+ \| Must \| [^|]+ \|$/gm)].map((row) => row[1]);
+  return [...read("docs/requirements.md").matchAll(/^\| ((?:FR|QR|CR)-\d+) \| .+ \| Must \| [^|]+ \|$/gm)].map(
+    (row) => row[1],
+  );
 }
 
 /** The newest result of each manual test, by ID. */

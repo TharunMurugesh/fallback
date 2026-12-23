@@ -102,9 +102,11 @@ function answerFor(host, downtime, world, random) {
   const { needs } = world.companies[host];
   const saysStops = host === failure || (downtime > accept_minutes && random.chance(0.4));
   const says =
-    downtime === 0 ? { answer: "works" }
-    : saysStops ? { answer: "stops" }
-    : { answer: "recovers", back_after_minutes: downtime };
+    downtime === 0
+      ? { answer: "works" }
+      : saysStops
+        ? { answer: "stops" }
+        : { answer: "recovers", back_after_minutes: downtime };
   return {
     format: "fallback-answer/1",
     question: { drill, failure, lasts_minutes },

@@ -32,7 +32,7 @@ test("T2.8 when the companies in a condition stay up, the condition is right", a
 describe("T2.12 the table of useful drills in section 3.2 of the requirements still holds", () => {
   const requirements = readFileSync(new URL("../../docs/requirements.md", import.meta.url), "utf8");
   const rows = {
-    "Nobody": { silentSuppliers: true, silentShare: 1 },
+    Nobody: { silentSuppliers: true, silentShare: 1 },
     "Both suppliers, but no company behind them": { silentSuppliers: false, silentShare: 1 },
     "Both suppliers, and half the companies behind them": { silentSuppliers: false, silentShare: 0.5 },
   };
@@ -43,7 +43,10 @@ describe("T2.12 the table of useful drills in section 3.2 of the requirements st
       for (const [index, knownShare] of [0, 0.5, 1].entries()) {
         const totals = await runStudy({ study: "silenceStudy", drills: 6_000, options: { ...who, knownShare } });
         const measured = (100 * (totals.useful ?? 0)) / totals.drills;
-        assert.ok(Math.abs(measured - published[index]) <= 3, `${measured.toFixed(1)}% now, ${published[index]}% published`);
+        assert.ok(
+          Math.abs(measured - published[index]) <= 3,
+          `${measured.toFixed(1)}% now, ${published[index]}% published`,
+        );
         assert.deepEqual(faults(totals), {});
       }
     });

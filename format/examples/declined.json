@@ -1,0 +1,9 @@
+{
+  "format": "fallback-answer/1",
+  "question": {
+    "drill": "d7",
+    "failure": "cloud-x.example",
+    "lasts_minutes": 240
+  },
+  "answer": "declined"
+}

@@ -1,0 +1,35 @@
+{
+  "format": "fallback-answer/1",
+  "question": {
+    "drill": "d7",
+    "failure": "cloud-x.example",
+    "lasts_minutes": 240
+  },
+  "answer": "works",
+  "applies_to": {
+    "service": "Login codes by text",
+    "plan": "Enterprise"
+  },
+  "basis": {
+    "type": "test",
+    "tested_on": "2026-10-12"
+  },
+  "reviewed_on": "2026-11-01",
+  "hosting": "own",
+  "needs": [
+    {
+      "for": "text delivery",
+      "any_of": [
+        {
+          "host": "telecom-t.example",
+          "name": "Telecom T"
+        },
+        {
+          "host": "telecom-u.example",
+          "name": "Telecom U"
+        }
+      ],
+      "switch_minutes": 10
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Fallback
+Copyright 2026 Tharun Murugesh
+
+This product includes software made by others, copied unchanged into vendor/:
+
+vendor/runtime
+  Browser runtime of the agentify-website skill, from
+  https://github.com/cognizant-ai-labs/agentic-web at commit 6d14439.
+  Apache License 2.0. See vendor/runtime/LICENSE.txt.
+
+vendor/json-schema
+  @cfworker/json-schema 4.1.9, Copyright (c) 2020 Jeremy Danyow.
+  MIT License. See vendor/json-schema/LICENSE.md.

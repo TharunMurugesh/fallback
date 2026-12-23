@@ -1,0 +1,37 @@
+{
+  "service": "Login codes by text",
+  "plan": "Enterprise",
+  "hosting": "own",
+  "basis": {
+    "type": "statement"
+  },
+  "reviewed_on": "2026-11-01",
+  "needs": [
+    {
+      "for": "text delivery",
+      "any_of": [
+        {
+          "host": "{{telecom-u}}",
+          "name": "Telecom U"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "{{cloud-x}}": {
+      "answer": "works"
+    },
+    "{{telecom-t}}": {
+      "answer": "works"
+    },
+    "{{telecom-u}}": {
+      "answer": "recovers",
+      "restart_minutes": 10
+    }
+  },
+  "agent_facts": [
+    "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room.",
+    "We can switch your traffic on at any hour, if our telecom's desk is open to change the route.",
+    "We can send under your own sender name the same day, if our telecom has it registered."
+  ]
+}

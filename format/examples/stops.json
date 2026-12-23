@@ -1,0 +1,30 @@
+{
+  "format": "fallback-answer/1",
+  "question": {
+    "drill": "d7",
+    "failure": "cloud-x.example",
+    "lasts_minutes": 240
+  },
+  "answer": "stops",
+  "note": "Codes stop until Cloud X is back.",
+  "applies_to": {
+    "service": "Login codes by text",
+    "plan": "Enterprise"
+  },
+  "basis": {
+    "type": "statement"
+  },
+  "reviewed_on": "2026-11-01",
+  "hosting": "listed",
+  "needs": [
+    {
+      "for": "hosting",
+      "any_of": [
+        {
+          "host": "cloud-x.example",
+          "name": "Cloud X"
+        }
+      ]
+    }
+  ]
+}

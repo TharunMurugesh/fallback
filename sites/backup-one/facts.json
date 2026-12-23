@@ -1,0 +1,32 @@
+{
+  "service": "Login codes by text",
+  "plan": "Enterprise",
+  "hosting": "own",
+  "basis": {
+    "type": "statement"
+  },
+  "reviewed_on": "2026-11-01",
+  "needs": [
+    {
+      "for": "text delivery",
+      "any_of": [
+        {
+          "host": "{{telecom-t}}",
+          "name": "Telecom T"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "{{cloud-x}}": {
+      "answer": "works"
+    },
+    "{{telecom-t}}": {
+      "answer": "recovers",
+      "restart_minutes": 10
+    },
+    "{{telecom-u}}": {
+      "answer": "works"
+    }
+  }
+}

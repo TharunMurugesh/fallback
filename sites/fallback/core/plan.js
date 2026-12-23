@@ -1,3 +1,4 @@
+// @ts-check
 // Says which companies to ask next. Rules: docs/architecture.md, section 4.3.
 
 import { answerProblem, statedDowntime } from "./answer.js";
@@ -7,7 +8,7 @@ export const MAX_NEEDED_COMPANIES = 6;
 
 /**
  * The company IDs to ask next, or an empty list when there is nobody left.
- * @param {{ question: object, main: string, backup: string, answers: Record<string, object> }} drill
+ * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer> }} drill
  * @returns {string[]}
  */
 export function nextToAsk({ question, main, backup, answers }) {
@@ -20,7 +21,7 @@ export function nextToAsk({ question, main, backup, answers }) {
   for (const supplier of suppliers) {
     for (const company of neededInFairOrder(answers[supplier], question, supplier)) {
       const id = companyId(company.host);
-      const isAlreadyCovered = id === failed || id in answers || suppliers.includes(id);
+      const isAlreadyCovered = id === null || id === failed || id in answers || suppliers.includes(id);
       if (!isAlreadyCovered && !namesAlike(company.name, question.failure_name)) chosen.add(id);
     }
   }
@@ -30,7 +31,7 @@ export function nextToAsk({ question, main, backup, answers }) {
 
 /** One company from each group before any group gets a second, so the limit can't leave a group out. */
 function neededInFairOrder(answer, question, supplier) {
-  if (answerProblem(answer, question, supplier) || !answer.needs) return [];
+  if (answerProblem(answer, question, supplier) || !answer?.needs) return [];
   if (statedDowntime(answer) > question.accept_minutes) return []; // Its own word settles it.
 
   const groups = answer.needs.map((group) => group.any_of);

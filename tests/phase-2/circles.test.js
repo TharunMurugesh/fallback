@@ -3,8 +3,12 @@ import { test } from "node:test";
 import { judge } from "../../sites/fallback/core/judge.js";
 
 const question = {
-  drill: "d", failure: "cloud-x.example", failure_name: "Cloud X",
-  lasts_minutes: 240, accept_minutes: 60, today: "2026-12-23",
+  drill: "d",
+  failure: "cloud-x.example",
+  failure_name: "Cloud X",
+  lasts_minutes: 240,
+  accept_minutes: 60,
+  today: "2026-12-23",
 };
 const says = (answer, ...groups) => ({
   format: "fallback-answer/1",
@@ -12,7 +16,9 @@ const says = (answer, ...groups) => ({
   answer,
   reviewed_on: "2026-11-01",
   needs: groups.map((names) => ({
-    for: "x", any_of: names.map((name) => ({ host: `${name}.example`, name })), switch_minutes: 0,
+    for: "x",
+    any_of: names.map((name) => ({ host: `${name}.example`, name })),
+    switch_minutes: 0,
   })),
 });
 

@@ -5,8 +5,9 @@
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import * as studies from "./studies.js";
+import { circleStudy, conditionStudy, silenceStudy, truthStudy } from "./studies.js";
 
+const STUDIES = { circleStudy, conditionStudy, silenceStudy, truthStudy };
 const THIS_FILE = fileURLToPath(import.meta.url);
 const MAX_WORKERS = 8; // Leaves the rest of the computer usable.
 
@@ -63,7 +64,7 @@ async function main(names) {
 }
 
 if (!isMainThread) {
-  parentPort.postMessage(studies[workerData.study](workerData.options));
+  parentPort.postMessage(STUDIES[workerData.study](workerData.options));
 } else if (process.argv[1] === THIS_FILE) {
   await main(process.argv.slice(2));
 }

@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { runDrill } from "../../cases/run-drill.js";
-import {
-  CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP, TELECOM_T, TELECOM_U,
-} from "../../cases/sample-world.js";
+import { CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP, TELECOM_T, TELECOM_U } from "../../cases/sample-world.js";
 import { answerDrill } from "../../kit/answer-drill.js";
 import { judge } from "../../sites/fallback/core/judge.js";
 
 function drill(failure, lastsMinutes, backup) {
   const question = {
-    drill: "d1", failure: failure.host, failure_name: failure.name,
-    lasts_minutes: lastsMinutes, accept_minutes: 60, today: "2026-12-23",
+    drill: "d1",
+    failure: failure.host,
+    failure_name: failure.name,
+    lasts_minutes: lastsMinutes,
+    accept_minutes: 60,
+    today: "2026-12-23",
   };
   const setup = { question, main: MAIN, backup };
   const ask = (host) => (FACTS[host] ? answerDrill(FACTS[host], question) : { missing: "no answer" });

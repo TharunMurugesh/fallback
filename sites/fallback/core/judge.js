@@ -1,3 +1,4 @@
+// @ts-check
 // Works out the verdict of a drill. The rules are section 8 of docs/requirements.md, and the
 // order of the steps is section 4.4 of docs/architecture.md.
 //
@@ -18,7 +19,7 @@ export function setupProblem({ question, main, backup }) {
 }
 
 /**
- * @param {{ question: object, main: string, backup: string, answers: Record<string, object> }} input
+ * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer> }} input
  *   `answers` maps a company ID to its answer, or to `{ missing: reason }`. `missing: "not asked"`
  *   means the user chose not to ask it. A user's own reading is an answer with `from: "user"`.
  */
@@ -71,8 +72,7 @@ function assessSupplier(id, drill) {
   if (deniedGroups.length > 0) return disagreement("contradicted", deniedGroups, drill);
 
   const fates = supplier.groups.map((group) => ({ group, ...groupFate(group, drill, drill.upAt) }));
-  const groupsLaterThan = (minutes) =>
-    fates.filter((fate) => fate.downtime > minutes).map((fate) => fate.group);
+  const groupsLaterThan = (minutes) => fates.filter((fate) => fate.downtime > minutes).map((fate) => fate.group);
 
   const tooLate = groupsLaterThan(drill.accept);
   if (tooLate.length > 0) return disagreement("doesn't add up", tooLate, drill);

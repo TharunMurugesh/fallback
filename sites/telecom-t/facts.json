@@ -1,0 +1,32 @@
+{
+  "service": "Business texts",
+  "plan": "Enterprise",
+  "hosting": "listed",
+  "basis": {
+    "type": "statement"
+  },
+  "reviewed_on": "2026-11-01",
+  "needs": [
+    {
+      "for": "hosting",
+      "any_of": [
+        {
+          "host": "{{cloud-x}}",
+          "name": "Cloud X"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "{{cloud-x}}": {
+      "answer": "recovers",
+      "restart_minutes": 10
+    },
+    "{{telecom-t}}": {
+      "answer": "stops"
+    },
+    "{{telecom-u}}": {
+      "answer": "works"
+    }
+  }
+}

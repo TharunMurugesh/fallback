@@ -18,11 +18,13 @@ const automatic = await runPhaseTests(phase);
 const manual = readManualResults();
 let open = 0;
 for (const { id, kind } of planned) {
-  const state = kind === "auto" ? automatic.get(id) ?? "not written" : manual.get(id) ?? "not done";
+  const state = kind === "auto" ? (automatic.get(id) ?? "not written") : (manual.get(id) ?? "not done");
   if (state !== "pass") open++;
   console.log(`${state === "pass" ? "ok  " : "OPEN"} ${id} ${kind}: ${state}`);
 }
-console.log(open === 0 ? `\nPhase ${phase} is finished.` : `\nPhase ${phase} isn't finished: ${open} of ${planned.length} open.`);
+console.log(
+  open === 0 ? `\nPhase ${phase} is finished.` : `\nPhase ${phase} isn't finished: ${open} of ${planned.length} open.`,
+);
 process.exitCode = open === 0 ? 0 : 1;
 
 /** The worst state of the tests that share an ID: a failure, then a to-do or skip, then a pass. */

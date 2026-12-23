@@ -209,6 +209,8 @@ A drill has at most two rounds: the suppliers, then the companies they need. Aft
 
 A browser reports a blocked site and a dead site as the same error. Step 3 usually tells them apart with a second request that asks only whether the host responds, and reads nothing. A few live sites block even that and look dead.
 
+That second request is the one place where a redirect is followed, because browsers don't allow refusing one there. It sends no cookies and doesn't say which page is asking, and the page can't read what comes back. The only thing it learns is whether something responded.
+
 ### 4.3 Who to ask
 
 `plan.js` first returns any supplier not asked yet. Then, for the main supplier and after it the backup:
@@ -464,7 +466,7 @@ This is the second backup's file.
 
 A company ID is a lower-case host name. The page rejects IP addresses, single words such as `router`, and private endings such as `.local`. This blocks private addresses written directly. A page can't detect a public name that points to a private address, so approval and `https` are the remaining protection. Names with unusual letters are shown in their encoded form, so look-alikes stand out.
 
-For local development, `host.js` also accepts a short list of `.localhost` hosts with their port. The build leaves that list empty for the live site.
+For local development, `host.js` also accepts a short list of `.localhost` hosts with their port. The list is in `core/local-hosts.js`. It is empty in the repository, and only a local build fills it in.
 
 The site must be at the root of its host. A site in a subfolder, such as `name.github.io/project`, can't join in this version.
 
