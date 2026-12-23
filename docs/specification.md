@@ -1,6 +1,6 @@
 # Fallback: technical specification
 
-Version 1.7, 2026-12-23. Status: design approved, wording still a draft. It matches version 1.8 of the [requirements](requirements.md) and [architecture](architecture.md).
+Version 1.8, 2026-12-23. Status: design approved, wording still a draft. It matches version 1.9 of the [requirements](requirements.md) and [architecture](architecture.md).
 
 This document says what Fallback is built with. The [requirements](requirements.md) say what it must do, and the [architecture](architecture.md) shows how the parts work together and why the main choices were made. If they disagree, the requirements win. Codes such as FR-12 point to the requirements.
 
@@ -76,8 +76,8 @@ None of this reaches the visitor.
 | Scripts and local server | Node.js 26 LTS | MIT |
 | Type checking of plain JavaScript, through JSDoc comments | TypeScript 7.1.2 | Apache-2.0 |
 | Formatting and linting | Biome 2.6.12 | MIT or Apache-2.0 |
-| Unit tests | `node:test`, built into Node | MIT |
-| Random-input tests of the verdict rules | fast-check 5.0.1 | MIT |
+| Unit tests, and the runner for all tests | `node:test`, built into Node. Browser tests use Playwright as a library inside it, so one command checks a whole phase | MIT |
+| Random-input tests of the verdict rules | Our own simulator in `cases/`, because it also has to know the true outcome | Apache-2.0 |
 | Browser tests in Chromium, Firefox and WebKit | Playwright 1.66.1 | Apache-2.0 |
 | Accessibility checks | `@axe-core/playwright` 4.14.1 | MPL-2.0 |
 | Page speed | Lighthouse CI 0.18.0 | Apache-2.0 |
@@ -112,8 +112,8 @@ recordings/           one real challenge, exported from a live run, for visitors
 vendor/               challenge runtime and schema checker, unchanged, with licences
 proxy/                the free model proxy (FR-67)
 scripts/              build, local server, deploy
-tests/                unit and browser tests
-docs/                 requirements, this document, architecture, test results
+tests/                one folder for each phase of the implementation plan
+docs/                 requirements, this document, architecture, implementation plan, test results
 ```
 
 - `npm run build` copies each site, the runtime and the fonts into `dist/<site>/`, then runs the challenge's own `build_network.mjs` to write the network and bridge files. `dist/` is not committed.
@@ -144,16 +144,17 @@ The [architecture](architecture.md) describes each part and the workflow in full
 **The verdict function**
 
 ```js
-judge({ question, main, backup, answers, whatIf })
-// question: { drill, failure, failure_name, lasts_minutes, accept_minutes, today, plans }
-// main, backup: host names. whatIf: host -> changed needs
-// answers: host -> checked answer, or { missing: "not asked" | "no answer" | "no format" | "invalid" }
+judge({ question, main, backup, answers })
+// question: { drill, failure, failure_name, lasts_minutes, accept_minutes, today }
+// main, backup: company IDs. What-ifs and plans add an input each, if they are built
+// answers: company ID -> answer, or { missing: "not asked" | "no answer" | "no format" | "invalid" }
 // a user's own reading is an answer with from: "user"
 // question.today: "2026-12-23", passed in so that the same input always gives the same result
 //
-// returns { verdict, holds_if, would, reasons, based_on, unchecked, shared, ask_next, warnings, readings_used }
-// holds_if: when the verdict is "not_known", the silent companies it depends on (BR-15)
-// unchecked: companies that a needed company lists, but that gave no usable answer
+// returns { verdict, reasons, condition, based_on, unchecked, shared, ask_next, warnings, readings_used }
+// reasons: { main, backup }, each { status, reason, disagrees }. disagrees: who says otherwise, and for how long
+// condition: for a "not_known", { verdict, companies }: the result if those silent companies stay up (BR-15), or null
+// unchecked: { company, needs }: a needed company lists one that gave no usable answer
 // verdict: "holds" | "not_needed" | "fails_too" | "dont_count" | "not_known"
 ```
 
@@ -347,6 +348,8 @@ The only automatic retry is one more try at opening a bridge, inside the same 20
 - Motion is off when the visitor's system asks for less.
 
 ## 12. Tests
+
+The [implementation plan](implementation-plan.md) lists every test by phase, with an ID and the requirements it proves. This table is the overview by kind.
 
 | Layer | What it proves | Requirements | When |
 |---|---|---|---|

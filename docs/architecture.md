@@ -1,6 +1,6 @@
 # Fallback: architecture
 
-Version 1.8, 2026-12-23. Status: design approved, wording still a draft. It includes the fixes from the project's own reviews. Nobody outside the project has reviewed it.
+Version 1.9, 2026-12-23. Status: design approved, wording still a draft. It includes the fixes from the project's own reviews. Nobody outside the project has reviewed it.
 
 This document shows how the parts of Fallback work together, from the first click to the final verdict. The [requirements](requirements.md) say what it must do, and the [specification](specification.md) lists the technology. Section 15 gives the reasons behind the main decisions. If they disagree, the requirements win.
 
@@ -232,7 +232,7 @@ Stop at six needed companies a drill, counting changes (FR-17). If a change need
 5. **Look up the verdict** in the six-row table.
 6. **If it is "not known", what does it depend on?** Run steps 2 to 5 again as if every needed company without a usable answer said it works. If that gives "holds" or "not needed", drop each of those companies in turn, in order of host, and keep only the ones that make a difference. The page shows them as the condition: "Not known. Holds if Cloud Y stays up" (FR-29, BR-15). The verdict doesn't change. This step is skipped for a what-if.
 
-A needed company is judged a little more gently than a supplier. If it lists a company that gave no usable answer, that gap isn't held against it, because we go only one step deep. It makes no difference whether nobody asked that company, it stayed silent, or it has no site. The result lists it as `unchecked`, and the page names it beside the verdict.
+A needed company is judged a little more gently than a supplier. If it lists a company that gave no usable answer, that gap isn't held against it, because we go only one step deep. It makes no difference whether nobody asked that company, it stayed silent, or it has no site. The result lists it as `unchecked`, and the page names it beside the verdict. The two suppliers never get this allowance, even when another company needs them. With it, a backup could confirm its telecom, and the telecom could then confirm the backup.
 
 **When the user has changed a supplier's list** (only if what-ifs, FR-31, are built), the supplier's own answer was about the old list, so step 4 uses these rows instead. Use the first that matches. The first row also applies to a supplier whose own list didn't change.
 
@@ -401,8 +401,7 @@ sequenceDiagram
   approved: ["main.example", "backup.example"],
   records: { "main.example": { /* answer */ }, "backup.example": { missing: "no answer" } },
   state: "done",
-  result: { verdict: "not_known", holds_if: [ "cloud-y.example" ], would: false, reasons: [], based_on: [], shared: [],
-            ask_next: [], warnings: [], readings_used: [], used_model: false },
+  result: { /* what judge.js returns, section 5 of the specification */ used_model: false },
   plans: { "backup.example": "Enterprise" },
   readings: { "cloud-x.example": { /* the user's own answer, with its source */ } },
   setup_note: "We send about 60,000 codes an hour",
@@ -648,13 +647,15 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 
 ## 13. Order of building
 
+The [implementation plan](implementation-plan.md) breaks these steps into tasks, tests and gates.
+
 Each step ends with something that runs. The riskiest parts come first.
 
 | Step | By | Result |
 |---|---|---|
 | 0. Accounts, company names, six empty sites online | 24 Dec | The hosts exist |
 | 1. Bridge, kit function and `ask.js` on three live hosts | 25 Dec | A bare page gets exact answers in Chrome and Firefox |
-| 2. Core rules, simulator and first known-answer cases in the repo. They start from the tried prototype | 26 Dec | Verdicts are right in Node, and the earlier results repeat |
+| 2. Core rules, simulator and known-answer cases in the repo. **Done, 23 Dec** | 26 Dec | Verdicts are right in Node |
 | 3. Guarded challenge with two companies and real models, from a bare page | 27 Dec | The feasibility gate. The challenge's checker passes on Fallback and one supplier. A first version of the proxy is live, and the default model passes through it or the second one replaces it |
 | 4. Full page: cards, states, changes, verdict, two backups side by side. The second backup is built from the kit, timed | 31 Dec | The demo works without a key |
 | 5. Challenge in the page with the proxy's limits, then the lead, then the recording | 2 Jan | The core gate |
@@ -664,21 +665,21 @@ Each step ends with something that runs. The riskiest parts come first.
 
 ## 14. What has been tried, and what hasn't
 
-Throwaway versions were run on 23 December 2026. They are not in the repo, so nobody else can check these results yet. Treat them as preliminary. Step 2 puts the rules, the simulator and its seeds in the repo, and the results must then repeat.
+**The verdict rules are in the repo,** without the two optional features (what-ifs and plans), and anyone can repeat their results with `npm test` and `npm run simulate`. The rows marked "prototype" come from throwaway versions run on 23 December 2026 that aren't in the repo, so treat those as preliminary.
 
 | Claim | Result |
 |---|---|
-| The verdict rules in version 1.4 | 16 cases for the changed rows passed. The older cases gave the results the new rules ask for. The one unsafe result is the known limit in the requirements |
-| No wrong verdict when every company tells the truth and goes down only because of companies it lists | 390,000 random drills under the 1.4 rules, compared with a simulation that knew the real outcome. No verdict of any of the five kinds was wrong, and none changed with the order of answers. "Not known" was 23% of verdicts, with 8% of companies silent |
-| Asking less never earns a "holds" or a "not needed" (BR-14) | In the same drills we unticked one company at a time, 802,000 times. Without a what-if, no verdict turned into either. In what-ifs, 11 did. That must be fixed before what-ifs are built. It can hide bad news: in the ready-made drill, unticking Telecom T turns "don't count on this backup" into "not known" |
-| How useful it is when companies stay silent | 432,000 more drills with true answers: 24 settings of 18,000 each, from three seeds. The [table in the requirements](requirements.md#32-what-a-supplier-would-publish) shows the main ones, and the seeds agreed to within 3 points. No verdict was wrong. **Limits:** the companies and links are random, not real. A reading is assumed to be as accurate as the company's own answer |
-| The condition on a "not known" (BR-15) | 160,000 drills with true answers from both suppliers, and half or all of the companies behind them silent. Every "not known" had a condition, and most named one or two companies. Where the named companies did stay up (63,881 drills), the backup or main supplier was up in time every time. In about one in ten, a named company was in fact down, so a condition is a question to ask, not good news |
-| Suppliers that are honestly mistaken | In 90,000 drills where three companies in ten were too hopeful, 193 "holds" or "not needed" verdicts were wrong, out of 40,370. So was "don't count on this backup" 9 times out of 8,785. These can't be seen from the answers. With false answers in play, unticking a company also turned 7 verdicts in 215,000 tries into "holds" or "not needed". So BR-14 is a promise only while companies tell the truth, and the page names every company the user chose not to ask |
-| Companies that vouch for each other | 50,000 random drills with circles and false answers under the 1.4 rules: no "holds" rested on a circle, and order never mattered |
-| The sample world | Section 2 comes from running the facts through the kit function, the planner and the verdict |
-| The challenge, with one company | On the real runtime with a scripted model: the right supplier was reached, its reply was captured word for word, and a hostile supplier's extra request was blocked |
-| The guard and replaced prompts | The guard blocked an unapproved host in Chrome, and the pop-up was refused at once |
-| Exact answers cross origins under our security policy | Passed in Chrome |
+| The known-answer set | Every case gives its known answer. It covers each row, rule and area that is built. The one unsafe result is the known limit in the requirements. Breaking 19 rules on purpose, one at a time, made a test fail every time |
+| No wrong verdict when every company tells the truth and goes down only because of companies it lists | 390,000 random drills, compared with a simulation that knew the real outcome. No verdict of any of the five kinds was wrong, and none changed with the order of answers. "Not known" was 17% of verdicts, with 8% of companies silent |
+| Asking less never earns a "holds" or a "not needed" (BR-14) | In the same drills we unticked one company at a time, 542,000 times. No verdict turned into either. In the prototype's what-ifs, 11 did. That must be fixed before what-ifs are built. It can hide bad news: in the ready-made drill, unticking Telecom T turns "don't count on this backup" into "not known" |
+| How useful it is when companies stay silent | 162,000 more drills with true answers, 18,000 for each cell of the [table in the requirements](requirements.md#32-what-a-supplier-would-publish). No verdict was wrong. A test fails if a cell moves by more than 3 points. **Limits:** the companies and links are random, not real. A reading is assumed to be as accurate as the company's own answer |
+| The condition on a "not known" (BR-15) | 160,000 drills with true answers from both suppliers, and half or all of the companies behind them silent. Every "not known" had a condition, and most named one or two companies. Where the named companies did stay up (62,618 drills), the backup or main supplier was up in time every time. In about one in ten, a named company was in fact down, so a condition is a question to ask, not good news |
+| Suppliers that are honestly mistaken | In 90,000 drills where three answers in ten were too hopeful, 173 "holds" or "not needed" verdicts were wrong, out of 42,698. These can't be seen from the answers. With false answers in play, unticking a company also turned 11 verdicts in 166,000 tries into "holds" or "not needed". So BR-14 is a promise only while companies tell the truth, and the page names every company the user chose not to ask |
+| Companies that vouch for each other | 50,000 random drills with circles and false answers: no "holds" rests on a circle, and order never matters. The first run found 9 that did, which the prototype had missed. The rule was fixed (BR-7), and a test now covers it |
+| The sample world | A test runs the facts through the kit function, the planner and the verdict, and compares the result with the table in section 2 |
+| The challenge, with one company (prototype) | On the real runtime with a scripted model: the right supplier was reached, its reply was captured word for word, and a hostile supplier's extra request was blocked |
+| The guard and replaced prompts (prototype) | The guard blocked an unapproved host in Chrome, and the pop-up was refused at once |
+| Exact answers cross origins under our security policy (prototype) | Passed in Chrome |
 
 **Not tried:** a challenge with two companies, real Cloudflare hosts, a real model, Firefox, WebKit, a phone, and the finished page. Steps 1 and 3 cover the first four.
 
@@ -789,6 +790,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 | The backup is judged even when the main supplier is unclear | "Not known" hid a known answer. If the backup is fine, the user is covered whatever the main supplier does. If it is down, they should know |
 | A contradicted backup gets its own verdict | The company behind it has said it stops. Calling that "not known" hid the product's most useful result |
 | A company with no usable answer, one step further back, is never held against a needed company | The same silence counted or not, depending on whether someone had happened to ask. A longer failure could then get a better verdict than a short one |
+| The two suppliers get no allowance for silence, even when another company needs them | A backup and its telecom could otherwise confirm each other while the main supplier stayed silent. The simulator found it |
 | A company the user unticked counts as down everywhere | Otherwise unticking it could improve the verdict |
 | What-ifs are kept by host, not by role | They stay with the right company if main and backup trade places |
 

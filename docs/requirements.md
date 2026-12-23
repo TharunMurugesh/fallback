@@ -1,6 +1,6 @@
 # Fallback: product requirements
 
-Version 1.8, 2026-12-23. Status: design approved, wording still a draft. Versions 1.3 to 1.7 answer five hostile reviews from the judges' side, and version 1.7 adds what the organisers said in their two published Q&As (section 10.2). Version 1.8 makes live challenges free for everyone: the site now provides the model, and nobody needs a key. The main changes since 1.2: a clear verdict when a supplier is contradicted, a second backup to switch to, a challenge that questions two companies, use before any supplier joins, less mandatory scope, a measured answer to "what if nobody answers?", and a "not known" that says what it depends on
+Version 1.9, 2026-12-23. Status: design approved, wording still a draft. Versions 1.3 to 1.7 answer five hostile reviews from the judges' side, and version 1.7 adds what the organisers said in their two published Q&As (section 10.2). Version 1.8 makes live challenges free for everyone: the site now provides the model, and nobody needs a key. Version 1.9 closes a gap found while building the rules (BR-7). The main changes since 1.2: a clear verdict when a supplier is contradicted, a second backup to switch to, a challenge that questions two companies, use before any supplier joins, less mandatory scope, a measured answer to "what if nobody answers?", and a "not known" that says what it depends on
 
 This document says what Fallback must do and how we will prove it. The design choices behind it are listed in section 12, the [specification](specification.md) says what it is built with, and the [architecture](architecture.md) shows how the parts work together. The [problem statement](problem-statement.md) has the wording for the submission.
 
@@ -101,9 +101,9 @@ Large suppliers have less reason to join, and we don't assume they will.
 
 | Who answers for themselves | The firm enters nothing | It knows half of the rest | It knows all of the rest |
 |---|---|---|---|
-| Nobody | 0% | 35% | 93% |
-| Both suppliers, but no company behind them | 44% | 66% | 93% |
-| Both suppliers, and half the companies behind them | 66% | 80% | 93% |
+| Nobody | 0% | 35% | 92% |
+| Both suppliers, but no company behind them | 46% | 66% | 92% |
+| Both suppliers, and half the companies behind them | 66% | 79% | 92% |
 
 Three things follow:
 - **With nobody on board, the product is only as useful as what the firm already knows.** So the first real user is one firm that fills in its own readings, and FR-58 can't be cut.
@@ -286,7 +286,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 - **BR-5.** If the needed companies' answers mean a supplier can't be up in time, or can't be up as early as it says, that supplier's answer doesn't add up, and the supplier is unclear.
 - **BR-6.** If a needed company lists its own needs, they are checked against the usable answers already received. If those contradict it, or show it can't be back as early as it says, it confirms nothing. A company with no usable answer isn't held against it, whether nobody asked it, it stayed silent or it has no site. The verdict then says "Telecom T also needs Cloud X, which we couldn't confirm".
 - **BR-14.** As long as the companies tell the truth, asking less never earns a "holds" or a "not needed". A company the user chose not to ask counts as down wherever it is listed. Unticking one can still hide bad news: "don't count on this backup" becomes "not known" when the company that disagrees isn't asked. So the page names every company the user chose not to ask, beside the verdict.
-- **BR-7.** Companies that only vouch for each other confirm nothing. A supplier that lists itself, or that says it is up but lists no needed company, is unclear.
+- **BR-7.** Companies that only vouch for each other confirm nothing. So the two suppliers never get the allowance for silence in BR-6, even when another company needs them. Otherwise a backup could confirm its telecom, and the telecom could then confirm the backup. A supplier that lists itself, or that says it is up but lists no needed company, is unclear.
 - **BR-8.** The failed company counts as down until the failure ends.
 - **BR-9.** (Applies only if FR-31 is built.) A what-if uses the changed list of needed companies. The supplier's own answer must still be usable, and its own downtime still counts unless its original list explains it. If something on the changed list won't be up in time, the supplier is down. Its restart time is added. If that isn't known and something on the changed list goes down, the supplier is unclear. So is one that says "stops" with no time while everything on its original list comes back, one that needs the other supplier after that supplier's list was changed, and one whose changed list is empty. The [architecture](architecture.md) gives the exact order in section 4.4.
 - **BR-10.** If the failure, its length or the accepted downtime is missing or invalid, the drill shall not start.
@@ -441,6 +441,8 @@ Settled on 23 December 2026. Section 15 of the [architecture](architecture.md) g
 | D-6 | Who asks the companies behind a supplier? | Fallback asks every company that a supplier which says it's fine needs | [D-6](architecture.md#d-6-who-asks-the-companies-behind-a-supplier) |
 
 ## 13. Order of work
+
+The [implementation plan](implementation-plan.md) has the tasks and tests of each phase.
 
 | By | Gate | If it fails |
 |---|---|---|
