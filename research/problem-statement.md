@@ -1,4 +1,4 @@
-# Problem statement
+# Fallback: problem statement
 
 Final, 2026-12-23.
 

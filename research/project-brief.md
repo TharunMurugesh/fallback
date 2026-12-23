@@ -1,4 +1,6 @@
-# Project brief: will your backup fail too?
+# Fallback: project brief
+
+*Will your backup fail too?*
 
 Date: 2026-12-23. This document stands on its own. Nothing is built yet.
 
@@ -188,4 +190,5 @@ Every site must stay up and free until 19 January, 06:30 IST.
 2. Who works out the verdict: plain code or the model? What happens when an answer is missing or contradicts another?
 3. How does the page know that A and B mean the same telecom company when they may name it differently?
 4. How does an answer show its age, and when is it too old to trust?
-5. What is the project called?
+
+**Decided:** the project is called Fallback (23 December 2026). Its parts are Fallback (drill site), Fallback Kit, Fallback Format and Fallback Check (proposed names).
