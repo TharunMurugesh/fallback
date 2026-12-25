@@ -21,7 +21,7 @@
       "any_of": [
         {
           "host": "{{telecom-t}}",
-          "name": "Telecom T"
+          "name": "Tolverne Telecom"
         }
       ]
     },
@@ -30,7 +30,7 @@
       "any_of": [
         {
           "host": "{{telecom-u}}",
-          "name": "Telecom U"
+          "name": "Umberfell Telecom"
         }
       ]
     }

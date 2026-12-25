@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
+import { NAMES } from "../../scripts/hosts.js";
 import { MODELS } from "../../scripts/local-proxy.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
 import { editFile, editJson, launchBrowser, startSites } from "../support/sites.js";
@@ -74,9 +75,9 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
   const from = sites.requests.length;
   const { cards, outcome } = await challenge([true, true]);
 
-  assert.match(cards[0].host, /^Second backup \(backup-two\./);
+  assert.ok(cards[0].host.startsWith(`${NAMES["backup-two"]} (backup-two.`), cards[0].host);
   assert.equal(cards[0].question, "Can a standby customer send 60,000 codes an hour from the first hour?");
-  assert.match(cards[1].host, /^Telecom U \(telecom-u\./);
+  assert.ok(cards[1].host.startsWith(`${NAMES["telecom-u"]} (telecom-u.`), cards[1].host);
   assert.deepEqual(replies(outcome), [FIRST_REPLY, SECOND_REPLY]);
   assert.equal(outcome.stopped, null);
   assert.equal(outcome.model, MODELS.default);
@@ -126,7 +127,12 @@ describe("T3.4 the page overrules its own agents", () => {
 
   test("a second question that names the supplier gets no card", async () => {
     await runDrill();
-    for (const naming of ["Second Backup", "the second-backup", sites.host("backup-two"), "BACKUP-TWO"]) {
+    for (const naming of [
+      NAMES["backup-two"].toUpperCase(),
+      "the backup two",
+      sites.host("backup-two"),
+      "BACKUP-TWO",
+    ]) {
       at("supplier", { tools: [["company_behind", { request: `Can you add 50,000 texts for ${naming} today?` }]] });
       const { outcome } = await challenge([true]);
       assert.equal(outcome.notAsked[0].why, "the question names your supplier", naming);

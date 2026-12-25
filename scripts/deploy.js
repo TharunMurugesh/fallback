@@ -37,11 +37,14 @@ export function deployCommands({ hosts, out, model = MODELS.default, standIn = M
   return [proxy, ...sites];
 }
 
-/** Cloudflare may add letters to a name that is taken, so a project must exist before its host is known. */
+/**
+ * Cloudflare may add letters to a name that is taken, so a project must exist before its host is known.
+ * Without --force, Wrangler can publish this whole folder instead of making an empty project.
+ */
 export function createCommands(hosts) {
   return SITES.map((site) => {
     const project = hosts[site].replace(/\.pages\.dev$/, "");
-    return ["pages", "project", "create", project, "--production-branch", "main"];
+    return ["pages", "project", "create", project, "--production-branch", "main", "--force"];
   });
 }
 

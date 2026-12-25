@@ -12,7 +12,7 @@
       "any_of": [
         {
           "host": "{{telecom-t}}",
-          "name": "Telecom T"
+          "name": "Tolverne Telecom"
         }
       ]
     }

@@ -1,20 +1,20 @@
 {
   "names": {
-    "main-supplier": "Main supplier",
-    "backup-one": "First backup",
-    "backup-two": "Second backup",
-    "telecom-t": "Telecom T",
-    "telecom-u": "Telecom U",
+    "main-supplier": "Mottlecode",
+    "backup-one": "Brindletext",
+    "backup-two": "Quillping",
+    "telecom-t": "Tolverne Telecom",
+    "telecom-u": "Umberfell Telecom",
     "cloud-x": "Cloud X"
   },
   "live": {
-    "fallback": null,
-    "main-supplier": null,
-    "backup-one": null,
-    "backup-two": null,
-    "telecom-t": null,
-    "telecom-u": null,
+    "fallback": "fallback-drill.pages.dev",
+    "main-supplier": "mottlecode.pages.dev",
+    "backup-one": "brindletext.pages.dev",
+    "backup-two": "quillping.pages.dev",
+    "telecom-t": "tolverne-telecom.pages.dev",
+    "telecom-u": "umberfell-telecom.pages.dev",
     "cloud-x": "cloud-x.example",
-    "proxy": null
+    "proxy": "fallback-models.fallback-drill.workers.dev"
   }
 }

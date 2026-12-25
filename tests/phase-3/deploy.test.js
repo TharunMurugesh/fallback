@@ -19,7 +19,12 @@ test("T3.1 the live proxy serves exactly our six sites, with the usual limits", 
   );
   assert.ok(proxy.includes("CALLS_PER_VISITOR:48"));
   assert.equal(sites.length, 6);
-  assert.equal(createCommands(HOSTS).length, 6);
+});
+
+test("T3.1 making the projects never publishes this folder", () => {
+  const commands = createCommands(HOSTS);
+  assert.equal(commands.length, 6);
+  for (const args of commands) assert.ok(args.includes("--force"), args.join(" "));
 });
 
 test("T3.1 a host we couldn't deploy to is refused", () => {
