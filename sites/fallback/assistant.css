@@ -1,0 +1,62 @@
+/* Dresses the challenge runtime's chat panel in this page's colours. We never edit the runtime's own
+   files, so this uses its settings (--ns-…), and overrides the few colours it has no setting for. */
+
+#assistant {
+  --ns-font: var(--tm-sans);
+  --ns-fg: var(--tm-ink);
+  --ns-bg: transparent;
+  --ns-muted: var(--tm-muted);
+  --ns-border: var(--tm-line-field);
+  --ns-primary: var(--tm-accent);
+  --ns-accent: var(--tm-highlight);
+  --ns-panelbg: transparent;
+  --ns-msgbg: var(--tm-hover);
+  --ns-user-bg: var(--tm-ink);
+  --ns-user-fg: var(--tm-paper);
+  --ns-radius: var(--tm-r-control);
+  display: grid;
+  gap: 16px;
+}
+#assistant .ns-chat,
+#assistant .ns-agents {
+  border-radius: var(--tm-r-card);
+}
+#assistant :is(input, select, textarea) {
+  min-height: 40px;
+  background: var(--tm-surface);
+  color: var(--tm-ink);
+  font-family: var(--tm-sans);
+}
+#assistant :is(input, select, textarea)::placeholder {
+  color: var(--tm-muted);
+  opacity: 1;
+}
+#assistant button {
+  min-height: 40px;
+  font-family: var(--tm-sans);
+}
+/* The runtime writes these in white, which can't be read on the light accent of dark mode. */
+#assistant
+  :is(.ns-inputbar, .ns-consent-actions, .ns-linker-form, .ns-settings-body, .ns-widget)
+  button:not(.ghost, .ns-w-choice, .ns-devtoggle) {
+  color: var(--tm-paper);
+}
+#assistant :is(.ns-anode, .ns-modal-card, .ns-modal-card pre, .ns-mact, .ns-widget, .ns-w-choice, .ns-tbox) {
+  background: var(--tm-surface);
+  color: var(--tm-ink);
+}
+#assistant .ns-llmbadge.pending {
+  border-color: var(--tm-line-field);
+  background: transparent;
+  color: var(--tm-text);
+}
+
+@media (min-width: 900px) {
+  #assistant {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  #assistant [data-ns-slot="header"],
+  #assistant [data-ns-slot="settings"] {
+    grid-column: 1 / -1;
+  }
+}

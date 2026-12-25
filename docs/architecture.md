@@ -79,6 +79,7 @@ flowchart LR
   end
   subgraph FLOW["Runs the workflow"]
     drill["drill.js"]
+    words["words.js"]
   end
   subgraph PURE["Core: no page, network, clock or model"]
     plan["plan.js"]
@@ -87,6 +88,8 @@ flowchart LR
     host["host.js"]
   end
   view --> drill
+  view --> words
+  words --> answer
   actions --> drill
   assistant --> actions
   assistant --> challenge
@@ -109,6 +112,7 @@ flowchart LR
 | `drill.js` | Holds the only copy of the drill's state and is the only code that changes it |
 | `ask.js` | Asks one approved host, within 20 seconds |
 | `view.js` | Draws the state and turns clicks into commands |
+| `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `site-actions.js` | Turns the assistant's requests into cards |
 | `assistant.js` | Loads the runtime after the page is usable, sets the default model, replaces three of its prompts (section 5) |
 | `challenge.js` | Runs a challenge, guards it, and pins the reply |
@@ -180,7 +184,8 @@ stateDiagram-v2
 |---|---|
 | Any state except `done` | No verdict is shown (FR-28) |
 | The user edits, or the assistant calls `run_drill`, while a card waits or companies are being asked | Refused with "busy". The page offers Cancel. A card never changes under the visitor's cursor |
-| A company was unticked, silent or invalid | Recorded with that reason. Not asked again in this drill. "Run again" asks everyone afresh |
+| A company was silent or invalid | Recorded with that reason. Not asked again in this drill. "Run it again" asks everyone afresh |
+| The visitor unticked a company | Recorded as "not asked". If they then change the backup or the accepted downtime, the next card offers it again |
 | A reply arrives after cancel, a change or a new drill | Every run has its own number. A result from any run but the current one is dropped, even if the drill ID matches |
 | Page code throws an error | The run stops with "Something went wrong" and no verdict |
 
@@ -254,7 +259,7 @@ A needed company is judged a little more gently than a supplier. If it lists a c
 
 **Why "contradicted" is a separate mark.** Silence and contradiction both leave a supplier unclear, but they aren't the same news. If one telecom of two is down, or a switch is slow, the backup may still be right, so that stays "not known". If every telecom it lists says it stops, the user should hear that.
 
-`judge.js` returns the verdict, a reason code for each step, the companies it was based on, any company both suppliers need, and what to ask next. `view.js` turns codes into sentences, so wording can change without touching the rules.
+`judge.js` returns the verdict, a reason code for each step, the companies it was based on, any company both suppliers need, and what to ask next. `words.js` turns codes into sentences, so wording can change without touching the rules.
 
 ### 4.5 Changing something and running again
 
@@ -341,7 +346,7 @@ sequenceDiagram
 5. **Which gap.** The challenger is told what the format covers, so it doesn't ask what a field already answers. It lists up to three gaps, picks the one that matters most for this note, and says why in one line, which the page shows. With no note, it asks what would most often stop a standby customer from using the service.
 6. **The second question.** The challenger asks it only when the first reply depends on the company behind. The runtime allows one call to each partner in a turn, so it can't go back and forth. The question must not name the supplier, because we don't tell a needed company who relies on it (QR-33). The page checks the text for the supplier's name and host, and refuses it if either is there.
 
-**Outside a challenge.** The lead can hand over to the challenger in ordinary chat, because the runtime has no way to switch a partner off. The slots are then empty and the address prompt is refused, so nothing can be contacted. `read_result` also tells the challenger that no challenge is running, and it answers "Press Challenge this verdict". A test covers this.
+**Outside a challenge.** The lead can hand over to the challenger in ordinary chat, because the runtime has no way to switch a partner off. The slots are then empty and the address prompt is refused, so nothing can be contacted. `read_result` also gives the challenger its next step: ask the supplier, or answer "Press Challenge this verdict". The page writes that step, because it knows whether a challenge is running. When we sent true or false and left the rest to the model, the free one followed the wrong rule in 3 of 5 live runs. A test covers this.
 
 **Keeping it safe.** The runtime trusts a partner's network more than we can. Left alone, a hostile supplier's network can fetch any address with no card, open a pop-up that never closes, or ask the visitor to type an address. So the page takes control without editing the runtime's files:
 
@@ -454,7 +459,7 @@ This is the second backup's file.
 | The backup says "yes, if our telecom..." | Telecom U's fact | What it means for the user |
 |---|---|---|
 | has room for more | "Any business customer can add up to 20,000 texts an hour at once. More needs five working days' notice." | At most 30,000 codes an hour that day |
-| has its desk open | "Our desk changes routes from 08:00 to 20:00, Monday to Friday." | A failure on Saturday night waits until Monday |
+| has its desk open | "Our desk changes routes from 08:00 to 20:00, Monday to Friday. It is closed at night and at weekends." | A failure on Saturday night waits until Monday |
 | has the sender name registered | "Registering a new sender name takes about a week." | Codes would arrive from an unknown name, unless it is registered now |
 
 - The first is worded as a term of sale, not as spare capacity, because the kit's guide tells companies not to publish that (QR-36). The first backup and Telecom T have facts of their own. A note on any other topic gets "I don't know", which joins what to ask next.

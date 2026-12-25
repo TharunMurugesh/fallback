@@ -84,7 +84,9 @@ async function hasEnoughCalls() {
 }
 
 function show(outcome, seconds) {
-  find("progress").textContent = outcome.stopped ? `Stopped: ${outcome.stopped}` : "Done.";
+  const askedNobody = outcome.replies.length === 0 && outcome.notAsked.length === 0;
+  const ending = askedNobody ? "The agents asked nobody." : "Done.";
+  find("progress").textContent = outcome.stopped ? `Stopped: ${outcome.stopped}` : ending;
   find("summary").textContent = outcome.summary;
   find("replies").replaceChildren(
     ...outcome.replies.map(({ host, question, reply }) => {

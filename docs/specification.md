@@ -117,6 +117,7 @@ docs/                 requirements, this document, architecture, implementation 
 ```
 
 - `npm run build` copies each site, the runtime and the fonts into `dist/<site>/`, then runs the challenge's own `build_network.mjs` to write the network and bridge files. `dist/` is not committed.
+- `npm run supplier` builds one supplier's site from the kit and its facts, and refuses facts that give an answer nobody can use.
 - The five company sites are built from `kit/`, so our own sites prove that the kit works.
 - `vendor/` is never edited. A test compares it with recorded checksums.
 
@@ -136,6 +137,7 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `reply.js` | Checks a reply's size (8 KB) and format before anything uses it | Repair a bad answer |
 | `answer.js` | Checks that the answer matches this drill's question, and reads what it says | The same |
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
+| `words.js` | Turns the verdict's codes into sentences | Leave a code without one |
 | `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
 | `assistant.js` | Loads the runtime late, sets the default model, replaces its prompts | Edit the runtime |
 | `challenge.js` | Fills and empties the links, shows the cards, pins the replies | Change the verdict |
@@ -422,4 +424,4 @@ A scripted model stands in for the real one in automatic browser tests, so they 
 | Otari account. No credit needed | Testing the sign-in redirect, and CR-08 | By the 2 January gate |
 | The GitHub repo made public | QR-40 and free automatic checks | By the 2 January gate |
 | Free UptimeRobot account | Uptime alerts | When the sites are live |
-| Names and host names for the five made-up companies, checked against real trademarks | Hosts are hard to change once shared | Before the first deploy |
+| Names and host names for the five made-up companies, checked with a web search | Hosts are hard to change once shared | Before the first deploy |

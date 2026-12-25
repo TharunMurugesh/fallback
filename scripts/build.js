@@ -4,7 +4,7 @@
 
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHocon } from "../vendor/runtime/hocon.js";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "./hosts.js";
@@ -19,6 +19,8 @@ const EXPECTED_WARNINGS = [
   /^Manifest: allowed_peers lists/, // Shows which sites are connected (CR-01).
   /^challenger: calls a partner, but its instructions lack \{partner_rules\}/, // It has its own, shorter ones.
 ];
+const VISITORS_OWN_KEY = "https://api.otari.ai/api/v1"; // Where a visitor's own key works, by default.
+const KIT_GUIDE = ["README.md", "facts.example.json"]; // For the person building the site.
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 /**
@@ -36,23 +38,31 @@ export function build({ out, hosts, localHosts = [], model = MODELS.default }) {
   checkNothingLeft(out);
 }
 
-/** A company site is the kit, unchanged, plus the company's own files. */
-function buildCompany(site, folder, { hosts, model, proxyUrl }) {
-  copy("kit", folder);
-  copy("vendor/runtime", join(folder, "runtime"));
-  copy(`sites/${site}`, folder);
+function buildCompany(site, folder, { hosts, ...setup }) {
+  const facts = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
+  buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts });
+}
 
-  const facts = JSON.parse(fillHosts(readFileSync(join(folder, "facts.json"), "utf8"), hosts));
+/**
+ * A company site is the kit, unchanged, plus the company's name and facts.
+ * @param {string} folder
+ * @param {{ id: string, brand: string, facts: Record<string, any>, model: string, proxyUrl?: string }} company
+ *   `id` names its agent network, such as "backup-two". `proxyUrl` is a model the site pays for.
+ *   Without one, visitors use their own key to chat. Drill answers never need a model.
+ */
+export function buildSupplier(folder, { id, brand, facts, model, proxyUrl }) {
+  copy("kit", folder, (path) => !KIT_GUIDE.includes(basename(path)));
+  copy("vendor/runtime", join(folder, "runtime"));
   writeJson(join(folder, "facts.json"), facts);
   const page = join(folder, "index.html");
-  writeFileSync(page, fillHosts(readFileSync(page, "utf8"), { brand: NAMES[site] }));
+  writeFileSync(page, fillHosts(readFileSync(page, "utf8"), { brand }));
 
-  const name = `${site.replaceAll("-", "_")}_assistant`;
+  const name = `${id.replaceAll("-", "_")}_assistant`;
   const listFacts = (facts.agent_facts ?? []).map((fact) => `- ${fact}`).join("\n");
-  const words = { brand: NAMES[site], model, service: facts.service, agent_facts: listFacts || "- (none)" };
+  const words = { brand, model, service: facts.service, agent_facts: listFacts || "- (none)" };
   moveAndFill(folder, "assistant.hocon", `${name}.hocon`, words);
   buildNetwork(folder, {
-    brand: NAMES[site],
+    brand,
     name,
     frontMan: "company_assistant",
     proxyUrl,
@@ -105,12 +115,9 @@ function buildNetwork(folder, { brand, name, frontMan, proxyUrl, peers, actions 
         sample_queries: metadata.sample_queries,
       },
     ],
-    llm_router: {
-      base_url: proxyUrl,
-      publisher_funded: true,
-      mock: false,
-      byok_router: "https://api.otari.ai/api/v1",
-    },
+    llm_router: proxyUrl
+      ? { base_url: proxyUrl, publisher_funded: true, mock: false, byok_router: VISITORS_OWN_KEY }
+      : { base_url: VISITORS_OWN_KEY, mock: false, byok_router: VISITORS_OWN_KEY },
     ...peers,
     agent_mcp: {
       protocol: "fallback-agent-mcp/v1",
@@ -149,7 +156,7 @@ function moveAndFill(folder, from, to, words) {
 }
 
 /** A host that wasn't filled in would only show up as a wrong verdict, so stop the build instead. */
-function checkNothingLeft(out) {
+export function checkNothingLeft(out) {
   const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   for (const { parentPath, name } of files) {
     const path = join(parentPath, name);
@@ -159,9 +166,9 @@ function checkNothingLeft(out) {
   }
 }
 
-function copy(from, to) {
+function copy(from, to, filter = () => true) {
   mkdirSync(to, { recursive: true });
-  cpSync(join(ROOT, from), to, { recursive: true });
+  cpSync(join(ROOT, from), to, { recursive: true, filter });
 }
 
 function writeJson(path, value) {

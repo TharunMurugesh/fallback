@@ -1,7 +1,7 @@
 Fallback
 Copyright 2026 Tharun Murugesh
 
-This product includes software made by others, copied unchanged into vendor/:
+This product includes work made by others, copied unchanged:
 
 vendor/runtime, vendor/scripts and vendor/templates
   Browser runtime, network builder and templates of the agentify-website skill, from
@@ -11,3 +11,7 @@ vendor/runtime, vendor/scripts and vendor/templates
 vendor/json-schema
   @cfworker/json-schema 4.1.9, Copyright (c) 2020 Jeremy Danyow.
   MIT License. See vendor/json-schema/LICENSE.md.
+
+sites/fallback/tm-ui/fonts
+  Kerf and Kerf Mono, Copyright 2026 TharunMurugesh, made from Hanken Grotesk and Spline Sans Mono.
+  SIL Open Font License 1.1. See sites/fallback/tm-ui/fonts/OFL.txt.

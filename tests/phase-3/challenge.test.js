@@ -36,7 +36,7 @@ beforeEach(async (t) => {
 async function openPage({ url }) {
   const context = await browser.newContext();
   const opened = await context.newPage();
-  await opened.goto(url("fallback"));
+  await opened.goto(`${url("fallback")}/trial.html`); // Until Phase 5 puts it in the page.
   await opened.locator("body[data-ready]").waitFor();
   return opened;
 }

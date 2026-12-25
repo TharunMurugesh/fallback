@@ -36,7 +36,8 @@ function leadStep(request, results) {
 function challengerStep(results) {
   if (!results.website_read_result) return { tools: [["website_read_result", {}]] };
   const { result: page } = JSON.parse(results.website_read_result);
-  if (!page.challenge_running) return { text: 'Press "Challenge this verdict" on the page.' };
+  const onlyAnswer = page.challenger_next_step.split("Answer only: ")[1];
+  if (onlyAnswer) return { text: onlyAnswer };
   if (!results.supplier) {
     return {
       tools: [["supplier", { request: "Can a standby customer send 60,000 codes an hour from the first hour?" }]],

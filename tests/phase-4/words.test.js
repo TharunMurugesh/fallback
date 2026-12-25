@@ -1,0 +1,134 @@
+// Every result has a full set of plain sentences. Wording lives in one file, so it is tested in one.
+
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { CASES } from "../../cases/known-answers.js";
+import { createRandom, createWorld, hasSite, hopefulAnswer } from "../../cases/random-world.js";
+import { runDrill } from "../../cases/run-drill.js";
+import { CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP, TELECOM_T } from "../../cases/sample-world.js";
+import { answerDrill } from "../../kit/answer-drill.js";
+import { NAMES } from "../../scripts/hosts.js";
+import { judge } from "../../sites/fallback/core/judge.js";
+import { answerInShort, duration, explain, inWords, list } from "../../sites/fallback/words.js";
+
+const HEADLINES = {
+  holds: /^Backup holds$/,
+  not_needed: /^Backup not needed$/,
+  fails_too: /^Backup fails too$/,
+  dont_count: /^Don't count on this backup$/,
+  not_known: /^Not known(\. (Holds|Not needed) if .+ stays? up\.)?$/,
+};
+
+/** What must be true of the words for any result at all. */
+function checkWords(finished, about) {
+  const words = explain(finished);
+  const everything = [words.setting, words.headline, ...words.because, ...words.notes, ...words.askNext];
+  for (const sentence of everything) {
+    assert.doesNotMatch(sentence, /undefined|null|NaN|\[object|\.\.| {2}|\s$/, `${about}: ${sentence}`);
+  }
+  assert.match(words.headline, HEADLINES[finished.result.verdict], about);
+  assert.ok(words.setting.includes(finished.question.failure_name), about);
+  assert.ok(words.because.length > 0, `${about}: no reason given`);
+  assert.equal(words.notes.length >= finished.result.warnings.length + finished.result.unchecked.length, true, about);
+  if (words.verdict === "not_known") assert.ok(words.askNext.length > 0, `${about}: nothing to ask next`);
+  if (words.verdict === "holds") {
+    assert.ok(
+      words.notes.some((note) => /doesn't cover how much load/.test(note)),
+      about,
+    ); // FR-22
+  }
+  if (["holds", "not_needed"].includes(words.verdict)) {
+    const basis = words.notes.find((note) => note.startsWith("This rests on what"));
+    // FR-27. The failed company is named too, but it never said anything.
+    const { failure, failure_name } = finished.question;
+    for (const host of finished.result.based_on) {
+      const expected = host === failure ? `on ${failure_name} being back after` : (finished.names[host] ?? host);
+      assert.ok(basis.includes(expected), `${about}: ${basis}`);
+    }
+  }
+  for (const [host, answer] of Object.entries(finished.answers)) {
+    assert.ok(answerInShort(answer, finished.question, host).text, about);
+  }
+  return words;
+}
+
+describe("T4.6 every known answer has its words", () => {
+  for (const { name, drill } of CASES) {
+    test(name, () => checkWords({ ...drill, names: {}, result: judge(drill) }, name));
+  }
+});
+
+test("T4.6 so do 20,000 random drills, with silent, unsure and out-of-date companies", () => {
+  const random = createRandom(4);
+  const verdicts = new Set();
+  const reasons = new Set();
+  for (let i = 0; i < 20_000; i++) {
+    const world = createWorld(random, { lasts: [30, 240, 1440], accepts: [15, 60, 240] });
+    const { answers, result } = runDrill(world.setup, (host) => {
+      if (!hasSite(host) || random.chance(0.08))
+        return { missing: random.pick(["no answer", "no format", "not asked"]) };
+      const answer = hopefulAnswer(host, world, random);
+      if (random.chance(0.05)) return { ...answer, answer: random.pick(["unknown", "declined"]) };
+      return random.chance(0.05) ? { ...answer, reviewed_on: "2020-01-01" } : answer;
+    });
+    checkWords({ ...world.setup, answers, names: {}, result }, `random drill ${i}`);
+    verdicts.add(result.verdict);
+    for (const side of [result.reasons.main, result.reasons.backup]) reasons.add(side.reason);
+  }
+  assert.equal(verdicts.size, 5);
+  assert.ok(reasons.size >= 9, `only ${[...reasons]}`);
+});
+
+describe("T4.6 the demo's own sentences", () => {
+  const names = {
+    [MAIN]: NAMES["main-supplier"],
+    [FIRST_BACKUP]: NAMES["backup-one"],
+    [SECOND_BACKUP]: NAMES["backup-two"],
+  };
+  const run = (backup, change = {}) => {
+    const question = {
+      drill: "d1",
+      failure: CLOUD_X.host,
+      failure_name: CLOUD_X.name,
+      lasts_minutes: 240,
+      accept_minutes: 60,
+      today: "2026-12-25",
+      ...change,
+    };
+    const setup = { question, main: MAIN, backup };
+    const { answers, result } = runDrill(setup, (host) => answerDrill(FACTS[host], question));
+    return { ...setup, answers, result, names: { ...names, [TELECOM_T.host]: TELECOM_T.name } };
+  };
+
+  test("the first backup: names who disagrees, with its time as it gave it (FR-24)", () => {
+    const words = checkWords(run(FIRST_BACKUP), "first backup");
+    assert.equal(words.setting, "If Cloud X fails for 4 hours");
+    assert.equal(words.headline, "Don't count on this backup");
+    assert.equal(words.because[0], `${TELECOM_T.name}, which it needs, says it will be down for 4 h 10 min.`);
+    assert.ok(words.notes.includes(`Both suppliers need ${TELECOM_T.name}.`));
+  });
+  test("a short failure doesn't need the backup, and warns that it wouldn't have helped", () => {
+    const words = checkWords(run(FIRST_BACKUP, { lasts_minutes: 30 }), "short failure");
+    assert.equal(words.headline, "Backup not needed");
+    assert.match(words.notes[0], /^Don't rely on this backup yet/);
+  });
+});
+
+test("T4.6 a code with no sentence is an error, not an empty line", () => {
+  const [{ drill }] = CASES;
+  const result = { ...judge(drill), warnings: [{ code: "a new one", company: drill.backup }] };
+  assert.throws(() => explain({ ...drill, names: {}, result }), /No sentence for "a new one"/);
+  assert.throws(() => answerInShort({ missing: "constructor" }, drill.question, drill.main), /No sentence/);
+});
+
+test("times and lists read as people write them", () => {
+  assert.deepEqual([duration(250), duration(60), duration(5), duration(0)], ["4 h 10 min", "1 h", "5 min", "0 min"]);
+  assert.deepEqual(
+    [inWords(60), inWords(240), inWords(1), inWords(90)],
+    ["1 hour", "4 hours", "1 minute", "90 minutes"],
+  );
+  assert.deepEqual(
+    [list([]), list(["A"]), list(["A", "B"]), list(["A", "B", "C"])],
+    ["", "A", "A and B", "A, B and C"],
+  );
+});

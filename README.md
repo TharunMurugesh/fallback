@@ -4,7 +4,7 @@
 
 You pick what fails, your main supplier and your backup. Fallback asks each of them, and the companies behind them, the same question on their own websites. Plain code then works out whether the backup would hold.
 
-An entry for the Open Agentic Web Challenge. **In progress:** the verdict rules work, and on a local server, two companies' agents answer a challenge from a scripted model. The live trial and the real page come next. All companies in it are made up.
+An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side. Next, the agents' challenge moves into the page. All companies in it are made up.
 
 ## Try it
 
@@ -14,11 +14,12 @@ You need Node.js 26.
 npm ci
 npx playwright install chromium
 npm run dev            # all six sites, with a scripted model. Open http://fallback.localhost:4173
-npm test               # known answers, 200,000 random drills and browser tests. About 40 seconds
+npm test               # known answers, over 200,000 random drills and browser tests. About 40 seconds
 npm run deploy         # puts everything online. Read scripts/deploy.js first
 npm run check          # formatting, lint and types
 npm run simulate       # every random study in full. About a minute
 npm run gate -- 2      # is Phase 2 finished?
+npm run supplier       # builds a supplier's site from its facts. Read kit/README.md
 ```
 
 To test in the Chrome you already have, skip the Playwright download and set `BROWSER=chrome`. Tests marked `TODO` belong to phases that aren't built yet.
@@ -29,7 +30,7 @@ To test in the Chrome you already have, skip the Playwright download and set `BR
 | ---------------------- | --------------------------------------------- |
 | `sites/fallback/core/` | The verdict rules. No network, clock or model |
 | `proxy/`               | The free model proxy, with its limits         |
-| `kit/`                 | What a supplier copies to answer drills       |
+| `kit/`                 | What a supplier needs to answer drills        |
 | `cases/`               | Drills with known answers, and the simulator  |
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design and the plan                       |

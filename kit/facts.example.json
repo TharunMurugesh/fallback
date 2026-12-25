@@ -1,0 +1,13 @@
+{
+  "service": "Login codes by text",
+  "plan": "All",
+  "hosting": "own",
+  "basis": { "type": "statement" },
+  "reviewed_on": "2026-12-01",
+  "needs": [{ "for": "text delivery", "any_of": [{ "host": "telecom.example", "name": "Example Telecom" }] }],
+  "answers": {
+    "cloud.example": { "answer": "works" },
+    "telecom.example": { "answer": "recovers", "restart_minutes": 10 }
+  },
+  "agent_facts": ["New standby customers can send up to 10,000 codes an hour."]
+}

@@ -1,0 +1,214 @@
+// Holds the only copy of the drill's state, and is the only code that changes it. The states are
+// section 4.1 of docs/architecture.md, and what a change does is section 4.5.
+//
+// A new run works on a copy. The finished drill is replaced only when the new one is done, so
+// cancelling always brings the earlier verdict back.
+
+import { companyId } from "./core/host.js";
+import { judge, setupProblem } from "./core/judge.js";
+import { nextToAsk } from "./core/plan.js";
+
+const NOT_ASKED = { missing: "not asked" };
+
+/**
+ * @typedef {{ failure: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
+ * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
+ * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string> }} Run
+ */
+
+export class Drill {
+  #ask;
+  #today;
+  #newId;
+  #knownNames;
+  #onChange;
+  /** Goes up with every start and cancel. A reply from an earlier run is dropped (FR-28). */
+  #run = 0;
+  /** @type {Run | null} The run in progress. */
+  #working = null;
+  #state;
+
+  /**
+   * @param {{ ask: (host: string, question: object, approved: string[]) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, newId: () => string, onChange?: (state: object) => void }} options
+   *   `names` are the companies we know. A supplier can name others, but can't rename these.
+   */
+  constructor({ ask, setup, names, today, newId, onChange = () => {} }) {
+    this.#ask = ask;
+    this.#today = today;
+    this.#newId = newId;
+    this.#knownNames = names;
+    this.#onChange = onChange;
+    this.#state = { phase: "setup", setup, card: null, asking: [], working: null, finished: null, earlier: null };
+  }
+
+  /** What the page shows. Read it, never change it. */
+  get state() {
+    return this.#state;
+  }
+
+  get isBusy() {
+    return this.#state.phase === "card" || this.#state.phase === "asking";
+  }
+
+  /** Why this set-up can't start, or null when it can. */
+  get problem() {
+    return setupProblem({
+      question: this.#question("check"),
+      main: this.#state.setup.main,
+      backup: this.#state.setup.backup,
+    });
+  }
+
+  /** Changes the set-up. Nobody is asked until `start`. Refused while a run is in progress. */
+  change(part) {
+    if (this.isBusy) return;
+    this.#set({ setup: { ...this.#state.setup, ...part } });
+  }
+
+  /**
+   * Starts a drill, or runs it again. If only the backup or the accepted downtime changed, the
+   * companies would get the same question, so the answers they already gave are kept (FR-33).
+   */
+  start() {
+    if (this.isBusy || this.problem) return;
+    const { setup, finished } = this.#state;
+    const isSameQuestion =
+      finished?.question.failure === setup.failure && finished.question.lasts_minutes === setup.lasts_minutes;
+    const keepsAnswers = isSameQuestion && !isSameSetup(finished, setup);
+
+    this.#run++;
+    this.#working = {
+      question: this.#question(keepsAnswers ? finished.question.drill : this.#newId()),
+      main: setup.main,
+      backup: setup.backup,
+      answers: keepsAnswers ? answersThatCame(finished.answers) : {},
+      names: { ...(keepsAnswers && finished.names), ...this.#knownNames },
+    };
+    this.#planNext();
+  }
+
+  /**
+   * Answers the card: asks the companies in `hosts`, and records the others on it as not asked.
+   * The promise settles when every one of them has answered or run out of time. It never rejects.
+   */
+  async approve(hosts) {
+    if (this.#state.phase !== "card") return;
+    const run = this.#run;
+    const working = this.#working;
+    const offered = this.#state.card.map((company) => company.host);
+    const approved = offered.filter((host) => hosts.includes(host));
+    for (const host of offered) if (!approved.includes(host)) working.answers[host] = NOT_ASKED;
+
+    try {
+      if (approved.length > 0) this.#set({ phase: "asking", card: null, asking: approved });
+      const askOne = async (host) => {
+        const answer = await this.#ask(host, working.question, approved);
+        if (run !== this.#run) return;
+        working.answers[host] = answer;
+        working.names = { ...namesIn(answer), ...working.names };
+        this.#set({ asking: this.#state.asking.filter((other) => other !== host) });
+      };
+      await Promise.all(approved.map(askOne));
+      if (run === this.#run) this.#planNext();
+    } catch (error) {
+      console.error(error);
+      if (run === this.#run) this.#stop({ failed: true });
+    }
+  }
+
+  /** Throws the run away, and goes back to the earlier verdict if there is one. */
+  cancel() {
+    if (this.isBusy) this.#stop();
+  }
+
+  #planNext() {
+    const { answers, names, ...rest } = this.#working;
+    const next = nextToAsk({ ...rest, answers });
+    if (next.length === 0) return this.#finish();
+    const card = next.map((host) => ({ host, name: names[host] ?? host, neededBy: this.#whoNeeds(host) }));
+    this.#set({ phase: "card", card, asking: [] });
+  }
+
+  #finish() {
+    const finished = { ...this.#working, result: judge(this.#working) };
+    const previous = this.#state.finished;
+    this.#working = null;
+    this.#set({
+      phase: "done",
+      card: null,
+      asking: [],
+      finished,
+      earlier: previous && differsOnlyInBackup(previous, finished) ? previous : null,
+    });
+  }
+
+  #stop({ failed = false } = {}) {
+    this.#run++;
+    this.#working = null;
+    const { finished, setup } = this.#state;
+    this.#set({
+      phase: finished ? "done" : "setup",
+      setup: finished ? setupOf(finished) : setup,
+      card: null,
+      asking: [],
+      failed,
+    });
+  }
+
+  /** The suppliers in this run that listed a company, for the card. It is never told (QR-33). */
+  #whoNeeds(host) {
+    const { main, backup, answers } = this.#working;
+    return [main, backup].filter((supplier) => needsOf(answers[supplier]).some((company) => company.id === host));
+  }
+
+  #question(drill) {
+    const { failure, lasts_minutes, accept_minutes } = this.#state.setup;
+    const failure_name = this.#knownNames[failure] ?? failure;
+    return { drill, failure, failure_name, lasts_minutes, accept_minutes, today: this.#today() };
+  }
+
+  #set(part) {
+    this.#state = { ...this.#state, failed: false, ...part, working: this.#working && { ...this.#working } };
+    this.#onChange(this.#state);
+  }
+}
+
+const setupOf = ({ question, main, backup }) => ({
+  failure: question.failure,
+  lasts_minutes: question.lasts_minutes,
+  accept_minutes: question.accept_minutes,
+  main,
+  backup,
+});
+
+const isSameSetup = (finished, setup) =>
+  Object.entries(setupOf(finished)).every(([setting, value]) => setup[setting] === value);
+
+/** Two verdicts are only worth comparing when they answer the same question about another backup. */
+function differsOnlyInBackup(a, b) {
+  return (
+    a.question.drill === b.question.drill &&
+    a.question.accept_minutes === b.question.accept_minutes &&
+    a.main === b.main &&
+    a.backup !== b.backup
+  );
+}
+
+/** Leaves out companies the user chose not to ask, so the next card offers them again. */
+function answersThatCame(answers) {
+  return Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer !== NOT_ASKED));
+}
+
+/** The companies an answer lists, by company ID. */
+export function needsOf(answer) {
+  return (answer?.needs ?? []).flatMap((group) =>
+    group.any_of.map(({ host, name }) => ({ id: companyId(host), name })),
+  );
+}
+
+// Invisible characters that turn the text around them backwards, and line breaks and the like.
+const HIDDEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+
+function namesIn(answer) {
+  return Object.fromEntries(needsOf(answer).map(({ id, name }) => [id, name.replace(HIDDEN, "").trim() || id]));
+}

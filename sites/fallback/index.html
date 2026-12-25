@@ -3,53 +3,101 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fallback: trial page</title>
-    <link rel="icon" href="data:,">
-    <script type="module" src="trial.js"></script>
-    <script type="module" src="challenge-trial.js"></script>
-    <style>
-      body { margin: 0 auto; max-width: 60rem; padding: 1.5rem 1rem; font: 1rem/1.5 system-ui, sans-serif; }
-      #assistant [data-ns-slot="chat"] { height: 32rem; }
-      pre { white-space: pre-wrap; }
-      dialog { max-width: 36rem; }
-    </style>
+    <meta name="theme-color" content="#f5f9f8">
+    <meta name="description" content="Pick a failure and find out whether your backup supplier would go down with your main one.">
+    <title>Fallback: will your backup fail too?</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <script src="tm-ui/tm-theme-boot.js"></script>
+    <link rel="preload" href="tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="tm-ui/tm-ui.css">
+    <link rel="stylesheet" href="palette.css">
+    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="tm-ui/tm-theme.js"></script>
+    <script type="module" src="main.js"></script>
   </head>
-  <body>
-    <main>
-      <h1>Fallback: trial page</h1>
-      <h2>Exact answers</h2>
-      <p>Asks five made-up companies one question: if Cloud X fails for 4 hours, do you still work?</p>
-      <button type="button" id="ask">Ask all five</button>
-      <ul id="answers" aria-live="polite"></ul>
+  <body class="tm-page" data-phase="setup">
+    <!-- One shape for each verdict, so none of them relies on colour. -->
+    <svg width="0" height="0" class="shapes" aria-hidden="true">
+      <symbol id="shape-holds" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></symbol>
+      <symbol id="shape-not_needed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></symbol>
+      <symbol id="shape-fails_too" viewBox="0 0 24 24"><path d="M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+      <symbol id="shape-dont_count" viewBox="0 0 24 24"><path d="M12 3 22 20.5H2z"/><path d="M12 10v4.5m0 3v.01"/></symbol>
+      <symbol id="shape-not_known" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke-dasharray="4 3.4"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.1.9-1.1 1.7m0 3v.01"/></symbol>
+    </svg>
 
-      <h2>A challenge</h2>
-      <p>Cloud X fails for 4 hours. The main supplier's backup is the second one. You accept 1 hour of downtime.</p>
-      <button type="button" id="drill">Run the drill</button>
-      <p id="verdict" aria-live="polite"></p>
-      <p>
-        <label for="note">Anything about how you use them?</label><br>
-        <input id="note" size="60" value="We send about 60,000 codes an hour">
-      </p>
-      <button type="button" id="challenge" disabled>Challenge this verdict</button>
-      <button type="button" id="stop" disabled>Stop</button>
-      <p id="progress" role="status"></p>
-      <ol id="replies"></ol>
-      <p id="summary"></p>
-      <pre id="record"></pre>
+    <a class="tm-button skip" href="#setup">Skip to the drill</a>
+    <header class="top">
+      <nav class="tm-bar tm-glass" aria-label="Main">
+        <a class="brand" href="./">Fallback</a>
+        <a class="tm-link" href="#how">How it works</a>
+        <a class="tm-link" href="#assistant-section">Assistant</a>
+        <button class="tm-icon-button tm-theme-toggle" type="button" aria-label="Switch between light and dark" data-tm-theme-toggle>
+          <svg class="tm-icon tm-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+          <svg class="tm-icon tm-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </header>
 
-      <h2>Assistant</h2>
-      <div id="assistant">
-        <div data-ns-slot="header"></div>
-        <div data-ns-slot="chat"></div>
-        <div data-ns-slot="settings"></div>
+    <main class="wrap">
+      <div class="intro">
+        <h1 class="tm-heading">Will your backup <span class="tm-accent">fail too?</span></h1>
+        <p class="tm-lead">Pick a failure. Fallback asks your main supplier, your backup and the companies behind them, each on its own website.</p>
       </div>
+
+      <div class="drill">
+        <form class="setup tm-panel tm-glass" id="setup" aria-labelledby="setup-title">
+          <div class="setup-head">
+            <h2 class="tm-label" id="setup-title">The drill</h2>
+            <span class="tm-tag">Made-up companies</span>
+          </div>
+          <p class="tm-title" id="summary"></p>
+          <p class="tm-error" id="setup-error" role="alert"></p>
+          <!-- Off until the script is ready. An early click would send the form, which goes nowhere. -->
+          <button class="tm-button" id="run" type="submit" disabled>Run this drill</button>
+          <button class="tm-button tm-button-quiet change" id="change" type="button" aria-expanded="false" aria-controls="fields">Change the drill</button>
+          <fieldset class="fields" id="fields">
+            <legend class="tm-sr">Drill settings</legend>
+            <label class="tm-field">What fails<select class="tm-input" name="failure"></select></label>
+            <fieldset class="tm-field">
+              <legend>For how long</legend>
+              <div class="tm-segment" data-setting="lasts_minutes"></div>
+            </fieldset>
+            <label class="tm-field">Main supplier<select class="tm-input" name="main"></select></label>
+            <label class="tm-field">Backup<select class="tm-input" name="backup" aria-describedby="setup-error"></select></label>
+            <fieldset class="tm-field">
+              <legend>Longest downtime you can accept</legend>
+              <div class="tm-segment" data-setting="accept_minutes"></div>
+            </fieldset>
+          </fieldset>
+        </form>
+
+        <div class="stage" id="stage"></div>
+      </div>
+      <p class="tm-sr" id="status" role="status"></p>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <h2 class="tm-heading" id="how-title">How it works</h2>
+        <ol class="steps">
+          <li class="tm-card tm-glass"><h3 class="tm-title">Ask the same question</h3><p class="tm-body">Both suppliers are asked whether they still work if this failure happens. Each one answers from its own website.</p></li>
+          <li class="tm-card tm-glass"><h3 class="tm-title">Look one step further</h3><p class="tm-body">If a supplier says it stays up, Fallback asks the companies it needs too. That is where a hidden link shows.</p></li>
+          <li class="tm-card tm-glass"><h3 class="tm-title">Compare the answers</h3><p class="tm-body">Fixed rules on this page work out the verdict. No AI takes part, so the same answers always give the same result.</p></li>
+        </ol>
+        <p class="tm-body limits">A drill compares what companies say. It isn't a test of their systems. The companies here are made up for this demo. A drill needs no account, and we keep nothing from it.</p>
+      </section>
+
+      <section class="assistant tm-panel tm-solid" id="assistant-section" aria-labelledby="assistant-title">
+        <h2 class="tm-heading" id="assistant-title">Ask about the result</h2>
+        <p class="tm-body">The assistant explains the verdict, and can't change it. The verdict on this page is the one that counts. What you type goes to a free AI model at Cloudflare, or to your own provider if you add a key. We count each visitor's messages for a day, under a scrambled address, and don't keep the text.</p>
+        <p class="tm-body" id="assistant-status" role="status">Loading the assistant.</p>
+        <div id="assistant">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+      <noscript><p class="tm-lead">Fallback needs JavaScript, because every answer is fetched and compared in your browser.</p></noscript>
     </main>
-    <dialog id="card" aria-labelledby="card-title">
-      <h2 id="card-title">Ask this company?</h2>
-      <p>Company: <strong id="card-host"></strong></p>
-      <p>The whole question: <q id="card-question"></q></p>
-      <button type="button" id="card-ask">Ask</button>
-      <button type="button" id="card-refuse">Don't ask</button>
-    </dialog>
   </body>
 </html>

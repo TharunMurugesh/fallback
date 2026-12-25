@@ -14,11 +14,11 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 
 | Phase | By | What runs at the end | Status |
 |---|---|---|---|
-| [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | Tools, licences and workflow done. Needs accounts and names |
-| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | Works on the local server in Chrome and Firefox, 23 Dec. T1.7 needs live hosts |
+| [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | **Done, 25 Dec** |
+| [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | **Done, 25 Dec** |
 | [2. Verdict rules](#phase-2-verdict-rules) | 26 Dec | Verdicts are right in Node | **Done, 23 Dec** |
-| [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | Built, and works locally with a scripted model, 23 Dec. T3.5 to T3.7 need the live sites |
-| [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Not started |
+| [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | **Done, 25 Dec.** Gemma asks both companies. GLM, the stand-in, asks only the first |
+| [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Built and live, 25 Dec. T4.9 and T4.10 need a person |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Not started |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Not started |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | Not started |
@@ -32,7 +32,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 
 **Tasks**
 1. Create the free Cloudflare account and an API token limited to what we deploy. Create a free OpenRouter account, with no billing.
-2. Choose names for the five companies. Check them against real trademarks before the first deploy, because hosts are hard to change later.
+2. Choose names for the five companies. Search the web for each one before the first deploy, because hosts are hard to change later. The companies are made up and labelled so, so no trademark register search is needed.
 3. Put six empty sites online, each on its own `pages.dev` host.
 4. Add the tools from [section 3 of the specification](specification.md#3-technology-stack) with exact versions: TypeScript, Biome, Playwright and Wrangler.
 5. Copy the challenge runtime and the schema checker into `vendor/`, with their licences and recorded checksums.
@@ -43,7 +43,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | T0.1 | auto | Every file in `vendor/` matches its recorded checksum | CR-01 |
 | T0.2 | auto | The workflow runs the tests, known answers and file checks on every push | QR-41 |
 | T0.3 | manual | Six sites open over `https`, each on its own host | FR-11 |
-| T0.4 | manual | A trademark search finds no company in the same business with any of the five names | CR-07 |
+| T0.4 | manual | A web search finds no company in the same business with any of the five names | CR-07 |
 
 **Gate:** T0.1 to T0.4 pass, and one push shows a green run on GitHub.
 
@@ -120,7 +120,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 1. Sign in with `npx wrangler login`. Put the names and the seven hosts in `sites/hosts.json`. The proxy's host is `fallback-models.<your subdomain>.workers.dev`.
 2. Run `npm run deploy -- --create` once. If Cloudflare gives a project a different host, correct the file.
 3. Run `npm run deploy -- --trial`. This lifts the limit for each visitor, for the trial only.
-4. On the live page, press "Run the drill", then "Challenge this verdict", five times. The page shows a record of each run: the time, the model calls, the model and every reply. Copy each one to the test results. **Check the model in each record:** the proxy may have used the second one.
+4. On the live site's `/trial` page, press "Run the drill", then "Challenge this verdict", five times. Wait a minute after a deploy, because the first visitors can still get some of the old files. The page shows a record of each run: the time, the model calls, the model and every reply. Copy each one to the test results. **Check the model in each record:** the proxy may have used the second one.
 5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first.
 6. Read the units used from the Workers AI page of the Cloudflare dashboard before and after a run.
 7. Run the challenge's checker on Fallback and one supplier. Both pass on a local server.

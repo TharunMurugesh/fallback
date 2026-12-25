@@ -1,0 +1,230 @@
+/* tm-ui 1.0. The part that is the same in every project: fonts, frosted glass, shape, type, motion, controls.
+   Never edit it inside a project. Colours go in the project's own palette.css, loaded after this file;
+   layout goes in the project's own styles. To change the look everywhere, change it in the tm-ui skill. */
+
+@font-face { font-family: "Kerf"; src: url("fonts/kerf.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kerf"; src: url("fonts/kerf-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Kerf Mono"; src: url("fonts/kerf-mono.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kerf Mono"; src: url("fonts/kerf-mono-italic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+
+/* 1. Fixed tokens ----------------------------------------------------------- */
+
+:root {
+    color-scheme: light;
+
+    --tm-sans: "Kerf", system-ui, sans-serif;
+    --tm-mono: "Kerf Mono", ui-monospace, monospace;
+
+    --tm-glass: rgba(255, 255, 255, .55);
+    --tm-glass-blur: blur(28px) saturate(150%) brightness(1.1);
+    --tm-glass-edge: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(17, 17, 17, .06);
+    --tm-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.1'/%3E%3C/svg%3E");
+    --tm-shadow: 0 24px 70px rgba(17, 17, 17, .075), 0 2px 8px rgba(17, 17, 17, .035);
+    --tm-shadow-lift: 0 25px 55px rgba(17, 17, 17, .14);
+
+    --tm-r-tag: 8px;
+    --tm-r-control: 13px;
+    --tm-r-bar: 19px;
+    --tm-r-card: 21px;
+    --tm-r-panel: 28px;
+    --tm-control: 48px;   /* control height; a dense app sets 40px on its own root */
+
+    /* Colour roles. These are the house colours; a project's palette.css replaces them. */
+    --tm-paper: #ffffff;
+    --tm-surface: #ffffff;
+    --tm-ink: #111111;
+    --tm-text: #303030;
+    --tm-muted: #414141;
+    --tm-accent: #1e3a56;
+    --tm-highlight: #ffa500;
+    --tm-good: #1b6b3a;
+    --tm-bad: #b3261e;
+    --tm-glow-1: #1e3a56;
+    --tm-glow-2: #ffa500;
+    --tm-glow-1-strength: 15%;
+    --tm-glow-2-strength: 12%;
+
+    /* Bars, sliders and switches. A bright highlight is too faint for a thin line on white glass,
+       so light mode draws the line in ink and keeps the highlight for the head. */
+    --tm-mark: var(--tm-ink);
+    --tm-thumb: var(--tm-highlight);
+    --tm-focus: var(--tm-accent);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --tm-glass: rgba(20, 24, 31, .4);
+    --tm-glass-blur: blur(28px) saturate(150%) brightness(.75);
+    --tm-glass-edge: inset 0 0 0 1px rgba(255, 255, 255, .13);
+    --tm-shadow: 0 24px 70px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .28);
+    --tm-shadow-lift: 0 25px 55px rgba(0, 0, 0, .5);
+
+    --tm-paper: #0c0e12;
+    --tm-surface: #151920;
+    --tm-ink: #f2f1ec;
+    --tm-text: #c3c5ca;
+    --tm-muted: #9da1a9;
+    --tm-accent: #8fb8e3;
+    --tm-good: #7fd3a0;
+    --tm-bad: #ff9c93;
+    --tm-glow-1: #2f6aa3;
+    --tm-glow-1-strength: 26%;
+    --tm-glow-2-strength: 9%;
+
+    --tm-mark: var(--tm-highlight);
+    --tm-thumb: #ffffff;
+    --tm-focus: var(--tm-highlight);
+}
+
+/* Lines are the ink, thinned, so they follow any palette. */
+:root, :root[data-theme="dark"] {
+    --tm-line: color-mix(in srgb, var(--tm-ink) 14%, transparent);
+    --tm-line-field: color-mix(in srgb, var(--tm-ink) 48%, transparent);   /* 3:1, so a field's edge can be seen */
+    --tm-hover: color-mix(in srgb, var(--tm-ink) 8%, transparent);
+}
+
+/* 2. Page ------------------------------------------------------------------- */
+
+.tm-page, .tm-page *, .tm-page *::before, .tm-page *::after { box-sizing: border-box; }
+.tm-page { position: relative; isolation: isolate; min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; background: var(--tm-paper); color: var(--tm-ink); font: 400 16px/1.7 var(--tm-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* Two soft glows and a fine grain. They also give the glass some colour to blur. */
+.tm-page::before { position: fixed; z-index: -1; inset: 0; background: var(--tm-grain), radial-gradient(circle 620px at -4% 34%, color-mix(in srgb, var(--tm-glow-1) var(--tm-glow-1-strength), transparent), transparent), radial-gradient(circle 620px at 104% 78%, color-mix(in srgb, var(--tm-glow-2) var(--tm-glow-2-strength), transparent), transparent); content: ""; pointer-events: none; }
+.tm-page :focus-visible { outline: 3px solid var(--tm-focus); outline-offset: 3px; }
+.tm-page :is(h1, h2, h3, p) { margin: 0; }
+.tm-page [hidden] { display: none !important; }
+
+/* 3. Surfaces ---------------------------------------------------------------- */
+
+/* Frosted glass, the one material for everything see-through: an even blur, a thin tint, a fine grain, a hairline
+   edge. Never fade a pane's parent and never put glass inside glass: both switch the blur off. */
+.tm-glass { border: 0; background: var(--tm-grain), var(--tm-glass); box-shadow: var(--tm-glass-edge), var(--tm-shadow); color: var(--tm-ink); -webkit-backdrop-filter: var(--tm-glass-blur); backdrop-filter: var(--tm-glass-blur); }
+/* White glass over a dark picture or video turns grey, so it gets more white. Set data-tm-behind="dark" on the picture's box.
+   Only the tint changes: raising the brightness instead turns orange into neon yellow. */
+:root:not([data-theme="dark"]) [data-tm-behind="dark"] .tm-glass { --tm-glass: rgba(255, 255, 255, .76); }
+/* The same shape without the blur: for content inside glass, and for anything that repeats many times. */
+.tm-solid { border: 0; background: var(--tm-surface); box-shadow: inset 0 0 0 1px var(--tm-line); color: var(--tm-ink); }
+.tm-card { min-width: 0; padding: 22px; border-radius: var(--tm-r-card); }
+.tm-panel { padding: 32px; border-radius: var(--tm-r-panel); }
+.tm-bar { display: flex; min-height: 66px; align-items: center; gap: 20px; padding: 0 22px; border-radius: var(--tm-r-bar); }
+:is(a, button).tm-card { display: block; color: inherit; text-align: left; text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
+:is(a, button).tm-card:hover { box-shadow: var(--tm-glass-edge), var(--tm-shadow-lift); transform: translateY(-4px); }
+
+/* 4. Type ------------------------------------------------------------------- */
+
+.tm-display { font-size: clamp(40px, 6vw, 78px); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance; }
+.tm-heading { font-size: clamp(30px, 4vw, 48px); font-weight: 600; letter-spacing: -.039em; line-height: 1.14; text-wrap: balance; }
+.tm-title { font-size: 22px; font-weight: 700; letter-spacing: -.024em; line-height: 1.25; text-wrap: balance; }
+.tm-lead { max-width: 60ch; color: var(--tm-text); font-size: 17px; line-height: 1.75; text-wrap: pretty; }
+.tm-body { color: var(--tm-text); font-size: 14px; line-height: 1.65; text-wrap: pretty; }
+.tm-label { display: inline-flex; align-items: center; gap: 10px; color: var(--tm-muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
+/* The signature turn in a headline: a light italic phrase in the accent colour. Once per page. */
+.tm-accent { color: var(--tm-accent); font-weight: 400; font-style: italic; letter-spacing: -.027em; }
+.tm-dot { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--tm-highlight); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tm-highlight) 18%, transparent); }
+.tm-num { font-variant-numeric: tabular-nums; }
+.tm-code { font-family: var(--tm-mono); font-size: .92em; }
+.tm-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 5. Controls ---------------------------------------------------------------- */
+
+.tm-button { display: inline-flex; min-height: var(--tm-control); align-items: center; justify-content: center; gap: 10px; padding: 0 19px; border: 0; border-radius: var(--tm-r-control); background: var(--tm-ink); color: var(--tm-paper); font: 600 14px/1.2 var(--tm-sans); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background-color .15s ease; }
+.tm-button:hover { box-shadow: var(--tm-shadow-lift); transform: translateY(-2px); }
+.tm-button:active { transform: scale(.97); }
+.tm-button.tm-glass { background: var(--tm-grain), var(--tm-glass); color: var(--tm-ink); }
+.tm-button.tm-glass:hover { box-shadow: var(--tm-glass-edge), var(--tm-shadow-lift); }
+/* For the second choice, and for every button that sits on glass. */
+.tm-button-quiet { background: transparent; box-shadow: inset 0 0 0 1px var(--tm-line-field); color: var(--tm-ink); }
+.tm-button-quiet:hover { background: var(--tm-hover); box-shadow: inset 0 0 0 1px var(--tm-line-field); transform: none; }
+.tm-icon-button { display: inline-grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: var(--tm-r-control); background: transparent; color: inherit; cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
+.tm-icon-button:hover { background: var(--tm-hover); }
+.tm-icon-button:active { transform: scale(.94); }
+.tm-icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tm-page :is(button, input, select, textarea):disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.tm-link { position: relative; padding: 8px 0; color: var(--tm-muted); font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; transition: color .2s ease; }
+.tm-link:hover, .tm-link[aria-current] { color: var(--tm-ink); }
+.tm-link::after { position: absolute; right: 0; bottom: 2px; left: 0; height: 2px; background: var(--tm-highlight); content: ""; transform: scaleX(0); transform-origin: left; transition: transform .28s ease; }
+.tm-link[aria-current]::after { transform: none; }
+/* Anything can pass behind glass, so words on it use the stronger inks. */
+.tm-glass .tm-link { color: var(--tm-ink); }
+.tm-glass .tm-label { color: var(--tm-text); }
+
+.tm-field { display: grid; gap: 7px; color: var(--tm-ink); font-size: 13px; font-weight: 600; }
+.tm-input { width: 100%; min-height: var(--tm-control); padding: 0 14px; border: 1px solid var(--tm-line-field); border-radius: var(--tm-r-control); background: color-mix(in srgb, var(--tm-surface) 70%, transparent); color: var(--tm-ink); font: 500 15px/1.5 var(--tm-sans); }
+textarea.tm-input { padding: 11px 14px; }
+.tm-input::placeholder { color: var(--tm-muted); opacity: 1; }
+.tm-input:focus-visible { border-color: var(--tm-focus); outline-offset: 0; outline-width: 2px; }
+.tm-input[aria-invalid="true"] { border-color: var(--tm-bad); }
+.tm-error { color: var(--tm-bad); font-size: 13px; font-weight: 600; }
+
+.tm-segment { display: inline-flex; gap: 2px; padding: 4px; border-radius: calc(var(--tm-r-control) + 4px); box-shadow: inset 0 0 0 1px var(--tm-line); }
+.tm-segment button { min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--tm-r-control); background: transparent; color: var(--tm-muted); font: 600 13px/1 var(--tm-sans); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.tm-segment button:hover { color: var(--tm-ink); }
+.tm-segment [aria-pressed="true"] { background: color-mix(in srgb, var(--tm-ink) 12%, transparent); color: var(--tm-ink); }
+
+.tm-switch { position: relative; width: 44px; height: 26px; flex: 0 0 auto; margin: 0; border-radius: 13px; background: var(--tm-line-field); cursor: pointer; -webkit-appearance: none; appearance: none; transition: background-color .2s ease; }
+.tm-switch::before { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); content: ""; transition: transform .2s ease, background-color .2s ease; }
+.tm-switch:checked { background: var(--tm-mark); }
+.tm-switch:checked::before { background: var(--tm-thumb); transform: translateX(18px); }
+
+/* A range input. Set --value (0% to 100%) from script, as native tracks cannot colour the played part everywhere. */
+.tm-range { width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; --track: linear-gradient(90deg, var(--tm-mark) var(--value, 0%), color-mix(in srgb, var(--tm-ink) 20%, transparent) var(--value, 0%)); }
+.tm-range::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: var(--track); }
+.tm-range::-moz-range-track { height: 5px; border-radius: 3px; background: var(--track); }
+.tm-range::-webkit-slider-thumb { width: 15px; height: 15px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--tm-thumb); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); -webkit-appearance: none; appearance: none; }
+.tm-range::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--tm-thumb); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+
+/* 6. Data and overlays --------------------------------------------------------- */
+
+.tm-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: var(--tm-r-tag); box-shadow: inset 0 0 0 1px var(--tm-line); color: var(--tm-ink); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+/* The word carries the state; the dot only repeats it, for people who cannot tell the colours apart. */
+.tm-tag[data-state]::before { width: 7px; height: 7px; border-radius: 50%; background: var(--tm-muted); content: ""; }
+.tm-tag[data-state="good"]::before { background: var(--tm-good); }
+.tm-tag[data-state="bad"]::before { background: var(--tm-bad); }
+.tm-tag[data-state="active"]::before { background: var(--tm-highlight); }
+
+.tm-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.tm-table th { padding: 12px 16px; color: var(--tm-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.tm-table td { padding: 13px 16px; border-top: 1px solid var(--tm-line); color: var(--tm-text); }
+.tm-table tbody tr { transition: background-color .15s ease; }
+.tm-table tbody tr:hover { background: var(--tm-hover); }
+.tm-table .tm-num { text-align: right; }
+.tm-table :is(.tm-num, .tm-code) { white-space: nowrap; }
+
+/* Use the popover attribute: the browser then draws the menu above the page, so its blur works even when
+   the button that opens it sits on glass. */
+.tm-menu { min-width: 180px; margin: 8px 0; padding: 6px; border-radius: var(--tm-r-bar); position-area: bottom span-left; }
+.tm-menu :is(button, a) { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: var(--tm-r-control); background: transparent; color: inherit; font: 600 14px/1.3 var(--tm-sans); text-align: left; text-decoration: none; cursor: pointer; }
+.tm-menu :is(button, a):hover, .tm-menu [aria-checked="true"] { background: var(--tm-hover); }
+
+.tm-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 28px; border-radius: var(--tm-r-panel); }
+/* Light mode dims very little: white glass over a darkened page turns grey. */
+.tm-dialog::backdrop { background: rgba(0, 0, 0, .1); }
+:root[data-theme="dark"] .tm-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+
+/* 7. Theme button and its circle -------------------------------------------------- */
+
+.tm-theme-toggle svg { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .25s ease; }
+.tm-theme-toggle .tm-sun { opacity: 0; transform: rotate(-90deg) scale(.4); }
+:root[data-theme="dark"] .tm-theme-toggle .tm-sun { color: var(--tm-highlight); opacity: 1; transform: none; }
+:root[data-theme="dark"] .tm-theme-toggle .tm-moon { opacity: 0; transform: rotate(90deg) scale(.4); }
+.tm-theme-switching::view-transition-group(*) { animation: none; }
+.tm-theme-switching::view-transition-old(root), .tm-theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.tm-theme-switching::view-transition-new(root) { z-index: 1; }
+/* Going dark, the old light view sits on top and shrinks into the button. */
+.tm-theme-switching[data-theme="dark"]::view-transition-old(root) { z-index: 2; }
+
+/* 8. People's settings, and browsers without blur ------------------------------------ */
+
+@media (prefers-reduced-transparency: reduce) {
+    .tm-page .tm-glass { background: var(--tm-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tm-page .tm-glass { background: var(--tm-surface); }
+}
+@media (forced-colors: active) {
+    .tm-glass, .tm-solid, .tm-tag, .tm-segment { border: 1px solid; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tm-page *, .tm-page *::before, .tm-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

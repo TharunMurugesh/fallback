@@ -1,0 +1,238 @@
+// @ts-check
+// Turns a finished drill into plain sentences. No page and no model, so every sentence can be tested
+// in Node. A code from judge.js that has no sentence here is an error, never an empty line.
+
+import { answerProblem } from "./core/answer.js";
+
+/** @typedef {{ question: any, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, result: any }} Finished */
+
+const MINUTES_IN_HOUR = 60;
+
+/** 250 -> "4 h 10 min". For times that are compared with each other. */
+export function duration(minutes) {
+  const hours = Math.floor(minutes / MINUTES_IN_HOUR);
+  const rest = minutes % MINUTES_IN_HOUR;
+  return [hours > 0 && `${hours} h`, (rest > 0 || hours === 0) && `${rest} min`].filter(Boolean).join(" ");
+}
+
+/** 240 -> "4 hours". For the drill's own settings, which are read as a sentence. */
+export function inWords(minutes) {
+  const [count, unit] = minutes % MINUTES_IN_HOUR === 0 ? [minutes / MINUTES_IN_HOUR, "hour"] : [minutes, "minute"];
+  return `${count} ${unit}${count === 1 ? "" : "s"}`;
+}
+
+/** The question every company gets. */
+export function questionText({ failure_name, failure, lasts_minutes }) {
+  return `If ${failure_name} (${failure}) fails for ${inWords(lasts_minutes)}, do you still work?`;
+}
+
+/**
+ * One company's answer in a few words. `state` is for the mark beside it, which only repeats the words.
+ * @returns {{ text: string, state: "good" | "bad" | "none" }}
+ */
+export function answerInShort(answer, question, host) {
+  const problem = answerProblem(answer, question, host);
+  if (problem) return { text: pick(PROBLEMS_IN_SHORT, problem), state: "none" };
+  if (answer.answer === "works") return { text: "Keeps working", state: "good" };
+  if (answer.answer === "stops") return { text: "Stops", state: "bad" };
+  const isInTime = answer.back_after_minutes <= question.accept_minutes;
+  return { text: `Back after ${duration(answer.back_after_minutes)}`, state: isInTime ? "good" : "bad" };
+}
+
+const PROBLEMS_IN_SHORT = {
+  "not asked": "Not asked",
+  "no answer": "No answer. The site may be down, or may block other sites",
+  "no format": "This site doesn't answer drills yet",
+  invalid: "Sent an answer that can't be used",
+  "another question": "Answered another question",
+  unknown: "Doesn't know",
+  declined: "Won't say",
+  "invalid date": "Gave a review date that isn't valid",
+  "out of date": "Last reviewed its answer over a year ago",
+  "failed company says it is up": "Is the company that fails, so it can't say it keeps working",
+};
+
+const HEADLINES = {
+  holds: "Backup holds",
+  not_needed: "Backup not needed",
+  fails_too: "Backup fails too",
+  dont_count: "Don't count on this backup",
+  not_known: "Not known",
+};
+const CONDITIONS = { holds: "Holds", not_needed: "Not needed" };
+
+/**
+ * Everything the page says about a verdict.
+ * @param {Finished} finished
+ * @returns {{ verdict: string, setting: string, headline: string, because: string[], notes: string[], askNext: string[] }}
+ */
+export function explain(finished) {
+  const { question, result } = finished;
+  const say = sentences(finished);
+  const condition = result.condition
+    ? ` ${CONDITIONS[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
+    : "";
+  return {
+    verdict: result.verdict,
+    setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
+    headline: `${pick(HEADLINES, result.verdict)}${condition && `.${condition}`}`,
+    because: reasons(finished, say),
+    notes: notes(finished, say),
+    askNext: [...new Set(result.ask_next.map(say.askNext))],
+  };
+}
+
+/** Why. The first sentence is the one that settled it. */
+function reasons({ question, main, backup, result }, say) {
+  const { main: mainSide, backup: backupSide } = result.reasons;
+  const accepted = inWords(question.accept_minutes);
+  switch (result.verdict) {
+    case "not_needed":
+      return [`${say.claim(main)}, and the companies it needs back that up.`, `You accept ${accepted} of downtime.`];
+    case "holds":
+      return [
+        `${say.claim(backup)}, and the companies it needs back that up.`,
+        ...(mainSide.status === "down" ? [`${say.claim(main)}, so you would need the backup.`] : []),
+      ];
+    case "fails_too":
+      return [`${say.claim(backup)}. ${say.claim(main)}.`, `You accept ${accepted} of downtime.`];
+    case "dont_count":
+      if (backupSide.status === "down") return [`${say.claim(backup)}. You accept ${accepted}.`];
+      return [`${say.disagreement(backupSide)}.`, `${say.claim(backup)}, so its answer doesn't add up.`];
+    default:
+      return [
+        ...(backupSide.status === "unclear" ? [say.unclear(backup, backupSide)] : []),
+        ...(mainSide.status === "unclear" ? [say.unclear(main, mainSide)] : [`${say.claim(main)}.`]),
+      ];
+  }
+}
+
+/** What the verdict rests on, what it leaves out, and any warning. */
+function notes({ question, main, backup, result }, say) {
+  const isGoodNews = result.verdict === "holds" || result.verdict === "not_needed";
+  // The failed company is never asked. The drill itself says how long it is down.
+  const whoSpoke = result.based_on.filter((company) => company !== question.failure);
+  const restsOnTheFailure = whoSpoke.length < result.based_on.length;
+  const listedBy = say.name(result.verdict === "holds" ? backup : main);
+  return [
+    ...result.warnings.map((warning) => say.warning(warning, result)),
+    ...result.unchecked.map(
+      ({ company, needs }) => `${say.name(company)} also needs ${say.name(needs)}, which we couldn't confirm.`,
+    ),
+    ...(result.shared.length > 0 ? [`Both suppliers need ${list(result.shared.map(say.name))}.`] : []),
+    ...(isGoodNews
+      ? [
+          `This rests on what ${list(whoSpoke.map(say.name))} ${whoSpoke.length === 1 ? "says" : "say"}${restsOnTheFailure ? `, and on ${question.failure_name} being back after ${inWords(question.lasts_minutes)}` : ""}. The list of companies came from ${listedBy}.`,
+        ]
+      : []),
+    ...(result.verdict === "holds"
+      ? ["This means it stays up. It doesn't cover how much load it can take, or how long you take to switch."]
+      : []),
+  ];
+}
+
+/** The building blocks, with this drill's names filled in. */
+function sentences({ question, answers, names }) {
+  const name = (id) => (id === question.failure ? question.failure_name : (names[id] ?? id));
+  const failure = `${question.failure_name} fails for ${inWords(question.lasts_minutes)}`;
+
+  /** What a company with a usable answer says about itself. */
+  const claim = (id) => {
+    const { answer, back_after_minutes } = answers[id];
+    if (answer === "works") return `${name(id)} says it keeps working`;
+    if (answer === "stops") return `${name(id)} says it stops`;
+    return `${name(id)} says it is back after ${duration(back_after_minutes)}`;
+  };
+
+  const disagreement = ({ disagrees }) =>
+    list(
+      disagrees.map(({ company, back_after_minutes }) => {
+        if (company === question.failure) return `${name(company)}, which it needs, is the company that fails`;
+        const outcome = back_after_minutes === null ? "stops" : `will be down for ${duration(back_after_minutes)}`;
+        return `${name(company)}, which it needs, says it ${outcome}`;
+      }),
+    );
+
+  const unclear = (id, side) => {
+    const problem = SUPPLIER_PROBLEMS[side.reason];
+    if (problem) return problem(name(id));
+    if (side.reason === "a needed company is not confirmed") {
+      return `${claim(id)}, but we couldn't confirm every company it needs.`;
+    }
+    // The other reasons all say who disagrees, except a switch between companies that is too slow.
+    const known = ["contradicted", "doesn't add up", "says it is up before something it needs"];
+    if (!known.includes(side.reason)) throw new Error(`No sentence for "${side.reason}"`);
+    if (side.disagrees.length === 0)
+      return `${claim(id)}, but switching between the companies it needs takes too long.`;
+    return `${claim(id)}, but that doesn't add up: ${disagreement(side)}.`;
+  };
+
+  const warning = ({ code, company }, result) => {
+    switch (code) {
+      case "backup is down":
+        return `This backup wouldn't have helped: ${claim(company)}.`;
+      case "backup is unclear":
+        return `Don't rely on this backup yet. ${unclear(company, result.reasons.backup)}`;
+      case "main supplier not confirmed":
+        return "We couldn't confirm whether the main supplier fails. Either way, the backup says it works, and so do the companies it needs.";
+      case "doesn't say where it runs":
+        return `${name(company)} doesn't say whether it runs on its own servers.`;
+      case "you chose not to ask":
+        return `You chose not to ask ${name(company)}, so it counts as not confirmed.`;
+      default:
+        throw new Error(`No sentence for "${code}"`);
+    }
+  };
+
+  const askNext = ({ company, reason }) => pick(NEXT_STEPS, reason)(name(company), failure);
+  return { name, claim, disagreement, unclear, warning, askNext };
+}
+
+/** A supplier whose answer can't be used at all. */
+const SUPPLIER_PROBLEMS = {
+  "not asked": (name) => `You chose not to ask ${name}.`,
+  "no answer": (name) => `${name} didn't answer.`,
+  "no format": (name) => `${name}'s site doesn't answer drills yet.`,
+  invalid: (name) => `${name} sent an answer that can't be used.`,
+  "another question": (name) => `${name} answered another question.`,
+  unknown: (name) => `${name} says it doesn't know.`,
+  declined: (name) => `${name} won't say.`,
+  "invalid date": (name) => `${name} gave a review date that isn't valid.`,
+  "out of date": (name) => `${name} last reviewed its answer over a year ago.`,
+  "failed company says it is up": (name) => `${name} is the company that fails, so it can't also keep working.`,
+  "names no company it needs": (name) => `${name} doesn't say which companies it needs.`,
+};
+
+const askDirectly = (name, failure) => `Ask ${name} directly what happens to its service if ${failure}.`;
+const askHowItCopes = (name) => `Ask ${name} how it stays up when a company it needs is down.`;
+const askForAFix = (name) => `Tell ${name} that its drill answer can't be used, and ask for a corrected one.`;
+/** What to do about each gap (BR-3). */
+const NEXT_STEPS = {
+  "not asked": (name) => `Run the drill again and ask ${name}.`,
+  "no answer": askDirectly,
+  "no format": askDirectly,
+  unknown: askDirectly,
+  declined: askDirectly,
+  invalid: askForAFix,
+  "another question": askForAFix,
+  "invalid date": askForAFix,
+  "failed company says it is up": askForAFix,
+  "out of date": (name) => `Ask ${name} to review its answer. It is over a year old.`,
+  "names no company it needs": (name) => `Ask ${name} which companies it can't run without.`,
+  contradicted: askHowItCopes,
+  "doesn't add up": askHowItCopes,
+  "says it is up before something it needs": askHowItCopes,
+  "something it needs is not confirmed": (name) => `Ask ${name} about the companies it needs itself.`,
+  "its name is like the failed company's": (name, failure) =>
+    `Ask whether ${name} is the same company as the one that fails. The drill is: ${failure}.`,
+};
+
+function pick(table, code) {
+  if (!Object.hasOwn(table, code)) throw new Error(`No sentence for "${code}"`);
+  return table[code];
+}
+
+/** "A", "A and B", "A, B and C". */
+export function list(items) {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
