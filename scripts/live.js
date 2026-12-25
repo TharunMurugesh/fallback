@@ -31,7 +31,8 @@ export async function runChallenge(browser, { url, hosts, note = NOTE }) {
   page.on("response", async (response) => {
     if (!response.url().endsWith("/chat/completions")) return;
     const text = await response.text().catch(() => "");
-    for (const [, used] of text.matchAll(/"neurons":([\d.]+)/g)) units += Number(used);
+    // Each piece of a reply has its own count, and the last one has the total.
+    units += Number([...text.matchAll(/"neurons":([\d.]+)/g)].at(-1)?.[1] ?? 0);
   });
   try {
     page.setDefaultTimeout(LONGEST);

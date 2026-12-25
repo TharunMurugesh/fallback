@@ -483,7 +483,7 @@ This is the second backup's file.
 
 | The backup says "yes, if our telecom..." | Telecom U's fact | What it means for the user |
 |---|---|---|
-| has room for more | "Any business customer can add up to 20,000 texts an hour at once. More needs five working days' notice." | At most 30,000 codes an hour that day |
+| has room for more | "Any business customer can add 20,000 texts an hour at once, on top of what it sends now. A login code is one text. More than that needs five working days' notice." | At most 30,000 codes an hour that day |
 | has its desk open | "Our desk changes routes from 08:00 to 20:00, Monday to Friday. It is closed at night and at weekends." | A failure on Saturday night waits until Monday |
 | has the sender name registered | "Registering a new sender name takes about a week." | Codes would arrive from an unknown name, unless it is registered now |
 

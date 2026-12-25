@@ -9,7 +9,7 @@ import { launchBrowser, startSites } from "../support/sites.js";
 const FIRST_REPLY =
   "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room.";
 const SECOND_REPLY =
-  "Any business customer can add up to 20,000 texts an hour at once. More needs five working days' notice.";
+  "Any business customer can add 20,000 texts an hour at once, on top of what it sends now. A login code is one text. More than that needs five working days' notice.";
 
 let browser;
 let sites;

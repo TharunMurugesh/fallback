@@ -1,0 +1,157 @@
+{
+  "facts": {
+    "backup-two": "f5a5948166fb0e9dedb87cb54746dcece6ae849d14cbbecc1966bc63a0c2c8c3",
+    "telecom-u": "b5550dc773b39d7b3656893bb9f42fe930a48dab764d445c3f03dd367cc099e0"
+  },
+  "drill": {
+    "question": {
+      "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+      "failure": "cloud-x.example",
+      "failure_name": "Cloud X",
+      "lasts_minutes": 240,
+      "accept_minutes": 60,
+      "today": "2026-12-25"
+    },
+    "main": "mottlecode.pages.dev",
+    "backup": "quillping.pages.dev",
+    "answers": {
+      "mottlecode.pages.dev": {
+        "format": "fallback-answer/1",
+        "question": {
+          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "failure": "cloud-x.example",
+          "lasts_minutes": 240
+        },
+        "answer": "recovers",
+        "back_after_minutes": 250,
+        "applies_to": {
+          "service": "Login codes by text",
+          "plan": "Enterprise"
+        },
+        "basis": {
+          "type": "statement"
+        },
+        "reviewed_on": "2026-11-01",
+        "hosting": "listed",
+        "needs": [
+          {
+            "for": "hosting",
+            "any_of": [
+              {
+                "host": "cloud-x.example",
+                "name": "Cloud X"
+              }
+            ]
+          },
+          {
+            "for": "texts at home",
+            "any_of": [
+              {
+                "host": "tolverne-telecom.pages.dev",
+                "name": "Tolverne Telecom"
+              }
+            ]
+          },
+          {
+            "for": "texts abroad",
+            "any_of": [
+              {
+                "host": "umberfell-telecom.pages.dev",
+                "name": "Umberfell Telecom"
+              }
+            ]
+          }
+        ]
+      },
+      "quillping.pages.dev": {
+        "format": "fallback-answer/1",
+        "question": {
+          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "failure": "cloud-x.example",
+          "lasts_minutes": 240
+        },
+        "answer": "works",
+        "applies_to": {
+          "service": "Login codes by text",
+          "plan": "Enterprise"
+        },
+        "basis": {
+          "type": "statement"
+        },
+        "reviewed_on": "2026-11-01",
+        "hosting": "own",
+        "needs": [
+          {
+            "for": "text delivery",
+            "any_of": [
+              {
+                "host": "umberfell-telecom.pages.dev",
+                "name": "Umberfell Telecom"
+              }
+            ]
+          }
+        ]
+      },
+      "umberfell-telecom.pages.dev": {
+        "format": "fallback-answer/1",
+        "question": {
+          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "failure": "cloud-x.example",
+          "lasts_minutes": 240
+        },
+        "answer": "works",
+        "applies_to": {
+          "service": "Business texts",
+          "plan": "Enterprise"
+        },
+        "basis": {
+          "type": "statement"
+        },
+        "reviewed_on": "2026-11-01",
+        "hosting": "own"
+      }
+    },
+    "networks": {
+      "mottlecode.pages.dev": "main_supplier_assistant",
+      "quillping.pages.dev": "backup_two_assistant",
+      "umberfell-telecom.pages.dev": "telecom_u_assistant"
+    },
+    "number": 1,
+    "names": {
+      "umberfell-telecom.pages.dev": "Umberfell Telecom",
+      "cloud-x.example": "Cloud X",
+      "tolverne-telecom.pages.dev": "Tolverne Telecom",
+      "mottlecode.pages.dev": "Mottlecode",
+      "brindletext.pages.dev": "Brindletext",
+      "quillping.pages.dev": "Quillping"
+    }
+  },
+  "challenge": {
+    "id": "fb34c981-e087-48a2-a1c0-ed520333fd1e",
+    "number": 1,
+    "supplier": "quillping.pages.dev",
+    "note": "We send about 60,000 codes an hour",
+    "date": "2026-12-25",
+    "handover": "Challenge the result on the page.",
+    "opinion": "- Gap: The gap is whether the service can handle the required volume of 60,000 codes per hour.\n- The replies mean the supplier provides 10,000 codes/hour and the telecom adds 20,000, totaling 30,000 codes per hour, which is 30,000 short of the visitor's 60,000 requirement.\n- Settle in writing whether you can scale to the full 60,000 codes an hour or if the five working days' notice for additional capacity is acceptable.",
+    "summary": "The supplier states they provide 10,000 codes/hour and the telecom adds 20,000, totaling 30,000, which is 30,000 short of the 60,000 requirement. We should settle in writing whether they can scale to 60,000 codes an hour or if five working days' notice for additional capacity is acceptable.",
+    "replies": [
+      {
+        "host": "quillping.pages.dev",
+        "question": "For a new standby customer: can you deliver 60,000 codes an hour?",
+        "reply": "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, but this depends on whether our telecom has room."
+      },
+      {
+        "host": "umberfell-telecom.pages.dev",
+        "question": "How much more capacity can you add beyond 10,000 codes an hour within the hour?",
+        "reply": "You can add 20,000 texts an hour at once, on top of what you send now. Since a login code is one text, you can add 20,000 codes an hour immediately. Any amount beyond that requires five working days' notice."
+      }
+    ],
+    "notAsked": [],
+    "stopped": null,
+    "error": null,
+    "modelCalls": 8,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "status": "open"
+  }
+}
