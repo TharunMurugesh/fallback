@@ -5,7 +5,7 @@
 
 import { originOf } from "./core/host.js";
 import { needsOf } from "./drill.js";
-import { answerInShort, duration, explain, inWords, list, questionText } from "./words.js";
+import { answerInShort, duration, explain, inWords, list, questionText, splitHeadline } from "./words.js";
 
 const LENGTHS = { lasts_minutes: [30, 240, 1440], accept_minutes: [15, 60, 240] }; // FR-02
 const SVG = "http://www.w3.org/2000/svg";
@@ -353,8 +353,9 @@ export class View {
     const title = this.#stage.querySelector("h2");
     title.focus({ preventScroll: true });
     const { top, bottom } = title.getBoundingClientRect();
-    const barHeight = document.querySelector(".top").getBoundingClientRect().bottom;
-    const isInView = top > barHeight && bottom < innerHeight * 0.6;
+    // On a very low screen the bar scrolls away, so it can end above the top of the window.
+    const visibleFrom = Math.max(0, document.querySelector(".bar").getBoundingClientRect().bottom);
+    const isInView = top > visibleFrom && bottom < innerHeight * 0.5;
     if (!isInView) this.#stage.scrollIntoView({ block: "start" });
   }
 }
@@ -449,12 +450,6 @@ function isAbout({ question, main, backup }, setup) {
 /** Which backup a verdict is about, so two side by side can't be mixed up. */
 function about({ backup, names }, setting) {
   return el("span", {}, [`${setting}, with `, el("bdi", {}, names[backup] ?? backup), " as the backup"]);
-}
-
-/** "Not known. Holds if Cloud Y stays up." is a headline and a line under it. */
-function splitHeadline(headline) {
-  const end = headline.indexOf(". ");
-  return end === -1 ? [headline, ""] : [headline.slice(0, end), headline.slice(end + 2)];
 }
 
 /** Each verdict has its own shape, so it never rests on colour (QR-22). */

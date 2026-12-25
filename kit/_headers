@@ -6,6 +6,19 @@
 /bridge/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'self' https:; frame-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types agentify-website
+# What the bridge page loads. Each file only names the next, so without this list a browser fetches them
+# one by one, and a drill waits for all of them.
+/bridge/action-bridge*
+  Link: </runtime/action-transport.js>; rel=modulepreload
+  Link: </runtime/actions.js>; rel=modulepreload
+  Link: </runtime/form-actions.js>; rel=modulepreload
+  Link: </runtime/discovered-actions.js>; rel=modulepreload
+  Link: </runtime/trusted-types.js>; rel=modulepreload
+  Link: </runtime/web-crypto.js>; rel=modulepreload
+  Link: </bridge/bridge-actions.js>; rel=modulepreload
+  Link: </answer-drill.js>; rel=modulepreload
+  Link: </bridge/agent-manifest.json>; rel=preload; as=fetch; crossorigin
+  Link: </facts.json>; rel=preload; as=fetch; crossorigin
 /runtime/sandbox-worker.js
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

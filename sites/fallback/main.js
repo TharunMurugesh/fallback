@@ -5,12 +5,14 @@ import { challengeFacts } from "./challenge-facts.js";
 import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
 import { setResult } from "./result-store.js";
+import { Shell } from "./shell.js";
 import { View } from "./view.js";
 
 const suppliers = COMPANIES.slice(0, 3);
 const failures = [CLOUD_X, ...COMPANIES.slice(3)];
 const [main, backup] = suppliers;
 
+const shell = new Shell(document);
 const drill = new Drill({
   ask,
   // The ready-made drill (FR-01).
@@ -20,6 +22,7 @@ const drill = new Drill({
   newId: () => crypto.randomUUID(),
   onChange(state) {
     view.show(state);
+    shell.show(state);
     setResult(state.phase === "done" ? challengeFacts(state.finished, null, false) : null);
   },
 });

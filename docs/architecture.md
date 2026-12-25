@@ -72,6 +72,7 @@ Neither backup is good for everything: each fails in at least one row. That is w
 flowchart LR
   subgraph EDGE["Touches the page or the network"]
     view["view.js"]
+    shell["shell.js"]
     ask["ask.js"]
     assistant["assistant.js"]
     actions["site-actions.js"]
@@ -89,6 +90,7 @@ flowchart LR
   end
   view --> drill
   view --> words
+  shell --> words
   words --> answer
   actions --> drill
   assistant --> actions
@@ -112,6 +114,7 @@ flowchart LR
 | `drill.js` | Holds the only copy of the drill's state and is the only code that changes it |
 | `ask.js` | Asks one approved host, within 20 seconds |
 | `view.js` | Draws the state and turns clicks into commands |
+| `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `site-actions.js` | Turns the assistant's requests into cards |
 | `assistant.js` | Loads the runtime after the page is usable, sets the default model, replaces three of its prompts (section 5) |

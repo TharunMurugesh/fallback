@@ -21,6 +21,12 @@ export function inWords(minutes) {
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
+/** "Not known. Holds if Cloud Y stays up." is a headline and a line under it. */
+export function splitHeadline(headline) {
+  const end = headline.indexOf(". ");
+  return end === -1 ? [headline, ""] : [headline.slice(0, end), headline.slice(end + 2)];
+}
+
 /** The question every company gets. */
 export function questionText({ failure_name, failure, lasts_minutes }) {
   return `If ${failure_name} (${failure}) fails for ${inWords(lasts_minutes)}, do you still work?`;

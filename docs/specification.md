@@ -137,6 +137,7 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `reply.js` | Checks a reply's size (8 KB) and format before anything uses it | Repair a bad answer |
 | `answer.js` | Checks that the answer matches this drill's question, and reads what it says | The same |
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
+| `shell.js` | Opens tabs, closes the side bar, and repeats the verdict in the bar | Know how a drill works |
 | `words.js` | Turns the verdict's codes into sentences | Leave a code without one |
 | `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
 | `assistant.js` | Loads the runtime late, sets the default model, replaces its prompts | Edit the runtime |
@@ -291,6 +292,7 @@ Each site has a `_headers` file:
 |---|---|
 | All pages | The policy below, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` |
 | `/bridge/*` | The policy without `frame-ancestors`, because other sites must be able to frame it. No `X-Frame-Options` |
+| `/bridge/action-bridge*`, on the company sites | A `Link` header that lists every file the page will load |
 | `/runtime/sandbox-worker.js` | The stricter policy the runtime's guide gives |
 | Public JSON files | `Access-Control-Allow-Origin: *` |
 
@@ -303,6 +305,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 ```
 
 - Cloudflare joins repeated headers, so the narrower rules come last and first remove the broad one with `! Content-Security-Policy`.
+- The `Link` header is there for speed (QR-11). Each file the bridge page loads only names the next, so a browser would fetch them one by one. The list is in a header because the page itself belongs to the runtime and is never edited. A test fails when the list and the files differ. We never fetch anything from a company before its card is approved.
 - `style-src` needs `'unsafe-inline'` because the runtime adds its own styles.
 - `connect-src` and `frame-src` allow any `https` site on Fallback, because a user can paste any supplier. Suppliers' sites use `frame-src 'none'`.
 - Every site needs a `404.html`. Without one, Cloudflare returns the home page for a missing file, and a site without the format would look broken instead of getting the FR-53 message.
@@ -346,9 +349,12 @@ The only automatic retry is one more try at opening a bridge, inside the same 20
 
 ## 11. Look, speed and accessibility
 
-- The layout is one column from 320 px and two columns when there is room. Grid and container queries, with no fixed widths.
+- The page is a side bar and a panel. The side bar holds three tabs (Drill, Assistant, How it works) and closes to icons. Below 760 px it is a row of tabs at the bottom.
+- The panel scrolls under a fixed bar, which is slightly see-through. On another tab the bar shows what the drill waits for, or its verdict, so the verdict always stands above the chat (FR-25). There are no accounts (QR-34), so the bar's right end holds the visitor's own AI key and the theme.
+- Inside the panel, the drill is one column from 320 px and two when there is room. It follows the panel's width, not the window's, because the side bar changes it.
+- The page is plain `#FBFBFB` or `#121212`, with icons in the other one and the logo's orange as the accent.
 - The verdict is a heading with a word and a shape, never colour alone. It sits in a live region so that screen readers announce it.
-- Approval cards sit inside the page and take focus when they appear. They don't block the page, so the chat stays usable.
+- Approval cards sit inside the page and take focus when they appear. They don't block the page, so the other tabs stay usable.
 - Each site has its own colours, type and layout. The parts that belong to the kit behave the same.
 - The runtime is 2.1 MB on disk, so it loads after the page is usable. Drill code loads first and doesn't wait for it.
 - Motion is off when the visitor's system asks for less.

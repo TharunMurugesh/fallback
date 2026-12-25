@@ -1,30 +1,25 @@
-/* Fallback's colours, loaded after tm-ui.css. Teal is the working line, and amber is the light that
-   comes on when the backup takes over. */
+/* Fallback's colours, loaded after tm-ui.css. White or black, with the orange of the logo. */
 
 :root {
-  --tm-paper: #f5f9f8;
+  --tm-paper: #fbfbfb;
   --tm-surface: #ffffff;
-  --tm-ink: #0d1f1e;
-  --tm-text: #2b403e;
-  --tm-muted: #48605d;
-  --tm-accent: #0b6660;
-  --tm-highlight: #f0b429;
+  --tm-ink: #121212;
+  --tm-text: #333333;
+  --tm-muted: #595959;
+  --tm-accent: #a84300;
+  --tm-highlight: #ff8a12;
   --tm-good: #1b6b3a;
-  --tm-bad: #b02a1f;
-  --tm-glow-1: #0f8a80;
-  --tm-glow-2: #f0b429;
+  --tm-bad: #b3202c;
 }
 
 :root[data-theme="dark"] {
-  --tm-paper: #081211;
-  --tm-surface: #11201e;
-  --tm-ink: #edf4f2;
-  --tm-text: #bfcfcc;
-  --tm-muted: #93a8a4;
-  --tm-accent: #7ed3ca;
-  --tm-highlight: #f0b429;
+  --tm-paper: #121212;
+  --tm-surface: #1c1c1c;
+  --tm-ink: #fbfbfb;
+  --tm-text: #c9c9c9;
+  --tm-muted: #a3a3a3;
+  --tm-accent: #ffa047;
+  --tm-highlight: #ff8a12;
   --tm-good: #7fd3a0;
-  --tm-bad: #ff9c8f;
-  --tm-glow-1: #17877d;
-  --tm-glow-2: #f0b429;
+  --tm-bad: #ff9494;
 }
