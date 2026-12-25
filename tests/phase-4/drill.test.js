@@ -52,6 +52,38 @@ test("the ready-made drill: both suppliers, then the telecom, then the verdict",
   assert.equal(drill.state.finished.result.verdict, "dont_count");
 });
 
+describe("the same drill reads the same, whoever answers first", () => {
+  /** Lets everyone on the card answer, the last one asked first. */
+  async function approveBackwards(answerFor = truth) {
+    const approving = drill.approve(offered());
+    for (const entry of waiting.splice(0).reverse()) {
+      entry.resolve(answerFor(entry));
+      await settle();
+    }
+    await approving;
+  }
+
+  test("answers are kept in the order they were asked", async () => {
+    drill.start();
+    await approveBackwards();
+    await approveBackwards();
+    assert.deepEqual(Object.keys(drill.state.finished.answers), [MAIN, FIRST_BACKUP, TELECOM_T.host]);
+  });
+
+  test("when the suppliers name a company differently, the main supplier's name is shown", async () => {
+    const renamed = (entry) => {
+      const answer = structuredClone(truth(entry));
+      for (const { any_of } of answer.needs) {
+        for (const company of any_of) if (company.host === TELECOM_T.host) company.name = `As ${entry.host} says`;
+      }
+      return answer;
+    };
+    drill.start();
+    await approveBackwards(renamed);
+    assert.equal(drill.state.card[0].name, `As ${MAIN} says`);
+  });
+});
+
 describe("T4.3 no verdict before everyone has answered", () => {
   test("only the last state has one, and only when the last answer is in", async () => {
     drill.start();

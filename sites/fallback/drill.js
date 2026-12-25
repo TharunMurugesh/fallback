@@ -105,11 +105,15 @@ export class Drill {
         const answer = await this.#ask(host, working.question, approved);
         if (run !== this.#run) return;
         working.answers[host] = answer;
-        working.names = { ...namesIn(answer), ...working.names };
         this.#set({ asking: this.#state.asking.filter((other) => other !== host) });
       };
       await Promise.all(approved.map(askOne));
-      if (run === this.#run) this.#planNext();
+      if (run !== this.#run) return;
+
+      // They answered in any order. From here on nothing may depend on who was fastest.
+      working.answers = movedToEnd(working.answers, offered);
+      for (const host of approved) working.names = { ...namesIn(working.answers[host]), ...working.names };
+      this.#planNext();
     } catch (error) {
       console.error(error);
       if (run === this.#run) this.#stop({ failed: true });
@@ -197,6 +201,12 @@ function differsOnlyInBackup(a, b) {
 /** Leaves out companies the user chose not to ask, so the next card offers them again. */
 function answersThatCame(answers) {
   return Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer !== NOT_ASKED));
+}
+
+/** The same answers, with those of `hosts` last and in that order. */
+function movedToEnd(answers, hosts) {
+  const others = Object.keys(answers).filter((host) => !hosts.includes(host));
+  return Object.fromEntries([...others, ...hosts].map((host) => [host, answers[host]]));
 }
 
 /** The companies an answer lists, by company ID. */
