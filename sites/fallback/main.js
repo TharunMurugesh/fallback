@@ -8,6 +8,7 @@ import { ChallengePanel } from "./challenge-view.js";
 import { Challenges, doubtsAbout } from "./challenges.js";
 import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
+import { firstDrill } from "./first-drill.js";
 import { Recording } from "./recording.js";
 import { setResult } from "./result-store.js";
 import { load, save } from "./saved.js";
@@ -16,7 +17,6 @@ import { View } from "./view.js";
 
 const suppliers = COMPANIES.slice(0, 3);
 const failures = [CLOUD_X, ...COMPANIES.slice(3)];
-const [main, backup] = suppliers;
 
 const shell = new Shell(document);
 const recording = new Recording(document);
@@ -25,15 +25,7 @@ const assistant = new Assistant(document, { challenges, onChange: () => panel.sh
 const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording.play() });
 const drill = new Drill({
   ask,
-  // The ready-made drill (FR-01).
-  setup: {
-    failure: CLOUD_X.host,
-    failure_name: CLOUD_X.name,
-    lasts_minutes: 240,
-    accept_minutes: 60,
-    main: main.host,
-    backup: backup.host,
-  },
+  setup: firstDrill({ CLOUD_X, COMPANIES }),
   names: Object.fromEntries([CLOUD_X, ...COMPANIES].map(({ host, name }) => [host, name])),
   today: () => new Date().toISOString().slice(0, 10),
   newId: () => crypto.randomUUID(),

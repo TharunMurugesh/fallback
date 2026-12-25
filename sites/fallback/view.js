@@ -18,6 +18,7 @@ import {
   questionText,
   SOURCES_IN_WORDS,
   setupProblemText,
+  setupText,
   splitHeadline,
 } from "./words.js";
 
@@ -173,9 +174,7 @@ export class View {
         button.setAttribute("aria-pressed", String(Number(button.value) === setup[field]));
       }
     }
-    form.querySelector("#summary").textContent =
-      `${name("failure")} fails for ${inWords(setup.lasts_minutes)}. ${name("main")} is the main supplier and ` +
-      `${name("backup")} is the backup. You can accept ${inWords(setup.accept_minutes)} of downtime.`;
+    form.querySelector("#summary").textContent = setupText(setup, name);
 
     const isAllMadeUp = [setup.failure, setup.main, setup.backup].every((host) => this.#samples.has(host));
     form.querySelector("#made-up").hidden = !isAllMadeUp;

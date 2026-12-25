@@ -4,9 +4,12 @@
 
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { firstDrill } from "../sites/fallback/first-drill.js";
+import { setupText } from "../sites/fallback/words.js";
 import { parseHocon } from "../vendor/runtime/hocon.js";
+import { pageWords } from "./company-page.js";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "./hosts.js";
 import { MODELS } from "./local-proxy.js";
 import { checkedRecording } from "./recording.js";
@@ -41,26 +44,33 @@ export function build({ out, hosts, localHosts = [], model = MODELS.default }) {
 
 function buildCompany(site, folder, { hosts, ...setup }) {
   const facts = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
-  buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts });
+  const names = Object.fromEntries([...COMPANIES, "cloud-x"].map((other) => [hosts[other], NAMES[other]]));
+  buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts, names, isMadeUp: true });
+  cpSync(join(ROOT, "sites", site, "brand.css"), join(folder, "brand.css"));
 }
 
 /**
- * A company site is the kit, unchanged, plus the company's name and facts.
+ * A company site is the kit, unchanged, plus the company's name and facts. Ours also have their own look.
  * @param {string} folder
- * @param {{ id: string, brand: string, facts: Record<string, any>, model: string, proxyUrl?: string }} company
+ * @param {{ id: string, brand: string, facts: Record<string, any>, model: string, proxyUrl?: string, names?: Record<string, string>, isMadeUp?: boolean }} company
  *   `id` names its agent network, such as "backup-two". `proxyUrl` is a model the site pays for.
- *   Without one, visitors use their own key to chat. Drill answers never need a model.
+ *   Without one, visitors use their own key to chat. Drill answers never need a model. `names` are what
+ *   other companies are called, by host.
  */
-export function buildSupplier(folder, { id, brand, facts, model, proxyUrl }) {
+export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names = {}, isMadeUp = false }) {
   copy("kit", folder, (path) => !KIT_GUIDE.includes(basename(path)));
   copy("vendor/runtime", join(folder, "runtime"));
   writeJson(join(folder, "facts.json"), facts);
   const page = join(folder, "index.html");
-  writeFileSync(page, fillHosts(readFileSync(page, "utf8"), { brand }));
+  writeFileSync(page, fillHosts(readFileSync(page, "utf8"), pageWords({ brand, facts, names, isMadeUp })));
 
   const name = `${id.replaceAll("-", "_")}_assistant`;
   const listFacts = (facts.agent_facts ?? []).map((fact) => `- ${fact}`).join("\n");
-  const words = { brand, model, service: facts.service, agent_facts: listFacts || "- (none)" };
+  const words = {
+    ...{ brand, model, service: facts.service },
+    who: isMadeUp ? `${brand}, a made-up company` : brand,
+    agent_facts: listFacts || "- (none)",
+  };
   moveAndFill(folder, "assistant.hocon", `${name}.hocon`, words);
   buildNetwork(folder, {
     brand,
@@ -79,12 +89,15 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
   copy("vendor/json-schema", join(folder, "vendor/json-schema"));
 
   const company = (site) => ({ host: hosts[site], name: NAMES[site] });
+  const listed = { COMPANIES: COMPANIES.map(company), CLOUD_X: company("cloud-x") };
+  const lines = Object.entries(listed).map(
+    ([name, value]) => `export const ${name} = ${JSON.stringify(value, null, 2)};\n`,
+  );
   writeFileSync(
     join(folder, "companies.js"),
-    `// Written by scripts/build.js from sites/hosts.json.\n` +
-      `export const COMPANIES = ${JSON.stringify(COMPANIES.map(company), null, 2)};\n` +
-      `export const CLOUD_X = ${JSON.stringify(company("cloud-x"))};\n`,
+    `// Written by scripts/build.js from sites/hosts.json.\n${lines.join("")}`,
   );
+  fillFrontPage(folder, listed);
   writeJson(join(folder, "recording.json"), checkedRecording(join(ROOT, "recordings/challenge.json"), ROOT));
   moveAndFill(folder, "fallback_assistant.hocon", "fallback_assistant.hocon", { model });
   buildNetwork(folder, {
@@ -99,6 +112,38 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
     const code = `// Written by scripts/build.js for a local build.\nexport const LOCAL_HOSTS = ${JSON.stringify(localHosts)};\n`;
     writeFileSync(join(folder, "core/local-hosts.js"), code);
   }
+}
+
+/**
+ * Puts two things into the page that it would otherwise wait for: the ready-made drill in words, and a
+ * list of every script behind main.js. Each script only names the next ones, so without the list a phone
+ * fetches them in a long chain.
+ */
+function fillFrontPage(folder, listed) {
+  const drill = firstDrill(listed);
+  const names = Object.fromEntries([listed.CLOUD_X, ...listed.COMPANIES].map(({ host, name }) => [host, name]));
+  const links = scriptsBehind(join(folder, "main.js"))
+    .map((path) => relative(folder, path).split(sep).join("/"))
+    .map((path) => `<link rel="modulepreload" href="${path}">`);
+  moveAndFill(folder, "index.html", "index.html", {
+    first_drill: setupText(drill, (field) => names[drill[field]]),
+    scripts: links.join("\n    "),
+  });
+}
+
+/** Every file that a script imports when it starts, and the ones those import. */
+export function scriptsBehind(start) {
+  const found = new Set();
+  const follow = (path) => {
+    for (const [, next] of readFileSync(path, "utf8").matchAll(/^(?:import|export|\})[^;"']*?["'](\.[^"']+)["'];/gm)) {
+      const file = join(dirname(path), next);
+      if (found.has(file)) continue;
+      found.add(file);
+      follow(file);
+    }
+  };
+  follow(start);
+  return [...found];
 }
 
 /** Writes the manifest, then lets the challenge's own builder check it and write the published files. */

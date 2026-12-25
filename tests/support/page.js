@@ -10,7 +10,7 @@ export async function openPage(browser, url, options = {}, prepare = undefined) 
   const page = await context.newPage();
   await prepare?.(page);
   await page.goto(url);
-  await page.locator("#summary:not(:empty)").waitFor({ state: "attached" });
+  await page.locator("#run:enabled").waitFor({ state: "attached" });
   return page;
 }
 
@@ -18,6 +18,10 @@ export async function openPage(browser, url, options = {}, prepare = undefined) 
 export async function runDrill(page, start = "#run") {
   await page.click(start);
   await page.locator("#card").waitFor();
+  await approveCards(page);
+}
+
+export async function approveCards(page) {
   while (!(await page.locator("#verdict").count())) {
     await page.click("#ask");
     await page.waitForFunction(() => document.querySelector("#verdict, #card"));

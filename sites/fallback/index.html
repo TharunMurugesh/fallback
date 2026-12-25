@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="assistant.css">
     <script type="module" src="tm-ui/tm-theme.js"></script>
     <script type="module" src="main.js"></script>
+    {{scripts}}
   </head>
   <body class="tm-page" data-phase="setup">
     <!-- One shape for each verdict, so none of them relies on colour. -->
@@ -71,7 +72,7 @@
                 <h2 class="tm-label" id="setup-title">The drill</h2>
                 <span class="tm-tag" id="made-up">Made-up companies</span>
               </div>
-              <p class="tm-title" id="summary"></p>
+              <p class="tm-title" id="summary">{{first_drill}}</p>
               <p class="tm-error" id="setup-error" role="alert"></p>
               <!-- Off until the script is ready. An early click would send the form, which goes nowhere. -->
               <button class="tm-button" id="run" type="submit" disabled>Run this drill</button>

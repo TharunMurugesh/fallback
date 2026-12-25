@@ -67,13 +67,18 @@ async function paste(page, field, address) {
   await page.selectOption(`[name=${field}]`, { label: "Another supplier…" });
   await page.fill(`#${field}-address`, address);
 }
-const contacted = (from) => [...new Set(sites.requests.slice(from).map(({ host }) => host.split(".")[0]))];
+/** The sites this visitor's page contacts from now on. The server's own log has the other tests' visitors in it too. */
+function contacts(page) {
+  const names = new Set();
+  page.on("request", (request) => names.add(new URL(request.url()).host.split(".")[0]));
+  return names;
+}
 const errorAt = (page, field) => page.textContent(`#${field}-address-error`);
 
 describe("T6.1 a pasted supplier built from the kit works in a drill after approval", { concurrency: 3 }, () => {
   test("nobody is contacted before the card, which shows only the address", async (t) => {
     const page = await visit(t);
-    const from = sites.requests.length;
+    const contacted = contacts(page);
     await paste(page, "backup", `${sites.url("theirs")}/pricing?from=ad#top`);
     await page.click(".own:not([hidden]) button");
     assert.equal(await page.inputValue("[name=backup]"), sites.host("theirs"));
@@ -81,7 +86,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     assert.equal(await page.isVisible("#made-up"), false, "a real company was called made up");
     await page.click("#run");
     await page.locator("#card").waitFor();
-    assert.ok(!contacted(from).includes("theirs"));
+    assert.ok(!contacted.has("theirs"));
     const row = page.locator("#card li", { has: page.locator(`[value="${sites.host("theirs")}"]`) });
     assert.match(await row.innerText(), /^theirs\.localhost:\d+\s+Your backup, at the address you gave/);
   });

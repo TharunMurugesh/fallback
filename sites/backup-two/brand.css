@@ -1,0 +1,68 @@
+/* Quillping: a young company. Mint and round, with a side column and the rings of a ping. */
+
+:root {
+  --paper: #dff5ea;
+  --ink: #0c2f27;
+  --muted: #3c5e55;
+  --line: #b3d9c9;
+  --accent: #0a6a50;
+  --text-font: "Trebuchet MS", "Gill Sans", Verdana, sans-serif;
+  --radius: 26px;
+  --width: 70rem;
+}
+header {
+  position: relative;
+  padding-block: 2.5rem;
+}
+header::before {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #0a6a50 0 18%,
+    transparent 19% 34%,
+    #0a6a50 35% 40%,
+    transparent 41% 56%,
+    #0a6a5099 57% 61%,
+    transparent 62%
+  );
+}
+h1 {
+  font-weight: 700;
+}
+main > section {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.terms ul {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.terms li {
+  padding: 0.9rem 1.1rem;
+  border-radius: 18px 18px 18px 4px;
+  background: #dff5ea;
+}
+.terms li + li {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    width: min(100%, var(--width));
+    margin-inline: auto;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+}

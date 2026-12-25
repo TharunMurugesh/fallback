@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { build, DEFAULT_PORT } from "./build.js";
 import { headersFor, parseHeaders } from "./headers.js";
 import { localHosts, SITES } from "./hosts.js";
@@ -36,24 +37,30 @@ export function createSiteServer({ root, handlers = {} }) {
     const isASite = /^[a-z][a-z-]*$/.test(site) && existsSync(folder);
     if (!isASite) return response.writeHead(404).end("No such site");
     if (request.method !== "GET" && request.method !== "HEAD") return response.writeHead(405).end();
-    sendFile(folder, new URL(request.url, "http://site").pathname, response);
+    const canUnzip = /\bgzip\b/.test(request.headers["accept-encoding"] ?? "");
+    sendFile(folder, new URL(request.url, "http://site").pathname, response, canUnzip);
   });
 }
 
-function sendFile(folder, path, response) {
+function sendFile(folder, path, response, canUnzip) {
   const file = findFile(folder, path);
   const rules = parseHeaders(readFileSync(join(folder, "_headers"), "utf8"));
   const headers = headersFor(rules, path);
   // The live policy allows only https. Local sites have no certificate.
   const policy = headers["content-security-policy"]?.replaceAll("https:", "https: http:");
   const found = file ?? join(folder, "404.html");
+  const type = TYPES[extname(found)] ?? "application/octet-stream";
+  // As Cloudflare does, or the page would look slower here than it is.
+  const isZipped = canUnzip && /text|json|svg/.test(type);
   response.writeHead(file ? 200 : 404, {
     ...headers,
+    ...(isZipped && { "content-encoding": "gzip", vary: "accept-encoding" }),
     ...(policy && { "content-security-policy": policy }),
-    "content-type": TYPES[extname(found)] ?? "application/octet-stream",
+    "content-type": type,
     "cache-control": "no-store",
   });
-  response.end(readFileSync(found));
+  const body = readFileSync(found);
+  response.end(isZipped ? gzipSync(body) : body);
 }
 
 /** The file for a path, or null. A path can't lead out of the site's own folder. */

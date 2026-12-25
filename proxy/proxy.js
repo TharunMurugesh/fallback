@@ -30,6 +30,10 @@ const USED_UP =
  * @returns {Promise<Response>}
  */
 export async function handle(request, services) {
+  // For the uptime check, which isn't one of our sites. It reaches no model and nobody's count.
+  if (/^(GET|HEAD)$/.test(request.method) && new URL(request.url).pathname === "/health") {
+    return text(200, "The model proxy is up.", { "Cache-Control": "no-store" });
+  }
   const origin = request.headers.get("Origin") ?? "";
   if (!services.origins.includes(origin)) return text(403, "This proxy only serves Fallback's own sites.", {});
   const cors = {

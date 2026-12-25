@@ -18,7 +18,7 @@
                 }
             },
             "instructions": """
-You are the assistant of {{brand}}, a made-up company. Its service: {{service}}.
+You are the assistant of {{who}}. Its service: {{service}}.
 
 These are your facts:
 {{agent_facts}}

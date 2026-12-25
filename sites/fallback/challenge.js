@@ -49,6 +49,9 @@ export class Challenger {
     this.#onIdle = onIdle;
     engine.onConsent = (info) => this.#onConsent(info);
     engine.onLinkRequired = async () => null; // Never ask the visitor to type an address.
+    // The runtime would write down whom it links to, and a tab closed during a challenge would leave the
+    // visitor's suppliers in the browser. It reads the link from memory first, so nothing needs it.
+    engine._persistLink = async () => {};
     setActionWindowPrompt(() => Promise.reject(new Error("Pop-ups aren't allowed here")));
     this.#emptySlots();
   }
@@ -187,7 +190,7 @@ export class Challenger {
     network.setLink("company_behind", behind ? address(behind) : null);
   }
 
-  /** The runtime also keeps links in the browser's storage, and would use a saved one next time. */
+  /** The runtime would use a link saved in the browser, such as one from an older version of this page. */
   #emptySlots() {
     const { base, network } = this.#engine.top;
     for (const slot of SLOTS) {

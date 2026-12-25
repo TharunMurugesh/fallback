@@ -1,0 +1,6 @@
+/* Your own look. Set any of the colours, fonts and corners listed at the top of company.css, and add
+   any rules you like. This example only changes the accent. */
+
+:root {
+  --accent: #33506b;
+}

@@ -25,7 +25,7 @@ async function openPage(t, { path = "/", viewport = DESK, ...options } = {}) {
   t.after(() => context.close());
   const page = await context.newPage();
   await page.goto(sites.url("fallback") + path);
-  await page.locator("#summary:not(:empty)").waitFor({ state: "attached" });
+  await page.locator("#run:enabled").waitFor({ state: "attached" });
   return page;
 }
 

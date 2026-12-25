@@ -33,7 +33,7 @@ async function openPage({ url }, { viewport = { width: 1366, height: 768 }, prep
   opened.on("pageerror", (error) => opened.errors.push(error.message));
   await prepare(opened);
   await opened.goto(url("fallback"));
-  await opened.locator("#summary:not(:empty)").waitFor();
+  await opened.locator("#run:enabled").waitFor();
   return opened;
 }
 

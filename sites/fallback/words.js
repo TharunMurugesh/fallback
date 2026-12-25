@@ -29,6 +29,14 @@ export function splitHeadline(headline) {
 }
 
 /** The question every company gets. */
+/** The whole set-up as one sentence. `name` turns "failure", "main" or "backup" into the company's name. */
+export function setupText({ lasts_minutes, accept_minutes }, name) {
+  return (
+    `${name("failure")} fails for ${inWords(lasts_minutes)}. ${name("main")} is the main supplier and ` +
+    `${name("backup")} is the backup. You can accept ${inWords(accept_minutes)} of downtime.`
+  );
+}
+
 export function questionText({ failure_name, failure, lasts_minutes }) {
   return `If ${failure_name} (${failure}) fails for ${inWords(lasts_minutes)}, do you still work?`;
 }

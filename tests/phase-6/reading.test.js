@@ -233,7 +233,7 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
     await page.locator(".own-companies input").last().fill("hush.example");
     await page.selectOption("#reading-source", "call");
     await page.fill("#reading-date", await page.getAttribute("#reading-date", "max"));
-    const from = sites.requests.length;
+    const from = bodies.length;
     await page.click("#save-reading");
 
     // The company on it is asked only after its own card, and the visitor says no.
@@ -257,7 +257,8 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
       /This site doesn't answer drills yet[\s\S]*You entered\s+Keeps working/,
     );
 
-    assert.deepEqual(sites.requests.slice(from), [], "a site was contacted");
+    const toOthers = bodies.slice(from).filter((body) => !body.startsWith(sites.url("fallback")));
+    assert.deepEqual(toOthers, [], "a site was contacted");
     for (const body of bodies) assert.doesNotMatch(body, /hush/i);
 
     await page.reload();

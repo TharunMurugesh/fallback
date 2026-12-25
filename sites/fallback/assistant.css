@@ -49,10 +49,19 @@
 #assistant #ns-delete-profile {
   display: none;
 }
+/* "LLM configured, awaiting verification" means nothing to a visitor. A problem still shows. */
 #assistant .ns-llmbadge.pending {
-  border-color: var(--tm-line-field);
-  background: transparent;
-  color: var(--tm-text);
+  display: none;
+}
+#assistant .ns-llmbadge.pending ~ .ns-devtoggle {
+  margin-left: auto;
+}
+/* After the first reply the model's name joins this row, which is then too wide for a phone. */
+#assistant .ns-header {
+  flex-wrap: wrap;
+}
+#assistant .ns-llmbadge {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 1100px) {

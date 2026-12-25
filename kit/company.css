@@ -1,0 +1,175 @@
+/* What every company site shares. To give yours its own look, edit brand.css, which loads after this. */
+
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --card: #fff;
+  --ink: #1c1e21;
+  --muted: #54595f;
+  --line: #c3c8ce;
+  --accent: #33506b; /* Links and buttons. Readable on --card, and under --on-accent. */
+  --on-accent: #fff;
+  --text-font: system-ui, sans-serif;
+  --title-font: var(--text-font);
+  --radius: 8px;
+  --width: 64rem;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem / 1.55 var(--text-font);
+  overflow-wrap: break-word;
+}
+header,
+main {
+  width: min(100%, var(--width));
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+}
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--title-font);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
+}
+h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+p,
+ul,
+dl {
+  margin: 0 0 1rem;
+}
+.service {
+  margin: 0.25rem 0 0;
+  font-size: 1.125rem;
+}
+.terms ul {
+  padding-left: 1.2em;
+}
+.terms li + li {
+  margin-top: 0.5rem;
+}
+.outages div {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.outages dt {
+  font-weight: 700;
+}
+.outages dd {
+  margin: 0;
+}
+.outages p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+main {
+  display: grid;
+  gap: 2rem;
+}
+main > * {
+  min-width: 0;
+}
+main > .made-up {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (min-width: 800px) {
+  main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .made-up,
+  .ask {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The assistant's panel belongs to the challenge runtime, whose files are never edited. It takes these
+   settings, and the rest are colours that it has no setting for. */
+#assistant {
+  --ns-font: var(--text-font);
+  --ns-fg: var(--ink);
+  --ns-bg: transparent;
+  --ns-panelbg: transparent;
+  --ns-muted: var(--muted);
+  --ns-border: var(--line);
+  --ns-primary: var(--accent);
+  --ns-user-bg: var(--accent);
+  --ns-user-fg: var(--on-accent);
+  --ns-msgbg: color-mix(in srgb, var(--ink) 7%, var(--card));
+  --ns-radius: var(--radius);
+  display: grid;
+  gap: 1rem;
+}
+#assistant [data-ns-slot="chat"] {
+  height: 32rem;
+}
+#assistant :is(.ns-chat, .ns-agents) {
+  border-radius: var(--radius);
+  background: var(--card);
+}
+#assistant :is(input, select, textarea) {
+  min-height: 2.75rem;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+}
+#assistant ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#assistant button {
+  min-height: 2.75rem;
+  border-radius: var(--radius);
+  font-family: inherit;
+}
+#assistant :is(.ns-inputbar, .ns-settings-body) button:not(.ghost, #ns-newchat) {
+  color: var(--on-accent);
+}
+#assistant :is(.ns-anode, .ns-modal-card, .ns-modal-card pre, .ns-mact) {
+  background: var(--card);
+  color: var(--ink);
+}
+#assistant .ns-llmbadge {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+/* "LLM configured, awaiting verification" means nothing to a visitor. A problem still shows. */
+#assistant .ns-llmbadge.pending {
+  display: none;
+}
+#assistant .ns-llmbadge.pending ~ .ns-devtoggle {
+  margin-left: auto;
+}
+/* After the first reply the model's name joins this row, which is then too wide for a phone. */
+#assistant .ns-header {
+  flex-wrap: wrap;
+}
+#assistant .ns-llmbadge {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  #assistant {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+  #assistant :is([data-ns-slot="header"], [data-ns-slot="settings"]) {
+    grid-column: 1 / -1;
+  }
+}

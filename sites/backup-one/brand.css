@@ -1,0 +1,53 @@
+/* Brindletext: a small, old-fashioned firm. Set like a printed letter, on cream, with a brindled rule. */
+
+:root {
+  --paper: #f8f1e4;
+  --card: #fffaf0;
+  --ink: #2b1c12;
+  --muted: #6a5140;
+  --line: #d3bfa3;
+  --accent: #8b3410;
+  --text-font: Georgia, "Times New Roman", serif;
+  --radius: 2px;
+  --width: 46rem;
+}
+header {
+  padding: 3rem 1rem 0;
+}
+header::after {
+  content: "";
+  display: block;
+  height: 10px;
+  margin-top: 1.5rem;
+  background: repeating-linear-gradient(105deg, #2b1c12 0 5px, #b9713f 5px 9px, #e7cfa8 9px 16px, #6b3b1c 16px 19px);
+}
+h1 {
+  font-size: clamp(2.5rem, 1.6rem + 5vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+}
+.service {
+  font-style: italic;
+}
+main {
+  grid-template-columns: minmax(0, 1fr);
+}
+.terms ul {
+  padding: 0;
+  list-style: none;
+}
+.outages div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 1rem;
+}
+.outages dt {
+  font-weight: 400;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}

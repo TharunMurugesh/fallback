@@ -26,7 +26,7 @@ async function openPage({ url }) {
   context.setDefaultTimeout(15_000);
   const opened = await context.newPage();
   await opened.goto(url("fallback"));
-  await opened.locator("#summary:not(:empty)").waitFor();
+  await opened.locator("#run:enabled").waitFor();
   return opened;
 }
 const runDrill = (on, own) => runSecondBackup(on, own);

@@ -53,6 +53,18 @@ test("T3.1 another site is refused, and no model runs", async () => {
   assert.equal(calls.length, 0);
 });
 
+test("QR-04 an uptime check from anywhere gets an answer, and uses nothing", async () => {
+  const { send, calls, callsLeft } = setUp();
+  for (const method of ["GET", "HEAD"]) {
+    const response = await send("../health", { method, origin: "" });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+  }
+  assert.equal((await send("../health", { method: "POST", body: CHAT, origin: "" })).status, 403);
+  assert.equal(calls.length, 0);
+  assert.equal(await callsLeft(), 48);
+});
+
 test("T3.1 only the one model is offered, the stand-in included", async () => {
   const { chat, calls } = setUp();
   for (const model of ["costly-model", STAND_IN, undefined]) {

@@ -42,6 +42,8 @@ Any company you leave out gets "doesn't know". Nothing is ever guessed as "works
 
 The same goes for `agent_facts`: "New customers can send 10,000 codes an hour" is a term of sale, and fine. "We have 40% spare capacity" isn't.
 
+Your page shows these facts in words, with your own look if you want one: see [below](#your-own-look).
+
 ## 2. Build your site
 
 In the repository's folder:
@@ -69,6 +71,10 @@ node checker/check.mjs https://your-site.example cloud.example telecom.example
 It asks your live site what a visitor's drill would ask, in a real browser. After your own address, name the companies you have answers about. For each answer that can't be used, it says why and how to fix it, and it exits with an error code. So you can also run it by itself after every upload.
 
 Then try it for real: on [Fallback](https://fallback-drill.pages.dev), choose "Another supplier" and paste your address.
+
+## Your own look
+
+Your site works as it is. To change its look, edit `brand.css` in the folder you built, before you upload it. The colours, fonts and corners you can set are listed at the top of `company.css`. Keep text easy to read: a contrast of at least 4.5 to 1.
 
 ## What you get
 

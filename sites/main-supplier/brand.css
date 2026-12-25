@@ -1,0 +1,39 @@
+/* Mottlecode: a large software company. A solid blue band with a mottled pattern, all of it centred. */
+
+:root {
+  --paper: #f3f6ff;
+  --ink: #101a3a;
+  --muted: #4a5478;
+  --line: #c5cfee;
+  --accent: #1f3fd1;
+  --text-font: "Segoe UI", "Helvetica Neue", Roboto, sans-serif;
+  --radius: 14px;
+  --width: 60rem;
+}
+header {
+  width: 100%;
+  padding-block: clamp(3rem, 10vw, 5.5rem);
+  background:
+    radial-gradient(circle at 12% 30%, #ffffff2e 0 14px, transparent 15px),
+    radial-gradient(circle at 22% 74%, #ffffff1f 0 34px, transparent 35px),
+    radial-gradient(circle at 82% 26%, #ffffff24 0 46px, transparent 47px),
+    radial-gradient(circle at 90% 78%, #ffffff33 0 18px, transparent 19px), #1f3fd1;
+  color: #fff;
+  text-align: center;
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.made-up {
+  text-align: center;
+}
+.terms,
+.outages {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.outages div:last-of-type {
+  border: 0;
+}

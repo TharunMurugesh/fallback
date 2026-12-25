@@ -37,7 +37,7 @@ async function openPage(on) {
   context.setDefaultTimeout(15_000);
   const opened = await context.newPage();
   await opened.goto(on.url("fallback"));
-  await opened.locator("#summary:not(:empty)").waitFor();
+  await opened.locator("#run:enabled").waitFor();
   return opened;
 }
 

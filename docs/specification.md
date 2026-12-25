@@ -79,8 +79,8 @@ None of this reaches the visitor.
 | Unit tests, and the runner for all tests | `node:test`, built into Node. Browser tests use Playwright as a library inside it, so one command checks a whole phase | MIT |
 | Random-input tests of the verdict rules | Our own simulator in `cases/`, because it also has to know the true outcome | Apache-2.0 |
 | Browser tests in Chromium, Firefox and WebKit | Playwright 1.66.1 | Apache-2.0 |
-| Accessibility checks | `@axe-core/playwright` 4.14.1 | MPL-2.0 |
-| Page speed | Lighthouse CI 0.18.0 | Apache-2.0 |
+| Accessibility checks | `axe-core` 4.14.1, run inside the page by Playwright. It is one file with no dependencies | MPL-2.0 |
+| Page speed | Playwright, with the slow network and processor of Lighthouse's phone profile. Lighthouse itself was turned down: it adds a large set of packages, and can't measure how fast a tap shows or when the verdict comes | Apache-2.0 |
 | Challenge rules | `check_site.mjs` from the challenge repo | Apache-2.0 |
 | Deploys | Wrangler 4.177.0 | MIT or Apache-2.0 |
 | Video | OBS Studio | GPL-2.0 or later |
@@ -105,7 +105,7 @@ sites/
   telecom-t/          made-up company
   telecom-u/          made-up company
 format/               schema, written guide, one example per kind of answer
-kit/                  what a supplier copies, plus its README
+kit/                  what a supplier copies, plus its README. brand.css is the only file with its look
 checker/              command that tests a supplier's answers from outside, in a real browser
 cases/                the known-answer set (QR-01), the simulator and its seeds
 recordings/           one real challenge, exported from a live run, for visitors without a key
@@ -118,7 +118,8 @@ docs/                 requirements, this document, architecture, implementation 
 
 - `npm run build` copies each site, the runtime and the fonts into `dist/<site>/`, then runs the challenge's own `build_network.mjs` to write the network and bridge files. `dist/` is not committed.
 - `npm run supplier` builds one supplier's site from the kit and its facts, and refuses facts that give an answer nobody can use.
-- The five company sites are built from `kit/`, so our own sites prove that the kit works.
+- The five company sites are built from `kit/`, so our own sites prove that the kit works. Each has its own `brand.css`, and nothing else of its own but its facts. They don't use Fallback's look on purpose, so that nobody mistakes one company for another (QR-25).
+- The build writes each company's facts into its page as plain words. It also puts two things into Fallback's page: the ready-made drill as a sentence, and a list of every script the page starts with. Without them a phone fetched the scripts in a chain, and the main text came after 3.1 seconds instead of 0.9.
 - `vendor/` is never edited. A test compares it with recorded checksums.
 
 ## 5. Parts and their interfaces
@@ -346,7 +347,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 
 **What remains.** The key sits in the browser's storage, and the policy allows connections to any `https` site. If someone did get a script onto the page, it could send the key away. The script rules are the defence. The key panel suggests a key with a small spending limit, or a free one with no billing.
 
-**Our own secrets** are the proxy's access to Workers AI (a Cloudflare binding, so there is no key to leak), the Cloudflare token and an OpenRouter test key. They live in GitHub's secret store and an ignored `.env`, never in the repo.
+**Our own secrets** are the proxy's access to Workers AI (a Cloudflare binding, so there is no key to leak) and the sign-in to Cloudflare for deploys. It stays on the computer that deploys, limited to what we deploy. Neither the repo nor GitHub holds a secret.
 
 ## 10. When things go wrong
 
@@ -392,8 +393,8 @@ The [implementation plan](implementation-plan.md) lists every test by phase, wit
 | Silent companies | The table of useful verdicts comes out the same from the committed seeds | Section 3.2 of the requirements | When the rules change |
 | Browser, all six sites | Drills, refusals, time limits, two backups side by side, a hostile supplier, a pasted site | FR-10 to FR-33, FR-52, FR-53, QR-32 | Every push |
 | Browser engines, 320 to 1920 px | The main drill works in Chromium and Firefox. WebKit, and widths above 1440 px, run too but don't block a release | QR-20, QR-24, QR-27, QR-28 | Every push |
-| Accessibility | No serious findings on any site | QR-21 | Every push, plus a manual pass |
-| Speed | Loading, layout shift and response limits. Lighthouse can't measure response time, so a Playwright test does | QR-10, QR-11 | Every push |
+| Accessibility | No serious findings in any state of the page or on any site. Text that the checker can't judge counts as a finding, or it would skip everything on glass | QR-21 | Every push, plus a manual pass |
+| Speed | Loading, layout shift, response time and time to the verdict on a phone profile. The fastest of three runs counts, because other work on the same computer can only slow one down | QR-10, QR-11 | Every push |
 | Challenger outside a challenge | Ordinary chat that reaches it contacts nobody | FR-64 | Every push |
 | Recording | It matches the supplier's current facts and plays without a key | FR-66 | Every push |
 | Real model | 20 runs over four set-up notes, through a test copy of the proxy, on the free allowance. A person starts the script and reads the questions asked | QR-02, QR-12 | By hand, before each gate |
@@ -410,9 +411,9 @@ A scripted model stands in for the real one in automatic browser tests, so they 
 
 **On every push,** GitHub Actions runs format, lint, types, unit tests, the known-answer set, the build and the browser tests.
 
-**On main,** if everything passes, it deploys the six sites, companies first and Fallback last. A smoke test then runs one drill on the live sites. To undo a bad deploy, roll back to the previous one in Cloudflare's dashboard.
+**Deploys are by hand,** with `npm run deploy`: the proxy first, then the companies, and Fallback last. GitHub holds no Cloudflare token, so nothing in a public repo can deploy. A live drill is then run in Chrome and Firefox. To undo a bad deploy, roll back to the previous one in Cloudflare's dashboard.
 
-**Watching.** UptimeRobot checks each site's manifest every 5 minutes and sends an email if one fails (QR-04). GitHub's scheduled jobs were turned down for this because they can run late.
+**Watching.** UptimeRobot checks each site's manifest and the proxy's `/health` every 5 minutes, and sends an email if one fails (QR-04). The proxy refuses everyone but our sites, so without `/health` it would always look down. GitHub's scheduled jobs were turned down for this because they can run late.
 
 **Licence.** Apache-2.0 for our code, the same as the runtime. `NOTICE` lists every third-party part.
 
