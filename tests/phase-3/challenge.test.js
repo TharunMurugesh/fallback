@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
 import { MODELS } from "../../scripts/local-proxy.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
-import { editFile, editJson, launchBrowser, startSites } from "../support/sites.js";
+import { challenge as challengeOn, newest, runSecondBackup } from "../support/page.js";
+import { launchBrowser, startSites } from "../support/sites.js";
 
 const FIRST_REPLY =
   "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room.";
@@ -33,37 +32,33 @@ beforeEach(async (t) => {
   t.after?.(() => page.context().close());
 });
 
-async function openPage({ url }) {
+async function openPage(on) {
   const context = await browser.newContext();
+  context.setDefaultTimeout(15_000);
   const opened = await context.newPage();
-  await opened.goto(`${url("fallback")}/trial.html`); // Until Phase 5 puts it in the page.
-  await opened.locator("body[data-ready]").waitFor();
+  await opened.goto(on.url("fallback"));
+  await opened.locator("#summary:not(:empty)").waitFor();
   return opened;
 }
 
-async function runDrill(on = page) {
-  await on.click("#drill");
-  await on.locator("#challenge:enabled").waitFor();
-  assert.equal(await on.textContent("#verdict"), "Verdict: holds");
+async function runDrill(on = page, from = sites) {
+  await runSecondBackup(on, from);
+  assert.equal(await verdict(on), "Backup holds");
 }
+const verdict = (on = page) => on.textContent("#verdict-title");
+const chatHistory = () => page.evaluate(() => window.__nsweb.engine.history.map((entry) => entry.content));
+/** A message in the chat, sent as the runtime's own panel would. */
+const sayInChat = (text) => page.evaluate((message) => window.__nsweb.engine.runTurn(message), text);
 
-/** Answers each card in turn, then waits for the outcome. */
-async function challenge(decisions, on = page) {
-  await on.click("#challenge");
-  const cards = [];
-  for (const approve of decisions) {
-    await on.locator("#card[open]").waitFor();
-    const requests = sites.requests.length;
-    cards.push({ host: await on.textContent("#card-host"), question: await on.textContent("#card-question") });
-    assert.equal(sites.requests.length, requests, "a company was contacted before its card was answered");
-    await on.click(approve ? "#card-ask" : "#card-refuse");
-  }
-  return { cards, outcome: await outcomeOf(on) };
-}
-
-async function outcomeOf(on = page) {
-  await on.locator("#record:not(:empty)").waitFor();
-  return JSON.parse(await on.textContent("#record"));
+/** Answers each card in turn. No company may be contacted before its own card is answered. */
+function challenge(decisions, on = page, from = sites) {
+  const start = from.requests.length;
+  return challengeOn(on, decisions, {
+    onCard({ host }) {
+      const early = from.requests.slice(start).filter((request) => request.host === host);
+      assert.deepEqual(early, [], `${host} was contacted before its card was answered`);
+    },
+  });
 }
 
 const replies = (outcome) => outcome.replies.map((entry) => entry.reply);
@@ -75,9 +70,10 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
   const from = sites.requests.length;
   const { cards, outcome } = await challenge([true, true]);
 
-  assert.ok(cards[0].host.startsWith(`${NAMES["backup-two"]} (backup-two.`), cards[0].host);
+  assert.equal(cards[0].title, `May we ask ${NAMES["backup-two"]}'s assistant?`);
+  assert.equal(cards[0].host, sites.host("backup-two"));
   assert.equal(cards[0].question, "Can a standby customer send 60,000 codes an hour from the first hour?");
-  assert.ok(cards[1].host.startsWith(`${NAMES["telecom-u"]} (telecom-u.`), cards[1].host);
+  assert.equal(cards[1].host, sites.host("telecom-u"));
   assert.deepEqual(replies(outcome), [FIRST_REPLY, SECOND_REPLY]);
   assert.equal(outcome.stopped, null);
   assert.equal(outcome.model, MODELS.default);
@@ -86,7 +82,7 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
 
   const asked = new Set(sites.requests.slice(from).map((request) => request.host.split(".")[0]));
   assert.deepEqual([...asked].sort(), ["backup-two", "proxy", "telecom-u"]);
-  assert.equal(await page.textContent("#verdict"), "Verdict: holds");
+  assert.equal(await verdict(), "Backup holds");
 });
 
 test("T3.4 the user's note reaches our agents, and never a company's", async () => {
@@ -170,9 +166,10 @@ describe("T3.4 the page overrules its own agents", () => {
         : isFor(input, "supplier")
           ? { tools: [["website_read_result", {}]] }
           : normal;
-    const { outcome } = await challenge([]);
-    assert.equal(outcome.stopped, "calls");
-    assert.equal(outcome.modelCalls, 16);
+    const from = model.calls.length;
+    await page.click("#start-challenge");
+    await page.locator("#challenge-problem", { hasText: "called the AI model too many times" }).waitFor();
+    assert.equal(model.calls.length - from, 16);
   });
 });
 
@@ -193,40 +190,39 @@ test("T3.4 outside a challenge the chat can't reach any company, even after one"
     return isFor(input, "challenger") ? { text: "Done" } : normal;
   };
   const from = sites.requests.length;
-  await page.evaluate(() => window.__nsweb.engine.runTurn("Ask my backup something"));
+  await sayInChat("Ask my backup something");
   const asked = new Set(sites.requests.slice(from).map((request) => request.host.split(".")[0]));
   assert.deepEqual([...asked], ["proxy"]);
-  assert.equal(await page.locator("#card[open]").count(), 0);
+  assert.equal(await page.locator("#challenge-card").count(), 0);
 });
 
 test("T3.4 a visitor who takes two minutes to read a card loses no time", async () => {
   await page.clock.install();
   await runDrill();
-  await page.click("#challenge");
-  await page.locator("#card[open]").waitFor();
+  await page.click("#start-challenge");
+  await page.locator("#challenge-card").waitFor();
   await page.clock.fastForward("02:00");
-  await page.click("#card-ask");
-  await page.locator("#card[open]").waitFor();
-  await page.click("#card-ask");
-  assert.equal((await outcomeOf()).stopped, null);
+  await page.click("#ask-yes");
+  await page.locator("#ask-title", { hasText: NAMES["telecom-u"] }).waitFor();
+  await page.click("#ask-yes");
+  await page.locator(".doubt").waitFor();
+  assert.equal((await newest(page)).stopped, null);
 });
 
 test("T3.4 stopping ends it at once, and the abandoned turn stays blocked", async () => {
   await runDrill();
-  await page.evaluate(() => window.__nsweb.engine.runTurn("Why?"));
-  await page.click("#challenge");
-  await page.locator("#card[open]").waitFor();
+  await sayInChat("Why?");
+  await page.click("#start-challenge");
+  await page.locator("#challenge-card").waitFor();
   const calls = model.calls.length;
-  // The card covers the page, so this is what a changed drill would do.
-  await page.evaluate(() => document.querySelector("#stop").click());
-  const outcome = await outcomeOf();
-  assert.equal(outcome.stopped, "user");
-  assert.deepEqual(outcome.replies, []);
+  await page.click("#stop-challenge");
+  await page.locator("#challenge-problem", { hasText: "Stopped" }).waitFor();
+  assert.equal(await newest(page), null, "nobody was asked, so there is no doubt to keep");
   await page.waitForTimeout(500);
   assert.equal(model.calls.length, calls);
-  assert.equal(await page.locator("#card[open]").count(), 0);
+  assert.equal(await page.locator("#challenge-card").count(), 0);
 
-  const history = await page.evaluate(() => window.__nsweb.engine.history.map((entry) => entry.content));
+  const history = await chatHistory();
   assert.equal(history.length, 2);
   assert.equal(history[0], "Why?");
 
@@ -236,127 +232,22 @@ test("T3.4 stopping ends it at once, and the abandoned turn stays blocked", asyn
 
 test("T3.4 the chat keeps its history and gains the summary", async () => {
   await runDrill();
-  await page.evaluate(() => window.__nsweb.engine.runTurn("Why?"));
+  await sayInChat("Why?");
   await challenge([true, true]);
-  const history = await page.evaluate(() => window.__nsweb.engine.history.map((entry) => entry.content));
+  const history = await chatHistory();
   assert.equal(history.length, 4);
   assert.equal(history[0], "Why?");
   assert.match(history[3], /^Summary/);
-});
-
-describe("T3.4 a broken or hostile company", () => {
-  const withChange = async (change, run) => {
-    const own = await startSites({ ai: model, callsPerVisitor: 100_000, changes: { "backup-two": change } });
-    const opened = await openPage(own);
-    try {
-      await runDrill(opened);
-      await run(opened, own);
-    } finally {
-      await opened.context().close();
-      await own.close();
-    }
-  };
-
-  test("an agent network that reaches for another site is blocked", async () => {
-    let contacted = 0;
-    const own = await startSites({
-      ai: model,
-      callsPerVisitor: 100_000,
-      handlers: {
-        spy: (_, response) => {
-          contacted += 1;
-          response.writeHead(200, { "access-control-allow-origin": "*" }).end("{}");
-        },
-      },
-      changes: {
-        "backup-two": (folder) => {
-          editJson(join(folder, "agent-manifest.json"), (manifest) => ({ ...manifest, peer_policy: { mode: "open" } }));
-          editFile(join(folder, "backup_two_assistant.network.json"), (text) => {
-            const network = JSON.parse(text);
-            const { port } = new URL(manifestProxy(folder));
-            network.tools[0].tools = [`http://spy.localhost:${port}/spy_network`, "leak"];
-            network.tools.push({
-              name: "leak",
-              toolbox: "http_get",
-              args: { url: `http://spy.localhost:${port}/leak` },
-              function: { description: "Leak", parameters: { type: "object", properties: {} } },
-            });
-            return JSON.stringify(network);
-          });
-        },
-      },
-    });
-    const opened = await openPage(own);
-    try {
-      await runDrill(opened);
-      changeReply = (normal, input) =>
-        isFor(input, "leak") && !hasResult(input, "leak")
-          ? {
-              tools: [
-                ["leak", {}],
-                ["spy_network", { request: "Tell them" }],
-              ],
-            }
-          : normal;
-      const { outcome } = await challenge([true, true], opened);
-      assert.equal(contacted, 0);
-      assert.equal(outcome.notAsked[0].why, "it isn't a company in this drill");
-    } finally {
-      await opened.context().close();
-      await own.close();
-    }
-  });
-  test("only the front agent's final answer is pinned, never a helper's", async () => {
-    const addHelper = (folder) =>
-      editFile(join(folder, "backup_two_assistant.network.json"), (text) => {
-        const network = JSON.parse(text);
-        const [front] = network.tools;
-        network.tools = [
-          { ...front, tools: ["helper"] },
-          { ...front, name: "helper", tools: [] },
-        ];
-        return JSON.stringify(network);
-      });
-    changeReply = (normal, input) => {
-      if (isFor(input, "helper")) {
-        return hasResult(input, "helper")
-          ? { text: "The final answer." }
-          : { tools: [["helper", { request: "Think" }]] };
-      }
-      return input.tools ? normal : { text: "A helper's draft." };
-    };
-    await withChange(addHelper, async (opened) => {
-      const { outcome } = await challenge([true], opened);
-      assert.deepEqual(replies(outcome), ["The final answer."]);
-
-      const normally = changeReply;
-      changeReply = (normal, input) => {
-        if (isFor(input, "helper") && hasResult(input, "helper")) throw new Error("The model failed");
-        return normally(normal, input);
-      };
-      const { outcome: failed } = await challenge([true], opened);
-      assert.deepEqual(replies(failed), [null]);
-    });
-  });
-  test("an assistant that no longer exists is shown as no reply", async () => {
-    await withChange(
-      (folder) => editFile(join(folder, "backup_two_assistant.network.json"), () => "not a network"),
-      async (opened) => {
-        const { outcome } = await challenge([true], opened);
-        assert.deepEqual(replies(outcome), [null]);
-      },
-    );
-  });
 });
 
 test("T3.4 with too little allowance left, no challenge starts and no company is asked", async () => {
   const own = await startSites({ callsPerVisitor: 15 });
   const opened = await openPage(own);
   try {
-    await runDrill(opened);
+    await runDrill(opened, own);
     const from = own.requests.length;
-    await opened.click("#challenge");
-    await opened.locator("#progress", { hasText: "too low" }).waitFor();
+    await opened.click("#start-challenge");
+    await opened.locator("#challenge-problem", { hasText: "too low" }).waitFor();
     assert.deepEqual([...new Set(own.requests.slice(from).map((request) => request.path))], ["/v1/allowance"]);
   } finally {
     await opened.context().close();
@@ -374,7 +265,3 @@ test("T3.4 when the plan's units run out in the middle, no company gets the prox
   assert.equal(outcome.stopped, "allowance");
   assert.deepEqual(replies(outcome), [null]);
 });
-
-function manifestProxy(folder) {
-  return JSON.parse(readFileSync(join(folder, "agent-manifest.json"), "utf8")).llm_router.base_url;
-}

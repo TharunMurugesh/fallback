@@ -132,16 +132,22 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `judge.js` | Works out the verdict from section 8 of the requirements | Use the clock, network, page or a model |
 | `plan.js` | Says which companies to ask next | The same |
 | `host.js` | Checks addresses and compares names | The same |
+| `main.js` | Connects all the parts. No other file knows them all | Hold any state |
 | `drill.js` | Holds the drill's state, from the first card to the last answer | Decide a verdict |
+| `challenges.js` | Holds the note, the running challenge and every doubt | Touch a verdict, or close a doubt without a click |
 | `ask.js` | Asks one host over the bridge, with a 20-second limit | Trust what comes back |
 | `reply.js` | Checks a reply's size (8 KB) and format before anything uses it | Repair a bad answer |
 | `answer.js` | Checks that the answer matches this drill's question, and reads what it says | The same |
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
+| `challenge-view.js` | Draws the challenge panel under the verdict | Keep state of its own |
+| `dom.js` | Makes the page's elements, for every file that draws | Set anything as HTML |
 | `shell.js` | Opens tabs, closes the side bar, and repeats the verdict in the bar | Know how a drill works |
 | `words.js` | Turns the verdict's codes into sentences | Leave a code without one |
 | `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
-| `assistant.js` | Loads the runtime late, sets the default model, replaces its prompts | Edit the runtime |
-| `challenge.js` | Fills and empties the links, shows the cards, pins the replies | Change the verdict |
+| `assistant.js` | Loads the runtime late, starts challenges in it, and deletes a visitor's key | Edit the runtime |
+| `challenge.js` | Fills and empties the links, replaces the runtime's prompts, pins the replies | Change the verdict |
+| `recording.js` | Plays the recorded challenge, labelled, in a panel of its own | Contact anyone, or touch the visitor's drill |
+| `saved.js` | Keeps the finished drill in the tab for a sign-in, and checks what comes back | Trust a saved verdict |
 | `guard.js` | Stands in front of `fetch` during a challenge: who can be reached, 16 model calls, 90 seconds | Let anything through once it has stopped |
 | `challenge-facts.js` | Picks whom to challenge, and cuts the result down to short facts for our agents | Pass on a supplier's free text |
 | `result-store.js` | Holds what `read_result` may show. The page writes it and the agents' action reads it | Hold anything else |
@@ -246,7 +252,8 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 
 - **Default model.** Cloudflare says Workers AI [keeps no inputs or outputs](https://developers.cloudflare.com/workers-ai/platform/data-usage/) of a normal request and doesn't train on them. We haven't checked its terms for limits by country.
 - **Free keys elsewhere may share data.** The key panel tells visitors not to type anything confidential.
-- **Google keys.** The runtime's panel also offers Google. Beside it we say that people in the EEA, Switzerland and the UK need a paid key, because of the [Gemini API terms](https://ai.google.dev/gemini-api/terms). We can't check which kind someone pastes. The panel suggests Gemini 3.8 Flash, which allows about 20 requests a day on a free key (a third-party figure), so our page suggests Flash-Lite instead. We checked that this works without editing the runtime.
+- **Google keys.** The runtime's panel also offers Google. Beside it we say that people in the EEA, Switzerland and the UK need a paid key, because of the [Gemini API terms](https://ai.google.dev/gemini-api/terms). We can't check which kind someone pastes. The panel suggests Gemini 3.8 Flash, which allows about 20 requests a day on a free key (a third-party figure), so our page suggests Flash-Lite instead. This works without editing the runtime.
+- **Deleting a key.** The runtime's own "Delete setup" leaves the key working in that tab. So the page hides that button and has its own, which removes every copy and loads the page again.
 
 A bank would use a paid key or its own model endpoint, not a free service. We say this openly.
 

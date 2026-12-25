@@ -4,11 +4,11 @@
 // Text from a company is only ever set as text, never as markup (QR-31).
 
 import { originOf } from "./core/host.js";
+import { el, goTo, shape } from "./dom.js";
 import { needsOf } from "./drill.js";
 import { answerInShort, duration, explain, inWords, list, questionText, splitHeadline } from "./words.js";
 
 const LENGTHS = { lasts_minutes: [30, 240, 1440], accept_minutes: [15, 60, 240] }; // FR-02
-const SVG = "http://www.w3.org/2000/svg";
 
 export class View {
   #drill;
@@ -16,20 +16,30 @@ export class View {
   #setup;
   #stage;
   #status;
+  #panel;
+  #doubtsAbout;
   #shown = null;
 
   /**
    * @param {Document} page
    * @param {import("./drill.js").Drill} drill
-   * @param {{ failures: { host: string, name: string }[], suppliers: { host: string, name: string }[] }} choices
+   * @param {object} options
+   * @param {{ host: string, name: string }[]} options.failures
+   * @param {{ host: string, name: string }[]} options.suppliers
+   * @param {HTMLElement} options.panel The challenge panel, which goes under the verdict.
+   * @param {(number: number) => object} options.doubtsAbout What challenges left open about one verdict.
+   * @param {() => void} options.startAgain
    */
-  constructor(page, drill, { failures, suppliers }) {
+  constructor(page, drill, { failures, suppliers, panel, doubtsAbout, startAgain }) {
     this.#drill = drill;
+    this.#panel = panel;
+    this.#doubtsAbout = doubtsAbout;
     this.#suppliers = suppliers;
     this.#setup = page.querySelector("#setup");
     this.#stage = page.querySelector("#stage");
     this.#status = page.querySelector("#status");
     this.#buildSetup({ failure: failures, main: suppliers, backup: suppliers });
+    this.#setup.querySelector("#start-again").addEventListener("click", startAgain);
   }
 
   show(state) {
@@ -42,6 +52,13 @@ export class View {
     this.#shown = state;
     if (isNewStep || state.failed) this.#goToStage();
     else if (!wasFocused?.isConnected) this.#stage.querySelector("h2, button")?.focus({ preventScroll: true });
+    else if (wasFocused !== document.activeElement) wasFocused.focus({ preventScroll: true }); // It was moved.
+  }
+
+  /** Draws the verdicts again after a doubt has changed, and leaves everything else alone. */
+  showDoubts() {
+    if (this.#shown?.phase !== "done") return;
+    for (const verdict of this.#verdicts(this.#shown)) this.#stage.querySelector(`#${verdict.id}`).replaceWith(verdict);
   }
 
   // --- Set-up ----------------------------------------------------------------------------------
@@ -94,11 +111,10 @@ export class View {
     form.querySelector("#fields").disabled = this.#drill.isBusy;
     const run = form.querySelector("#run");
     run.disabled = this.#drill.isBusy || isSameTwice;
-    run.textContent = !finished
-      ? "Run this drill"
-      : isAbout(finished, setup)
-        ? "Run it again"
-        : "Run with these changes";
+    const isShown = Boolean(finished) && isAbout(finished, setup);
+    run.textContent = !finished ? "Run this drill" : isShown ? "Run it again" : "Run with these changes";
+    run.classList.toggle("tm-button-quiet", isShown); // The next step is then to challenge the verdict.
+    form.querySelector("#start-again").hidden = !finished || this.#drill.isBusy;
     if (this.#drill.isBusy) form.removeAttribute("data-open");
     form.querySelector("#change").setAttribute("aria-expanded", String(form.hasAttribute("data-open")));
   }
@@ -254,18 +270,24 @@ export class View {
 
   // --- The result ------------------------------------------------------------------------------
 
-  #result({ setup, finished, earlier }) {
-    const verdicts = [this.#verdict(finished, isAbout(finished, setup), earlier === null)];
-    if (earlier) verdicts.push(this.#earlierVerdict(earlier));
+  #result(state) {
+    const { finished } = state;
+    const verdicts = this.#verdicts(state);
     return [
-      el("div", { class: "verdicts", "data-count": verdicts.length }, verdicts),
+      el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
       whoNeedsWhom(finished),
       whoSaidWhat(finished, "said-title"),
     ];
   }
 
+  #verdicts({ setup, finished, earlier }) {
+    const verdict = this.#verdict(finished, isAbout(finished, setup), earlier === null);
+    return earlier ? [verdict, this.#earlierVerdict(earlier)] : [verdict];
+  }
+
   #verdict(finished, isCurrent, canSuggest) {
-    const { verdict, setting, headline, because, notes, askNext } = explain(finished);
+    const said = explain(finished, this.#doubtsAbout(finished.number));
+    const { verdict, isRuledOut, setting, headline, doubts, because, notes, askNext } = said;
     const another = this.#suppliers.find(({ host }) => host !== finished.main && host !== finished.backup);
     const tryAnother = () => {
       this.#drill.change({ backup: another.host });
@@ -278,15 +300,16 @@ export class View {
         class: "verdict tm-panel tm-glass",
         id: "verdict",
         "data-verdict": verdict,
+        "data-ruled-out": isRuledOut ? "true" : "",
         "aria-labelledby": "verdict-title",
       },
       [
         ...(isCurrent
           ? []
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
-        el("p", { class: "verdict-about" }, [shape(verdict), about(finished, setting)]),
+        el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(finished, setting)]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
-        ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
+        ...conditionAndDoubts(condition, doubts),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         ...(notes.length > 0 ? [listOf("notes", notes)] : []),
         ...(askNext.length > 0
@@ -312,7 +335,10 @@ export class View {
 
   /** The verdict on the backup before this one, to compare (FR-33). */
   #earlierVerdict(earlier) {
-    const { verdict, setting, headline, because } = explain(earlier);
+    const { verdict, isRuledOut, setting, headline, doubts, because } = explain(
+      earlier,
+      this.#doubtsAbout(earlier.number),
+    );
     const [title, condition] = splitHeadline(headline);
     return el(
       "section",
@@ -320,12 +346,13 @@ export class View {
         class: "verdict tm-panel tm-glass",
         id: "earlier",
         "data-verdict": verdict,
+        "data-ruled-out": isRuledOut ? "true" : "",
         "aria-labelledby": "earlier-title",
       },
       [
-        el("p", { class: "verdict-about" }, [shape(verdict), about(earlier, setting)]),
+        el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(earlier, setting)]),
         el("h2", { class: "tm-heading", id: "earlier-title" }, title),
-        ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
+        ...conditionAndDoubts(condition, doubts),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         el(
           "p",
@@ -349,15 +376,16 @@ export class View {
 
   /** Takes the visitor to the new step, unless they are busy with the assistant. */
   #goToStage() {
-    if (document.activeElement?.closest("#assistant-section")) return;
-    const title = this.#stage.querySelector("h2");
-    title.focus({ preventScroll: true });
-    const { top, bottom } = title.getBoundingClientRect();
-    // On a very low screen the bar scrolls away, so it can end above the top of the window.
-    const visibleFrom = Math.max(0, document.querySelector(".bar").getBoundingClientRect().bottom);
-    const isInView = top > visibleFrom && bottom < innerHeight * 0.5;
-    if (!isInView) this.#stage.scrollIntoView({ block: "start" });
+    goTo(this.#stage.querySelector("h2"), this.#stage);
   }
+}
+
+/** Right under the headline: what it depends on, and the question behind each open doubt (FR-62). */
+function conditionAndDoubts(condition, doubts) {
+  return [
+    ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
+    ...(doubts.length > 0 ? [listOf("open-doubts", doubts)] : []),
+  ];
 }
 
 /** Both suppliers with the companies each one needs, and what each of those said (FR-24). */
@@ -450,26 +478,4 @@ function isAbout({ question, main, backup }, setup) {
 /** Which backup a verdict is about, so two side by side can't be mixed up. */
 function about({ backup, names }, setting) {
   return el("span", {}, [`${setting}, with `, el("bdi", {}, names[backup] ?? backup), " as the backup"]);
-}
-
-/** Each verdict has its own shape, so it never rests on colour (QR-22). */
-function shape(verdict) {
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("class", "tm-icon shape");
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(SVG, "use");
-  use.setAttribute("href", `#shape-${verdict}`);
-  svg.append(use);
-  return svg;
-}
-
-/** Makes an element. Strings become text, never markup. `on…` and `checked` are set as properties. */
-function el(tag, attributes = {}, children = []) {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) {
-    if (name.startsWith("on") || name === "checked") element[name] = value;
-    else if (value !== "") element.setAttribute(name, String(value));
-  }
-  element.append(...[children].flat());
-  return element;
 }

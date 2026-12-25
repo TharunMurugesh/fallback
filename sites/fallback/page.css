@@ -364,6 +364,9 @@ a.host {
 .verdict .tm-button {
   justify-self: start;
 }
+.verdict[data-ruled-out] .shape {
+  color: var(--tm-ink);
+}
 .stale {
   justify-self: start;
   white-space: normal;
@@ -396,6 +399,187 @@ a.host {
   overflow-wrap: anywhere;
 }
 
+/* The challenge: a panel that is always under the verdict. Inside it, cards are solid, because glass
+   on glass has nothing to blur. */
+.challenge,
+.challenge-form,
+.running,
+.doubts,
+.doubt,
+.others,
+.challenge h4 {
+  margin: 0;
+}
+.problem,
+.ask-card,
+.opinion {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 16px;
+}
+.challenge > .tm-body {
+  max-width: 78ch;
+}
+.challenge > div:empty,
+#why-not:empty,
+#assistant-status:empty {
+  display: none;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.example {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--tm-r-control);
+  background: var(--tm-hover);
+  color: var(--tm-ink);
+  font: 500 13px / 1.4 var(--tm-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.example:hover {
+  box-shadow: inset 0 0 0 1px var(--tm-line-field);
+}
+.ask-card {
+  box-shadow: inset 0 0 0 2px var(--tm-highlight);
+}
+.replies {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reply {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.reply .tm-tag,
+.doubt > .tm-tag,
+.running > .tm-tag {
+  justify-self: start;
+  white-space: normal;
+}
+.asked strong {
+  color: var(--tm-ink);
+}
+.said {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--tm-highlight);
+  color: var(--tm-ink);
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.no-reply {
+  color: var(--tm-ink);
+  font-weight: 600;
+}
+.opinion {
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tm-line);
+}
+.words {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.opinion .words {
+  color: var(--tm-ink);
+  font-size: 15px;
+}
+.closing {
+  align-items: center;
+}
+.others summary {
+  cursor: pointer;
+}
+.others[open] summary {
+  margin-bottom: 14px;
+}
+.in-text {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tm-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.setup .in-text {
+  min-height: 24px;
+  justify-self: center;
+  font-size: 14px;
+}
+.recording {
+  width: min(720px, calc(100% - 32px));
+}
+.recording[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  overflow: hidden;
+}
+.recording header {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.played {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.recording .facts {
+  margin: 0;
+}
+/* On a very low screen, or zoomed in, the fixed parts would leave no room for the steps. */
+@media (max-height: 460px) {
+  .recording[open] {
+    display: block;
+    overflow: auto;
+  }
+  .played {
+    overflow: visible;
+    margin: 16px 0;
+  }
+}
+.steps-played {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--tm-r-control);
+  background: var(--tm-hover);
+}
+.step[data-company] {
+  border-left: 3px solid var(--tm-highlight);
+}
+.step .words {
+  margin: 0;
+  color: var(--tm-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
 .steps {
   display: grid;
   gap: 16px;
@@ -412,6 +596,18 @@ a.host {
 .assistant > .tm-body {
   max-width: 110ch;
 }
+.key {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--tm-line);
+}
+.key > .tm-body {
+  max-width: 90ch;
+}
+.key > .tm-button {
+  justify-self: start;
+}
 
 @container (min-width: 640px) {
   .suppliers {
@@ -419,6 +615,10 @@ a.host {
   }
   .steps {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .replies:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
   }
 }
 @container (min-width: 860px) {
@@ -442,6 +642,9 @@ a.host {
 @container (min-width: 1000px) {
   .verdicts[data-count="2"] {
     grid-template-columns: 1.15fr 1fr;
+  }
+  .verdicts > .challenge {
+    grid-column: 1 / -1;
   }
   .verdicts[data-count="2"] > .verdict {
     padding: 26px;

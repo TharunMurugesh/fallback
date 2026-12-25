@@ -24,6 +24,7 @@
       <symbol id="shape-not_needed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></symbol>
       <symbol id="shape-fails_too" viewBox="0 0 24 24"><path d="M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
       <symbol id="shape-dont_count" viewBox="0 0 24 24"><path d="M12 3 22 20.5H2z"/><path d="M12 10v4.5m0 3v.01"/></symbol>
+      <symbol id="shape-ruled_out" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.6 18.4 18.4 5.6"/></symbol>
       <symbol id="shape-not_known" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke-dasharray="4 3.4"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.1.9-1.1 1.7m0 3v.01"/></symbol>
     </svg>
 
@@ -45,6 +46,7 @@
         <p class="tm-title bar-title" id="bar-title">Drill</p>
         <nav class="jumps" aria-label="In this result">
           <a class="tm-link" href="#verdict">Verdict</a>
+          <a class="tm-link" href="#challenge">Challenge it</a>
           <a class="tm-link" href="#needs-title">Who needs whom</a>
           <a class="tm-link" href="#said-title">Who said what</a>
         </nav>
@@ -88,6 +90,7 @@
                   <div class="tm-segment" data-setting="accept_minutes"></div>
                 </fieldset>
               </fieldset>
+              <button class="in-text" id="start-again" type="button" hidden>Clear everything and start over</button>
             </form>
 
             <div class="stage" id="stage"></div>
@@ -106,13 +109,19 @@
 
         <section class="view assistant" id="assistant-section" data-view="Assistant" aria-labelledby="assistant-title" hidden>
           <h2 class="tm-heading" id="assistant-title" tabindex="-1">Ask about the result</h2>
-          <p class="tm-body">The assistant explains the verdict, and can't change it. The drill's verdict, shown at the top, is the one that counts. What you type goes to a free AI model at Cloudflare, or to your own provider if you add a key. We count each visitor's messages for a day, under a scrambled address, and don't keep the text.</p>
+          <p class="tm-body">The assistant explains the verdict, and can't change it. The drill's verdict, shown at the top, is the one that counts. What you type goes to a free AI model at Cloudflare, or to your own provider if you add a key, so don't type anything confidential. We count each visitor's messages for a day, under a scrambled address, and don't keep the text.</p>
           <p class="tm-body" id="assistant-status" role="status">Loading the assistant.</p>
           <div class="tm-panel tm-solid" id="assistant">
             <div data-ns-slot="header"></div>
             <div data-ns-slot="chat"></div>
             <div data-ns-slot="agents"></div>
-            <div data-ns-slot="settings" id="ai-key"></div>
+            <div class="key" id="ai-key">
+              <h3 class="tm-title">Your own AI key</h3>
+              <p class="tm-body">You don't need one. A free model is included, with a daily limit, and drills never use a model. A key of your own has its own limits. It stays in this browser and goes only to the provider you choose. Give it a small spending limit, or use one with no billing.</p>
+              <p class="tm-body">Google allows its free keys to be used here only outside the EEA, Switzerland and the UK. There, use a paid one.</p>
+              <div data-ns-slot="settings"></div>
+              <button class="tm-button tm-button-quiet" id="delete-key" type="button" hidden>Delete my saved keys</button>
+            </div>
           </div>
         </section>
         <noscript><p class="tm-lead">Fallback needs JavaScript, because every answer is fetched and compared in your browser.</p></noscript>

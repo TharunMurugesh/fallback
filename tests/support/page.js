@@ -1,0 +1,79 @@
+// What a visitor does on the page, for the browser tests of the challenge and for scripts/live.js.
+
+/**
+ * A new visitor, with nothing saved.
+ * @param {(page: import("playwright").Page) => Promise<any>} [prepare] Runs before the page opens.
+ */
+export async function openPage(browser, url, options = {}, prepare = undefined) {
+  const context = await browser.newContext(options);
+  context.setDefaultTimeout(10_000);
+  const page = await context.newPage();
+  await prepare?.(page);
+  await page.goto(url);
+  await page.locator("#summary:not(:empty)").waitFor({ state: "attached" });
+  return page;
+}
+
+/** Approves every card until there is a verdict. */
+export async function runDrill(page, start = "#run") {
+  await page.click(start);
+  await page.locator("#card").waitFor();
+  while (!(await page.locator("#verdict").count())) {
+    await page.click("#ask");
+    await page.waitForFunction(() => document.querySelector("#verdict, #card"));
+  }
+}
+
+/** The ready-made drill with the second backup, whose verdict is "Backup holds". */
+export async function runSecondBackup(page, { host }) {
+  await page.locator("#run:enabled").waitFor(); // Its tab can still be opening.
+  if (!(await page.locator("#fields").isVisible())) await page.click("#change");
+  await page.selectOption("[name=backup]", host("backup-two"));
+  await runDrill(page);
+  await page.locator("#start-challenge:enabled").waitFor();
+}
+
+/** Answers each card in turn, then waits for the challenge to end. */
+export async function challenge(page, decisions, { onCard = () => {} } = {}) {
+  await page.click("#start-challenge");
+  const cards = [];
+  for (const approve of decisions) {
+    await page.locator("#challenge-card").waitFor();
+    const [host, question] = [await page.textContent("#challenge-card .host"), await page.textContent("#ask-question")];
+    // The next card can come at once, so this waits for the one it answers to go.
+    const card = await page.locator("#challenge-card").elementHandle();
+    cards.push({ host, question, title: await page.textContent("#ask-title") });
+    onCard({ host, question });
+    await page.click(approve ? "#ask-yes" : "#ask-no");
+    await card.waitForElementState("hidden");
+  }
+  await page.locator("#challenge-form").waitFor();
+  return { cards, outcome: await newest(page) };
+}
+
+/** Starts a challenge and says yes to whatever it asks. For a real model, which decides how many cards there are. */
+export async function approveEveryCard(page) {
+  await page.click("#start-challenge");
+  for (;;) {
+    await page.locator("#ask-yes, #challenge-form").first().waitFor();
+    const card = await page
+      .locator("#challenge-card")
+      .elementHandle({ timeout: 100 })
+      .catch(() => null);
+    if (!card) return;
+    await page.click("#ask-yes");
+    await card.waitForElementState("hidden");
+  }
+}
+
+/** What the page keeps in this tab, as it would bring it back after a sign-in. */
+export const saved = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("fallback-drill")));
+
+/** The newest challenge that the page keeps, or null. */
+export const newest = async (page) => (await saved(page))?.entries[0] ?? null;
+
+/** The verdict's title and the line under it, which a visitor reads as one headline. */
+export async function headline(page) {
+  const lines = await page.locator("#verdict-title, #verdict-title + p.tm-title").allTextContents();
+  return lines.join(". ");
+}

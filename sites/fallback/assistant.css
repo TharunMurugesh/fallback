@@ -45,6 +45,10 @@
   background: var(--tm-surface);
   color: var(--tm-ink);
 }
+/* It leaves the key working in this tab. The page's own button removes every copy. */
+#assistant #ns-delete-profile {
+  display: none;
+}
 #assistant .ns-llmbadge.pending {
   border-color: var(--tm-line-field);
   background: transparent;
@@ -56,7 +60,7 @@
     grid-template-columns: minmax(0, 1fr) 280px;
   }
   #assistant [data-ns-slot="header"],
-  #assistant [data-ns-slot="settings"] {
+  #assistant .key {
     grid-column: 1 / -1;
   }
 }

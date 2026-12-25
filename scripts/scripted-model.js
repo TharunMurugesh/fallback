@@ -17,11 +17,23 @@ export function scriptedModel({ change = (reply) => reply } = {}) {
 /** @returns {{ text?: string, tools?: [string, object][] }} */
 function nextStep({ messages, tools = [] }) {
   const offered = tools.map((tool) => tool.function.name);
-  const results = Object.fromEntries(messages.filter((m) => m.role === "tool").map((m) => [m.name, m.content]));
+  const results = Object.fromEntries(
+    messages.filter((m) => m.role === "tool").map((m) => [m.name, wordsIn(m.content)]),
+  );
   const request = messages.findLast((message) => message.role === "user").content;
   if (offered.includes("challenger")) return leadStep(request, results);
   if (offered.includes("supplier")) return challengerStep(results);
   return { text: companyReply(messages[0].content, request) };
+}
+
+/** The runtime wraps another agent's reply in JSON. A real model reads only the words in it. */
+function wordsIn(content) {
+  try {
+    const { cruse, text } = JSON.parse(content);
+    return cruse ? text : content;
+  } catch {
+    return content;
+  }
 }
 
 function leadStep(request, results) {

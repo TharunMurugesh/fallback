@@ -1,0 +1,112 @@
+// Runs real challenges on the page, just as a visitor would, and prints what was said.
+//   npm run live                                 five challenges on the live site
+//   npm run live -- --runs 3 --note "Our busiest time is Saturday night"
+//   npm run record                               one challenge, kept as the recording (FR-66)
+//
+// It uses the real model. A challenge takes about nine calls, and a visitor gets 48 a day, so more
+// than five need a deploy with --trial.
+
+import { deepStrictEqual } from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { approveEveryCard, headline, openPage, runSecondBackup, saved } from "../tests/support/page.js";
+import { launchBrowser } from "../tests/support/sites.js";
+import { fillHosts, liveHosts } from "./hosts.js";
+import { recordingFrom } from "./recording.js";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const NOTE = "We send about 60,000 codes an hour";
+const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't count.
+
+/**
+ * One visitor: the drill with the second backup, a note, and every card approved.
+ * @param {import("playwright").Browser} browser
+ * @param {{ url: string, hosts: Record<string, string>, note?: string }} options
+ */
+export async function runChallenge(browser, { url, hosts, note = NOTE }) {
+  const page = await openPage(browser, url);
+  let units = 0;
+  page.on("response", async (response) => {
+    if (!response.url().endsWith("/chat/completions")) return;
+    const text = await response.text().catch(() => "");
+    for (const [, used] of text.matchAll(/"neurons":([\d.]+)/g)) units += Number(used);
+  });
+  try {
+    page.setDefaultTimeout(LONGEST);
+    await runSecondBackup(page, { host: (site) => hosts[site] });
+    await page.fill("#note", note);
+    const start = Date.now();
+    await approveEveryCard(page);
+    const seconds = Math.round((Date.now() - start) / 1000);
+    const problem = await page.locator("#challenge-problem").allTextContents();
+    return { note, seconds, units, headline: await headline(page), problem: problem.join(), kept: await saved(page) };
+  } finally {
+    await page.context().close();
+  }
+}
+
+/** The recording must show what the companies say today, so their live facts must be the repo's. */
+export async function checkLiveFacts(hosts, sites) {
+  for (const site of sites) {
+    const response = await fetch(`https://${hosts[site]}/facts.json`, { cache: "no-store" });
+    const ours = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
+    deepStrictEqual(await response.json(), ours, `${site}'s live facts aren't the ones in this repo. Deploy first.`);
+  }
+}
+
+function print({ note, seconds, units, headline: verdict, problem, kept }, run) {
+  const challenge = kept.entries[0];
+  const calls = challenge ? `${challenge.modelCalls} calls, ${units.toFixed(1)} units, ${challenge.model}` : "";
+  console.log(`\nRun ${run} | "${note}" | ${verdict} | ${seconds} s | ${calls}${problem ? ` | ${problem}` : ""}`);
+  if (!challenge) return;
+  for (const { host, question, reply } of challenge.replies) console.log(`  ${host}: ${question}\n    ${reply}`);
+  for (const { host, question, why } of challenge.notAsked)
+    console.log(`  ${host}: not asked, ${why}\n    ${question}`);
+  console.log(`  Challenger: ${challenge.opinion}\n  Lead: ${challenge.summary}`);
+  if (challenge.stopped) console.log(`  Stopped: ${challenge.stopped} ${challenge.error?.message ?? ""}`);
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      runs: { type: "string", default: "5" },
+      note: { type: "string", default: NOTE },
+      out: { type: "string" },
+      record: { type: "boolean", default: false },
+    },
+  });
+  const hosts = liveHosts();
+  const visit = { url: `https://${hosts.fallback}`, hosts, note: values.note };
+  const browser = await launchBrowser();
+  try {
+    const runs = values.record ? 1 : Number(values.runs);
+    // Five seconds apart, because the free model takes a limited number of calls at once.
+    const each = Array.from({ length: runs }, async (_, i) => {
+      await new Promise((resolve) => setTimeout(resolve, i * 5000));
+      return runChallenge(browser, visit).catch((error) => ({ note: values.note, failed: String(error) }));
+    });
+    const results = await Promise.all(each);
+    results.forEach((result, i) => {
+      if (result.failed) console.log(`\nRun ${i + 1} | "${result.note}" | FAILED: ${result.failed}`);
+      else print(result, i + 1);
+    });
+    if (values.out) writeFileSync(values.out, `${JSON.stringify(results, null, 2)}\n`);
+    if (results.some(({ failed }) => failed)) process.exitCode = 1;
+    else if (values.record) await keep(results[0].kept, hosts);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function keep(kept, hosts) {
+  const recording = recordingFrom(kept, hosts, ROOT);
+  await checkLiveFacts(hosts, Object.keys(recording.facts));
+  const path = join(ROOT, "recordings/challenge.json");
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(recording, null, 2)}\n`);
+  console.log(`\nKept as ${path}. Read it, and record again if it isn't good. Never edit it.`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

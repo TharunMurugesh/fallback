@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { parseHocon } from "../vendor/runtime/hocon.js";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "./hosts.js";
 import { MODELS } from "./local-proxy.js";
+import { checkedRecording } from "./recording.js";
 
 export const DEFAULT_PORT = 4173;
 // What the challenge's builder warns about on purpose. Any other warning stops the build.
@@ -84,6 +85,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
       `export const COMPANIES = ${JSON.stringify(COMPANIES.map(company), null, 2)};\n` +
       `export const CLOUD_X = ${JSON.stringify(company("cloud-x"))};\n`,
   );
+  writeJson(join(folder, "recording.json"), checkedRecording(join(ROOT, "recordings/challenge.json"), ROOT));
   moveAndFill(folder, "fallback_assistant.hocon", "fallback_assistant.hocon", { model });
   buildNetwork(folder, {
     brand: "Fallback",

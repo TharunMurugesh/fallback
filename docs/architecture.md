@@ -72,14 +72,20 @@ Neither backup is good for everything: each fails in at least one row. That is w
 flowchart LR
   subgraph EDGE["Touches the page or the network"]
     view["view.js"]
+    panel["challenge-view.js"]
     shell["shell.js"]
     ask["ask.js"]
     assistant["assistant.js"]
     actions["site-actions.js"]
     challenge["challenge.js"]
+    recording["recording.js"]
+    saved["saved.js"]
   end
   subgraph FLOW["Runs the workflow"]
     drill["drill.js"]
+    doubts["challenges.js"]
+    facts["challenge-facts.js"]
+    store["result-store.js"]
     words["words.js"]
   end
   subgraph PURE["Core: no page, network, clock or model"]
@@ -91,12 +97,21 @@ flowchart LR
   view --> drill
   view --> words
   shell --> words
+  shell --> doubts
   words --> answer
-  actions --> drill
-  assistant --> actions
+  panel --> doubts
+  panel --> facts
+  panel --> words
   assistant --> challenge
-  challenge --> drill
-  drill --> ask
+  assistant --> facts
+  facts --> words
+  recording --> words
+  recording --> judge
+  saved --> doubts
+  saved --> judge
+  saved --> host
+  challenge --> host
+  actions --> store
   drill --> plan
   drill --> judge
   ask --> answer
@@ -112,15 +127,21 @@ flowchart LR
 | `plan.js` | Says which companies to ask next |
 | `judge.js` | Works out the verdict and its reasons |
 | `drill.js` | Holds the only copy of the drill's state and is the only code that changes it |
+| `challenges.js` | The same for the note, the running challenge and its doubts. A doubt closes only through it, on the visitor's click |
 | `ask.js` | Asks one approved host, within 20 seconds |
-| `view.js` | Draws the state and turns clicks into commands |
+| `view.js` | Draws the drill and turns clicks into commands |
+| `challenge-view.js` | Draws the challenge panel: the note, the cards, the replies and the doubts |
 | `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
-| `site-actions.js` | Turns the assistant's requests into cards |
+| `challenge-facts.js` | Picks whom to challenge, and cuts a finished drill down to short facts for our agents |
+| `site-actions.js` | Gives our agents their only tool, which reads those facts from `result-store.js` |
 | `assistant.js` | Loads the runtime after the page is usable, sets the default model, replaces three of its prompts (section 5) |
 | `challenge.js` | Runs a challenge, guards it, and pins the reply |
+| `recording.js` | Plays the recorded challenge in a panel of its own |
+| `saved.js` | Keeps the finished drill in the tab, and checks everything that comes back |
+| `main.js` | Connects them all. It is the only file that knows every other one |
 
-Arrows show what each module may import. The core imports nothing outside itself, so Node tests, the checker and the page all run the same files. A test fails if that changes.
+Arrows show what each module may import. `main.js` imports them all and hands each one what it needs, so `drill.js` never imports `ask.js`. The core imports nothing outside itself, so Node tests, the checker and the page all run the same files. A test fails if that changes.
 
 **Who can do what**
 
@@ -342,7 +363,7 @@ sequenceDiagram
 **Why two questions.** The first reply alone sounds like a yes: the backup can grow within the hour, if its telecom has room. Only the telecom's agent can say how much it will add, and the telecom doesn't know what this user needs. Both numbers are needed to reach "at most half": 10,000 from the backup and 20,000 from the telecom, against 60,000. The second question can't be written until the first reply arrives. This is the part that plain code and a longer form can't do, and it is the same idea as the drill: the company behind the supplier can overturn what the supplier says.
 
 **Setting it up**
-1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier if it is unclear or fine, otherwise the backup. The user can switch. It also picks one company that supplier needs, if one answered in this drill. A company that didn't reply, or lists no agent, can't be chosen (C-03).
+1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier when the backup isn't needed, otherwise the backup. The user can switch. It also picks one company that supplier needs, if one answered in this drill. A company that didn't reply, or lists no agent, can't be chosen (C-03).
 2. **The links.** The challenger has two slots for partners. The page fills them with `https://<host>/<network name>`, using the first network in each company's manifest, which was saved during the drill. The linking guide says never to use a slot for a partner, because an empty one makes the chat ask the visitor for an address. That rule fits a site that knows its partners. Ours is chosen by the visitor, so we use slots, refuse that prompt, and accept the build's warnings about slots and open policy. The runtime keeps these addresses in memory and in the browser's storage, so the page sets both. If there is no second company, that slot stays empty. The page empties both slots when the page loads, when a drill starts and after every challenge. Clearing only the stored one sent the challenger to the previous supplier in our test.
 3. **What the challenger sees.** The result as short facts, plus the note about the user's set-up. Text a supplier wrote is cut to 80 characters a field, and its free-text note is left out.
 4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. The lead can also fill it from chat, through `run_drill`. A call that sets only the note needs no card.
@@ -362,8 +383,8 @@ sequenceDiagram
 
 **Showing the result**
 7. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. The challenger's summary sits below, marked as its own opinion.
-8. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `view.js` adds a count to the headline, such as "Backup holds. 1 open doubt", and shows the question under it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out".
-9. **Which verdict it belongs to.** Every verdict has a number, and a reply is pinned to that number. After a change, it is marked "about an earlier verdict".
+8. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `words.js` adds a count to the headline, such as "Backup holds. 1 open doubt", and shows the question under it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out". If the supplier wasn't said to stay up, the verdict's own headline stays and gains "You ruled out" with its name.
+9. **Which verdict it belongs to.** Every verdict has a number, and a reply is pinned to that number. After a change, it is marked "about an earlier verdict". The page keeps the newest six challenges.
 
 **One thing at a time.** The button is off while the assistant is working. During a challenge the chat panel is inactive.
 
@@ -374,13 +395,14 @@ sequenceDiagram
 | What happens | What the visitor sees |
 |---|---|
 | The visitor declines a card | "Not asked." The question joins what to ask next. After a declined second card, the challenger sums up the first reply alone |
-| The challenger never asks anything | Its comments, marked as its own opinion, and the page's usual list of what to ask |
+| The challenger never asks anything | Its comments, marked as its own opinion, and the page's usual list of what to ask. If it says nothing either, the page says that |
+| The provider refuses the visitor's own key, or it is out of credit or over its limit | Which of these it is, and a link to check or delete the key |
 | No reply in time, or the supplier's site fails | "No reply." The question joins what to ask next |
 | No supplier can be challenged | The button is off, with the reason |
 | The free allowance is used up, and there is no key | The reason, when it returns, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
 | It runs out in the middle of a challenge | "Stopped: today's free allowance is used up." Replies already pinned stay. The proxy's message is never shown as a company's words |
 
-**The recording.** `recordings/challenge.json` holds one real challenge run on the live sites: the drill, the set-up note, every agent's words, the model, the date, and a checksum of the `facts.json` of both companies asked. The page plays it as text, step by step, under the label "Recorded, not live". It belongs to the ready-made drill with the second backup. It plays in its own panel, which starts with that drill and its verdict, so it can be opened from any result and can't be mistaken for a comment on the one on screen. We export it from a real run and a person checks it against the page. Nobody edits it, and the build fails if the checksum no longer matches. A visitor who then wants a live one presses Challenge on their own verdict. No key is needed.
+**The recording.** `recordings/challenge.json` holds one real challenge run on the live sites: the drill, the set-up note, every agent's words, the model, the date, and a checksum of the `facts.json` of both companies asked. The page plays it as text, step by step, under the label "Recorded, not live". It belongs to the ready-made drill with the second backup. It plays in its own panel, which starts with that drill and its verdict, so it can be opened from any result and can't be mistaken for a comment on the one on screen. `npm run record` makes it: a script visits the live page as anyone would, approves both cards, and saves what the page has kept. It refuses a run that was stopped or where a company didn't reply, and it checks that the live facts are the ones in this repo. A person then reads it. Nobody edits it, and the build fails if the checksum no longer matches. A visitor who then wants a live one presses Challenge on their own verdict. No key is needed.
 
 **Who provides the model** (FR-67). By default we do, for free. The challenge's hosting guide describes how: a small proxy stands in front of the model, and the manifest marks it as paid by the publisher. Ours is a Cloudflare Worker in front of Workers AI on the free plan. **Untested.**
 
@@ -420,8 +442,8 @@ sequenceDiagram
 }
 ```
 
-- The working copy lives in memory. When the page is left, it saves the last finished drill, the note, the readings and the open doubts in the tab's `sessionStorage`, and takes them back when it loads again. This is needed for visitors who use their own Otari account: signing in to it is a full-page redirect in the runtime, which would otherwise wipe the drill the visitor is about to challenge. **Untested.**
-- Only a finished drill is saved. If a card was waiting or companies were being asked, the visitor gets the last finished one. "Start again" clears it, and so does closing the tab. No other site can read it. What comes back is checked like any other input.
+- The working copy lives in memory. After every change, and when the page is left, it saves the last finished drill, the one before it, the note, the readings and the doubts in the tab's `sessionStorage`, and takes them back when it loads again. This is needed for visitors who use their own Otari account: signing in to it is a full-page redirect in the runtime, which would otherwise wipe the drill the visitor is about to challenge. Saving a key also loads the page again. Tested with a stand-in for Otari's sign-in, not with a real account.
+- Only a finished drill is saved. If a card was waiting or companies were being asked, the visitor gets the last finished one. "Clear everything and start over" clears it, and so does closing the tab. No other site can read it. What comes back is checked like any other input: verdicts aren't saved but worked out again, and every company's answer goes through the format's check again.
 - Suppliers receive only the drill ID, failure and length.
 - What-ifs are stored by host, so one can't land on a different company after a swap.
 - Names come from our own list for the sample sites and from the supplier's list for needed companies. For a pasted site, the card shows only the host, because we know nothing else before asking.

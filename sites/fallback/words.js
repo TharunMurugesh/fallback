@@ -67,26 +67,66 @@ const HEADLINES = {
 };
 const CONDITIONS = { holds: "Holds", not_needed: "Not needed" };
 
+const NO_DOUBTS = { open: [], ruledOut: [], questions: [] };
+
 /**
- * Everything the page says about a verdict.
+ * Everything the page says about a verdict. The doubts come from challenges.js. They add to the
+ * headline and to what to ask next, and never change `verdict` (FR-62).
  * @param {Finished} finished
- * @returns {{ verdict: string, setting: string, headline: string, because: string[], notes: string[], askNext: string[] }}
+ * @param {{ open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
+ * @returns {{ verdict: string, isRuledOut: boolean, setting: string, headline: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
  */
-export function explain(finished) {
+export function explain(finished, doubts = NO_DOUBTS) {
   const { question, result } = finished;
   const say = sentences(finished);
   const condition = result.condition
     ? ` ${CONDITIONS[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
     : "";
+  const plain = `${pick(HEADLINES, result.verdict)}${condition && `.${condition}`}`;
+  const { headline, isRuledOut } = afterRulingOut(plain, finished, doubts.ruledOut, say);
+  const count = doubts.open.length;
+  const doubtCount = count === 0 ? "" : `${count} open doubt${count === 1 ? "" : "s"}`;
   return {
     verdict: result.verdict,
+    isRuledOut,
     setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
-    headline: `${pick(HEADLINES, result.verdict)}${condition && `.${condition}`}`,
-    because: reasons(finished, say),
+    headline: withMore(headline, doubtCount),
+    doubtCount,
+    doubts: doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
+    because: [
+      ...doubts.ruledOut.map(
+        (entry) => `You ruled out ${say.name(entry.supplier)} over this: "${firstQuestion(entry)}"`,
+      ),
+      ...reasons(finished, say),
+    ],
     notes: notes(finished, say),
-    askNext: [...new Set(result.ask_next.map(say.askNext))],
+    askNext: [
+      ...new Set([...doubts.questions.map((open) => toSettle(open, say)), ...result.ask_next.map(say.askNext)]),
+    ],
   };
 }
+
+/** Only a supplier that the verdict says stays up can be called up. A backup that fails can't. */
+function afterRulingOut(headline, { main, backup, result }, ruledOut, say) {
+  const suppliers = [...new Set(ruledOut.map((entry) => entry.supplier))];
+  const staysUp = { holds: backup, not_needed: main }[result.verdict];
+  if (suppliers.length === 0) return { headline, isRuledOut: false };
+  if (suppliers.includes(staysUp)) {
+    const who = staysUp === backup ? "It" : say.name(main);
+    return { headline: `${who} stays up, but you ruled it out`, isRuledOut: true };
+  }
+  return { headline: withMore(headline, `You ruled out ${list(suppliers.map(say.name))}`), isRuledOut: false };
+}
+
+const withMore = (headline, more) => (more ? `${headline.replace(/\.$/, "")}. ${more}` : headline);
+
+/** The first question of a challenge names the gap. A second one only follows it up. */
+const firstQuestion = ({ replies, notAsked }) => [...replies, ...notAsked][0].question;
+
+const toSettle = ({ host, question, hasReply }, say) =>
+  hasReply
+    ? `Get this in writing from ${say.name(host)}: "${question}"`
+    : `Ask ${say.name(host)} yourself: "${question}"`;
 
 /** Why. The first sentence is the one that settled it. */
 function reasons({ question, main, backup, result }, say) {
@@ -241,4 +281,53 @@ function pick(table, code) {
 /** "A", "A and B", "A, B and C". */
 export function list(items) {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+const STOPS = {
+  allowance: "Stopped: today's free allowance is used up.",
+  "too few calls": "Today's free allowance is too low for a challenge, so nobody was asked.",
+  time: "Stopped: the agents took longer than 90 seconds.",
+  calls: "Stopped: the agents called the AI model too many times.",
+  model: "Stopped: the free AI model isn't answering right now.",
+  unreachable: "The free AI model can't be reached right now, so nobody was asked.",
+  user: "Stopped, because you asked for it or ran another drill.",
+};
+const KEY_PROBLEMS = {
+  401: "Your AI provider didn't accept the key. Check it, or delete it to use the free model.",
+  402: "Your account at the AI provider is out of credit. Add credit there, or delete the key to use the free model.",
+  403: "Your AI provider refused the request. Check that the key may use this model, or delete it to use the free model.",
+  429: "Your AI provider's limit is reached. Wait a minute and try again, or delete the key to use the free model.",
+};
+
+/**
+ * Why a challenge ended early, and what helps. Both are empty when it ended by itself.
+ * @param {{ stopped: string | null, error: { status?: number, message: string } | null }} outcome
+ * @param {string} returnsAt When the free allowance is back, in the visitor's own time.
+ * @returns {{ text: string, help: "" | "free model" | "own key" }}
+ */
+export function whyItStopped({ stopped, error }, returnsAt) {
+  if (!stopped) return { text: "", help: "" };
+  if (stopped === "error") {
+    const known = KEY_PROBLEMS[error?.status];
+    return {
+      text: known ?? `Something went wrong: ${error?.message ?? "no reason given"}`,
+      help: known ? "own key" : "free model",
+    };
+  }
+  const isUsedUp = stopped === "allowance" || stopped === "too few calls";
+  const text = `${pick(STOPS, stopped)}${isUsedUp ? ` It is back at ${returnsAt}.` : ""}`;
+  return { text, help: isUsedUp || stopped === "model" || stopped === "unreachable" ? "free model" : "" };
+}
+
+/** What to ask by hand when no agent can (FR-65). The format has no field for either one. */
+export function askYourself(name) {
+  return [
+    `Ask ${name} how much a new standby customer can use on the first day.`,
+    `Ask ${name} what has to happen, and at what hours, before it can take over.`,
+  ];
+}
+
+/** "@cf/google/gemma-4-26b-a4b-it" -> "gemma-4-26b-a4b-it". */
+export function modelName(id) {
+  return id.split("/").at(-1);
 }

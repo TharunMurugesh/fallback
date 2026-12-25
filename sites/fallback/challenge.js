@@ -8,17 +8,20 @@ import { setActionWindowPrompt } from "./runtime/action-transport.js";
 
 const SLOTS = ["supplier", "company_behind"]; // The names in fallback_assistant.hocon.
 const MESSAGE = "Challenge the result on the page.";
+const CHALLENGER = "challenger"; // Our own agent, in the same file.
 
 /** @typedef {{ host: string, name: string, network: string }} Company */
 /** @typedef {{ host: string, question: string, reply: string | null }} Reply */
 
 /**
  * @typedef {object} Outcome
+ * @property {string} handover What the lead asked the challenger for.
+ * @property {string} opinion The challenger's own words, or "".
  * @property {string} summary The lead's own words, or "" when it was stopped.
  * @property {Reply[]} replies One for each company asked, in order. `reply` is null when none came.
  * @property {{ host: string, question: string, by: "visitor" | "page", why: string }[]} notAsked
  * @property {import("./guard.js").StopReason | "error" | null} stopped
- * @property {string} [error]
+ * @property {{ status?: number, message: string } | null} error What the model's provider answered, for example.
  * @property {number} modelCalls
  * @property {string} model
  */
@@ -28,15 +31,22 @@ export class Challenger {
   busy = false;
   #engine;
   #showCard;
+  #onProgress;
+  #onIdle;
   #run = /** @type {any} */ (null);
 
   /**
    * @param {any} engine The runtime's engine, with its network loaded.
-   * @param {(card: { host: string, question: string }) => Promise<boolean>} showCard Asks the visitor.
+   * @param {object} page
+   * @param {(card: { host: string, question: string }) => Promise<boolean>} page.showCard Asks the visitor.
+   * @param {(replies: Reply[]) => void} [page.onProgress] Told when a company is asked, and when it replies.
+   * @param {() => void} [page.onIdle] Told when another challenge can start.
    */
-  constructor(engine, showCard) {
+  constructor(engine, { showCard, onProgress = () => {}, onIdle = () => {} }) {
     this.#engine = engine;
     this.#showCard = showCard;
+    this.#onProgress = onProgress;
+    this.#onIdle = onIdle;
     engine.onConsent = (info) => this.#onConsent(info);
     engine.onLinkRequired = async () => null; // Never ask the visitor to type an address.
     setActionWindowPrompt(() => Promise.reject(new Error("Pop-ups aren't allowed here")));
@@ -62,7 +72,18 @@ export class Challenger {
       modelUrl: engine.top.llm.baseUrl,
       onStop: () => stopNow(),
     });
-    const run = { supplier, behind, guard, replies: [], notAsked: [], calls: new Map(), summary: "", error: "" };
+    const run = {
+      supplier,
+      behind,
+      guard,
+      replies: [],
+      notAsked: [],
+      calls: new Map(),
+      handover: "",
+      opinion: "",
+      summary: "",
+      error: null,
+    };
     this.#run = run;
 
     const chat = engine.history;
@@ -78,7 +99,7 @@ export class Challenger {
         if (!guard.stopped) run.summary = result.text;
       })
       .catch((error) => {
-        run.error = String(error?.message ?? error);
+        run.error = { status: error?.status, message: String(error?.message ?? error) };
       })
       .finally(() => {
         // Only now. An abandoned turn keeps going, and must stay blocked until it has ended.
@@ -91,14 +112,17 @@ export class Challenger {
           : chat;
         this.#run = null;
         this.busy = false;
+        this.#onIdle();
       });
 
     return Promise.race([turn, stopped]).then(() => ({
+      handover: run.handover,
+      opinion: run.opinion,
       summary: guard.stopped ? "" : run.summary,
       replies: structuredClone(run.replies),
       notAsked: structuredClone(run.notAsked),
       stopped: guard.stopped ?? (run.error ? "error" : null),
-      ...(run.error && !guard.stopped && { error: run.error }),
+      error: guard.stopped ? null : run.error,
       modelCalls: guard.modelCalls,
       model: guard.model,
     }));
@@ -131,6 +155,7 @@ export class Challenger {
     }
     run.guard.approve(originOf(host));
     run.replies.push({ host, question, reply: null });
+    this.#onProgress(structuredClone(run.replies));
     return "allow";
   }
 
@@ -142,9 +167,17 @@ export class Challenger {
     const run = this.#run;
     if (!run || run.guard.stopped) return;
     if (event.kind === "remote_call" && event.phase === "start") run.calls.set(event.id, event.peerOrigin);
-    if (event.kind !== "agent_result" || !run.calls.has(event.parent)) return;
+    // The runtime writes `origin`, so a company's network can't pass its text off as ours.
+    const isOurs = event.origin === location.host;
+    if (isOurs && event.kind === "tool" && event.phase === "start" && event.tool === CHALLENGER) {
+      run.handover = String(event.args?.request ?? "");
+    }
+    if (event.kind !== "agent_result" || !event.text.trim()) return;
+    if (isOurs && event.agent === CHALLENGER) run.opinion = event.text.trim();
     const pinned = run.replies.find((reply) => reply.host === run.calls.get(event.parent));
-    if (pinned && event.text.trim()) pinned.reply = event.text.trim();
+    if (!pinned) return;
+    pinned.reply = event.text.trim();
+    this.#onProgress(structuredClone(run.replies));
   }
 
   #fillSlots(supplier, behind) {

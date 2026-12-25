@@ -41,6 +41,12 @@ export async function ask(host, question, approved, foundNetwork = () => {}) {
   }
 }
 
+/** Checks an answer that was kept in this tab, as if the company had just sent it. */
+export async function recheck(answer, question, host) {
+  const checkReply = await loadReplyChecker();
+  return checkReply(answer, question, host);
+}
+
 async function askWithin(signal, host, question, checkReply, foundNetwork) {
   const manifest = await readManifest(originOf(host), signal);
   if (manifest.missing) return manifest;

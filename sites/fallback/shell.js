@@ -1,6 +1,7 @@
 // The frame around the page: which tab is open, the side bar, and the verdict in the top bar. It
 // knows nothing about how a drill works, and only repeats what the drill's state says.
 
+import { doubtsAbout } from "./challenges.js";
 import { explain, splitHeadline } from "./words.js";
 
 const TITLE = "Fallback: will your backup fail too?";
@@ -25,21 +26,30 @@ export class Shell {
     this.#startSidebar();
   }
 
-  /** Repeats the drill's state in the bar, because the drill itself is hidden behind another tab. */
-  show({ phase, finished }) {
+  /** Repeats what happens on the drill's tab in the bar, because that is hidden behind another tab. */
+  show({ phase, finished }, { running, entries }) {
     const chip = this.#page.querySelector("#bar-verdict");
     const [text, mark] = {
       setup: () => ["", ""],
       card: () => ["Drill: waiting for your approval", "active"],
       asking: () => ["Drill: asking the companies", "active"],
       done: () => {
-        const { verdict, headline } = explain(finished);
-        return [`Verdict: ${splitHeadline(headline)[0]}`, MARK[verdict]];
+        if (running)
+          return [running.card ? "Challenge: waiting for your approval" : "Challenge: agents at work", "active"];
+        const { verdict, isRuledOut, headline, doubtCount } = explain(finished, doubtsAbout(entries, finished.number));
+        const text = [splitHeadline(headline)[0], doubtCount].filter(Boolean).join(", ");
+        return [`Verdict: ${text}`, isRuledOut ? "" : MARK[verdict]];
       },
     }[phase]();
+    chip.hash = phase === "done" && running ? "#challenge" : "#stage";
     chip.textContent = text;
     chip.dataset.state = mark;
     chip.hidden = text === "";
+  }
+
+  /** The runtime puts the address back after a sign-in, and the browser doesn't tell the page about that. */
+  followAddress() {
+    this.#follow();
   }
 
   /** Opens the tab that holds the element in the address, such as #how or #verdict. */

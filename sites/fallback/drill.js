@@ -13,7 +13,8 @@ const NOT_ASKED = { missing: "not asked" };
 /**
  * @typedef {{ failure: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
  * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
- * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string> }} Run
+ * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string> }} Run
+ *   `networks` has the name of each company's agent network, for a later challenge.
  */
 
 export class Drill {
@@ -22,14 +23,17 @@ export class Drill {
   #newId;
   #knownNames;
   #onChange;
+  #firstSetup;
   /** Goes up with every start and cancel. A reply from an earlier run is dropped (FR-28). */
   #run = 0;
+  /** Every verdict gets its own, so a doubt can't move to another one. */
+  #lastNumber = 0;
   /** @type {Run | null} The run in progress. */
   #working = null;
   #state;
 
   /**
-   * @param {{ ask: (host: string, question: object, approved: string[]) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, newId: () => string, onChange?: (state: object) => void }} options
+   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: string) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, newId: () => string, onChange?: (state: object) => void }} options
    *   `names` are the companies we know. A supplier can name others, but can't rename these.
    */
   constructor({ ask, setup, names, today, newId, onChange = () => {} }) {
@@ -38,6 +42,7 @@ export class Drill {
     this.#newId = newId;
     this.#knownNames = names;
     this.#onChange = onChange;
+    this.#firstSetup = setup;
     this.#state = { phase: "setup", setup, card: null, asking: [], working: null, finished: null, earlier: null };
   }
 
@@ -82,6 +87,7 @@ export class Drill {
       main: setup.main,
       backup: setup.backup,
       answers: keepsAnswers ? answersThatCame(finished.answers) : {},
+      networks: keepsAnswers ? { ...finished.networks } : {},
       names: { ...(keepsAnswers && finished.names), ...this.#knownNames },
     };
     this.#planNext();
@@ -102,7 +108,9 @@ export class Drill {
     try {
       if (approved.length > 0) this.#set({ phase: "asking", card: null, asking: approved });
       const askOne = async (host) => {
-        const answer = await this.#ask(host, working.question, approved);
+        const answer = await this.#ask(host, working.question, approved, (network) => {
+          working.networks[host] = network;
+        });
         if (run !== this.#run) return;
         working.answers[host] = answer;
         this.#set({ asking: this.#state.asking.filter((other) => other !== host) });
@@ -125,6 +133,27 @@ export class Drill {
     if (this.isBusy) this.#stop();
   }
 
+  /** Puts back what saved.js has already checked. The verdicts are worked out again, never trusted. */
+  restore({ finished, earlier }) {
+    if (this.#run > 0 || this.#state.phase !== "setup") return;
+    const withResult = (drill) =>
+      drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: judge(drill) };
+    this.#lastNumber = Math.max(finished.number, earlier?.number ?? 0);
+    this.#set({
+      phase: "done",
+      setup: setupOf(finished),
+      finished: withResult(finished),
+      earlier: withResult(earlier),
+    });
+  }
+
+  /** Forgets every verdict and goes back to the ready-made drill. */
+  reset() {
+    this.#run++;
+    this.#working = null;
+    this.#set({ phase: "setup", setup: this.#firstSetup, card: null, asking: [], finished: null, earlier: null });
+  }
+
   #planNext() {
     const { answers, names, ...rest } = this.#working;
     const next = nextToAsk({ ...rest, answers });
@@ -134,7 +163,7 @@ export class Drill {
   }
 
   #finish() {
-    const finished = { ...this.#working, result: judge(this.#working) };
+    const finished = { ...this.#working, number: ++this.#lastNumber, result: judge(this.#working) };
     const previous = this.#state.finished;
     this.#working = null;
     this.#set({
@@ -200,7 +229,7 @@ function differsOnlyInBackup(a, b) {
 
 /** Leaves out companies the user chose not to ask, so the next card offers them again. */
 function answersThatCame(answers) {
-  return Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer !== NOT_ASKED));
+  return Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer.missing !== NOT_ASKED.missing));
 }
 
 /** The same answers, with those of `hosts` last and in that order. */

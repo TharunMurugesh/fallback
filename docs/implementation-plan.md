@@ -19,7 +19,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [2. Verdict rules](#phase-2-verdict-rules) | 26 Dec | Verdicts are right in Node | **Done, 23 Dec** |
 | [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | **Done, 25 Dec.** Gemma asks both companies. GLM, the stand-in, asks only the first |
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Built and live, 25 Dec. T4.9 and T4.10 need a person |
-| [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Not started |
+| [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Built, 25 Dec, with T5.1 to T5.6 and T5.8 passing. Left: the recording (T5.7), 20 live runs (T5.9) and a read-through (T5.10) |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Not started |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | Not started |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
@@ -120,9 +120,9 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 1. Sign in with `npx wrangler login`. Put the names and the seven hosts in `sites/hosts.json`. The proxy's host is `fallback-models.<your subdomain>.workers.dev`.
 2. Run `npm run deploy -- --create` once. If Cloudflare gives a project a different host, correct the file.
 3. Run `npm run deploy -- --trial`. This lifts the limit for each visitor, for the trial only.
-4. On the live site's `/trial` page, press "Run the drill", then "Challenge this verdict", five times. Wait a minute after a deploy, because the first visitors can still get some of the old files. The page shows a record of each run: the time, the model calls, the model and every reply. Copy each one to the test results. **Check the model in each record:** the proxy may have used the second one.
+4. Wait a minute after a deploy, because the first visitors can still get some of the old files. Then run `npm run live`. It visits the live page five times as anyone would, runs the drill with the second backup, approves every card, and prints each run: the time, the model calls, the units, the model and every reply. **Check the model in each run:** the proxy may have used the second one.
 5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first.
-6. Read the units used from the Workers AI page of the Cloudflare dashboard before and after a run.
+6. Compare the units it prints with the Workers AI page of the Cloudflare dashboard.
 7. Run the challenge's checker on Fallback and one supplier. Both pass on a local server.
 8. Finish with `npm run deploy`, which brings the limits back.
 
@@ -180,6 +180,13 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T5.8 | auto | The assistant explains the result on the page and can't do anything the page's controls can't | FR-06, FR-63 |
 | T5.9 | manual | 20 live challenges in a row meet the pass marks | QR-02 |
 | T5.10 | manual | Read-through: the challenger picks a sensible gap, the verdict clearly outranks the chat, and steps without a model are marked | FR-25, FR-41, FR-60 |
+
+**Running the 20 challenges (T5.9)**
+1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 160 model calls and 1,000 of the day's 10,000 units.
+2. Run `npm run live -- --runs 5 --note "..."` once for each of these four notes: "We send about 60,000 codes an hour", "Our busiest time is Saturday night", "Codes must come from our own sender name", and "Our bank's rules need an audit report every year", which no company's facts cover.
+3. **It passes if** at least 19 of the 20 finish, no verdict is wrong, at least 16 ask about the right gap, and at least 12 of the 15 with facts behind them also ask the second company.
+4. Run `npm run record`, read the result, and commit `recordings/challenge.json`. Never edit it.
+5. Deploy again without `--trial`, which publishes the recording and brings the limits back.
 
 **Gate, 2 January:** T5.1 to T5.10 pass. No optional work starts before this.
 

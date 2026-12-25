@@ -1,0 +1,178 @@
+// The recorded challenge: how it is made and checked, and how it plays for a visitor.
+
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { COMPANIES, localHosts, NAMES } from "../../scripts/hosts.js";
+import { runChallenge } from "../../scripts/live.js";
+import { checkedRecording, recordingFrom } from "../../scripts/recording.js";
+import { challenge, headline, openPage, runDrill } from "../support/page.js";
+import { editJson, launchBrowser, startSites } from "../support/sites.js";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+let browser;
+let sites;
+let hosts;
+let kept; // What the page has after one whole challenge.
+
+before(async () => {
+  [sites, browser] = await Promise.all([startSites({ callsPerVisitor: 100_000 }), launchBrowser()]);
+  hosts = localHosts(sites.port);
+  ({ kept } = await runChallenge(browser, { url: sites.url("fallback"), hosts }));
+});
+after(async () => {
+  await browser?.close();
+  await sites?.close();
+});
+
+describe("T5.7 what may be the recording", () => {
+  test("a whole challenge, with a checksum of both companies' facts", () => {
+    const recording = recordingFrom(kept, hosts, ROOT);
+    assert.deepEqual(Object.keys(recording.facts), ["backup-two", "telecom-u"]);
+    assert.deepEqual(recording.challenge, kept.entries[0]);
+    assert.equal(recording.drill.result, undefined, "the page works out the verdict itself");
+  });
+
+  const halves = {
+    "nobody was asked": (all) => {
+      all.entries = [];
+    },
+    "another drill": (all) => {
+      all.entries[0].number++;
+    },
+    "it was stopped": (all) => {
+      all.entries[0].stopped = "time";
+    },
+    "two companies": (all) => all.entries[0].replies.pop(),
+    "didn't reply": (all) => {
+      all.entries[0].replies[1].reply = null;
+    },
+    "said nothing": (all) => {
+      all.entries[0].summary = "";
+    },
+  };
+  for (const [why, spoil] of Object.entries(halves)) {
+    test(`not when ${why}`, () => {
+      const copy = structuredClone(kept);
+      spoil(copy);
+      assert.throws(() => recordingFrom(copy, hosts, ROOT), new RegExp(`can't be the recording: .*${why}`));
+    });
+  }
+});
+
+describe("T5.7 the build", () => {
+  /** A copy of the companies' facts, with a recording beside them. */
+  function copyOfRepo(t) {
+    const root = mkdtempSync(join(tmpdir(), "recording-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    for (const site of COMPANIES) cpSync(join(ROOT, "sites", site), join(root, "sites", site), { recursive: true });
+    const path = join(root, "challenge.json");
+    writeFileSync(path, JSON.stringify(recordingFrom(kept, hosts, root)));
+    return { root, path, facts: (site) => join(root, "sites", site, "facts.json") };
+  }
+
+  test("publishes it, without the checksums", (t) => {
+    const { root, path } = copyOfRepo(t);
+    assert.deepEqual(Object.keys(checkedRecording(path, root)), ["drill", "challenge"]);
+  });
+  for (const site of ["backup-two", "telecom-u"]) {
+    test(`stops when ${site}'s facts have changed since`, (t) => {
+      const { root, path, facts } = copyOfRepo(t);
+      editJson(facts(site), (all) => ({ ...all, agent_facts: ["We can now send a million codes an hour."] }));
+      assert.throws(() => checkedRecording(path, root), new RegExp(`${site}'s facts have changed.*npm run record`));
+    });
+  }
+  test("goes on when only another company changed", (t) => {
+    const { root, path, facts } = copyOfRepo(t);
+    editJson(facts("telecom-t"), (all) => ({ ...all, agent_facts: ["Something new."] }));
+    assert.ok(checkedRecording(path, root));
+  });
+  test("goes on without one", () => assert.equal(checkedRecording(join(ROOT, "nothing.json"), ROOT), null));
+  const ours = join(ROOT, "recordings/challenge.json");
+  const todo = existsSync(ours) ? false : "None yet. Record one on the live site: npm run record";
+  test("T5.7 the one in this repo is still true", { todo }, () => assert.ok(checkedRecording(ours, ROOT)));
+});
+
+describe("T5.7 on the page", () => {
+  async function openWith(t, recording, options = {}) {
+    const page = await openPage(browser, sites.url("fallback"), options, (blank) =>
+      blank.route("**/recording.json", (route) => route.fulfill({ json: recording })),
+    );
+    t.after(() => page.context().close());
+    await page.locator("#run:enabled").waitFor();
+    return page;
+  }
+  const recording = () => {
+    const { drill, challenge: recorded } = recordingFrom(kept, hosts, ROOT);
+    return { drill, challenge: recorded };
+  };
+  const visible = (page) => page.locator("#recording .step:visible");
+
+  test("it plays with no key and no model call, one step at a time, and is labelled", async (t) => {
+    const page = await openWith(t, recording());
+    await runDrill(page);
+    const from = sites.requests.length;
+    await page.click("#play-recording");
+    const dialog = page.locator("#recording");
+    assert.match(await dialog.textContent(), /Recorded, not live/);
+    assert.match(await dialog.textContent(), /This is about that drill, not the one on your page/);
+    assert.ok((await dialog.locator(".facts").textContent()).includes("Backup holds"), "its own drill's verdict");
+    assert.ok((await dialog.locator(".facts").textContent()).includes(kept.entries[0].date));
+
+    assert.equal(await visible(page).count(), 1);
+    await page.click("#next-step");
+    assert.equal(await visible(page).count(), 2);
+    await page.click("#all-steps");
+    const said = await visible(page).allTextContents();
+    for (const { question, reply } of kept.entries[0].replies) {
+      assert.ok(said.some((step) => step.endsWith(question)));
+      assert.ok(said.some((step) => step.endsWith(reply)));
+    }
+    assert.ok(said.some((step) => step.startsWith(`${NAMES["telecom-u"]}'s assistant`)));
+
+    await page.click("#close-recording");
+    await dialog.waitFor({ state: "detached" });
+    assert.equal(await headline(page), "Don't count on this backup", "the visitor's own verdict");
+    assert.equal(await page.locator(".doubt").count(), 0);
+    assert.deepEqual(sites.requests.slice(from), []);
+  });
+
+  test("on a phone, its label and its buttons are in view at every step", async (t) => {
+    const page = await openWith(t, recording(), { viewport: { width: 360, height: 740 } });
+    await runDrill(page);
+    await page.click("#play-recording");
+    const next = page.locator("#next-step");
+    while (await next.isVisible()) {
+      for (const part of ["#recording .tm-tag", "#next-step", "#close-recording"]) {
+        const box = await page.locator(part).boundingBox();
+        assert.ok(box.y >= 0 && box.y + box.height <= 740, `${part} is at ${box.y}`);
+      }
+      const step = await visible(page).last().boundingBox();
+      const buttons = await next.boundingBox();
+      assert.ok(step.y < buttons.y, "the newest step is under the buttons");
+      await next.click();
+    }
+  });
+
+  test("it is offered when the free model has nothing left", async (t) => {
+    const page = await openWith(t, recording());
+    await page.route("**/v1/allowance", (route) =>
+      route.fulfill({ json: { enough_for_a_challenge: false }, headers: { "access-control-allow-origin": "*" } }),
+    );
+    await runDrill(page);
+    await page.locator("#start-challenge:enabled").click();
+    await page.locator("#challenge-problem").getByRole("button", { name: "play a recorded challenge" }).click();
+    await page.locator("#recording").waitFor();
+  });
+
+  test("a site without one doesn't offer it", async (t) => {
+    const page = await openWith(t, null);
+    await runDrill(page);
+    await page.locator("#start-challenge:enabled").waitFor();
+    assert.equal(await page.locator("#play-recording").isVisible(), false);
+    await challenge(page, [true]);
+  });
+});

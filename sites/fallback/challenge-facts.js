@@ -16,26 +16,42 @@ const MAX_SUPPLIER_TEXT = 80; // A company's own words could try to instruct our
 /** @typedef {import("./challenge.js").Company} Company */
 
 /**
- * The supplier the verdict turns on, and one company it needs that also answered.
+ * The suppliers a challenge can ask, the one the verdict turns on first. A supplier that didn't
+ * answer for itself, or has no assistant, isn't one of them (FR-64).
+ */
+export function suppliersToChallenge({ main, backup, answers, result, networks }) {
+  const inOrder = result.verdict === "not_needed" ? [main, backup] : [backup, main];
+  return inOrder.filter((host) => canBeAsked(host, { answers, networks }));
+}
+
+/**
+ * The supplier to challenge, and one company it needs that also answered.
  * @param {{ main: string, backup: string, answers: Record<string, any>, result: any, networks: Record<string, string>, names: Record<string, string> }} drill
+ * @param {string} [chosen] The visitor's own choice. Anyone who can't be asked is ignored.
  * @returns {{ supplier: Company, behind: Company | null } | null} Null when nobody can be asked.
  */
-export function whoToChallenge({ main, backup, answers, result, networks, names }) {
+export function whoToChallenge(drill, chosen) {
+  const { main, backup, answers, networks, names } = drill;
   const company = (host) => ({ host, name: names[host] ?? host, network: networks[host] });
-  const canBeAsked = (host) => Boolean(networks[host]) && Boolean(answers[host]?.answer);
-
-  const chosen = result.reasons.main.status === "down" ? backup : main;
-  if (!canBeAsked(chosen)) return null;
-  const needed = (answers[chosen].needs ?? []).flatMap((group) => group.any_of.map(({ host }) => companyId(host)));
-  const behind = needed.find((host) => host && host !== main && host !== backup && canBeAsked(host));
-  return { supplier: company(chosen), behind: behind ? company(behind) : null };
+  const possible = suppliersToChallenge(drill);
+  if (possible.length === 0) return null;
+  const supplier = possible.includes(chosen) ? chosen : possible[0];
+  const needed = (answers[supplier].needs ?? []).flatMap((group) => group.any_of.map(({ host }) => companyId(host)));
+  const behind = needed.find((host) => host && host !== main && host !== backup && canBeAsked(host, drill));
+  return { supplier: company(supplier), behind: behind ? company(behind) : null };
 }
+
+const canBeAsked = (host, { answers, networks }) => Boolean(networks[host]) && Boolean(answers[host]?.answer);
 
 /**
  * What `read_result` gives our agents. No free-text note, and no web address. Outside a challenge it
  * includes the page's own reasons, because an agent without them makes up its own.
+ * @param {any} drill A finished drill, with the visitor's note as `userNote`.
+ * @param {{ supplier: Company, behind: Company | null } | null} companies
+ * @param {boolean} isRunning
+ * @param {any} [doubts] What earlier challenges of this verdict left open, from challenges.js.
  */
-export function challengeFacts(drill, companies, isRunning) {
+export function challengeFacts(drill, companies, isRunning, doubts) {
   const { question, main, backup, answers, result, names, userNote } = drill;
   const describe = (host) => {
     const answer = answers[host];
@@ -65,14 +81,14 @@ export function challengeFacts(drill, companies, isRunning) {
     user_note: userNote,
     supplier: companies && describe(companies.supplier.host),
     company_behind: companies?.behind ? describe(companies.behind.host) : null,
-    ...(!isRunning && reasons(drill)),
+    ...(!isRunning && reasons(drill, doubts)),
   };
 }
 
-function reasons(drill) {
-  const { because, notes, askNext } = explain(drill);
+function reasons(drill, doubts) {
+  const { headline, because, notes, askNext } = explain(drill, doubts);
   const cut = (sentences) => sentences.map((sentence) => sentence.slice(0, MAX_SENTENCE));
-  return { why: cut(because), notes: cut(notes), what_to_ask_next: cut(askNext) };
+  return { headline_on_the_page: headline, why: cut(because), notes: cut(notes), what_to_ask_next: cut(askNext) };
 }
 
 const short = (text) => (typeof text === "string" ? text.slice(0, MAX_SUPPLIER_TEXT) : undefined);
