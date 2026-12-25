@@ -2,12 +2,17 @@
 // Checks what a company sent back. Everything in it is untrusted: it is size-limited and checked
 // against the published format before anything else reads it (QR-31). Never repairs a reply.
 
-import { answerProblem } from "./core/answer.js";
+import { answerProblem, needsProblem } from "./core/answer.js";
 
 export const MAX_REPLY_BYTES = 8 * 1024;
 
 // A reply with one of these can't be shown as the company's answer to this question.
-const REJECTED = ["invalid", "invalid date", "another question", "failed company says it is up"];
+const REJECTED = {
+  invalid: ({ needs }, host) => needsProblem(needs, host) ?? "The reply doesn't follow the format.",
+  "invalid date": ({ reviewed_on }) => `reviewed_on is "${reviewed_on}", which isn't a real day, or is still to come.`,
+  "another question": () => "The reply is about another question. It must repeat the drill, failure and length.",
+  "failed company says it is up": () => "The company that fails can't say that it keeps working.",
+};
 
 /**
  * @param {new (schema: object, draft: string, stopAtFirst: boolean) => { validate: (value: unknown) => any }} Validator
@@ -27,11 +32,13 @@ export function createReplyChecker(Validator, schema) {
     }
 
     const answer = JSON.parse(text);
+    if (answer) delete answer.from; // Only the page marks an answer as the user's own reading.
     const { valid, errors } = validator.validate(answer);
     if (!valid) return { missing: "invalid", detail: describe(errors) };
 
     const problem = answerProblem(answer, question, host);
-    return problem && REJECTED.includes(problem) ? { missing: problem, detail: `The reply is ${problem}.` } : answer;
+    const describeProblem = problem && REJECTED[problem];
+    return describeProblem ? { missing: problem, detail: describeProblem(answer, host) } : answer;
   };
 }
 

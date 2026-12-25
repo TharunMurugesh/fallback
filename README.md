@@ -4,7 +4,7 @@
 
 You pick what fails, your main supplier and your backup. Fallback asks each of them, and the companies behind them, the same question on their own websites. Plain code then works out whether the backup would hold.
 
-An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and two AI agents can challenge a verdict by asking the companies' own assistants. Next, anyone can add a supplier. All companies in it are made up.
+An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and two AI agents can challenge a verdict by asking the companies' own assistants. You can paste in a supplier of your own, or enter what you already know about one. All companies we built are made up.
 
 ## Try it
 
@@ -20,6 +20,7 @@ npm run check          # formatting, lint and types
 npm run simulate       # every random study in full. About a minute
 npm run gate -- 2      # is Phase 2 finished?
 npm run supplier       # builds a supplier's site from its facts. Read kit/README.md
+node checker/check.mjs https://supplier.example   # says what is wrong with a supplier's answers
 npm run live           # five real challenges on the live site. Read scripts/live.js first
 npm run record         # one real challenge, kept as the recording that visitors can play
 ```
@@ -33,6 +34,8 @@ To test in the Chrome you already have, skip the Playwright download and set `BR
 | `sites/fallback/core/` | The verdict rules. No network, clock or model |
 | `proxy/`               | The free model proxy, with its limits         |
 | `kit/`                 | What a supplier needs to answer drills        |
+| `format/`              | The answer format: guide, schema and examples |
+| `checker/`             | Tests a supplier's answers from outside       |
 | `cases/`               | Drills with known answers, and the simulator  |
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design and the plan                       |

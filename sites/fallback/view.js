@@ -4,15 +4,31 @@
 // Text from a company is only ever set as text, never as markup (QR-31).
 
 import { originOf } from "./core/host.js";
+import { isOpenToReading, knownAnswers } from "./core/reading.js";
 import { el, goTo, shape } from "./dom.js";
 import { needsOf } from "./drill.js";
-import { answerInShort, duration, explain, inWords, list, questionText, splitHeadline } from "./words.js";
+import { OwnCompany } from "./own-company.js";
+import { openReadingForm } from "./reading-view.js";
+import {
+  answerInShort,
+  duration,
+  explain,
+  inWords,
+  list,
+  questionText,
+  SOURCES_IN_WORDS,
+  setupProblemText,
+  splitHeadline,
+} from "./words.js";
 
 const LENGTHS = { lasts_minutes: [30, 240, 1440], accept_minutes: [15, 60, 240] }; // FR-02
 
 export class View {
   #drill;
   #suppliers;
+  /** The names of our own made-up companies. Anyone else is one the visitor added. */
+  #samples;
+  #owns;
   #setup;
   #stage;
   #status;
@@ -35,15 +51,21 @@ export class View {
     this.#panel = panel;
     this.#doubtsAbout = doubtsAbout;
     this.#suppliers = suppliers;
+    this.#samples = new Map([...failures, ...suppliers].map(({ host, name }) => [host, name]));
     this.#setup = page.querySelector("#setup");
     this.#stage = page.querySelector("#stage");
     this.#status = page.querySelector("#status");
     this.#buildSetup({ failure: failures, main: suppliers, backup: suppliers });
-    this.#setup.querySelector("#start-again").addEventListener("click", startAgain);
+    this.#setup.querySelector("#start-again").addEventListener("click", () => {
+      for (const own of Object.values(this.#owns)) own.clear();
+      startAgain();
+    });
   }
 
   show(state) {
-    const isNewStep = this.#shown !== null && (this.#shown.phase !== state.phase || this.#shown.card !== state.card);
+    // A reading can change the verdict without any step in between.
+    const isNewStep =
+      this.#shown !== null && ["phase", "card", "finished"].some((part) => this.#shown[part] !== state[part]);
     const wasFocused = document.activeElement;
     this.#showSetup(state);
     this.#stage.replaceChildren(...this.#stageFor(state));
@@ -68,8 +90,32 @@ export class View {
     for (const [name, companies] of Object.entries(options)) {
       const select = form.elements[name];
       select.append(...companies.map((company) => el("option", { value: company.host }, company.name)));
-      select.addEventListener("change", () => this.#drill.change({ [name]: select.value }));
+      select.addEventListener("change", () => {
+        const own = this.#owns[name];
+        own.toggle();
+        if (own.isOpen) this.#showProblem(this.#drill.state);
+        else if (name !== "failure") this.#drill.change({ [name]: select.value });
+        else this.#drill.change({ failure: select.value, failure_name: select.selectedOptions[0].textContent });
+      });
     }
+    const supplier = (name) =>
+      new OwnCompany(form.elements[name], {
+        choice: "Another supplier",
+        use: "Use this supplier",
+        hint: "Paste the address of any company's website. Nobody is contacted until you approve it.",
+        onChoose: ({ host }) => this.#drill.change({ [name]: host }),
+      });
+    this.#owns = {
+      failure: new OwnCompany(form.elements.failure, {
+        choice: "Another company",
+        use: "Use this company",
+        hint: "It is never contacted. Suppliers are asked about it by this address.",
+        hasName: true,
+        onChoose: ({ host, name }) => this.#drill.change({ failure: host, failure_name: name }),
+      }),
+      main: supplier("main"),
+      backup: supplier("backup"),
+    };
     for (const [name, lengths] of Object.entries(LENGTHS)) {
       const buttons = lengths.map((minutes) =>
         el(
@@ -80,20 +126,48 @@ export class View {
       );
       form.querySelector(`[data-setting="${name}"]`).append(...buttons);
     }
-    form.querySelector("#change").addEventListener("click", ({ currentTarget }) => {
-      const isOpen = form.toggleAttribute("data-open");
-      currentTarget.setAttribute("aria-expanded", String(isOpen));
+    form.querySelector("#change").addEventListener("click", () => {
+      this.#openFields(!form.hasAttribute("data-open"));
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      this.#drill.start();
+      // What is typed but not used yet belongs to the drill that is about to start. The fields open
+      // first, because a mistake in one of them gets the focus.
+      const owns = Object.values(this.#owns);
+      if (owns.some((own) => own.isOpen)) this.#openFields(true);
+      if (owns.every((own) => own.commit())) this.#drill.start();
     });
   }
 
-  #showSetup({ setup, finished }) {
+  /** On a phone the fields are folded away until they are needed. */
+  #openFields(isOpen) {
+    this.#setup.toggleAttribute("data-open", isOpen);
+    this.#setup.querySelector("#change").setAttribute("aria-expanded", String(isOpen));
+  }
+
+  #nameOf(host, { failure, failure_name }) {
+    return this.#samples.get(host) ?? (host === failure ? failure_name : host);
+  }
+
+  #showProblem({ finished, setup }) {
     const form = this.#setup;
-    const name = (field) => form.elements[field].selectedOptions[0]?.textContent;
-    for (const field of ["failure", "main", "backup"]) form.elements[field].value = setup[field];
+    const { problem, isBusy } = this.#drill;
+    const isTyping = Object.values(this.#owns).some((own) => own.isOpen);
+    const text = isTyping ? "" : setupProblemText(problem);
+    form.elements.backup.setAttribute("aria-invalid", String(text !== ""));
+    form.querySelector("#setup-error").textContent = text;
+    const run = form.querySelector("#run");
+    run.disabled = isBusy || text !== "";
+    const isShown = Boolean(finished) && isAbout(finished, setup) && !isTyping;
+    run.textContent = !finished ? "Run this drill" : isShown ? "Run it again" : "Run with these changes";
+    run.classList.toggle("tm-button-quiet", isShown); // The next step is then to challenge the verdict.
+  }
+
+  #showSetup(state) {
+    const { setup, finished } = state;
+    const form = this.#setup;
+    const name = (field) => this.#nameOf(setup[field], setup);
+    for (const [field, own] of Object.entries(this.#owns)) own.show(setup[field], name(field));
     for (const field of Object.keys(LENGTHS)) {
       for (const button of form.querySelectorAll(`[data-setting="${field}"] button`)) {
         button.setAttribute("aria-pressed", String(Number(button.value) === setup[field]));
@@ -103,20 +177,12 @@ export class View {
       `${name("failure")} fails for ${inWords(setup.lasts_minutes)}. ${name("main")} is the main supplier and ` +
       `${name("backup")} is the backup. You can accept ${inWords(setup.accept_minutes)} of downtime.`;
 
-    const isSameTwice = setup.main === setup.backup;
-    form.elements.backup.setAttribute("aria-invalid", String(isSameTwice));
-    form.querySelector("#setup-error").textContent = isSameTwice
-      ? "The main supplier and the backup are the same. Choose two different companies."
-      : "";
+    const isAllMadeUp = [setup.failure, setup.main, setup.backup].every((host) => this.#samples.has(host));
+    form.querySelector("#made-up").hidden = !isAllMadeUp;
+    this.#showProblem(state);
     form.querySelector("#fields").disabled = this.#drill.isBusy;
-    const run = form.querySelector("#run");
-    run.disabled = this.#drill.isBusy || isSameTwice;
-    const isShown = Boolean(finished) && isAbout(finished, setup);
-    run.textContent = !finished ? "Run this drill" : isShown ? "Run it again" : "Run with these changes";
-    run.classList.toggle("tm-button-quiet", isShown); // The next step is then to challenge the verdict.
     form.querySelector("#start-again").hidden = !finished || this.#drill.isBusy;
-    if (this.#drill.isBusy) form.removeAttribute("data-open");
-    form.querySelector("#change").setAttribute("aria-expanded", String(form.hasAttribute("data-open")));
+    if (this.#drill.isBusy) this.#openFields(false);
   }
 
   // --- The stage: what happens now -------------------------------------------------------------
@@ -144,11 +210,10 @@ export class View {
 
   /** Before the first drill: what is known, and what isn't. */
   #waiting({ setup }) {
-    const nameOf = (host) => this.#suppliers.find((supplier) => supplier.host === host)?.name ?? host;
     const unknown = (role, host) =>
       el("li", { class: "supplier" }, [
         el("p", { class: "tm-label" }, role),
-        companyRow(nameOf(host), { text: "Not asked yet", state: "none" }),
+        companyRow(this.#nameOf(host, setup), { text: "Not asked yet", state: "none" }),
         el("ul", { class: "needs" }, [
           el("li", {}, [companyRow("The companies it needs", { text: "Not known", state: "none" })]),
         ]),
@@ -165,7 +230,10 @@ export class View {
     const role = { [working.main]: "Your main supplier", [working.backup]: "Your backup" };
     const nameOf = (host) => working.names[host] ?? host;
     const why = ({ host, neededBy }) => {
-      if (role[host]) return role[host];
+      if (role[host]) {
+        const isPasted = !this.#samples.has(host);
+        return isPasted ? `${role[host]}, at the address you gave. Check that it is spelled right` : role[host];
+      }
       const names = list(neededBy.map(nameOf));
       return neededBy.length > 1 ? `Both ${names} say they need this company` : `${names} says it needs this company`;
     };
@@ -201,7 +269,8 @@ export class View {
                 boxes[index],
                 el("span", {}, [
                   el("strong", {}, [el("bdi", {}, company.name)]),
-                  el("span", { class: "tm-code host" }, company.host),
+                  // We know nothing about a pasted company but its address.
+                  ...(company.name === company.host ? [] : [el("span", { class: "tm-code host" }, company.host)]),
                   el("span", { class: "tm-body" }, why(company)),
                 ]),
               ]),
@@ -225,7 +294,8 @@ export class View {
   }
 
   #asking({ asking, working }) {
-    const { answers, names, question } = working;
+    const { names, question } = working;
+    const answers = knownAnswers(working);
     const rows = [
       ...Object.keys(answers).map((host) =>
         companyRow(names[host] ?? host, answerInShort(answers[host], question, host)),
@@ -244,7 +314,9 @@ export class View {
     ]);
   }
 
-  #soFar({ answers, names, question }) {
+  #soFar(working) {
+    const { names, question } = working;
+    const answers = knownAnswers(working);
     const hosts = Object.keys(answers);
     if (hosts.length === 0) return [];
     return [
@@ -276,8 +348,15 @@ export class View {
     return [
       el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
       whoNeedsWhom(finished),
-      whoSaidWhat(finished, "said-title"),
+      whoSaidWhat(finished, "said-title", (host) => this.#enterReading(finished, host)),
     ];
+  }
+
+  #enterReading(finished, host) {
+    openReadingForm(finished, host, {
+      save: (reading) => this.#drill.enterReading(host, reading),
+      remove: () => this.#drill.removeReading(host),
+    });
   }
 
   #verdicts({ setup, finished, earlier }) {
@@ -288,7 +367,14 @@ export class View {
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
     const { verdict, isRuledOut, setting, headline, doubts, because, notes, askNext } = said;
-    const another = this.#suppliers.find(({ host }) => host !== finished.main && host !== finished.backup);
+    // Our made-up suppliers say nothing about a drill with the visitor's own.
+    const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
+    const another = isOwn
+      ? null
+      : this.#suppliers.find(({ host }) => host !== finished.main && host !== finished.backup);
+    const gap = finished.result.ask_next
+      .map(({ company }) => company)
+      .find((host) => isOpenToReading(finished, host) && !Object.hasOwn(finished.readings, host));
     const tryAnother = () => {
       this.#drill.change({ backup: another.host });
       this.#drill.start();
@@ -315,6 +401,20 @@ export class View {
         ...(askNext.length > 0
           ? [el("h3", { class: "tm-label" }, "What to ask next"), listOf("ask-next", askNext)]
           : []),
+        ...(gap && isCurrent
+          ? [
+              el(
+                "button",
+                {
+                  class: "tm-button tm-button-quiet",
+                  type: "button",
+                  id: "fill-gap",
+                  onclick: () => this.#enterReading(finished, gap),
+                },
+                `Enter what you know about ${finished.names[gap] ?? gap}`,
+              ),
+            ]
+          : []),
         ...(canSuggest && another
           ? [
               el(
@@ -327,7 +427,7 @@ export class View {
         el(
           "p",
           { class: "tm-body limits" },
-          "This is based on what the companies say. It isn't a test of their systems. Fixed rules on this page worked it out, without an AI model.",
+          `This is based on what the companies say${finished.result.readings_used.length > 0 ? " and what you entered" : ""}. It isn't a test of their systems. Fixed rules on this page worked it out, without an AI model.`,
         ),
       ],
     );
@@ -389,7 +489,9 @@ function conditionAndDoubts(condition, doubts) {
 }
 
 /** Both suppliers with the companies each one needs, and what each of those said (FR-24). */
-function whoNeedsWhom({ question, main, backup, answers, names, result }) {
+function whoNeedsWhom(finished) {
+  const { question, main, backup, names, result } = finished;
+  const answers = knownAnswers(finished);
   const said = (id) => {
     if (id === question.failure) return { text: "The company that fails", state: "bad" };
     return answerInShort(answers[id], question, id);
@@ -417,8 +519,29 @@ function whoNeedsWhom({ question, main, backup, answers, names, result }) {
   ]);
 }
 
-/** Every answer, with its source, basis and date (FR-23). */
-function whoSaidWhat({ question, answers, names }, titleId) {
+/**
+ * Every answer, with its source, basis and date (FR-23). What the visitor entered stands beside what
+ * the company said, and never in place of it.
+ */
+function whoSaidWhat(finished, titleId, enterReading) {
+  const { question, answers, names, readings } = finished;
+  const known = knownAnswers(finished);
+  const own = (host) => {
+    if (!isOpenToReading(finished, host)) return [];
+    const reading = readings[host];
+    const name = names[host] ?? host;
+    const button = (text, label) =>
+      el("button", { class: "in-text", type: "button", "aria-label": label, onclick: () => enterReading(host) }, text);
+    if (!reading) return [button("Enter what you know", `Enter what you know about ${name}`)];
+    const said = answerInShort(known[host], question, host);
+    return [
+      el("dl", { class: "facts tm-body", "data-reading": host }, [
+        fact("You entered", el("strong", {}, said.text.replace(", by your reading", ""))),
+        fact("Read", `${SOURCES_IN_WORDS[reading.source]}, ${reading.reviewed_on}`),
+      ]),
+      button("Change what you entered", `Change what you entered about ${name}`),
+    ];
+  };
   const entry = ([host, answer]) => {
     const { applies_to, basis, reviewed_on, note, detail } = answer;
     const facts = [
@@ -427,15 +550,17 @@ function whoSaidWhat({ question, answers, names }, titleId) {
       ...(basis ? [["Based on", basis.type === "test" ? `A test on ${basis.tested_on}` : "Its own statement"]] : []),
       ...(reviewed_on ? [["Last reviewed", el("span", { class: "tm-num" }, reviewed_on)]] : []),
       ...(note ? [["Its note", el("bdi", { dir: "auto" }, note)]] : []),
-      ...(detail ? [["What was wrong", el("bdi", {}, detail)]] : []),
+      // Why a site has no answers at all only helps the person who builds it. The checker tells them.
+      ...(detail && answer.missing !== "no format" ? [["What was wrong", el("bdi", {}, detail)]] : []),
     ];
     return el("li", {}, [
       companyRow(names[host] ?? host, answerInShort(answer, question, host)),
       el(
         "dl",
         { class: "facts tm-body" },
-        facts.map(([term, value]) => el("div", {}, [el("dt", {}, term), el("dd", {}, [value].flat())])),
+        facts.map(([term, value]) => fact(term, value)),
       ),
+      ...own(host),
     ]);
   };
   return el("section", { class: "tm-panel tm-glass", "aria-labelledby": titleId }, [
@@ -449,6 +574,8 @@ function whoSaidWhat({ question, answers, names }, titleId) {
     ),
   ]);
 }
+
+const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, [value].flat())]);
 
 function companyRow(name, { text, state }) {
   return el("div", { class: "company" }, [
@@ -468,6 +595,7 @@ const listOf = (id, items) =>
 function isAbout({ question, main, backup }, setup) {
   return (
     question.failure === setup.failure &&
+    question.failure_name === setup.failure_name &&
     question.lasts_minutes === setup.lasts_minutes &&
     question.accept_minutes === setup.accept_minutes &&
     main === setup.main &&

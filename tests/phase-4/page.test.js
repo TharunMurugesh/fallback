@@ -188,9 +188,10 @@ describe("T4.3 no verdict before everyone has answered", () => {
 });
 
 test("T4.4 every setting can be chosen, and changing one keeps the rest", async () => {
-  assert.equal(await page.locator("[name=failure] option").count(), 3);
-  assert.equal(await page.locator("[name=main] option").count(), 3);
-  assert.equal(await page.locator("[name=backup] option").count(), 3);
+  // Three of ours each, and one to add your own.
+  assert.equal(await page.locator("[name=failure] option").count(), 4);
+  assert.equal(await page.locator("[name=main] option").count(), 4);
+  assert.equal(await page.locator("[name=backup] option").count(), 4);
   assert.deepEqual(await page.locator("[data-setting] button").allTextContents(), [
     "30 minutes",
     "4 hours",

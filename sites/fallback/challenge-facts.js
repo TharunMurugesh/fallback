@@ -2,6 +2,7 @@
 // Turns a finished drill into what a challenge needs: whom to ask, and short facts for our agents.
 
 import { companyId } from "./core/host.js";
+import { knownAnswers } from "./core/reading.js";
 import { explain } from "./words.js";
 
 // Code knows whether a challenge is running, so the model is told what to do and never decides it. Given
@@ -45,7 +46,8 @@ const canBeAsked = (host, { answers, networks }) => Boolean(networks[host]) && B
 
 /**
  * What `read_result` gives our agents. No free-text note, and no web address. Outside a challenge it
- * includes the page's own reasons, because an agent without them makes up its own.
+ * includes the page's own reasons, because an agent without them makes up its own. During one it leaves
+ * out what the user entered: a company would hear of it if our agent put it in a question (FR-58).
  * @param {any} drill A finished drill, with the visitor's note as `userNote`.
  * @param {{ supplier: Company, behind: Company | null } | null} companies
  * @param {boolean} isRunning
@@ -53,9 +55,14 @@ const canBeAsked = (host, { answers, networks }) => Boolean(networks[host]) && B
  */
 export function challengeFacts(drill, companies, isRunning, doubts) {
   const { question, main, backup, answers, result, names, userNote } = drill;
+  const known = isRunning ? answers : knownAnswers(drill);
   const describe = (host) => {
     const answer = answers[host];
-    if (!answer?.answer) return { name: names[host] ?? host, answer: "no usable answer" };
+    if (!answer?.answer) {
+      const read = known[host]?.answer;
+      const name = short(names[host] ?? host);
+      return { name, answer: "no usable answer", ...(read && { on_the_users_own_reading: read }) };
+    }
     return {
       name: short(names[host] ?? host),
       answer: answer.answer,

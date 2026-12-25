@@ -72,6 +72,8 @@ Neither backup is good for everything: each fails in at least one row. That is w
 flowchart LR
   subgraph EDGE["Touches the page or the network"]
     view["view.js"]
+    own["own-company.js"]
+    form["reading-view.js"]
     panel["challenge-view.js"]
     shell["shell.js"]
     ask["ask.js"]
@@ -92,13 +94,18 @@ flowchart LR
     plan["plan.js"]
     judge["judge.js"]
     answer["answer.js"]
+    reading["reading.js"]
     host["host.js"]
   end
   view --> drill
   view --> words
+  view --> own
+  view --> form
+  own --> host
+  form --> reading
   shell --> words
   shell --> doubts
-  words --> answer
+  words --> reading
   panel --> doubts
   panel --> facts
   panel --> words
@@ -114,9 +121,11 @@ flowchart LR
   actions --> store
   drill --> plan
   drill --> judge
+  drill --> reading
   ask --> answer
   plan --> answer
   judge --> answer
+  reading --> answer
   answer --> host
 ```
 
@@ -124,12 +133,15 @@ flowchart LR
 |---|---|
 | `host.js` | Turns an address into a company ID, or rejects it. Compares names |
 | `answer.js` | Decides whether a reply is a valid, usable answer to this question. Never repairs one |
+| `reading.js` | Turns what the user typed into an answer, and uses it only where a company gave no usable one |
 | `plan.js` | Says which companies to ask next |
 | `judge.js` | Works out the verdict and its reasons |
 | `drill.js` | Holds the only copy of the drill's state and is the only code that changes it |
 | `challenges.js` | The same for the note, the running challenge and its doubts. A doubt closes only through it, on the visitor's click |
 | `ask.js` | Asks one approved host, within 20 seconds |
 | `view.js` | Draws the drill and turns clicks into commands |
+| `own-company.js` | The box for pasting the address of a supplier, or of a company that fails |
+| `reading-view.js` | The form where the user enters what they know about a silent company |
 | `challenge-view.js` | Draws the challenge panel: the note, the cards, the replies and the doubts |
 | `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
@@ -233,6 +245,8 @@ A drill has at most two rounds: the suppliers, then the companies they need. Aft
 5. Open the bridge in a hidden frame. The runtime waits 10 seconds for a bridge, so if it fails and time is left, try once more. This is the only automatic retry.
 6. If the bridge's list has no `answer_drill`, record `no format`.
 7. Call it once with the drill ID, failure and length.
+
+A `no format` or `invalid` record also keeps the exact reason, such as "the bridge's address is on another host". Visitors see only the plain message. The checker shows the reason to the builder.
 8. Close the frame, whatever happened.
 9. Pass the reply to `reply.js`: at most 8 KB, valid format, right question. If not, record `invalid`.
 
@@ -318,11 +332,15 @@ Cards sit inside the page, not in a pop-up that blocks everything else, so the c
 Most real companies won't have drill answers for a long time. So for any company without a usable answer, the page offers "Enter what you know".
 
 1. The form asks for what an answer holds (section 6.4): works, stops or back after a time, the companies it needs, and the date of the source. It also asks where the user read it: a contract, a call, or a public page.
-2. The page builds an answer in the same format, checks it with `answer.js`, and keeps it in `readings`, apart from the real answers. A real answer from that company always wins.
+2. The page keeps what was typed in `readings`, apart from the real answers. `reading.js` turns it into an answer in the same format, checks it with `answer.js`, and uses it only where that company gave no usable answer. A real answer always wins.
 3. `judge.js` treats it like any other answer and reports which readings the verdict rests on.
 4. The headline then starts with "On your own reading", and "holds" becomes "would hold". The report says the same.
+5. If the reading names companies nobody has asked, the next card offers them. If another backup was tested, its verdict stays beside the new one.
+6. The reading is used again when the same question is asked again. A different failure or length starts without it, because it was an answer to another question.
 
-The user can also name a failed company that isn't on the published list, by name and host. Companies built from the kit then answer "unknown", which is correct, because they have nothing on file.
+Each company on a reading counts as one it can't run without. The form doesn't ask which ones can stand in for each other, so it errs towards bad news.
+
+The user can also name a failed company that isn't on the published list, by its address. Companies built from the kit then answer "unknown", which is correct, because they have nothing on file.
 
 **What this gives.** One firm can run a drill on its real suppliers today, from facts it already holds, with nobody else taking part. Nothing it types is sent to a supplier or to us. If it opens the assistant, the model provider sees the result, and the page says so before the first message.
 
@@ -435,7 +453,7 @@ sequenceDiagram
   state: "done",
   result: { /* what judge.js returns, section 5 of the specification */ used_model: false },
   plans: { "backup.example": "Enterprise" },
-  readings: { "cloud-x.example": { /* the user's own answer, with its source */ } },
+  readings: { "telecom-t.example": { /* what the user typed, with its source and date */ } },
   setup_note: "We send about 60,000 codes an hour",
   compared: [ /* the last two verdicts, each with its supplier and answers */ ],
   challenges: [ { number: 3, host: "backup.example", question: "", reply: "", open: true } ]   // one entry per company asked
@@ -667,8 +685,8 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-20 to FR-29, BR-1 to BR-16 | `judge.js`, `view.js`. FR-24 uses the result's `shared` list |
 | FR-30 to FR-35 | `drill.js`, `view.js`, section 4.5 |
 | FR-40 to FR-43 | Drills without the runtime, `assistant.js`. FR-41 uses the result's `used_model` |
-| FR-50 to FR-57, FR-59 | `format/`, `kit/`, `checker/`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
-| FR-58 | `drill.js`, `answer.js`, `view.js`, section 4.7 |
+| FR-50 to FR-57, FR-59 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
+| FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-67 | `challenge.js`, challenger, `recordings/`, the proxy, section 5 |
 | QR-01 to QR-04 | Core tests, real-model runs, uptime check |
 | QR-10 to QR-13 | Section 11, `view.js` |

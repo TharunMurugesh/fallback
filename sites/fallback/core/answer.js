@@ -62,7 +62,7 @@ export function answerProblem(answer, question, host) {
   if (!SAYS_WHAT_HAPPENS.includes(says)) return "invalid";
   if (answer.answer === "recovers" && !isWholeNumber(answer.back_after_minutes, 1)) return "invalid";
   if (answer.hosting != null && !["own", "listed"].includes(answer.hosting)) return "invalid";
-  if (answer.needs != null && !areValidNeeds(answer.needs, host)) return "invalid";
+  if (answer.needs != null && needsProblem(answer.needs, host)) return "invalid";
 
   const age = daysBetween(answer.reviewed_on, question.today);
   if (Number.isNaN(age) || age < -CLOCK_SLACK_DAYS) return "invalid date";
@@ -99,20 +99,42 @@ function isForThisDrill(asked, question) {
   );
 }
 
-function areValidNeeds(needs, host) {
-  return isListOfUpTo(needs, MAX_GROUPS) && needs.every((group) => isValidGroup(group, host));
+/**
+ * What is wrong with the companies an answer lists, for the person who wrote it. Null when nothing is.
+ * @param {unknown} needs
+ * @param {string} host The company ID the answer was filed under.
+ * @returns {string | null}
+ */
+export function needsProblem(needs, host) {
+  if (!isListOfUpTo(needs, MAX_GROUPS)) return `needs must have 1 to ${MAX_GROUPS} groups.`;
+  return firstProblem(needs, (group) => groupProblem(group, host));
 }
 
-function isValidGroup(group, host) {
-  if (!isListOfUpTo(group?.any_of, MAX_COMPANIES_IN_GROUP)) return false;
-  const hasSwitchTime = group.any_of.length === 1 || isWholeNumber(group.switch_minutes, 0);
-  return hasSwitchTime && group.any_of.every((company) => isValidCompany(company, host));
+function groupProblem(group, host) {
+  const companies = group?.any_of;
+  if (!isListOfUpTo(companies, MAX_COMPANIES_IN_GROUP)) {
+    return `any_of must have 1 to ${MAX_COMPANIES_IN_GROUP} companies.`;
+  }
+  if (companies.length > 1 && !isWholeNumber(group.switch_minutes, 0)) {
+    return "switch_minutes is missing from a group of two or more companies.";
+  }
+  return firstProblem(companies, (company) => companyProblem(company, host));
 }
 
-function isValidCompany(company, host) {
+function companyProblem(company, host) {
   const id = companyId(company?.host);
-  const hasName = typeof company?.name === "string" && company.name.trim() !== "";
-  return hasName && id !== null && id !== host; // A supplier that lists itself is invalid.
+  if (id === null) return `The host "${String(company?.host).slice(0, 100)}" isn't a public company's host name.`;
+  if (id === host) return `The answer lists its own host, ${id}, in needs.`;
+  const hasName = typeof company.name === "string" && company.name.trim() !== "";
+  return hasName ? null : `The company at ${id} has no name.`;
+}
+
+function firstProblem(items, problemOf) {
+  for (const item of items) {
+    const problem = problemOf(item);
+    if (problem) return problem;
+  }
+  return null;
 }
 
 function isListOfUpTo(value, most) {

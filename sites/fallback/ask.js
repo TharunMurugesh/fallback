@@ -9,7 +9,8 @@ import { Validator } from "./vendor/json-schema/index.js";
 export const TIME_LIMIT_MS = 20_000;
 
 const ACTION = "answer_drill";
-const NO_FORMAT = { missing: "no format" }; // The site is there, but doesn't answer drills.
+/** The site is there, but doesn't answer drills. `detail` is for the person who builds it. */
+const noFormat = (detail) => ({ missing: "no format", detail });
 const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.
 
 /**
@@ -52,7 +53,7 @@ async function askWithin(signal, host, question, checkReply, foundNetwork) {
   if (manifest.missing) return manifest;
 
   const bridgeUrl = ownBridgeUrl(manifest.content, originOf(host));
-  if (!bridgeUrl) return NO_FORMAT;
+  if (!bridgeUrl) return noFormat("agent-manifest.json names no actions.bridge on its own host.");
 
   const network = manifest.content.networks?.[0]?.name;
   if (typeof network === "string" && /^[\w-]{1,80}$/.test(network)) foundNetwork(network);
@@ -62,7 +63,7 @@ async function askWithin(signal, host, question, checkReply, foundNetwork) {
   try {
     const actions = await bridge.request("catalog");
     const canAnswer = Array.isArray(actions) && actions.some((action) => action?.name === ACTION);
-    if (!canAnswer) return NO_FORMAT;
+    if (!canAnswer) return noFormat(`It has no action called ${ACTION}.`);
 
     // The accepted downtime stays here. Knowing it would let a supplier shape its answer.
     const { drill, failure, lasts_minutes } = question;
@@ -81,18 +82,20 @@ async function readManifest(origin, signal) {
   const options = { signal, credentials: "omit", cache: "no-store" };
   try {
     const response = await fetch(url, { ...options, redirect: "manual" });
-    if (!response.ok) return NO_FORMAT; // Also a redirect, which is never followed.
+    if (response.type === "opaqueredirect")
+      return noFormat("agent-manifest.json is a redirect, which is never followed.");
+    if (!response.ok) return noFormat(`agent-manifest.json isn't there: the site answered ${response.status}.`);
     return { content: JSON.parse(await response.text()) };
   } catch (error) {
     if (signal.aborted) return NO_ANSWER;
-    if (error instanceof SyntaxError) return NO_FORMAT;
+    if (error instanceof SyntaxError) return noFormat("agent-manifest.json isn't JSON.");
   }
   // A browser reports a site that blocks reading and a site that is down as the same error. This
   // asks only whether anything responds, and can't read what. Browsers insist on following
   // redirects here, so it carries nothing that says who is asking or why.
   try {
     await fetch(url, { ...options, mode: "no-cors", referrerPolicy: "no-referrer" });
-    return NO_FORMAT;
+    return noFormat("The site answers, but doesn't let other sites read its agent-manifest.json.");
   } catch {
     return NO_ANSWER;
   }

@@ -19,6 +19,15 @@ const HEADLINES = {
   not_known: /^Not known(\. (Holds|Not needed) if .+ stays? up\.)?$/,
 };
 
+/** The same, when the verdict rests on something the user entered. It never plainly "holds" (FR-58). */
+const HEADLINES_ON_A_READING = {
+  holds: /^On your own reading, the backup would hold$/,
+  not_needed: /^On your own reading, the backup wouldn't be needed$/,
+  fails_too: /^On your own reading, the backup would fail too$/,
+  dont_count: /^On your own reading, don't count on this backup$/,
+  not_known: /^On your own reading, still not known(\. (Would hold|Wouldn't be needed) if .+ stays? up\.)?$/,
+};
+
 /** What must be true of the words for any result at all. */
 function checkWords(finished, about) {
   const words = explain(finished);
@@ -26,7 +35,8 @@ function checkWords(finished, about) {
   for (const sentence of everything) {
     assert.doesNotMatch(sentence, /undefined|null|NaN|\[object|\.\.| {2}|\s$/, `${about}: ${sentence}`);
   }
-  assert.match(words.headline, HEADLINES[finished.result.verdict], about);
+  const headlines = finished.result.readings_used.length > 0 ? HEADLINES_ON_A_READING : HEADLINES;
+  assert.match(words.headline, headlines[finished.result.verdict], about);
   assert.ok(words.setting.includes(finished.question.failure_name), about);
   assert.ok(words.because.length > 0, `${about}: no reason given`);
   assert.equal(words.notes.length >= finished.result.warnings.length + finished.result.unchecked.length, true, about);
@@ -38,7 +48,7 @@ function checkWords(finished, about) {
     ); // FR-22
   }
   if (["holds", "not_needed"].includes(words.verdict)) {
-    const basis = words.notes.find((note) => note.startsWith("This rests on what"));
+    const basis = words.notes.find((note) => note.startsWith("This rests on "));
     // FR-27. The failed company is named too, but it never said anything.
     const { failure, failure_name } = finished.question;
     for (const host of finished.result.based_on) {

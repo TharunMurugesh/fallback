@@ -20,7 +20,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | **Done, 25 Dec.** Gemma asks both companies. GLM, the stand-in, asks only the first |
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Built and live, 25 Dec. T4.9 and T4.10 need a person |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Built and live, 25 Dec. T5.10 needs a person |
-| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Not started |
+| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Built and live, 25 Dec. T6.6 needs a person. Task 5 waits for the 2 January gate |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | Not started |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 

@@ -7,14 +7,16 @@
 import { companyId } from "./core/host.js";
 import { judge, setupProblem } from "./core/judge.js";
 import { nextToAsk } from "./core/plan.js";
+import { answerFrom, isOpenToReading, knownAnswers } from "./core/reading.js";
 
 const NOT_ASKED = { missing: "not asked" };
 
 /**
- * @typedef {{ failure: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
+ * @typedef {{ failure: string, failure_name: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
  * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
- * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string> }} Run
- *   `networks` has the name of each company's agent network, for a later challenge.
+ * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
+ *   `answers` holds only what the companies said. `networks` has the name of each company's agent
+ *   network, for a later challenge.
  */
 
 export class Drill {
@@ -42,8 +44,16 @@ export class Drill {
     this.#newId = newId;
     this.#knownNames = names;
     this.#onChange = onChange;
-    this.#firstSetup = setup;
-    this.#state = { phase: "setup", setup, card: null, asking: [], working: null, finished: null, earlier: null };
+    this.#firstSetup = this.#withOurName(setup);
+    this.#state = {
+      phase: "setup",
+      setup: this.#firstSetup,
+      card: null,
+      asking: [],
+      working: null,
+      finished: null,
+      earlier: null,
+    };
   }
 
   /** What the page shows. Read it, never change it. */
@@ -57,17 +67,21 @@ export class Drill {
 
   /** Why this set-up can't start, or null when it can. */
   get problem() {
-    return setupProblem({
-      question: this.#question("check"),
-      main: this.#state.setup.main,
-      backup: this.#state.setup.backup,
-    });
+    const { main, backup, failure } = this.#state.setup;
+    // It would be down by definition, so asking it whether it keeps working makes no sense.
+    if (failure === main || failure === backup) return "the failure is one of the suppliers";
+    return setupProblem({ question: this.#question("check"), main, backup });
   }
 
   /** Changes the set-up. Nobody is asked until `start`. Refused while a run is in progress. */
   change(part) {
     if (this.isBusy) return;
-    this.#set({ setup: { ...this.#state.setup, ...part } });
+    this.#set({ setup: this.#withOurName({ ...this.#state.setup, ...part }) });
+  }
+
+  /** The visitor can name a failed company of their own, but not rename one that we know. */
+  #withOurName(setup) {
+    return { ...setup, failure_name: this.#knownNames[setup.failure] ?? setup.failure_name };
   }
 
   /**
@@ -80,6 +94,8 @@ export class Drill {
     const isSameQuestion =
       finished?.question.failure === setup.failure && finished.question.lasts_minutes === setup.lasts_minutes;
     const keepsAnswers = isSameQuestion && !isSameSetup(finished, setup);
+    // A reading is about one failure of one length. Asked the same again, it still holds.
+    const readings = isSameQuestion ? finished.readings : {};
 
     this.#run++;
     this.#working = {
@@ -88,9 +104,36 @@ export class Drill {
       backup: setup.backup,
       answers: keepsAnswers ? answersThatCame(finished.answers) : {},
       networks: keepsAnswers ? { ...finished.networks } : {},
-      names: { ...(keepsAnswers && finished.names), ...this.#knownNames },
+      readings,
+      names: {
+        ...namesInReadings(readings, finished?.question),
+        ...(keepsAnswers && finished.names),
+        // We know nothing about a pasted supplier but its address, and another company can't name it.
+        [setup.main]: setup.main,
+        [setup.backup]: setup.backup,
+        ...this.#knownNames,
+      },
     };
     this.#planNext();
+  }
+
+  /**
+   * Fills in what a company didn't say with what the user knows, and judges the same drill again
+   * (FR-58). Companies on the reading that weren't asked yet get a card first.
+   * @param {string} host
+   * @param {import("./core/reading.js").Reading} reading
+   */
+  enterReading(host, reading) {
+    const { phase, finished } = this.#state;
+    if (phase !== "done" || !isOpenToReading(finished, host)) return;
+    this.#judgeAgain({ ...finished.readings, [host]: reading });
+  }
+
+  removeReading(host) {
+    const { phase, finished } = this.#state;
+    if (phase !== "done" || !Object.hasOwn(finished.readings, host)) return;
+    const { [host]: _, ...others } = finished.readings;
+    this.#judgeAgain(others);
   }
 
   /**
@@ -137,7 +180,7 @@ export class Drill {
   restore({ finished, earlier }) {
     if (this.#run > 0 || this.#state.phase !== "setup") return;
     const withResult = (drill) =>
-      drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: judge(drill) };
+      drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: judgeKnown(drill) };
     this.#lastNumber = Math.max(finished.number, earlier?.number ?? 0);
     this.#set({
       phase: "done",
@@ -154,24 +197,38 @@ export class Drill {
     this.#set({ phase: "setup", setup: this.#firstSetup, card: null, asking: [], finished: null, earlier: null });
   }
 
+  #judgeAgain(readings) {
+    const { question, main, backup, answers, networks, names } = this.#state.finished;
+    this.#run++;
+    this.#working = {
+      ...{ question, main, backup, readings },
+      answers: { ...answers },
+      networks: { ...networks },
+      names: { ...namesInReadings(readings, question), ...names },
+    };
+    this.#planNext();
+  }
+
   #planNext() {
-    const { answers, names, ...rest } = this.#working;
-    const next = nextToAsk({ ...rest, answers });
+    const { question, main, backup, names } = this.#working;
+    const next = nextToAsk({ question, main, backup, answers: knownAnswers(this.#working) });
     if (next.length === 0) return this.#finish();
     const card = next.map((host) => ({ host, name: names[host] ?? host, neededBy: this.#whoNeeds(host) }));
     this.#set({ phase: "card", card, asking: [] });
   }
 
   #finish() {
-    const finished = { ...this.#working, number: ++this.#lastNumber, result: judge(this.#working) };
-    const previous = this.#state.finished;
+    const finished = { ...this.#working, number: ++this.#lastNumber, result: judgeKnown(this.#working) };
+    // After a reading, the verdict before it was about the same backup. The one to compare stays.
+    const { finished: previous, earlier } = this.#state;
+    const other = [previous, earlier].find((drill) => drill && differsOnlyInBackup(drill, finished));
     this.#working = null;
     this.#set({
       phase: "done",
       card: null,
       asking: [],
       finished,
-      earlier: previous && differsOnlyInBackup(previous, finished) ? previous : null,
+      earlier: other ?? null,
     });
   }
 
@@ -190,13 +247,13 @@ export class Drill {
 
   /** The suppliers in this run that listed a company, for the card. It is never told (QR-33). */
   #whoNeeds(host) {
-    const { main, backup, answers } = this.#working;
+    const { main, backup } = this.#working;
+    const answers = knownAnswers(this.#working);
     return [main, backup].filter((supplier) => needsOf(answers[supplier]).some((company) => company.id === host));
   }
 
   #question(drill) {
-    const { failure, lasts_minutes, accept_minutes } = this.#state.setup;
-    const failure_name = this.#knownNames[failure] ?? failure;
+    const { failure, failure_name, lasts_minutes, accept_minutes } = this.#state.setup;
     return { drill, failure, failure_name, lasts_minutes, accept_minutes, today: this.#today() };
   }
 
@@ -208,11 +265,14 @@ export class Drill {
 
 const setupOf = ({ question, main, backup }) => ({
   failure: question.failure,
+  failure_name: question.failure_name,
   lasts_minutes: question.lasts_minutes,
   accept_minutes: question.accept_minutes,
   main,
   backup,
 });
+
+const judgeKnown = (drill) => judge({ ...drill, answers: knownAnswers(drill) });
 
 const isSameSetup = (finished, setup) =>
   Object.entries(setupOf(finished)).every(([setting, value]) => setup[setting] === value);
@@ -247,6 +307,10 @@ export function needsOf(answer) {
 
 // Invisible characters that turn the text around them backwards, and line breaks and the like.
 const HIDDEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+
+function namesInReadings(readings, question) {
+  return Object.assign({}, ...Object.values(readings).map((reading) => namesIn(answerFrom(reading, question))));
+}
 
 function namesIn(answer) {
   return Object.fromEntries(needsOf(answer).map(({ id, name }) => [id, name.replace(HIDDEN, "").trim() || id]));

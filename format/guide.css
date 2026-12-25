@@ -1,0 +1,132 @@
+/* Layout only. The look comes from tm-ui.css and the colours from palette.css. */
+
+/* As on the main page: exactly the palette's white or black, without the shared grain and lights. */
+body.tm-page::before {
+  content: none;
+}
+.bar {
+  position: sticky;
+  z-index: 10;
+  top: 12px;
+  width: min(860px, 100% - 24px);
+  min-height: 56px;
+  justify-content: space-between;
+  margin: 12px auto 0;
+  padding: 0 10px 0 18px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tm-ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.guide,
+.guide section,
+.intro {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Icons are plain black or white, as on the main page. */
+:root[data-theme="dark"] .bar .tm-sun {
+  color: var(--tm-ink);
+}
+.guide {
+  width: min(860px, 100% - 40px);
+  gap: 48px;
+  margin: 40px auto 80px;
+}
+.guide section,
+.intro {
+  gap: 14px;
+}
+.guide section {
+  scroll-margin-top: 84px;
+}
+.guide a {
+  color: var(--tm-accent);
+}
+.guide :is(ul, ol) {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+.guide h3 {
+  margin-bottom: 10px;
+}
+.guide code {
+  color: var(--tm-ink);
+  font-family: var(--tm-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+#answers ~ .table th code {
+  overflow-wrap: normal;
+}
+.guide pre {
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: var(--tm-r-card);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.two {
+  display: grid;
+  gap: 16px;
+}
+.table {
+  padding: 8px 24px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--tm-text);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+:is(th, td) {
+  padding: 12px 14px 12px 0;
+  border-top: 1px solid var(--tm-line);
+  vertical-align: top;
+}
+thead th {
+  border-top: 0;
+  color: var(--tm-muted);
+  font-size: 12px;
+}
+:is(th, td):last-child {
+  padding-right: 0;
+}
+.when {
+  display: block;
+  color: var(--tm-muted);
+  font-size: 12px;
+}
+@media (max-width: 639px) {
+  .table {
+    padding: 4px 16px;
+  }
+  table {
+    font-size: 13px;
+  }
+  /* A long field name breaks, so that the text beside it keeps most of the width. */
+  #fields ~ .table th {
+    width: 34%;
+  }
+}
+@media (min-width: 640px) {
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .bar {
+    display: none;
+  }
+}

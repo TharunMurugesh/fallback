@@ -6,9 +6,10 @@
 import { MAX_NOTE } from "./challenges.js";
 import { companyId } from "./core/host.js";
 import { setupProblem } from "./core/judge.js";
+import { MAX_COMPANIES, SOURCES } from "./core/reading.js";
 
 const ITEM = "fallback-drill";
-const VERSION = 1;
+const VERSION = 2;
 const MAX_TEXT = 20_000;
 const MAX_ENTRIES = 20;
 const MISSING = [
@@ -88,7 +89,7 @@ function isSaved(saved) {
 
 function isDrill(drill) {
   if (!isObject(drill) || !isObject(drill.question)) return false;
-  const { question, main, backup, number, answers, names, networks } = drill;
+  const { question, main, backup, number, answers, names, networks, readings } = drill;
   return (
     setupProblem({ question, main, backup }) === null &&
     isText(question.drill, 80) &&
@@ -96,7 +97,22 @@ function isDrill(drill) {
     isCount(number) &&
     isTableOf(isObject)(answers) &&
     isTableOf((name) => isText(name, 500))(names) &&
-    isTableOf((network) => /^[\w-]{1,80}$/.test(network))(networks)
+    isTableOf((network) => /^[\w-]{1,80}$/.test(network))(networks) &&
+    isTableOf(isReading)(readings)
+  );
+}
+
+/** Only its shape. Whether it can be used is checked each time, with the same rules as an answer. */
+function isReading(reading) {
+  return (
+    isObject(reading) &&
+    ["works", "stops", "recovers"].includes(reading.answer) &&
+    (reading.back_after_minutes === undefined || isCount(reading.back_after_minutes)) &&
+    Array.isArray(reading.needs) &&
+    reading.needs.length <= MAX_COMPANIES &&
+    reading.needs.every((company) => isObject(company) && isCompany(company.host) && isText(company.name, 100)) &&
+    SOURCES.includes(reading.source) &&
+    isText(reading.reviewed_on, 10)
   );
 }
 

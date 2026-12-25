@@ -121,7 +121,7 @@ test("T2.10 the core imports only itself and uses no clock, network, page or cha
   const forbidden =
     /\b(fetch|document|window|localStorage|sessionStorage|XMLHttpRequest|setTimeout|process|require)\b|Date\.now|new Date\(\)|Math\.random|import\(/;
   const files = readdirSync(folder);
-  assert.deepEqual(files.sort(), ["answer.js", "host.js", "judge.js", "local-hosts.js", "plan.js"]);
+  assert.deepEqual(files.sort(), ["answer.js", "host.js", "judge.js", "local-hosts.js", "plan.js", "reading.js"]);
   for (const file of files) {
     const code = readFileSync(new URL(file, folder), "utf8").replace(/^\s*(\/\/|\/?\*).*$/gm, "");
     for (const [, path] of code.matchAll(/from "([^"]+)"/g)) assert.match(path, /^\.\/[\w-]+\.js$/, file);

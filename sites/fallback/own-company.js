@@ -1,0 +1,118 @@
+// Lets the visitor use a company that isn't on our list: an extra choice in a drop-down, with a box
+// for its web address. Nobody is contacted here. The drill asks a company only after its card (FR-52).
+
+import { readAddress } from "./core/host.js";
+import { el } from "./dom.js";
+import { addressProblem } from "./words.js";
+
+const ANOTHER = "another";
+const MAX_ADDRESS = 300;
+const MAX_NAME = 60;
+
+export class OwnCompany {
+  #select;
+  #box;
+  #address;
+  #name = null;
+  #error;
+  #choose;
+  /** What the drill was set to when the list last showed it. */
+  #shown = "";
+
+  /**
+   * @param {HTMLSelectElement} select Already filled with the companies we know.
+   * @param {object} options
+   * @param {string} options.choice The extra choice, such as "Another supplier".
+   * @param {string} options.use What the button says.
+   * @param {string} options.hint
+   * @param {boolean} [options.hasName] Whether to ask for a name too. A company that is asked is only
+   *   ever shown by its address, because anyone could type a trusted name beside a strange address.
+   * @param {(company: { host: string, name: string }) => void} options.onChoose
+   */
+  constructor(select, { choice, use, hint, hasName = false, onChoose }) {
+    this.#select = select;
+    this.#choose = onChoose;
+    const id = `${select.name}-address`;
+    this.#error = el("p", { class: "tm-error", id: `${id}-error`, role: "alert" });
+    this.#address = el("input", {
+      class: "tm-input",
+      id,
+      inputmode: "url",
+      autocomplete: "off",
+      autocapitalize: "none",
+      spellcheck: "false",
+      maxlength: MAX_ADDRESS,
+      placeholder: hasName ? "cloud.example" : "supplier.example",
+      "aria-describedby": `${id}-error ${id}-hint`,
+    });
+    if (hasName) {
+      this.#name = el("input", {
+        class: "tm-input",
+        id: `${select.name}-name`,
+        autocomplete: "off",
+        maxlength: MAX_NAME,
+        "aria-describedby": `${id}-error`,
+      });
+    }
+    this.#box = el("div", { class: "own", hidden: "hidden" }, [
+      ...(this.#name ? [el("label", { class: "tm-field" }, ["Its name", this.#name])] : []),
+      el("label", { class: "tm-field" }, ["Its web address", this.#address]),
+      this.#error,
+      el("p", { class: "tm-body", id: `${id}-hint` }, hint),
+      el("button", { class: "tm-button tm-button-quiet", type: "button", onclick: () => this.commit() }, use),
+    ]);
+    select.append(el("option", { value: ANOTHER }, `${choice}…`));
+    select.closest("label").after(this.#box);
+  }
+
+  /** Whether something is being typed that the drill doesn't know about yet. */
+  get isOpen() {
+    return this.#select.value === ANOTHER;
+  }
+
+  /** The choice in the list has changed. */
+  toggle() {
+    this.#box.hidden = !this.isOpen;
+    this.#complain("");
+  }
+
+  /** Shows what the drill is set to. An open box stays, unless the drill has moved on without it. */
+  show(host, name) {
+    if (this.isOpen && host === this.#shown) return;
+    this.#shown = host;
+    if (![...this.#select.options].some((option) => option.value === host)) {
+      this.#select.lastElementChild.before(el("option", { value: host, "data-own": "true" }, name));
+    }
+    this.#select.value = host;
+    this.toggle();
+  }
+
+  /** Takes what was typed. False when it can't be used, and then the box says why. */
+  commit() {
+    if (!this.isOpen) return true;
+    const name = this.#name?.value.trim();
+    if (name === "") return this.#complain("Type its name, as you know it.", this.#name);
+    const { host, problem } = readAddress(this.#address.value);
+    if (problem) return this.#complain(addressProblem(problem), this.#address);
+    this.#address.value = "";
+    if (this.#name) this.#name.value = "";
+    this.#shown = ""; // So that `show` closes the box, even when it is the company from before.
+    this.#choose({ host, name: name ?? host });
+    return true;
+  }
+
+  /** Forgets every company the visitor added. */
+  clear() {
+    for (const option of this.#select.querySelectorAll("[data-own]")) option.remove();
+    this.#address.value = "";
+    if (this.#name) this.#name.value = "";
+    this.#shown = "";
+  }
+
+  #complain(text, field = null) {
+    this.#error.textContent = text;
+    for (const input of [this.#name, this.#address]) input?.setAttribute("aria-invalid", String(input === field));
+    field?.focus();
+    return false;
+  }
+}

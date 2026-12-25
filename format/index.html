@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbfbfb">
+    <meta name="description" content="How a company answers one question on its own website: if this fails, do you still work? The format, an example of each answer, and what to leave out.">
+    <title>The answer format | Fallback</title>
+    <link rel="icon" href="../logo.png" type="image/png">
+    <script src="../tm-ui/tm-theme-boot.js"></script>
+    <link rel="preload" href="../tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../tm-ui/tm-ui.css">
+    <link rel="stylesheet" href="../palette.css">
+    <link rel="stylesheet" href="guide.css">
+    <script type="module" src="../tm-ui/tm-theme.js"></script>
+  </head>
+  <body class="tm-page">
+    <header class="tm-bar tm-glass bar">
+      <a class="brand" href="../"><img src="../logo.png" width="28" height="28" alt="">Fallback</a>
+      <button class="tm-icon-button tm-theme-toggle" type="button" aria-label="Switch between light and dark" data-tm-theme-toggle>
+        <svg class="tm-icon tm-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+        <svg class="tm-icon tm-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </header>
+
+    <main class="guide">
+      <div class="intro">
+        <p class="tm-label">fallback-answer/1</p>
+        <h1 class="tm-heading">How a company <span class="tm-accent">answers a drill</span></h1>
+        <p class="tm-lead">A drill asks one question: "If this company fails for this long, do you still work?" You answer it once, on your own website, and every customer who runs a drill gets the same answer. No AI model takes part.</p>
+      </div>
+
+      <section aria-labelledby="answers">
+        <h2 class="tm-title" id="answers">The five answers</h2>
+        <div class="tm-panel tm-glass table">
+          <table>
+            <thead><tr><th scope="col">Answer</th><th scope="col">When to give it</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>works</code></th><td>You keep working.</td><td><a href="examples/works.json">works.json</a></td></tr>
+              <tr><th scope="row"><code>recovers</code></th><td>You stop, and know when you are back.</td><td><a href="examples/recovers.json">recovers.json</a></td></tr>
+              <tr><th scope="row"><code>stops</code></th><td>You stop, and can't say for how long. Also when only part of your service works.</td><td><a href="examples/stops.json">stops.json</a></td></tr>
+              <tr><th scope="row"><code>unknown</code></th><td>You have nothing on file about this company. Never guess "works".</td><td><a href="examples/unknown.json">unknown.json</a></td></tr>
+              <tr><th scope="row"><code>declined</code></th><td>You won't say. That is a proper answer.</td><td><a href="examples/declined.json">declined.json</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="publish">
+        <h2 class="tm-title" id="publish">What to publish, and what to leave out</h2>
+        <p class="tm-body">Everything in an answer is public. Write only what you would put in a contract.</p>
+        <div class="two">
+          <div class="tm-card tm-glass">
+            <h3 class="tm-label">Publish</h3>
+            <ul class="tm-body">
+              <li>What stops when that company fails</li>
+              <li>For how long</li>
+              <li>The few companies you can't run without</li>
+            </ul>
+          </div>
+          <div class="tm-card tm-glass">
+            <h3 class="tm-label">Leave out</h3>
+            <ul class="tm-body">
+              <li>Which company you normally use, when several can stand in for each other</li>
+              <li>Locations, software versions and contact names</li>
+              <li>Spare capacity and maintenance times</li>
+              <li>Anything else that would help someone attack you</li>
+            </ul>
+          </div>
+        </div>
+        <p class="tm-body">List companies that can stand in for each other in any order. The format says that the order means nothing, so nobody can read your first choice from it.</p>
+      </section>
+
+      <section aria-labelledby="fields">
+        <h2 class="tm-title" id="fields">The fields</h2>
+        <p class="tm-body">An answer is one JSON object. The <a href="fallback-answer-1.schema.json">schema</a> is the exact rule, and a program can check an answer against it.</p>
+        <div class="tm-panel tm-glass table">
+          <table>
+            <thead><tr><th scope="col">Field</th><th scope="col">Which answers need it, and what it says</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>format</code></th><td><strong class="when">Every answer</strong>Always <code>fallback-answer/1</code>.</td></tr>
+              <tr><th scope="row"><code>question</code></th><td><strong class="when">Every answer</strong>The question, repeated back: <code>drill</code>, <code>failure</code> (the host name of the company that fails) and <code>lasts_minutes</code>.</td></tr>
+              <tr><th scope="row"><code>answer</code></th><td><strong class="when">Every answer</strong>One of the five above.</td></tr>
+              <tr><th scope="row"><code>applies_to</code></th><td><strong class="when">Works, recovers, stops</strong>The <code>service</code> and the <code>plan</code> this covers. The plan <code>All</code> covers every one.</td></tr>
+              <tr><th scope="row"><code>basis</code></th><td><strong class="when">Works, recovers, stops</strong>Its <code>type</code>: a <code>statement</code>, or a <code>test</code> with the day it was <code>tested_on</code>.</td></tr>
+              <tr><th scope="row"><code>reviewed_on</code></th><td><strong class="when">Works, recovers, stops</strong>The day a person last checked this answer. It stops counting after 365 days. Never take it from a clock.</td></tr>
+              <tr><th scope="row"><code>back_after_minutes</code></th><td><strong class="when">Recovers</strong>Counted from the start of the failure, not from its end.</td></tr>
+              <tr><th scope="row"><code>needs</code></th><td><strong class="when">Every supplier</strong>Who you can't run without, in one to six groups. Each group says what it is <code>for</code> and lists companies that can stand in for each other, as <code>any_of</code>: a <code>host</code> and a <code>name</code> each. With two or more, add <code>switch_minutes</code>.</td></tr>
+              <tr><th scope="row"><code>hosting</code></th><td><strong class="when">Asked for</strong><code>own</code> for your own servers, or <code>listed</code> when the company you run on is in <code>needs</code>. Without it, every good result about you carries a warning.</td></tr>
+              <tr><th scope="row"><code>note</code></th><td><strong class="when">Optional</strong>Up to 200 characters. People see it, and it never counts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tm-body">The companies in <code>needs</code> are asked too, if the customer approves. If one of them says it will be down, your "works" doesn't stand.</p>
+      </section>
+
+      <section aria-labelledby="site">
+        <h2 class="tm-title" id="site">Put it on your site</h2>
+        <p class="tm-body"><strong>With our kit:</strong> write your facts in one file, run one command, and upload a folder. You change no code. The <a href="https://github.com/TharunMurugesh/fallback/tree/main/kit">kit's guide</a> takes you through it.</p>
+        <p class="tm-body"><strong>With your own code,</strong> your site needs three things:</p>
+        <ol class="tm-body">
+          <li><code>/agent-manifest.json</code> at the root of the site, over https and without a redirect. Send <code>Access-Control-Allow-Origin: *</code> with it. Its <code>actions.bridge</code> names a page on the same host.</li>
+          <li>That bridge page, made with the Open Agentic Web runtime that comes with the kit. Other sites must be allowed to open it in a frame.</li>
+          <li>One read-only action on it, <code>answer_drill</code>, open to every site. It gets <code>drill</code>, <code>failure</code> and <code>lasts_minutes</code>, and returns one answer.</li>
+        </ol>
+        <p class="tm-body">A site has 20 seconds to answer, and an answer can be 8 KB at most.</p>
+      </section>
+
+      <section aria-labelledby="check">
+        <h2 class="tm-title" id="check">Check it</h2>
+        <p class="tm-body">The checker asks your live site what a drill would ask, and names each answer that can't be used, why, and how to put it right. Add the companies you have answers about. It exits with an error code, so you can run it by itself after every change.</p>
+        <pre class="tm-panel tm-solid"><code>node checker/check.mjs https://your-site.example cloud.example</code></pre>
+      </section>
+
+      <section aria-labelledby="versions">
+        <h2 class="tm-title" id="versions">Versions</h2>
+        <p class="tm-body">This is version 1. It may gain optional fields, and readers skip fields they don't know. Any change that would break an answer you already publish gets a new number, and this address stays.</p>
+      </section>
+    </main>
+  </body>
+</html>

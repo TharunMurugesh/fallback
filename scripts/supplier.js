@@ -3,6 +3,7 @@
 
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { howToFix } from "../checker/fixes.js";
 import { answerDrill } from "../kit/answer-drill.js";
 import { createReplyChecker } from "../sites/fallback/reply.js";
 import { answerInShort } from "../sites/fallback/words.js";
@@ -18,7 +19,7 @@ const checkReply = createReplyChecker(Validator, schema);
 
 /**
  * What these facts would answer, checked with the same code the page uses.
- * @returns {{ failure: string, lasts_minutes: number, says: string, problem: string | null }[]}
+ * @returns {{ failure: string, lasts_minutes: number, says: string, problem: string | null, fix: string }[]}
  */
 export function tryFacts(facts, today) {
   if (typeof facts.answers !== "object" || facts.answers === null) throw new Error('facts.json needs "answers"');
@@ -27,12 +28,16 @@ export function tryFacts(facts, today) {
       const question = { drill: "try", failure, failure_name: failure, lasts_minutes, accept_minutes: 60, today };
       const answer = checkReply(answerDrill(facts, question), question, "you.example");
       const saysWhatHappens = !answer.missing && !["unknown", "declined"].includes(answer.answer);
-      const problem = answer.missing
-        ? answer.detail
-        : saysWhatHappens && !answer.needs
-          ? "A supplier must list the companies it needs, or its answer counts as not known"
-          : null;
-      return { failure, lasts_minutes, says: answerInShort(answer, question, "you.example").text, problem };
+      const unlisted = {
+        missing: "names no company it needs",
+        detail: "A supplier must list the companies it needs, or its answer counts as not known.",
+      };
+      const wrong = answer.missing ? answer : saysWhatHappens && !answer.needs ? unlisted : null;
+      return {
+        ...{ failure, lasts_minutes },
+        says: answerInShort(answer, question, "you.example").text,
+        ...{ problem: wrong?.detail ?? null, fix: wrong ? howToFix(wrong) : "" },
+      };
     }),
   );
 }
@@ -46,7 +51,7 @@ export function makeSupplierSite({ brand, facts, out, today }) {
   const answers = tryFacts(facts, today);
   const problems = answers.filter((entry) => entry.problem);
   if (problems.length > 0) {
-    const lines = new Set(problems.map(({ failure, problem }) => `  ${failure}: ${problem}`));
+    const lines = new Set(problems.map(({ failure, problem, fix }) => `  ${failure}: ${problem}\n    ${fix}`));
     throw new Error(`These answers can't be used:\n${[...lines].join("\n")}`);
   }
   if (existsSync(out) && readdirSync(out).length > 0) throw new Error(`${out} isn't empty. Choose a new folder`);

@@ -3,8 +3,9 @@
 // in Node. A code from judge.js that has no sentence here is an error, never an empty line.
 
 import { answerProblem } from "./core/answer.js";
+import { knownAnswers } from "./core/reading.js";
 
-/** @typedef {{ question: any, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, result: any }} Finished */
+/** @typedef {{ question: any, main: string, backup: string, answers: Record<string, any>, readings?: Record<string, any>, names: Record<string, string>, result: any }} Finished */
 
 const MINUTES_IN_HOUR = 60;
 
@@ -39,10 +40,11 @@ export function questionText({ failure_name, failure, lasts_minutes }) {
 export function answerInShort(answer, question, host) {
   const problem = answerProblem(answer, question, host);
   if (problem) return { text: pick(PROBLEMS_IN_SHORT, problem), state: "none" };
-  if (answer.answer === "works") return { text: "Keeps working", state: "good" };
-  if (answer.answer === "stops") return { text: "Stops", state: "bad" };
+  const by = answer.from === "user" ? ", by your reading" : "";
+  if (answer.answer === "works") return { text: `Keeps working${by}`, state: "good" };
+  if (answer.answer === "stops") return { text: `Stops${by}`, state: "bad" };
   const isInTime = answer.back_after_minutes <= question.accept_minutes;
-  return { text: `Back after ${duration(answer.back_after_minutes)}`, state: isInTime ? "good" : "bad" };
+  return { text: `Back after ${duration(answer.back_after_minutes)}${by}`, state: isInTime ? "good" : "bad" };
 }
 
 const PROBLEMS_IN_SHORT = {
@@ -66,24 +68,43 @@ const HEADLINES = {
   not_known: "Not known",
 };
 const CONDITIONS = { holds: "Holds", not_needed: "Not needed" };
+/** When the verdict rests on something the user entered, it says so first, and never plainly "holds" (FR-58). */
+const ON_A_READING = "On your own reading, ";
+const HEADLINES_ON_A_READING = {
+  holds: "the backup would hold",
+  not_needed: "the backup wouldn't be needed",
+  fails_too: "the backup would fail too",
+  dont_count: "don't count on this backup",
+  not_known: "still not known",
+};
+const CONDITIONS_ON_A_READING = { holds: "Would hold", not_needed: "Wouldn't be needed" };
 
 const NO_DOUBTS = { open: [], ruledOut: [], questions: [] };
 
 /**
  * Everything the page says about a verdict. The doubts come from challenges.js. They add to the
  * headline and to what to ask next, and never change `verdict` (FR-62).
- * @param {Finished} finished
+ * @param {Finished} drill
  * @param {{ open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
  * @returns {{ verdict: string, isRuledOut: boolean, setting: string, headline: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
  */
-export function explain(finished, doubts = NO_DOUBTS) {
+export function explain(drill, doubts = NO_DOUBTS) {
+  const finished = { ...drill, answers: knownAnswers(drill) };
   const { question, result } = finished;
   const say = sentences(finished);
+  const isOnAReading = result.readings_used.length > 0;
   const condition = result.condition
-    ? ` ${CONDITIONS[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
+    ? ` ${(isOnAReading ? CONDITIONS_ON_A_READING : CONDITIONS)[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
     : "";
-  const plain = `${pick(HEADLINES, result.verdict)}${condition && `.${condition}`}`;
-  const { headline, isRuledOut } = afterRulingOut(plain, finished, doubts.ruledOut, say);
+  const outcome = isOnAReading
+    ? `${ON_A_READING}${pick(HEADLINES_ON_A_READING, result.verdict)}`
+    : pick(HEADLINES, result.verdict);
+  const { headline, isRuledOut } = afterRulingOut(
+    `${outcome}${condition && `.${condition}`}`,
+    finished,
+    doubts.ruledOut,
+    say,
+  );
   const count = doubts.open.length;
   const doubtCount = count === 0 ? "" : `${count} open doubt${count === 1 ? "" : "s"}`;
   return {
@@ -101,7 +122,11 @@ export function explain(finished, doubts = NO_DOUBTS) {
     ],
     notes: notes(finished, say),
     askNext: [
-      ...new Set([...doubts.questions.map((open) => toSettle(open, say)), ...result.ask_next.map(say.askNext)]),
+      ...new Set([
+        ...doubts.questions.map((open) => toSettle(open, say)),
+        ...result.ask_next.map(say.askNext),
+        ...result.readings_used.map((host) => `Ask ${say.name(host)} to confirm what you entered.`),
+      ]),
     ],
   };
 }
@@ -112,8 +137,11 @@ function afterRulingOut(headline, { main, backup, result }, ruledOut, say) {
   const staysUp = { holds: backup, not_needed: main }[result.verdict];
   if (suppliers.length === 0) return { headline, isRuledOut: false };
   if (suppliers.includes(staysUp)) {
-    const who = staysUp === backup ? "It" : say.name(main);
-    return { headline: `${who} stays up, but you ruled it out`, isRuledOut: true };
+    const isOnAReading = result.readings_used.length > 0;
+    const who = staysUp === main ? say.name(main) : isOnAReading ? "it" : "It";
+    const says = isOnAReading ? "would stay up" : "stays up";
+    const start = isOnAReading ? ON_A_READING : "";
+    return { headline: `${start}${who} ${says}, but you ruled it out`, isRuledOut: true };
   }
   return { headline: withMore(headline, `You ruled out ${list(suppliers.map(say.name))}`), isRuledOut: false };
 }
@@ -144,7 +172,10 @@ function reasons({ question, main, backup, result }, say) {
       return [`${say.claim(backup)}. ${say.claim(main)}.`, `You accept ${accepted} of downtime.`];
     case "dont_count":
       if (backupSide.status === "down") return [`${say.claim(backup)}. You accept ${accepted}.`];
-      return [`${say.disagreement(backupSide)}.`, `${say.claim(backup)}, so its answer doesn't add up.`];
+      return [
+        `${say.disagreement(backupSide)}.`,
+        `${say.claim(backup)}, so ${say.isRead(backup) ? "that" : "its answer"} doesn't add up.`,
+      ];
     default:
       return [
         ...(backupSide.status === "unclear" ? [say.unclear(backup, backupSide)] : []),
@@ -159,7 +190,13 @@ function notes({ question, main, backup, result }, say) {
   // The failed company is never asked. The drill itself says how long it is down.
   const whoSpoke = result.based_on.filter((company) => company !== question.failure);
   const restsOnTheFailure = whoSpoke.length < result.based_on.length;
-  const listedBy = say.name(result.verdict === "holds" ? backup : main);
+  const settledBy = result.verdict === "holds" ? backup : main;
+  const [read, said] = [true, false].map((isRead) => whoSpoke.filter((host) => say.isRead(host) === isRead));
+  const basis = [
+    ...(said.length > 0 ? [`on what ${list(said.map(say.name))} ${said.length === 1 ? "says" : "say"}`] : []),
+    ...(read.length > 0 ? [`on what you entered about ${list(read.map(say.name))}`] : []),
+    ...(restsOnTheFailure ? [`on ${question.failure_name} being back after ${inWords(question.lasts_minutes)}`] : []),
+  ];
   return [
     ...result.warnings.map((warning) => say.warning(warning, result)),
     ...result.unchecked.map(
@@ -168,7 +205,7 @@ function notes({ question, main, backup, result }, say) {
     ...(result.shared.length > 0 ? [`Both suppliers need ${list(result.shared.map(say.name))}.`] : []),
     ...(isGoodNews
       ? [
-          `This rests on what ${list(whoSpoke.map(say.name))} ${whoSpoke.length === 1 ? "says" : "say"}${restsOnTheFailure ? `, and on ${question.failure_name} being back after ${inWords(question.lasts_minutes)}` : ""}. The list of companies came from ${listedBy}.`,
+          `This rests ${basis.join(", and ")}. The list of companies came from ${say.isRead(settledBy) ? "you" : say.name(settledBy)}.`,
         ]
       : []),
     ...(result.verdict === "holds"
@@ -182,9 +219,17 @@ function sentences({ question, answers, names }) {
   const name = (id) => (id === question.failure ? question.failure_name : (names[id] ?? id));
   const failure = `${question.failure_name} fails for ${inWords(question.lasts_minutes)}`;
 
-  /** What a company with a usable answer says about itself. */
+  /** Whether it is the user who says so, and not the company. */
+  const isRead = (id) => answers[id]?.from === "user";
+
+  /** What a company with a usable answer says about itself, or what the user read about it. */
   const claim = (id) => {
     const { answer, back_after_minutes } = answers[id];
+    if (isRead(id)) {
+      if (answer === "works") return `${name(id)} keeps working by your reading`;
+      if (answer === "stops") return `${name(id)} stops by your reading`;
+      return `${name(id)} is back after ${duration(back_after_minutes)} by your reading`;
+    }
     if (answer === "works") return `${name(id)} says it keeps working`;
     if (answer === "stops") return `${name(id)} says it stops`;
     return `${name(id)} says it is back after ${duration(back_after_minutes)}`;
@@ -195,11 +240,14 @@ function sentences({ question, answers, names }) {
       disagrees.map(({ company, back_after_minutes }) => {
         if (company === question.failure) return `${name(company)}, which it needs, is the company that fails`;
         const outcome = back_after_minutes === null ? "stops" : `will be down for ${duration(back_after_minutes)}`;
-        return `${name(company)}, which it needs, says it ${outcome}`;
+        return `${name(company)}, which it needs, ${isRead(company) ? `${outcome} by your reading` : `says it ${outcome}`}`;
       }),
     );
 
   const unclear = (id, side) => {
+    if (isRead(id) && side.reason === "names no company it needs") {
+      return `You didn't enter which companies ${name(id)} needs.`;
+    }
     const problem = SUPPLIER_PROBLEMS[side.reason];
     if (problem) return problem(name(id));
     if (side.reason === "a needed company is not confirmed") {
@@ -220,8 +268,9 @@ function sentences({ question, answers, names }) {
       case "backup is unclear":
         return `Don't rely on this backup yet. ${unclear(company, result.reasons.backup)}`;
       case "main supplier not confirmed":
-        return "We couldn't confirm whether the main supplier fails. Either way, the backup says it works, and so do the companies it needs.";
+        return `We couldn't confirm whether the main supplier fails. Either way, ${result.readings_used.length > 0 ? "the backup would hold by your reading." : "the backup says it works, and so do the companies it needs."}`;
       case "doesn't say where it runs":
+        if (isRead(company)) return `Check whether ${name(company)} runs on its own servers. You didn't enter that.`;
         return `${name(company)} doesn't say whether it runs on its own servers.`;
       case "you chose not to ask":
         return `You chose not to ask ${name(company)}, so it counts as not confirmed.`;
@@ -231,7 +280,7 @@ function sentences({ question, answers, names }) {
   };
 
   const askNext = ({ company, reason }) => pick(NEXT_STEPS, reason)(name(company), failure);
-  return { name, claim, disagreement, unclear, warning, askNext };
+  return { name, isRead, claim, disagreement, unclear, warning, askNext };
 }
 
 /** A supplier whose answer can't be used at all. */
@@ -282,6 +331,35 @@ function pick(table, code) {
 export function list(items) {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
+
+/** Where the visitor read something. The keys are SOURCES in core/reading.js. */
+export const SOURCES_IN_WORDS = {
+  contract: "In a contract",
+  call: "In a call or an email",
+  "public page": "On a public page",
+  other: "Somewhere else",
+};
+
+/** Why a typed web address can't be used. */
+export function addressProblem(problem) {
+  return pick(ADDRESS_PROBLEMS, problem);
+}
+const ADDRESS_PROBLEMS = {
+  empty: "Type its web address, such as supplier.example.",
+  "not an address": "That isn't a web address. It should look like supplier.example.",
+  "not https": "That address starts with http. Fallback only asks sites that use https.",
+  "not public": "Only a public website can be used, not an IP address, a port or a name on a private network.",
+};
+
+/** Why the drill as set up can't start. */
+export function setupProblemText(problem) {
+  return problem ? pick(SETUP_PROBLEMS, problem) : "";
+}
+const SETUP_PROBLEMS = {
+  "choose two different suppliers": "The main supplier and the backup are the same. Choose two different companies.",
+  "the failure is one of the suppliers":
+    "The company that fails is also one of your suppliers, so it would be down anyway. Choose something that both could depend on.",
+};
 
 const STOPS = {
   allowance: "Stopped: today's free allowance is used up.",

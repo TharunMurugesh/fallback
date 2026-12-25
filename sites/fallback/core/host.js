@@ -31,6 +31,26 @@ export function companyId(host) {
   return name;
 }
 
+/**
+ * The company ID in an address that a user typed or pasted. Only the host is kept, because a company
+ * answers from the root of its site.
+ * @param {string} text Such as "https://supplier.example/pricing" or "supplier.example".
+ * @returns {{ host: string, problem: null } | { host: null, problem: "empty" | "not an address" | "not https" | "not public" }}
+ */
+export function readAddress(text) {
+  const failed = (problem) => ({ host: null, problem });
+  const typed = text.trim();
+  if (typed === "") return failed("empty");
+  // "supplier.example:8443" has a port and no scheme, so only "://" counts as one.
+  const url = URL.parse(typed.includes("://") ? typed : `https://${typed}`);
+  if (!url || /\s/.test(typed)) return failed("not an address");
+  if (LOCAL_HOSTS.includes(url.host)) return { host: url.host, problem: null };
+  if (url.protocol === "http:") return failed("not https");
+  if (url.protocol !== "https:" || url.username || url.password) return failed("not an address");
+  const host = companyId(url.host);
+  return host ? { host, problem: null } : failed("not public");
+}
+
 /** The origin of a company ID. Always https on the live site. */
 export function originOf(id) {
   return `${LOCAL_HOSTS.includes(id) ? "http" : "https"}://${id}`;

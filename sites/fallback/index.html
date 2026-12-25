@@ -69,7 +69,7 @@
             <form class="setup tm-panel tm-glass" id="setup" aria-labelledby="setup-title">
               <div class="setup-head">
                 <h2 class="tm-label" id="setup-title">The drill</h2>
-                <span class="tm-tag">Made-up companies</span>
+                <span class="tm-tag" id="made-up">Made-up companies</span>
               </div>
               <p class="tm-title" id="summary"></p>
               <p class="tm-error" id="setup-error" role="alert"></p>
@@ -104,12 +104,20 @@
             <li class="tm-card tm-glass"><h3 class="tm-title">Look one step further</h3><p class="tm-body">If a supplier says it stays up, Fallback asks the companies it needs too. That is where a hidden link shows.</p></li>
             <li class="tm-card tm-glass"><h3 class="tm-title">Compare the answers</h3><p class="tm-body">Fixed rules on this page work out the verdict. No AI takes part, so the same answers always give the same result.</p></li>
           </ol>
-          <p class="tm-body limits">A drill compares what companies say. It isn't a test of their systems. The companies here are made up for this demo. A drill needs no account, and we keep nothing from it.</p>
+          <div class="tm-card tm-glass join">
+            <h3 class="tm-title">Use it with your own suppliers</h3>
+            <p class="tm-body">Under "Main supplier" and "Backup", choose "Another supplier" and paste its web address. Few real companies answer drills yet. For one that doesn't, enter what you know from a contract or a call, and the result says that it rests on your reading.</p>
+          </div>
+          <div class="tm-card tm-glass join">
+            <h3 class="tm-title">Let your own company answer</h3>
+            <p class="tm-body">Any company can answer drills from its own website, without asking us. The format is open: see the <a class="text-link" href="format/">guide to the answer format</a>, its <a class="text-link" href="format/fallback-answer-1.schema.json">schema</a>, and what to leave out.</p>
+          </div>
+          <p class="tm-body limits">A drill compares what companies say. It isn't a test of their systems. The companies listed here are made up for this demo. A drill needs no account, and we keep nothing from it.</p>
         </section>
 
         <section class="view assistant" id="assistant-section" data-view="Assistant" aria-labelledby="assistant-title" hidden>
           <h2 class="tm-heading" id="assistant-title" tabindex="-1">Ask about the result</h2>
-          <p class="tm-body">The assistant explains the verdict, and can't change it. The drill's verdict, shown at the top, is the one that counts. What you type goes to a free AI model at Cloudflare, or to your own provider if you add a key, so don't type anything confidential. We count each visitor's messages for a day, under a scrambled address, and don't keep the text.</p>
+          <p class="tm-body">The assistant explains the verdict, and can't change it. The drill's verdict, shown at the top, is the one that counts. What you type, and the drill's result with anything you entered in it, go to a free AI model at Cloudflare, or to your own provider if you add a key, so don't type anything confidential. We count each visitor's messages for a day, under a scrambled address, and don't keep the text.</p>
           <p class="tm-body" id="assistant-status" role="status">Loading the assistant.</p>
           <div class="tm-panel tm-solid" id="assistant">
             <div data-ns-slot="header"></div>

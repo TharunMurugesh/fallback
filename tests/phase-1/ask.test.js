@@ -125,9 +125,15 @@ describe("T1.3 every silent or unfinished site gets a named reason", { concurren
     assert.deepEqual(answer, { missing: "no answer" });
     assert.ok(seconds < 5, `took ${seconds} seconds`);
   });
-  for (const site of ["ordinary", "missing", "no-action"]) {
+  for (const [site, detail] of Object.entries({
+    ordinary: /doesn't let other sites read/,
+    missing: /doesn't let other sites read/,
+    "no-action": /no action called answer_drill/,
+  })) {
     test(`${site}: the site is there but doesn't answer drills`, async () => {
-      assert.deepEqual((await ask(site)).answer, { missing: "no format" });
+      const { answer } = await ask(site);
+      assert.equal(answer.missing, "no format");
+      assert.match(answer.detail, detail);
     });
   }
 });
@@ -138,16 +144,21 @@ describe("T1.4 nobody is asked without approval, and no answer comes from somewh
     await assert.rejects(ask("telecom-u", { approved: ["telecom-t"] }), /wasn't approved/);
     assert.equal(requestsTo("telecom-u").length, earlier);
   });
-  for (const site of ["redirects", "points-elsewhere"]) {
+  for (const [site, detail] of Object.entries({
+    redirects: /is a redirect, which is never followed/,
+    "points-elsewhere": /names no actions\.bridge on its own host/,
+  })) {
     test(`${site}: the other site is never contacted`, async () => {
       const earlier = requestsTo("telecom-u").length;
-      assert.deepEqual((await ask(site)).answer, { missing: "no format" });
+      const { answer } = await ask(site);
+      assert.equal(answer.missing, "no format");
+      assert.match(answer.detail, detail);
       assert.equal(requestsTo("telecom-u").length, earlier);
     });
   }
   test("a redirect that hides itself gives no answer, and tells the other site nothing", async () => {
     const earlier = requestsTo("telecom-u").length;
-    assert.deepEqual((await ask("redirects-quietly")).answer, { missing: "no format" });
+    assert.equal((await ask("redirects-quietly")).answer.missing, "no format");
     for (const { path, headers } of requestsTo("telecom-u").slice(earlier)) {
       assert.equal(path, "/agent-manifest.json");
       assert.deepEqual([headers.referer, headers.origin, headers.cookie], [undefined, undefined, undefined]);

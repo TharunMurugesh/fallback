@@ -26,7 +26,14 @@ const panel = new ChallengePanel({ challenges, assistant, playRecording: () => r
 const drill = new Drill({
   ask,
   // The ready-made drill (FR-01).
-  setup: { failure: CLOUD_X.host, lasts_minutes: 240, accept_minutes: 60, main: main.host, backup: backup.host },
+  setup: {
+    failure: CLOUD_X.host,
+    failure_name: CLOUD_X.name,
+    lasts_minutes: 240,
+    accept_minutes: 60,
+    main: main.host,
+    backup: backup.host,
+  },
   names: Object.fromEntries([CLOUD_X, ...COMPANIES].map(({ host, name }) => [host, name])),
   today: () => new Date().toISOString().slice(0, 10),
   newId: () => crypto.randomUUID(),
@@ -50,8 +57,9 @@ if (document.readyState === "complete") startAssistant();
 else window.addEventListener("load", startAssistant, { once: true });
 
 function showDrill(state) {
-  // A challenge is about the verdict it started from. Another drill ends it.
-  if (challenges.state.running && state.phase !== "done") assistant.stop();
+  // A challenge is about the verdict it started from. Another drill ends it, and so does a new reading.
+  const { running } = challenges.state;
+  if (running && (state.phase !== "done" || state.finished.number !== running.number)) assistant.stop();
   panel.show(state);
   view.show(state);
   afterAnyChange();

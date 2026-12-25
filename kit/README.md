@@ -32,7 +32,15 @@ Each answer is one of these:
 
 Any company you leave out gets "doesn't know". Nothing is ever guessed as "works".
 
-**Everything in this file is public.** Write what you would put in a contract. Leave out spare capacity, customer names and security details.
+**Everything in this file is public.** Write what you would put in a contract.
+
+| Publish                                 | Leave out                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| What stops when that company fails      | Which company you normally use, when several can stand in for each other                   |
+| For how long                            | Locations, software versions and contact names                                             |
+| The few companies you can't run without | Spare capacity, maintenance times, customer names, and anything else an attacker could use |
+
+The same goes for `agent_facts`: "New customers can send 10,000 codes an hour" is a term of sale, and fine. "We have 40% spare capacity" isn't.
 
 ## 2. Build your site
 
@@ -43,7 +51,7 @@ npm ci
 npm run supplier -- "Your company" my-facts.json my-site
 ```
 
-It checks every answer with the same code Fallback uses, and shows what you would say to each failure. If an answer can't be used, it says why and builds nothing.
+It checks every answer with the same code Fallback uses, and shows what you would say to each failure. If an answer can't be used, it says why and how to fix it, and builds nothing.
 
 ## 3. Put it online
 
@@ -51,7 +59,19 @@ Upload the folder `my-site` to any static host, at the root of its web address a
 
 To change an answer later, edit your facts, build into a new folder and upload again.
 
+## 4. Check it
+
+```sh
+npx playwright install chromium    # once, unless you have Chrome or Edge
+node checker/check.mjs https://your-site.example cloud.example telecom.example
+```
+
+It asks your live site what a visitor's drill would ask, in a real browser. After your own address, name the companies you have answers about. For each answer that can't be used, it says why and how to fix it, and it exits with an error code. So you can also run it by itself after every upload.
+
+Then try it for real: on [Fallback](https://fallback-drill.pages.dev), choose "Another supplier" and paste your address.
+
 ## What you get
 
 - **Exact answers**, from `bridge/`. No AI model is involved, so the same question always gets the same answer.
+- **The open format.** Its [guide](https://fallback-drill.pages.dev/format/) covers every field, also for a site that you build without this kit.
 - **An assistant** on your page, which knows only your facts. Visitors use their own key with it, unless you pay for a model.

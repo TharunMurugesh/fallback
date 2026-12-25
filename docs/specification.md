@@ -106,7 +106,7 @@ sites/
   telecom-u/          made-up company
 format/               schema, written guide, one example per kind of answer
 kit/                  what a supplier copies, plus its README
-checker/              command that tests a supplier's answers
+checker/              command that tests a supplier's answers from outside, in a real browser
 cases/                the known-answer set (QR-01), the simulator and its seeds
 recordings/           one real challenge, exported from a live run, for visitors without a key
 vendor/               challenge runtime, its network builder and the schema checker, unchanged, with licences
@@ -138,7 +138,10 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `ask.js` | Asks one host over the bridge, with a 20-second limit | Trust what comes back |
 | `reply.js` | Checks a reply's size (8 KB) and format before anything uses it | Repair a bad answer |
 | `answer.js` | Checks that the answer matches this drill's question, and reads what it says | The same |
+| `reading.js` | Turns what the user typed into an answer, and puts it in only where a company gave no usable one | Replace a real answer |
 | `view.js` | Draws cards, progress and the verdict as plain text | Insert supplier text as HTML |
+| `own-company.js` | The box where the user pastes the address of a supplier or a failure of their own | Contact it before its card is approved |
+| `reading-view.js` | The "Enter what you know" form | Send anything anywhere |
 | `challenge-view.js` | Draws the challenge panel under the verdict | Keep state of its own |
 | `dom.js` | Makes the page's elements, for every file that draws | Set anything as HTML |
 | `shell.js` | Opens tabs, closes the side bar, and repeats the verdict in the bar | Know how a drill works |
@@ -147,12 +150,12 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `assistant.js` | Loads the runtime late, starts challenges in it, and deletes a visitor's key | Edit the runtime |
 | `challenge.js` | Fills and empties the links, replaces the runtime's prompts, pins the replies | Change the verdict |
 | `recording.js` | Plays the recorded challenge, labelled, in a panel of its own | Contact anyone, or touch the visitor's drill |
-| `saved.js` | Keeps the finished drill in the tab for a sign-in, and checks what comes back | Trust a saved verdict |
+| `saved.js` | Keeps the finished drill and the user's readings in the tab for a sign-in, and checks what comes back | Trust a saved verdict |
 | `guard.js` | Stands in front of `fetch` during a challenge: who can be reached, 16 model calls, 90 seconds | Let anything through once it has stopped |
 | `challenge-facts.js` | Picks whom to challenge, and cuts the result down to short facts for our agents | Pass on a supplier's free text |
 | `result-store.js` | Holds what `read_result` may show. The page writes it and the agents' action reads it | Hold anything else |
 
-`judge.js`, `plan.js`, `answer.js` and `host.js` have no browser code in them, so Node tests, the checker and the page all run the same files.
+`judge.js`, `plan.js`, `answer.js`, `reading.js` and `host.js` have no browser code in them, so Node tests, the checker and the page all run the same files.
 
 **The verdict function**
 
@@ -161,7 +164,7 @@ judge({ question, main, backup, answers })
 // question: { drill, failure, failure_name, lasts_minutes, accept_minutes, today }
 // main, backup: company IDs. What-ifs and plans add an input each, if they are built
 // answers: company ID -> answer, or { missing: "not asked" | "no answer" | "no format" | "invalid" }
-// a user's own reading is an answer with from: "user"
+// a user's own reading is an answer with from: "user". A company's reply never keeps that field
 // question.today: "2026-12-23", passed in so that the same input always gives the same result
 //
 // returns { verdict, reasons, condition, based_on, unchecked, shared, ask_next, warnings, readings_used }
@@ -200,11 +203,18 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 ### Addresses
 
 - A pasted address must use `https`. Plain `http` is accepted only for `.localhost` names during development.
+- The page says what is wrong with an address it can't use: it's empty, isn't an address, isn't `https`, or isn't public.
+- The failure can't be one of the two suppliers. That drill would only ask whether a company works while it is down.
 - The page keeps only the host. Once the visitor approves, it reads that site's manifest to see whether it answers drills.
 
 ### Checker
 
-`node checker/check.mjs https://supplier.example` asks the site each built-in failure and prints what is wrong and how to fix it. It exits with an error code, so a supplier can run it automatically.
+`node checker/check.mjs https://supplier.example` asks the site each built-in failure and prints what is wrong and how to fix it. Add more addresses to ask about other companies too. It also asks about the companies the answers say they need.
+
+- **It runs the page's own files in a real browser,** because an answer comes from code on the supplier's page. So it can't accept what a drill would refuse, and the supplier's code stays in the browser's sandbox.
+- **It asks once more with the clock moved on 40 days.** A review date that moves was never typed by a person, so it fails.
+- **It warns, without failing,** when an answer contradicts its own list, lists no company, or doesn't say where the service runs.
+- **It exits with** 0 when every answer can be used, 1 when one can't, and 2 when it couldn't check. So a supplier can run it automatically.
 
 ## 6. Models
 

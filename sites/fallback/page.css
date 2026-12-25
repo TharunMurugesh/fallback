@@ -231,10 +231,30 @@ fieldset.tm-field legend {
   flex: 1 1 0;
   padding: 0 6px;
 }
-#setup-error:empty {
+#setup-error:empty,
+.own .tm-error:empty,
+#reading-error:empty {
   display: none;
 }
+/* The box for a company that isn't on our list. */
+.own {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin-top: -6px;
+  padding-left: 14px;
+  border-left: 3px solid var(--tm-highlight);
+}
+.own .tm-button {
+  justify-self: start;
+}
 
+/* A pasted company is called by its address, which can be longer than a phone is wide. */
+.stage,
+.setup,
+.reading {
+  overflow-wrap: anywhere;
+}
 .stage {
   display: grid;
   gap: 20px;
@@ -363,6 +383,13 @@ a.host {
 }
 .verdict .tm-button {
   justify-self: start;
+}
+/* These name a company, and a pasted one is as long as its address. */
+.verdict .tm-button,
+.card .tm-button {
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .verdict[data-ruled-out] .shape {
   color: var(--tm-ink);
@@ -556,6 +583,94 @@ a.host {
     margin: 16px 0;
   }
 }
+/* What the visitor knows. The title and the buttons stay in view, and the fields scroll. */
+.reading {
+  width: min(640px, calc(100% - 32px));
+}
+.reading[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.reading-form {
+  display: grid;
+  min-height: 0;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 18px;
+}
+.reading header {
+  display: grid;
+  gap: 8px;
+}
+.reading-fields {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for the focus ring, which the scrolling box would cut off. */
+  margin: 0 -6px;
+  padding: 4px 6px;
+}
+.reading fieldset {
+  gap: 12px;
+}
+.reading .choice {
+  min-height: 24px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.reading .tm-button {
+  justify-self: start;
+}
+.pair {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+}
+.own-companies {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.own-companies:empty {
+  display: none;
+}
+.rows .in-text {
+  min-height: 24px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.own-companies .in-text {
+  min-height: 24px;
+  justify-self: start;
+  font-size: 13px;
+}
+@media (min-width: 560px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-height: 460px) {
+  .reading[open] {
+    display: block;
+    overflow: auto;
+  }
+  .reading-fields {
+    overflow: visible;
+  }
+}
+.join {
+  display: grid;
+  gap: 8px;
+}
+.text-link {
+  color: var(--tm-accent);
+}
+
 .steps-played {
   display: grid;
   gap: 14px;
