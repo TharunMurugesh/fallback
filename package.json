@@ -12,7 +12,7 @@
     "build": "node scripts/build.js",
     "deploy": "node scripts/deploy.js",
     "supplier": "node scripts/supplier.js",
-    "test": "node --test --test-concurrency=5 \"tests/**/*.test.js\"",
+    "test": "node --test --test-concurrency=5 \"tests/**/!(speed).test.js\" && node --test tests/phase-7/speed.test.js",
     "check": "biome check . && tsc",
     "gate": "node scripts/gate.js",
     "live": "node scripts/live.js",

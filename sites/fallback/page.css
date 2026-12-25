@@ -181,6 +181,12 @@ body.tm-page {
   display: grid;
   gap: 8px;
 }
+/* Too narrow for one line. A break of its own doesn't depend on which font is showing. */
+@media (max-width: 374px) {
+  .intro .tm-accent {
+    display: block;
+  }
+}
 .drill {
   display: grid;
   align-items: start;

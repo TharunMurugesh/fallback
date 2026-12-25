@@ -1,5 +1,6 @@
 // How fast the page is on a mid-range phone, with the same slow network and processor that Lighthouse
-// uses. Other work on this computer can only make a run slower, so the fastest of three counts.
+// uses. Other work on the computer can only make a run slower, so the fastest of three counts, and
+// `npm test` runs this file by itself, after all the others.
 
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -35,6 +36,35 @@ test("T7.3 the page loads within 2.5 seconds on a phone profile, and the verdict
   assert.ok(Math.max(...runs.map(({ shift }) => shift)) < 0.1, "the page jumps while it loads (QR-10)");
   assert.ok(fastest("verdict") <= 5000, "the verdict comes too late (QR-11)");
 });
+
+test("T7.3 the text stays where it is when the page's own font arrives", async (t) => {
+  for (const width of [360, 412]) {
+    await t.test(`${width} px wide`, async () => {
+      const shift = await jumpWithALateFont({ ...PHONE, viewport: { width, height: 800 } });
+      // The stand-in's width is out by up to 2%, so a paragraph may take one line more: about 0.014.
+      assert.ok(shift < 0.02, `the page jumps by ${shift} when Kerf arrives (QR-10)`);
+    });
+  }
+});
+
+async function jumpWithALateFont(options) {
+  const page = await openPage(browser, sites.url("fallback"), options, async (opened) => {
+    await opened.addInitScript(measure);
+    // The fonts wait until the stand-in has been drawn. A browser leaves text out for the first 0.1 s.
+    await opened.route(/\.woff2$/, async (route) => {
+      await opened.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
+  });
+  const shift = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 200)); // The browser reports a move a little later.
+    return /** @type {any} */ (globalThis).measured.shift;
+  });
+  await page.context().close();
+  return shift;
+}
 
 async function visitOnAPhone() {
   const page = await openPage(browser, sites.url("fallback"), PHONE, async (opened) => {
