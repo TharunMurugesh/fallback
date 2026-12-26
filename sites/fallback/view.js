@@ -7,6 +7,7 @@ import { originOf } from "./core/host.js";
 import { isOpenToReading, knownAnswers } from "./core/reading.js";
 import { el, goTo, shape } from "./dom.js";
 import { needsOf } from "./drill.js";
+import { LENGTHS } from "./first-drill.js";
 import { OwnCompany } from "./own-company.js";
 import { openReadingForm } from "./reading-view.js";
 import {
@@ -21,8 +22,6 @@ import {
   setupText,
   splitHeadline,
 } from "./words.js";
-
-const LENGTHS = { lasts_minutes: [30, 240, 1440], accept_minutes: [15, 60, 240] }; // FR-02
 
 export class View {
   #drill;

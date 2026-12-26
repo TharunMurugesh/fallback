@@ -453,7 +453,7 @@ The [implementation plan](implementation-plan.md) has the tasks and tests of eac
 | 10 Jan | **Submission** saved as a draft, with the video uploaded | Use 11 January morning |
 
 **What we cut, in this order.** A cut turns a Must into a Should, with the date and reason written here. All the Shoulds go before the first cut. Already cut on 23 December:
-- Starting a drill from plain words (FR-04, FR-05, FR-07) is now the first Should.
+- Starting a drill from plain words (FR-04, FR-05, FR-07) is now the first Should. **Built on 26 December,** and so is the second, the actions for other sites (FR-56).
 - What-ifs (FR-31, FR-32) are a Should. Comparing two backups replaces them in the demo, and needs less code.
 - Widths above 1440 px (QR-28) are a Should.
 - The recording is exported by hand from a real run, with no script to make it.

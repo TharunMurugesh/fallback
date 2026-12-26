@@ -13,5 +13,10 @@
     "skipLibCheck": true,
     "rootDirs": ["sites/fallback", "."]
   },
-  "include": ["sites/fallback/core/*.js", "sites/fallback/reply.js", "kit/answer-drill.js"]
+  "include": [
+    "sites/fallback/core/*.js",
+    "sites/fallback/reply.js",
+    "sites/fallback/proposal.js",
+    "kit/answer-drill.js"
+  ]
 }

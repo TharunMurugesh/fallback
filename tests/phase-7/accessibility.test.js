@@ -112,6 +112,10 @@ describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 
           for (const one of all) one.open = true;
         });
         await check("the assistant's settings");
+        await page.fill("#ns-input", "What if our cloud provider fails for 12 hours?");
+        await page.click("#ns-send");
+        await page.locator("#suggestion-yes").waitFor();
+        await check("a suggested drill");
         await openTab(page, "how");
         await check("how it works");
         await page.context().close();

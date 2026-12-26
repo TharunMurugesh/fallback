@@ -6,17 +6,18 @@ import { Assistant } from "./assistant.js";
 import { challengeFacts, whoToChallenge } from "./challenge-facts.js";
 import { ChallengePanel } from "./challenge-view.js";
 import { Challenges, doubtsAbout } from "./challenges.js";
+import { FAILURES, SUPPLIERS } from "./choices.js";
 import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
-import { firstDrill } from "./first-drill.js";
+import { firstDrill, LENGTHS } from "./first-drill.js";
 import { Recording } from "./recording.js";
 import { setResult } from "./result-store.js";
 import { load, save } from "./saved.js";
 import { Shell } from "./shell.js";
 import { View } from "./view.js";
+import { proposalText } from "./words.js";
 
-const suppliers = COMPANIES.slice(0, 3);
-const failures = [CLOUD_X, ...COMPANIES.slice(3)];
+const names = Object.fromEntries([CLOUD_X, ...COMPANIES].map(({ host, name }) => [host, name]));
 
 const shell = new Shell(document);
 const recording = new Recording(document);
@@ -26,14 +27,14 @@ const panel = new ChallengePanel({ challenges, assistant, playRecording: () => r
 const drill = new Drill({
   ask,
   setup: firstDrill({ CLOUD_X, COMPANIES }),
-  names: Object.fromEntries([CLOUD_X, ...COMPANIES].map(({ host, name }) => [host, name])),
+  names,
   today: () => new Date().toISOString().slice(0, 10),
   newId: () => crypto.randomUUID(),
   onChange: showDrill,
 });
 const view = new View(document, drill, {
-  failures,
-  suppliers,
+  failures: FAILURES,
+  suppliers: SUPPLIERS,
   panel: panel.element,
   doubtsAbout: (number) => doubtsAbout(challenges.state.entries, number),
   startAgain() {
@@ -41,6 +42,8 @@ const view = new View(document, drill, {
     drill.reset();
   },
 });
+/** Draws what the assistant suggests. It loads with the assistant, because nobody else suggests a drill. */
+let suggestion = null;
 view.show(drill.state);
 bringBack();
 
@@ -54,7 +57,38 @@ function showDrill(state) {
   if (running && (state.phase !== "done" || state.finished.number !== running.number)) assistant.stop();
   panel.show(state);
   view.show(state);
+  suggestion?.show(state);
   afterAnyChange();
+}
+
+/** The assistant fills in a drill, and code checks it. Only the visitor's click starts it (FR-07). */
+async function loadSuggestions() {
+  try {
+    const [{ SuggestionCard }, { onSuggestion }, { busy, notOffered, readProposal, refused, shown }] =
+      await Promise.all([import("./suggestion-view.js"), import("./suggestions.js"), import("./proposal.js")]);
+    suggestion = new SuggestionCard(document, {
+      nameOf,
+      accept() {
+        shell.open("stage"); // First, so that the drill's own card can take the focus.
+        drill.acceptProposal();
+      },
+      decline: () => drill.declineProposal(),
+    });
+    onSuggestion((request) => {
+      if (drill.isBusy || challenges.state.running) return busy();
+      const read = readProposal(request, { failures: FAILURES, suppliers: SUPPLIERS, lengths: LENGTHS });
+      if ("unknown" in read) return notOffered(read);
+      const problem = drill.propose(read.change, read.asked);
+      return problem ? refused(problem) : shown(proposalText(drill.state.proposal, drill.state.setup, nameOf).drill);
+    });
+  } catch (error) {
+    console.error(error); // The assistant then says that it can't suggest one.
+  }
+}
+
+/** What a set-up's failed company or supplier is called. A pasted supplier has only its address. */
+function nameOf(setup, field) {
+  return field === "failure" ? setup.failure_name : (names[setup[field]] ?? setup[field]);
 }
 
 function showChallenges() {
@@ -99,7 +133,7 @@ async function bringBack() {
 
 async function startAssistant() {
   const address = location.hash;
-  const [hasRecording] = await Promise.all([recording.load(), assistant.load()]);
+  const [hasRecording] = await Promise.all([recording.load(), assistant.load(), loadSuggestions()]);
   if (location.hash !== address) shell.followAddress(); // A sign-in has just finished.
   panel.hasRecording = hasRecording;
   panel.show(drill.state);

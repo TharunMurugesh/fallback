@@ -75,6 +75,7 @@ flowchart LR
     own["own-company.js"]
     form["reading-view.js"]
     panel["challenge-view.js"]
+    card["suggestion-view.js"]
     shell["shell.js"]
     ask["ask.js"]
     assistant["assistant.js"]
@@ -88,6 +89,8 @@ flowchart LR
     doubts["challenges.js"]
     facts["challenge-facts.js"]
     store["result-store.js"]
+    pass["suggestions.js"]
+    proposal["proposal.js"]
     words["words.js"]
   end
   subgraph PURE["Core: no page, network, clock or model"]
@@ -119,6 +122,10 @@ flowchart LR
   saved --> host
   challenge --> host
   actions --> store
+  actions --> pass
+  actions --> proposal
+  proposal --> words
+  card --> words
   drill --> plan
   drill --> judge
   drill --> reading
@@ -146,7 +153,11 @@ flowchart LR
 | `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `challenge-facts.js` | Picks whom to challenge, and cuts a finished drill down to short facts for our agents |
-| `site-actions.js` | Gives our agents their only tool, which reads those facts from `result-store.js` |
+| `site-actions.js` | Gives our agents their two tools. One reads those facts from `result-store.js`. The other suggests a drill |
+| `proposal.js` | Turns a suggestion into a drill the page offers, or says why it can't |
+| `suggestions.js` | Passes a suggestion from the agents' tool to the page |
+| `suggestion-view.js` | Draws the suggested drill above the chat, with its two buttons. It, `suggestions.js` and `proposal.js` load with the assistant, so they never delay a drill |
+| `choices.js` | The failures and suppliers the page offers |
 | `assistant.js` | Loads the runtime after the page is usable, sets the default model, replaces three of its prompts (section 5) |
 | `challenge.js` | Runs a challenge, guards it, and pins the reply |
 | `recording.js` | Plays the recorded challenge in a panel of its own |
@@ -159,10 +170,10 @@ Arrows show what each module may import. `main.js` imports them all and hands ea
 
 | Command | A click | The assistant |
 |---|---|---|
-| Set up, start, change, run again | Applies at once | Only if FR-07 is built: shows a card, and a click applies it |
+| Set up, start, change, run again | Applies at once | Shows a card, and a click applies it |
 | Approve a card | Yes | **Never** |
 | Cancel | Yes | No |
-| Save the note about your set-up | Yes | Yes. It never affects the verdict |
+| Save the note about your set-up | Yes. It never affects the verdict | No |
 | Start a challenge | Yes | No |
 
 The assistant can never do more than the page's own controls (FR-06), and nothing said in chat can alter a result (FR-63).
@@ -314,18 +325,18 @@ Keeping the answers when the question hasn't changed makes the key demo moment q
 
 ### 4.6 Starting from the assistant
 
-This part is the first Should to build (FR-04, FR-05, FR-07). Without it, the lead explains results and hands over to the challenger.
+This was the first Should to build (FR-04, FR-05, FR-07), and it is in the page since 26 December. The rule behind it is **suggest, then click**: the model only fills in a form, code checks it, and only the visitor can start it.
 
 1. The user types a worry, such as "what if our cloud provider goes down for four hours?"
-2. The lead matches it to a failure on the published list and calls `run_drill`. The action accepts only failures on that list. If nothing fits, the lead says so and offers the nearest ones (FR-05).
-3. `run_drill` checks its input, shows a card and returns at once with "waiting for your approval". The card shows how the worry was understood (FR-04). If it would change an existing drill, the card says what would change, even when nobody new has to be asked.
-4. From there it is the same drill. When it ends, the page shows the verdict. The lead can explain it by calling `read_result`.
+2. The lead passes on what the visitor said by calling `run_drill`. Code, not the model, matches it to the published list, by a company's name or by what it stands for ("our cloud provider" is Cloud X). If nothing matches, there is no card. The visitor is told which failures the page can rehearse, and how to name another company (FR-05).
+3. Otherwise a card appears above the chat, and `run_drill` returns at once with the sentence the lead should say. The card shows how the worry was understood and what would change (FR-04). A length the page doesn't offer becomes the next stricter one, and the card says so, because rounding must never earn good news.
+4. A click on "Run this drill" opens the Drill tab and starts it. From there it is the same drill, and each company still needs its own approval. When it ends, the page shows the verdict. The lead can explain it by calling `read_result`.
 
-`run_drill` works only in `setup` and `done`, and never during a challenge.
+`run_drill` works only in `setup` and `done`, and never during a challenge. If the visitor changes the drill by hand, the suggestion goes away, because it was about the drill before the change.
 
 Cards sit inside the page, not in a pop-up that blocks everything else, so the chat stays usable while a card waits. Focus moves to the card when it appears.
 
-**Requests from other sites.** Fallback also answers other agentic sites (FR-56, the second Should). Its bridge offers two read-only actions, open to every site: `list_failures` returns the failures a drill can use, and `explain_format` returns the answer format's version, its schema's address and what each answer means. Neither one touches a visitor's drill. Another site's agent can use them to help a supplier write its facts, or to say which failures a firm could rehearse.
+**Requests from other sites.** Fallback also answers other agentic sites (FR-56, the second Should, built on 26 December). Its bridge offers two read-only actions, open to every site: `list_failures` returns the failures a drill can use, and `explain_format` returns the answer format's version, the addresses of its schema and guide, and what each answer means. Neither one touches a visitor's drill. Another site's agent can use them to help a supplier write its facts, or to say which failures a firm could rehearse.
 
 ### 4.7 The user's own reading
 
@@ -384,7 +395,7 @@ sequenceDiagram
 1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier when the backup isn't needed, otherwise the backup. The user can switch. It also picks one company that supplier needs, if one answered in this drill. A company that didn't reply, or lists no agent, can't be chosen (C-03).
 2. **The links.** The challenger has two slots for partners. The page fills them with `https://<host>/<network name>`, using the first network in each company's manifest, which was saved during the drill. The linking guide says never to use a slot for a partner, because an empty one makes the chat ask the visitor for an address. That rule fits a site that knows its partners. Ours is chosen by the visitor, so we use slots, refuse that prompt, and accept the build's warnings about slots and open policy. The runtime keeps these addresses in memory and in the browser's storage, so the page sets both. If there is no second company, that slot stays empty. The page empties both slots when the page loads, when a drill starts and after every challenge. Clearing only the stored one sent the challenger to the previous supplier in our test.
 3. **What the challenger sees.** The result as short facts, plus the note about the user's set-up. Text a supplier wrote is cut to 80 characters a field, and its free-text note is left out.
-4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. The lead can also fill it from chat, through `run_drill`. A call that sets only the note needs no card.
+4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. Only the visitor fills it in, because a model retelling it could change a number.
 5. **Which gap.** The challenger is told what the format covers, so it doesn't ask what a field already answers. It lists up to three gaps, picks the one that matters most for this note, and says why in one line, which the page shows. With no note, it asks what would most often stop a standby customer from using the service.
 6. **The second question.** The challenger asks it only when the first reply depends on the company behind. The runtime allows one call to each partner in a turn, so it can't go back and forth. The question must not name the supplier, because we don't tell a needed company who relies on it (QR-33). The page checks the text for the supplier's name and host, and refuses it if either is there.
 
@@ -680,7 +691,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | Requirements | Part |
 |---|---|
 | FR-01 to FR-06 | `view.js`, `drill.js`, `site-actions.js`, lead, section 4.6 |
-| FR-07 | `site-actions.js`, section 4.6 |
+| FR-07 | `site-actions.js`, `proposal.js`, `suggestion-view.js`, section 4.6 |
 | FR-10 to FR-17 | `drill.js`, `ask.js`, `answer.js`, `plan.js`, sections 4.1 to 4.3 |
 | FR-20 to FR-29, BR-1 to BR-16 | `judge.js`, `view.js`. FR-24 uses the result's `shared` list |
 | FR-30 to FR-35 | `drill.js`, `view.js`, section 4.5 |

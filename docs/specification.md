@@ -147,7 +147,11 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `dom.js` | Makes the page's elements, for every file that draws | Set anything as HTML |
 | `shell.js` | Opens tabs, closes the side bar, and repeats the verdict in the bar | Know how a drill works |
 | `words.js` | Turns the verdict's codes into sentences | Leave a code without one |
-| `site-actions.js` | Gives the assistant its page actions: `read_result`, and `run_drill` if FR-07 is built | Apply anything without a click |
+| `site-actions.js` | Gives the assistant its page actions: `read_result` and `run_drill` | Apply anything without a click |
+| `proposal.js` | Turns what the assistant asked for into a drill the page offers, and writes the sentence the assistant answers with | Pick the closest company when none matches |
+| `suggestion-view.js` | Draws the suggested drill above the chat, with what it would change | Start it without a click |
+| `suggestions.js` | Passes a suggestion from the assistant's action to the page | Hold anything |
+| `choices.js` | The failures and suppliers the page offers, for the page and for other sites | List a company with no site, except Cloud X |
 | `assistant.js` | Loads the runtime late, starts challenges in it, and deletes a visitor's key | Edit the runtime |
 | `challenge.js` | Fills and empties the links, replaces the runtime's prompts, pins the replies | Change the verdict |
 | `recording.js` | Plays the recorded challenge, labelled, in a panel of its own | Contact anyone, or touch the visitor's drill |
@@ -181,15 +185,21 @@ judge({ question, main, backup, answers })
 
 | Action | Input | Returns |
 |---|---|---|
-| `run_drill` (Should, FR-07) | Failure from the published list, length, accepted downtime, suppliers, plans, changed needs, a note about the user's set-up. Anything left out keeps its current value | At once: "waiting for your approval", with the question as the page understood it. Or "busy" while a card waits, companies are being asked or a challenge runs |
+| `run_drill` (FR-07) | `company_that_fails`, `main_supplier` and `backup_supplier`, each "unchanged" if the visitor didn't say. If they gave them, `lasts_minutes` and `longest_downtime_user_accepts_minutes` | At once: `status`, and `tell_the_visitor`, the sentence to answer with. The status is "waiting for the visitor" when a card is up. It is "not shown" when the failure isn't on the list, the drill can't start, a card waits, companies are being asked or a challenge runs |
 | `read_result` | Nothing | The current state, and the verdict once there is one |
 
-**Actions for other sites** (Should, FR-56), on Fallback's own bridge, read-only and open to every site:
+**What we learned about `run_drill`** from the real model, on 26 December:
+- **It names no company in its description.** When it did, the lead credited one company with another's words in 1 of 5 challenges. Code matches the names instead.
+- **The three companies are required.** When the model could leave one out, it filed the company that fails as a supplier.
+- **Code writes the answer.** Left to phrase it, the model dropped a company from the list it was given.
+- **It takes no note about the user's set-up,** though the first design had one. A model retelling "60,000 codes an hour" could change the number, so the visitor types it.
+
+**Actions for other sites** (FR-56), in `bridge/bridge-actions.js` on Fallback's own bridge, read-only and open to every site:
 
 | Action | Input | Returns |
 |---|---|---|
-| `list_failures` | Nothing | The failures a drill can use: host, name and the lengths offered |
-| `explain_format` | Nothing | The format's version, the address of its schema, and what each of the five answers means |
+| `list_failures` | Nothing | The failures a drill can use, each with its host and name, and the lengths offered |
+| `explain_format` | Nothing | The format's version, the addresses of its schema and guide, and what each of the five answers means |
 
 ### On every supplier site
 
@@ -292,7 +302,7 @@ If no live challenge can run, the page says when the allowance returns and how t
 
 | Agent | Site | Tools | Instructions in short |
 |---|---|---|---|
-| **Lead** | Fallback | `read_result`, and the challenger (which can contact nobody outside a challenge). `run_drill` if FR-07 is built | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. If FR-04 is built, turn a worry into a failure the format supports, or say it doesn't fit |
+| **Lead** | Fallback | `read_result`, `run_drill`, and the challenger (which can contact nobody outside a challenge) | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. Pass a worry to `run_drill` once, and answer with the sentence it returns |
 | **Challenger** | Fallback | `read_result`, and up to two partners: a supplier from this drill and one company it needs | List up to three gaps no field covers, pick the one that matters most for the user's note, and say why in one line. Ask one question of up to 140 characters. If the reply depends on the company behind, ask that company one question too, without naming the supplier. Say what the replies mean together. The page shows each company's own words |
 | **A company's agent** | Each company site | The facts in its instructions. On its own page also `read_drill_answers`, because the challenge's checker fails a site whose agent has no tool. Another site's challenge doesn't get it, which saves a model call | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
 

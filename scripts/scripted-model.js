@@ -37,12 +37,29 @@ function wordsIn(content) {
 }
 
 function leadStep(request, results) {
+  if (/what if/i.test(request)) {
+    if (!results.website_run_drill) return { tools: [["website_run_drill", worryIn(request)]] };
+    return { text: JSON.parse(results.website_run_drill).result.tell_the_visitor };
+  }
   if (!request.startsWith("Challenge")) {
     if (!results.website_read_result) return { tools: [["website_read_result", {}]] };
     return { text: "The page shows the result. (Scripted reply.)" };
   }
   if (!results.challenger) return { tools: [["challenger", { request: "Challenge the result on the page" }]] };
   return { text: `Summary: ${results.challenger}` };
+}
+
+/** Knows one kind of failure and one unit of time. A real model has to understand the rest. */
+function worryIn(request) {
+  const [, hours] = request.match(/(\d+) hours?/) ?? [];
+  const [, failed] = request.match(/what if (.*?) (?:fails|goes down)/i) ?? [];
+  const company_that_fails = failed ?? "unchanged";
+  return {
+    company_that_fails,
+    main_supplier: "unchanged",
+    backup_supplier: "unchanged",
+    ...(hours && { lasts_minutes: Number(hours) * 60 }),
+  };
 }
 
 function challengerStep(results) {

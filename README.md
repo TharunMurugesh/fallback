@@ -4,7 +4,7 @@
 
 You pick what fails, your main supplier and your backup. Fallback asks each of them, and the companies behind them, the same question on their own websites. Plain code then works out whether the backup would hold.
 
-An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and two AI agents can challenge a verdict by asking the companies' own assistants. You can paste in a supplier of your own, or enter what you already know about one. The five companies we built are made up.
+An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and two AI agents can challenge a verdict by asking the companies' own assistants. You can paste in a supplier of your own, enter what you already know about one, or type a worry in the chat and get a drill suggested. The five companies we built are made up.
 
 ## Try it
 

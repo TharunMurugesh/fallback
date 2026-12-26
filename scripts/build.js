@@ -106,7 +106,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
     frontMan: "lead",
     proxyUrl,
     peers: { allowed_peers: companyOrigins, peer_policy: { mode: "open", deny_origins: [] } },
-    actions: { module: "./site-actions.js", agentTools: ["read_result"] },
+    actions: { module: "./site-actions.js", agentTools: ["read_result", "run_drill"] },
   });
   if (localHosts.length > 0) {
     const code = `// Written by scripts/build.js for a local build.\nexport const LOCAL_HOSTS = ${JSON.stringify(localHosts)};\n`;

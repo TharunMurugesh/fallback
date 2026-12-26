@@ -53,6 +53,7 @@ export class Drill {
       working: null,
       finished: null,
       earlier: null,
+      proposal: null,
     };
   }
 
@@ -67,16 +68,47 @@ export class Drill {
 
   /** Why this set-up can't start, or null when it can. */
   get problem() {
-    const { main, backup, failure } = this.#state.setup;
+    return this.#problemWith(this.#state.setup);
+  }
+
+  #problemWith(setup) {
+    const { main, backup, failure } = setup;
     // It would be down by definition, so asking it whether it keeps working makes no sense.
     if (failure === main || failure === backup) return "the failure is one of the suppliers";
-    return setupProblem({ question: this.#question("check"), main, backup });
+    return setupProblem({ question: this.#question("check", setup), main, backup });
   }
 
   /** Changes the set-up. Nobody is asked until `start`. Refused while a run is in progress. */
   change(part) {
     if (this.isBusy) return;
     this.#set({ setup: this.#withOurName({ ...this.#state.setup, ...part }) });
+  }
+
+  /**
+   * Keeps a drill that the assistant suggests, until the visitor accepts it (FR-07). Nothing else changes.
+   * Anything else that happens to the drill drops it, because it was a change to the drill before that.
+   * @param {Partial<Setup>} part
+   * @param {Record<string, number>} asked Each length that was asked for and isn't offered.
+   * @returns {string | null} Why it can't be suggested, or null when the visitor now sees it.
+   */
+  propose(part, asked) {
+    if (this.isBusy) return "busy";
+    const setup = this.#withOurName({ ...this.#state.setup, ...part });
+    const problem = this.#problemWith(setup);
+    if (!problem) this.#set({ proposal: { setup, asked } });
+    return problem;
+  }
+
+  /** The visitor's click on it: sets the drill up and starts it. */
+  acceptProposal() {
+    const { proposal } = this.#state;
+    if (!proposal) return;
+    this.change(proposal.setup);
+    this.start();
+  }
+
+  declineProposal() {
+    this.#set({ proposal: null });
   }
 
   /** The visitor can name a failed company of their own, but not rename one that we know. */
@@ -252,13 +284,18 @@ export class Drill {
     return [main, backup].filter((supplier) => needsOf(answers[supplier]).some((company) => company.id === host));
   }
 
-  #question(drill) {
-    const { failure, failure_name, lasts_minutes, accept_minutes } = this.#state.setup;
+  #question(drill, { failure, failure_name, lasts_minutes, accept_minutes } = this.#state.setup) {
     return { drill, failure, failure_name, lasts_minutes, accept_minutes, today: this.#today() };
   }
 
   #set(part) {
-    this.#state = { ...this.#state, failed: false, ...part, working: this.#working && { ...this.#working } };
+    this.#state = {
+      ...this.#state,
+      failed: false,
+      proposal: null,
+      ...part,
+      working: this.#working && { ...this.#working },
+    };
     this.#onChange(this.#state);
   }
 }

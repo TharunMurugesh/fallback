@@ -4,6 +4,7 @@
 
 import { answerProblem } from "./core/answer.js";
 import { knownAnswers } from "./core/reading.js";
+import { LENGTHS } from "./first-drill.js";
 
 /** @typedef {{ question: any, main: string, backup: string, answers: Record<string, any>, readings?: Record<string, any>, names: Record<string, string>, result: any }} Finished */
 
@@ -28,7 +29,6 @@ export function splitHeadline(headline) {
   return end === -1 ? [headline, ""] : [headline.slice(0, end), headline.slice(end + 2)];
 }
 
-/** The question every company gets. */
 /** The whole set-up as one sentence. `name` turns "failure", "main" or "backup" into the company's name. */
 export function setupText({ lasts_minutes, accept_minutes }, name) {
   return (
@@ -37,6 +37,36 @@ export function setupText({ lasts_minutes, accept_minutes }, name) {
   );
 }
 
+const SETTINGS = {
+  failure: "What fails",
+  lasts_minutes: "For how long",
+  main: "Main supplier",
+  backup: "Backup",
+  accept_minutes: "Longest downtime you can accept",
+};
+
+/**
+ * What the card says about a drill that the assistant suggests: the drill as a sentence, what it would
+ * change, and each length that was asked for and isn't offered (FR-04).
+ * @param {{ setup: any, asked: Record<string, number> }} proposal
+ * @param {any} before The set-up on the page now.
+ * @param {(setup: any, field: string) => string} nameOf
+ */
+export function proposalText({ setup, asked }, before, nameOf) {
+  const value = (from, field) => (field in LENGTHS ? inWords(from[field]) : nameOf(from, field));
+  return {
+    drill: setupText(setup, (field) => nameOf(setup, field)),
+    changes: Object.entries(SETTINGS)
+      .filter(([field]) => setup[field] !== before[field])
+      .map(([field, label]) => `${label}: ${value(setup, field)}, instead of ${value(before, field)}`),
+    notes: Object.entries(asked).map(
+      ([field, minutes]) =>
+        `The assistant asked for ${inWords(minutes)}. This page offers ${list(LENGTHS[field].map(inWords))}, so the drill uses ${inWords(setup[field])}.`,
+    ),
+  };
+}
+
+/** The question every company gets. */
 export function questionText({ failure_name, failure, lasts_minutes }) {
   return `If ${failure_name} (${failure}) fails for ${inWords(lasts_minutes)}, do you still work?`;
 }

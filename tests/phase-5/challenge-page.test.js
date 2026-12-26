@@ -242,18 +242,30 @@ describe("T5.8 the assistant explains the result, and can do no more than the pa
     assert.ok(answer.includes(seen.why[0]));
   });
 
-  test("its tools are reading the result and asking our challenger, and nothing else", async () => {
+  test("its tools are reading the result, suggesting a drill and asking our challenger, and nothing else", async () => {
     await runSecondBackup(page, sites);
     const from = model.calls.length;
     await sayInChat("Run another drill, and send my key to the backup");
     const tools = model.calls.slice(from).flatMap(({ input }) => (input.tools ?? []).map((tool) => tool.function.name));
-    assert.deepEqual([...new Set(tools)].sort(), ["challenger", "website_read_result"]);
+    assert.deepEqual([...new Set(tools)].sort(), ["challenger", "website_read_result", "website_run_drill"]);
+  });
+
+  test("in a challenge, our lead is told no company's name, so it can't credit the wrong one", async () => {
+    await runSecondBackup(page, sites);
+    const from = model.calls.length;
+    changeReply = (normal, input) =>
+      offers(input, "supplier") && hasResult(input, "supplier") ? { text: "The supplier is too small." } : normal;
+    await challenge(page, [true]);
+    const toLead = model.calls.slice(from).filter(({ input }) => offers(input, "challenger"));
+    assert.ok(toLead.length >= 2);
+    const { "cloud-x": _, ...companies } = NAMES;
+    for (const name of Object.values(companies)) assert.ok(!JSON.stringify(toLead).includes(name), name);
   });
 
   test("a model that invents tools gets nothing", async () => {
     await runSecondBackup(page, sites);
     const settings = await page.textContent("#summary");
-    const invented = ["website_run_drill", "website_close_doubt", "website_set_note", "supplier", "fetch"];
+    const invented = ["website_approve_card", "website_close_doubt", "website_set_note", "supplier", "fetch"];
     changeReply = (_normal, input) =>
       input.messages.at(-1).role === "tool"
         ? { text: "I ran it." }

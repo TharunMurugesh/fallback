@@ -20,7 +20,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | **Done, 25 Dec.** Gemma asks both companies. GLM, the stand-in, asks only the first |
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Built and live, 25 Dec. T4.9 and T4.10 need a person |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Built and live, 25 Dec. T5.10 needs a person |
-| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Built and live, 25 Dec. T6.6 needs a person. Task 5 waits for the 2 January gate |
+| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Built and live, 25 Dec. The optional features (task 5) are built and tested, 26 Dec. T6.6 needs a person |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.4 and T7.6 pass, 25 Dec, and the sites are live. T7.5, T7.7, T7.8 and T7.9 need a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
@@ -199,7 +199,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 2. The "Enter what you know" form.
 3. The checker, on the same code as the page.
 4. The written guide to the format, and what suppliers should leave out.
-5. Only then, the optional features: starting a drill from chat, then the two actions for other sites.
+5. Last, the optional features: starting a drill from chat, then the two actions for other sites. We built them on 26 December, before the 2 January gate, because all that gate still needs is a person's read-through (T5.10).
 
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|
@@ -209,8 +209,11 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T6.4 | auto | A reading fills a gap, marks the result, loses to a real answer, and is never sent anywhere | FR-58 |
 | T6.5 | auto | The schema, the guide and one example of each answer are published at their addresses | FR-50 |
 | T6.6 | manual | The guide tells suppliers what to publish and what to leave out | QR-36 |
+| T6.7 | auto | A drill suggested from chat shows how it was understood, changes nothing before a click, and is refused when its failure isn't on the list | FR-04, FR-05, FR-07 |
+| T6.8 | auto | Another site can call `list_failures` and `explain_format`, they say what the page and the guide say, and it can call nothing else | FR-56 |
+| T6.9 | manual | With the real model, at least 24 of 27 typed worries end in the right card, or in an honest "not on the list". Six challenges still reach the right answer | FR-04, FR-05, FR-07 |
 
-**Gate, 5 January:** T6.1 to T6.6 pass.
+**Gate, 5 January:** T6.1 to T6.9 pass.
 
 ## Phase 7: quality
 

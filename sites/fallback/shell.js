@@ -47,6 +47,12 @@ export class Shell {
     chip.hidden = text === "";
   }
 
+  /** Opens the tab that holds an element, at once. A link would only do it after the click has been handled. */
+  open(id) {
+    this.#page.location.hash = id;
+    this.#follow();
+  }
+
   /** The runtime puts the address back after a sign-in, and the browser doesn't tell the page about that. */
   followAddress() {
     this.#follow();
