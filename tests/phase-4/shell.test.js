@@ -89,13 +89,21 @@ test("a reload brings the verdict into view, without a ring around it", async (t
   const page = await openPage(t, { viewport: PHONE });
   await runDrill(page);
   assert.equal(await page.evaluate(() => document.activeElement.id), "verdict-title");
+  // Every look that Playwright takes counts as a visitor's touch, so the page reports by itself.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      const title = document.querySelector("#verdict-title");
+      if (!title) return;
+      watch.disconnect();
+      const ring = getComputedStyle(title).outlineStyle;
+      const { top } = title.getBoundingClientRect();
+      console.log(JSON.stringify({ focused: document.activeElement.id, ring, top }));
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
+  const report = page.waitForEvent("console", (message) => message.text().includes('"focused"'));
   await page.reload();
-  await page.locator("#verdict").waitFor();
-  const { focused, ring, top } = await page.locator("#verdict-title").evaluate((title) => ({
-    focused: document.activeElement.id,
-    ring: getComputedStyle(title).outlineStyle,
-    top: title.getBoundingClientRect().top,
-  }));
+  const { focused, ring, top } = JSON.parse((await report).text());
   assert.deepEqual([focused, ring], ["", "none"]);
   assert.ok(top > 0 && top < PHONE.height / 2, `the verdict is at ${top}`);
 });

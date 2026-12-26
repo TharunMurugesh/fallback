@@ -21,7 +21,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.4, T7.6 and T7.7 pass, and the sites are live. T7.5, T7.8 and T7.9 need a person |
+| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 pass, and the sites are live. T7.8 and T7.9 need a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
 **What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server.

@@ -9,15 +9,14 @@ In this order. Everything else in this guide passed on 26 December.
 | | Do this | Time | By | Done when |
 |---|---|---|---|---|
 | 1 | Choose "Join Hackathon" on the [challenge page](https://cognizant-agenticweb.devpost.com) | 2 min | Now | Devpost lists you as taking part |
-| 2 | Hear the verdict in Narrator: [Part 4](#part-4-keyboard-and-screen-reader) (T7.5) | 5 min | 31 Dec | Narrator reads "Don't count on this backup" by itself |
-| 3 | Set up the uptime alerts: [Part 7](#uptime-alerts-t78) (T7.8) | 15 min | 31 Dec | Seven monitors are up, and the test alert arrived |
-| 4 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 4 Jan | It covers the list in Part 8 |
-| 5 | Record the video and put it on YouTube (T8.1) | Half a day | 7 Jan | It is public and under 2 minutes |
-| 6 | Make the repository public: [Part 7](#the-public-repository-t79) (T7.9) | 5 min | 8 Jan | It opens in a private window |
-| 7 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 9 Jan | Each one works as shown |
-| 8 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 10 Jan, submit by 11 Jan, 12:00 IST | Devpost shows it as submitted |
+| 2 | Set up the uptime alerts: [Part 7](#uptime-alerts-t78) (T7.8) | 15 min | 31 Dec | Seven monitors are up, and the test alert arrived |
+| 3 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 4 Jan | It covers the list in Part 8 |
+| 4 | Record the video and put it on YouTube (T8.1) | Half a day | 7 Jan | It is public and under 2 minutes |
+| 5 | Make the repository public: [Part 7](#the-public-repository-t79) (T7.9) | 5 min | 8 Jan | It opens in a private window |
+| 6 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 9 Jan | Each one works as shown |
+| 7 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 10 Jan, submit by 11 Jan, 12:00 IST | Devpost shows it as submitted |
 
-**While judging is open, 11 to 19 January,** run no tests, because they use up the free AI model that judges need. Check Cloudflare's model notices on 2, 8 and 15 January. Keep the sites and the alerts running until 31 January.
+**While judging is open, 11 to 19 January,** run no tests, because they use up the free AI model that judges need. Check Cloudflare's model notices on 2, 8 and 15 January. Judging ends on 19 January at 06:30 IST, and the winners are due the same day at about 21:30 IST. Keep the sites and the alerts running until 31 January.
 
 ## The parts
 
@@ -26,13 +25,13 @@ In this order. Everything else in this guide passed on 26 December.
 | [1. The main drill on a phone](#part-1-the-main-drill-on-a-phone) | T4.10 | 10 min | Passed |
 | [2. The challenge](#part-2-the-challenge) | T5.10 | 15 min | Passed |
 | [3. Everything else on the page](#part-3-everything-else-on-the-page) | None of its own. It finds faults before the video does | 30 min | Passed |
-| [4. Keyboard and screen reader](#part-4-keyboard-and-screen-reader) | T7.5 | 5 min | The keyboard works. Narrator is still to do |
+| [4. Keyboard and screen reader](#part-4-keyboard-and-screen-reader) | T7.5 | 5 min | Passed |
 | [5. The company sites and the guide for suppliers](#part-5-the-company-sites-and-the-guide-for-suppliers) | T7.7, T6.6 | 20 min | Passed |
 | [6. Build a supplier from the kit](#part-6-build-a-supplier-from-the-kit) | T4.9 | 30 min | Passed |
 | [7. Uptime alerts and the public repository](#part-7-uptime-alerts-and-the-public-repository) | T7.8, T7.9 | 20 min | To do |
 | [8. The submission](#part-8-the-submission) | T8.1 to T8.5 | | To do |
 
-The parts that passed were run by script and from screenshots, and the [test results](test-results.md) say what was seen. Run them again after a change to the page, or for a newcomer's view of it.
+The parts that passed were run by script and from screenshots, except Part 4, which a person did. The [test results](test-results.md) say what was seen. Run them again after a change to the page, or for a newcomer's view of it.
 
 ## Before you start
 
