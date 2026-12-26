@@ -382,7 +382,7 @@ The only automatic retry is one more try at opening a bridge, inside the same 20
 - Inside the panel, the drill is one column from 320 px and two when there is room. It follows the panel's width, not the window's, because the side bar changes it.
 - The page is plain `#FBFBFB` or `#121212`, with icons in the other one and the logo's orange as the accent.
 - The verdict is a heading with a word and a shape, never colour alone. It sits in a live region so that screen readers announce it.
-- Approval cards sit inside the page and take focus when they appear. They don't block the page, so the other tabs stay usable.
+- Approval cards sit inside the page and take focus when they appear. Their title and buttons are then in view together, if the screen has room for both. They don't block the page, so the other tabs stay usable.
 - Each site has its own colours, type and layout. The parts that belong to the kit behave the same.
 - The runtime is 2.1 MB on disk, so it loads after the page is usable. Drill code loads first and doesn't wait for it.
 - Motion is off when the visitor's system asks for less.

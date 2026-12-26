@@ -76,7 +76,8 @@ describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 
         if (!(await page.isVisible("#fields"))) await page.click("#change");
         await page.selectOption("[name=backup]", { label: "Another supplier…" });
         await page.fill("#backup-address", "http://not safe");
-        await page.press("#backup-address", "Tab");
+        await page.press("#backup-address", "Enter");
+        assert.match(await page.textContent("#backup-address-error"), /web address/);
         await check("a bad address");
         await page.fill("#backup-address", sites.url("ordinary"));
         await page.click("#run");

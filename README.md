@@ -38,6 +38,6 @@ To test in the Chrome you already have, download only Firefox and set `BROWSER=c
 | `checker/`             | Tests a supplier's answers from outside       |
 | `cases/`               | Drills with known answers, and the simulator  |
 | `tests/`               | Tests, one folder for each phase              |
-| `docs/`                | The design and the plan                       |
+| `docs/`                | The design, the plan and the test guide       |
 
 Start with the [problem](docs/problem-statement.md), then the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

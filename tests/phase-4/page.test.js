@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { headersFor, parseHeaders } from "../../scripts/headers.js";
 import { NAMES } from "../../scripts/hosts.js";
+import { assertCardInView } from "../support/page.js";
 import { editFile, launchBrowser, startSites } from "../support/sites.js";
 
 const PHONE = { width: 360, height: 740 };
@@ -71,9 +72,12 @@ const answering = (code) => (folder) =>
 test('T4.1 three clicks reach "Don\'t count on this backup", in view on a small phone', async () => {
   const phone = await openPage(sites, { viewport: PHONE });
   try {
+    await phone.waitForFunction(() => document.fonts.check('1em "Kerf Mono"'));
     await phone.click("#run");
+    await assertCardInView(phone, "#card-title", "#ask");
     await phone.click("#ask");
     await phone.locator("#so-far").waitFor();
+    await assertCardInView(phone, "#card-title", "#ask");
     await phone.click("#ask");
     await phone.locator("#verdict").waitFor();
     assert.equal(await title(phone), "Don't count on this backup");

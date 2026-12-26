@@ -48,8 +48,8 @@ view.show(drill.state);
 bringBack();
 
 window.addEventListener("pagehide", keep); // For a note typed since the last change.
-if (document.readyState === "complete") startAssistant();
-else window.addEventListener("load", startAssistant, { once: true });
+if (document.readyState === "complete") loadTheRest();
+else window.addEventListener("load", loadTheRest, { once: true });
 
 function showDrill(state) {
   // A challenge is about the verdict it started from. Another drill ends it, and so does a new reading.
@@ -129,6 +129,13 @@ async function bringBack() {
   } catch (error) {
     console.error(error); // The page then starts afresh.
   }
+}
+
+function loadTheRest() {
+  // Every card shows web addresses in this font. If it came with the card, a long one could wrap again
+  // and push the buttons away.
+  document.fonts.load('1em "Kerf Mono"').catch(console.error);
+  startAssistant();
 }
 
 async function startAssistant() {

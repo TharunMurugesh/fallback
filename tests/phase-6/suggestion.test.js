@@ -6,7 +6,7 @@ import { NAMES } from "../../scripts/hosts.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
 import { LENGTHS } from "../../sites/fallback/first-drill.js";
 import { readProposal, UNCHANGED } from "../../sites/fallback/proposal.js";
-import { approveCards, headline, openPage, runDrill, runSecondBackup } from "../support/page.js";
+import { approveCards, assertCardInView, headline, openPage, runDrill, runSecondBackup } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
 const CLOUD_X = NAMES["cloud-x"];
@@ -177,12 +177,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     await page.setViewportSize({ width: 360, height: 740 });
     asksFor({ lasts_minutes: 120 }); // With a note about the length, so the card is at its longest.
     await say("What if it lasts two hours?");
-    const { top, bottom, barBottom, tabsTop } = await page.evaluate(() => {
-      const edge = (selector) => document.querySelector(selector).getBoundingClientRect();
-      const [title, button] = [edge("#suggestion-title"), edge("#suggestion-yes")];
-      return { top: title.top, bottom: button.bottom, barBottom: edge(".bar").bottom, tabsTop: edge("#tabs").top };
-    });
-    assert.ok(top >= barBottom && bottom <= tabsTop, `${top} to ${bottom}, between ${barBottom} and ${tabsTop}`);
+    await assertCardInView(page, "#suggestion-title", "#suggestion-yes");
   });
 
   test("a change to a finished drill asks only the new companies, and keeps the first verdict beside it", async () => {

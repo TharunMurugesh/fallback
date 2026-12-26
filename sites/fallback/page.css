@@ -27,7 +27,7 @@ body.tm-page {
   border: 1px solid var(--tm-line);
   border-radius: var(--tm-r-panel);
   overscroll-behavior: contain;
-  scroll-padding-top: calc(var(--bar) + 20px);
+  scroll-padding: calc(var(--bar) + 20px) 0 20px;
   scrollbar-color: var(--tm-line-field) transparent;
   scrollbar-width: thin;
 }

@@ -7,7 +7,7 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 - **A phase is finished when its gate passes,** not when its code is written. Run `npm run gate -- 2` for Phase 2.
 - **Each test has an ID** such as T4.3, and names the requirements it proves.
   - **auto:** a test in `tests/phase-N/` whose name starts with the ID. A test that isn't written yet is there as a to-do, so the gate fails until it exists.
-  - **manual:** a person does it and adds a row to the [test results](test-results.md). The gate reads that file.
+  - **manual:** done by hand, with the steps in the [test guide](test-guide.md), and recorded in the [test results](test-results.md). The notes say so when a script did it instead of a person. The gate reads that file.
 - **Write the test before the code** when the behaviour is known. Move each to-do from `planned.test.js` into a real test file as you go.
 - **Every Must belongs to at least one test here.** `npm test` fails if one is missing.
 - **When a date slips,** use the cuts in [section 13 of the requirements](requirements.md#13-order-of-work), in that order. Don't start the next phase's optional work.
@@ -18,10 +18,10 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [1. Exact answers](#phase-1-exact-answers-between-sites) | 25 Dec | A bare page gets answers from three live companies | **Done, 25 Dec** |
 | [2. Verdict rules](#phase-2-verdict-rules) | 26 Dec | Verdicts are right in Node | **Done, 23 Dec** |
 | [3. Live challenge trial](#phase-3-live-challenge-trial) | 27 Dec | Two companies' agents answer, on the free model | **Done, 25 Dec.** Gemma asks both companies. GLM, the stand-in, asks only the first |
-| [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | Built and live, 25 Dec. T4.9 and T4.10 need a person |
-| [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | Built and live, 25 Dec. T5.10 needs a person |
-| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | Built and live, 25 Dec. The optional features (task 5) are built and tested, 26 Dec. T6.6 needs a person |
-| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.4 and T7.6 pass, 25 Dec, and the sites are live. T7.5, T7.7, T7.8 and T7.9 need a person |
+| [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
+| [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
+| [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
+| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.4, T7.6 and T7.7 pass, and the sites are live. T7.5, T7.8 and T7.9 need a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
 **What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server.

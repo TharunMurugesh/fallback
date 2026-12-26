@@ -323,7 +323,7 @@ export class ChallengePanel {
     if (running) {
       if (running.card && running.card !== before.running?.card) {
         say("");
-        return goTo(now.querySelector("#ask-title"), now);
+        return goTo(now.querySelector("#ask-title"), now, now.querySelector(".actions"));
       }
       say(doing(running.replies, (host) => this.#drill.finished.names[host] ?? host));
       // The button that started it can be far below, under the doubts of an earlier challenge.

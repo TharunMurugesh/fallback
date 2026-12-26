@@ -85,6 +85,21 @@ describe("tabs", () => {
   });
 });
 
+test("a reload brings the verdict into view, without a ring around it", async (t) => {
+  const page = await openPage(t, { viewport: PHONE });
+  await runDrill(page);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "verdict-title");
+  await page.reload();
+  await page.locator("#verdict").waitFor();
+  const { focused, ring, top } = await page.locator("#verdict-title").evaluate((title) => ({
+    focused: document.activeElement.id,
+    ring: getComputedStyle(title).outlineStyle,
+    top: title.getBoundingClientRect().top,
+  }));
+  assert.deepEqual([focused, ring], ["", "none"]);
+  assert.ok(top > 0 && top < PHONE.height / 2, `the verdict is at ${top}`);
+});
+
 describe("the drill, seen from another tab", () => {
   test("the bar says what the drill waits for, then its verdict, and leads back to it (FR-25)", async (t) => {
     const page = await openPage(t);

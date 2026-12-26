@@ -474,7 +474,7 @@ export class View {
 
   /** Takes the visitor to the new step, unless they are busy with the assistant. */
   #goToStage() {
-    goTo(this.#stage.querySelector("h2"), this.#stage);
+    goTo(this.#stage.querySelector("h2"), this.#stage, this.#stage.querySelector("#card .actions") ?? undefined);
   }
 }
 

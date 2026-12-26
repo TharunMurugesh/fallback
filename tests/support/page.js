@@ -1,5 +1,7 @@
 // What a visitor does on the page, for the browser tests of the challenge and for scripts/live.js.
 
+import assert from "node:assert/strict";
+
 /**
  * A new visitor, with nothing saved.
  * @param {(page: import("playwright").Page) => Promise<any>} [prepare] Runs before the page opens.
@@ -26,6 +28,23 @@ export async function approveCards(page) {
     await page.click("#ask");
     await page.waitForFunction(() => document.querySelector("#verdict, #card"));
   }
+}
+
+/** A card can be answered without scrolling: its title and its button are between the bar and the edge of the page. */
+export async function assertCardInView(page, title, button) {
+  const { top, bottom, from, to } = await page.evaluate(
+    ([title, button]) => {
+      const edge = (selector) => document.querySelector(selector).getBoundingClientRect();
+      return {
+        top: edge(title).top,
+        bottom: edge(button).bottom,
+        from: edge(".bar").bottom,
+        to: edge("#panel").bottom,
+      };
+    },
+    [title, button],
+  );
+  assert.ok(top >= from && bottom <= to, `${title} to ${button} is at ${top} to ${bottom}, of ${from} to ${to}`);
 }
 
 /** The ready-made drill with the second backup, whose verdict is "Backup holds". */
