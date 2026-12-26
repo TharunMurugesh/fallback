@@ -157,6 +157,36 @@ describe("odd sizes", () => {
     assert.ok(y >= panel.y && y + line <= panel.y + panel.height, `the headline is at ${y}`);
   });
 
+  // The set-up stays beside the verdict in a tall window. It is taller with a long address in it.
+  for (const [width, height] of [
+    [1366, 900],
+    [1366, 940],
+    [1920, 950],
+  ]) {
+    test(`half-way down a ${width} x ${height} page, everything in the set-up can be reached`, async (t) => {
+      const page = await openPage(t, { viewport: { width, height } });
+      await page.selectOption("[name=backup]", { label: "Another supplier…" });
+      await page.fill("#backup-address", `https://a-supplier-with-a-rather-long-name.${"very-".repeat(8)}long.example`);
+      await page.click("#run");
+      await page.click("#ask"); // The supplier with the long address never answers, so nobody else is asked.
+      await page.locator("#verdict").waitFor();
+      const unreachable = await page.evaluate(() => {
+        const panel = document.querySelector(".panel");
+        const controls = [...document.querySelectorAll(".setup :is(button, input, select)")];
+        return controls
+          .filter((control) => /** @type {any} */ (control).checkVisibility())
+          .filter((control) => {
+            panel.scrollTop = panel.scrollHeight / 2;
+            control.scrollIntoView({ block: "nearest" });
+            const { x, y, width, height } = control.getBoundingClientRect();
+            return !control.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+          })
+          .map((control) => control.id || control.textContent);
+      });
+      assert.deepEqual(unreachable, []);
+    });
+  }
+
   test("on an upright tablet, the verdict never slides over the set-up", async (t) => {
     const page = await openPage(t, { viewport: { width: 820, height: 1180 } });
     await runDrill(page);
@@ -170,6 +200,18 @@ describe("odd sizes", () => {
 });
 
 describe("the look", () => {
+  test("nothing in the challenge panel touches what is above it", async (t) => {
+    const page = await openPage(t);
+    await runDrill(page);
+    const gaps = await page.locator("#challenge, #challenge-form").evaluateAll((boxes) =>
+      boxes.flatMap((box) => {
+        const rows = [...box.children].map((row) => row.getBoundingClientRect()).filter(({ height }) => height > 1);
+        return rows.slice(1).map(({ top }, index) => Math.round(top - rows[index].bottom));
+      }),
+    );
+    assert.ok(gaps.length >= 5 && Math.min(...gaps) >= 12, `the gaps are ${gaps} px`);
+  });
+
   test("the bar stays put, and is only slightly see-through and blurred", async (t) => {
     const page = await openPage(t);
     const before = await page.locator(".bar").boundingBox();

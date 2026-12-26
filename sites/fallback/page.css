@@ -444,15 +444,15 @@ a.host {
 
 /* The challenge: a panel that is always under the verdict. Inside it, cards are solid, because glass
    on glass has nothing to blur. */
+.others,
+.challenge h4 {
+  margin: 0;
+}
 .challenge,
 .challenge-form,
 .running,
 .doubts,
 .doubt,
-.others,
-.challenge h4 {
-  margin: 0;
-}
 .problem,
 .ask-card,
 .opinion {
@@ -762,11 +762,15 @@ a.host {
   .setup:not([data-open]) .fields {
     display: grid;
   }
-  /* Only beside the verdict. In one column, the verdict would slide over it. */
-  @media (min-height: 900px) {
+  /* Only beside the verdict. In one column, the verdict would slide over it. And only where it fits, because
+     the end of a taller one would stay out of sight. A long address can still make it too tall, so it scrolls. */
+  @media (min-height: 940px) {
     .setup {
       position: sticky;
       top: calc(var(--bar) + 20px);
+      overflow-y: auto;
+      max-height: calc(100dvh - var(--bar) - 64px);
+      scrollbar-width: thin;
     }
   }
 }
