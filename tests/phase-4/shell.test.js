@@ -137,6 +137,17 @@ describe("the drill, seen from another tab", () => {
 });
 
 describe("the side bar", () => {
+  test("runs from top to bottom at the left edge with the name and the tabs only, and the bar starts beside it", async (t) => {
+    for (const viewport of [DESK, { width: 1920, height: 1080 }]) {
+      const page = await openPage(t, { viewport });
+      const [side, bar] = await Promise.all([".side", ".bar"].map((part) => page.locator(part).boundingBox()));
+      assert.deepEqual([side.x, side.y, side.height], [0, 0, viewport.height]);
+      assert.deepEqual([bar.x, bar.y, bar.x + bar.width], [side.width, 0, viewport.width]);
+      const inside = await page.locator(".side :is(a, button)").allTextContents();
+      assert.deepEqual(inside, ["Fallback", "Drill", "Assistant", "How it works"]);
+    }
+  });
+
   test("closes to icons that keep their names, and stays closed after a reload", async (t) => {
     const page = await openPage(t);
     const open = await width(page, ".side");
@@ -144,8 +155,12 @@ describe("the side bar", () => {
     await page.waitForFunction(() => document.querySelector(".side").offsetWidth === 74);
     assert.ok(open > 200);
     assert.ok((await width(page, "#panel")) > DESK.width - 74 - 60, "the page didn't get the room");
-    for (const name of ["Drill", "Assistant", "How it works", "Expand the side bar"]) {
-      assert.equal(await page.locator(".side").getByText(name.split(" the ")[0], { exact: true }).count(), 1);
+    assert.equal(
+      await page.getByRole("button", { name: "Expand the side bar" }).getAttribute("title"),
+      "Expand the side bar",
+    );
+    for (const name of ["Drill", "Assistant", "How it works"]) {
+      assert.equal(await page.locator(".side").getByText(name, { exact: true }).count(), 1);
       assert.equal(await page.locator(`.side [title="${name}"]`).count(), 1, `${name} has no tooltip`);
     }
 
@@ -153,7 +168,7 @@ describe("the side bar", () => {
     await page.locator(".side").waitFor();
     assert.equal(await width(page, ".side"), 74, "it opened again while the page was loading");
     await page.click("#collapse");
-    await page.waitForFunction((full) => document.querySelector(".side").offsetWidth === full, open);
+    await page.waitForFunction((full) => document.querySelector(".side").offsetWidth === Math.round(full), open);
   });
 
   test("on a phone it is a row of tabs at the bottom, and the window never scrolls", async (t) => {

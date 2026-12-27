@@ -94,8 +94,9 @@ export class Shell {
     const describe = () => {
       const isOpen = root.dataset.sidebar !== "closed";
       button.querySelector(".label").textContent = isOpen ? "Collapse" : "Expand";
+      button.title = button.textContent.trim();
       // With the words gone, a pointer still gets each icon's name.
-      for (const item of [...this.#tabs, button]) item.title = isOpen ? "" : item.textContent.trim();
+      for (const tab of this.#tabs) tab.title = isOpen ? "" : tab.textContent.trim();
     };
     button.addEventListener("click", () => {
       root.dataset.sidebar = root.dataset.sidebar === "closed" ? "open" : "closed";

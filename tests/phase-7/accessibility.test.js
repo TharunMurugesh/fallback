@@ -172,6 +172,7 @@ test("T7.2 the check itself notices faint text and a button without a name", asy
   await page.evaluate(() => {
     document.querySelector("h1").style.color = "#ddd";
     document.querySelector("#collapse").replaceChildren();
+    document.querySelector("#collapse").removeAttribute("title"); // A tooltip is a name too.
   });
   const rules = (await findings(page, "")).map((line) => line.split(" | ")[2]);
   await page.context().close();

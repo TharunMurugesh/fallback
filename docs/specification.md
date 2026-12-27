@@ -379,7 +379,7 @@ The only automatic retry is one more try at opening a bridge, inside the same 20
 
 ## 11. Look, speed and accessibility
 
-- The page is a side bar and a panel. The side bar holds three tabs (Drill, Assistant, How it works) and closes to icons. Below 760 px it is a row of tabs at the bottom.
+- The page is a side bar and a panel, from edge to edge, with thin lines between them. The side bar runs from top to bottom and holds only the name and three tabs (Drill, Assistant, How it works). The bar over the panel has everything else, including the button that closes the side bar to icons. Below 760 px it is a row of tabs at the bottom.
 - The panel scrolls under a fixed bar, which is slightly see-through. On another tab the bar shows what the drill waits for, or its verdict, so the verdict always stands above the chat (FR-25). There are no accounts (QR-34), so the bar's right end holds the visitor's own AI key and the theme.
 - Inside the panel, the drill is one column from 320 px and two when there is room. It follows the panel's width, not the window's, because the side bar changes it.
 - The page is plain `#FBFBFB` or `#121212`, with icons in the other one and the logo's orange as the accent.

@@ -172,7 +172,7 @@ These steps use the AI model: about one or two calls each.
 
 | Step | Do this | You should see |
 |---|---|---|
-| 3.18 | Choose **Collapse** in the side bar, then reload the page | Icons only, before and after the reload. The verdict is still there |
+| 3.18 | Choose the first button in the top bar, "Collapse the side bar", then reload the page | Icons only, before and after the reload. The verdict is still there |
 | 3.19 | Choose the moon or sun in the bar, then reload | The other theme, kept after the reload. All text is easy to read in both |
 | 3.20 | Choose **Your AI key** | The settings for a key of your own, which says you don't need one. Don't enter a real key |
 | 3.21 | Open **How it works** | Three steps, and a link to the guide for suppliers |
