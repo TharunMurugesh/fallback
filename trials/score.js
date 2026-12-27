@@ -1,0 +1,119 @@
+// @ts-check
+// Works out the scores of a trial from its saved runs and the key, and from nothing else (QR-08).
+// The same code scores all three designs, so none of them marks its own work.
+//
+//   node trials/score.js practice           the scores
+//   node trials/score.js practice --show    each need that wasn't right. Never on a sealed set you may still tune for
+
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** @typedef {{ words: string[], status: string, decided_by: string | null }} KeyNeed */
+/** @typedef {{ text: string, status: string, by?: string | null, quote?: string }} Found */
+/** @typedef {{ case: string, seconds: number, units: number, stopped: string | null, needs: Found[], calls: { to: string }[] }} Run */
+/** @typedef {{ id: string, key: { needs: KeyNeed[], second: string | null } }} Case */
+
+export const DESIGNS = {
+  agents: "Fallback's agents",
+  reader: "One model reads all the facts",
+  straight: "The note goes straight to every company",
+};
+const FOLDER = fileURLToPath(new URL("./", import.meta.url));
+
+/**
+ * What a run said about one need of the key. A run can cut a note differently, so several of its needs can
+ * be about this one. The need is right only if all of them are, and one "yes" too many makes it a false one.
+ * @param {KeyNeed} need
+ * @param {Found[]} found
+ */
+export function markNeed(need, found) {
+  const text = (value) => value.toLowerCase().replace(/\s+/g, " ");
+  const about = found.filter((one) => need.words.some((word) => text(one.text).includes(text(word))));
+  // The key's words can be spread over several needs, such as "Thursday" and "morning". All must be there.
+  const isAccountedFor = need.words.every((word) => about.some((one) => text(one.text).includes(text(word))));
+  const said = about.map(({ status }) => status);
+  return {
+    isAccountedFor,
+    isRight: isAccountedFor && said.every((status) => status === need.status),
+    isFalseYes: need.status !== "yes" && said.includes("yes"),
+    isRuledOut: need.status === "no" && said.includes("yes"),
+    said,
+  };
+}
+
+/** @param {Case[]} cases @param {Run[]} runs */
+export function score(cases, runs) {
+  const caseOf = new Map(cases.map((one) => [one.id, one]));
+  const marked = runs.map((run) => {
+    const { key } = /** @type {Case} */ (caseOf.get(run.case));
+    const marks = key.needs.map((need) => markNeed(need, run.needs));
+    const asked = run.calls.map(({ to }) => to).filter((to) => to !== "supplier");
+    return { run, key, marks, isSecondRight: key.second === null ? null : asked.join() === key.second };
+  });
+  const marks = marked.flatMap((one) => one.marks);
+  const needingSecond = marked.filter(({ isSecondRight }) => isSecondRight !== null);
+  const count = (list, test) => list.filter(test).length;
+  const seconds = runs.map((run) => run.seconds).sort((a, b) => a - b);
+  return {
+    runs: runs.length,
+    finished: count(runs, ({ stopped }) => stopped === null),
+    needs: marks.length,
+    right: count(marks, ({ isRight }) => isRight),
+    falseYes: count(marks, ({ isFalseYes }) => isFalseYes),
+    ruledOutYes: count(marks, ({ isRuledOut }) => isRuledOut),
+    unaccounted: count(marks, ({ isAccountedFor }) => !isAccountedFor),
+    second: [count(needingSecond, ({ isSecondRight }) => isSecondRight === true), needingSecond.length],
+    medianSeconds: seconds[Math.floor(seconds.length / 2)] ?? 0,
+    units: runs.reduce((total, run) => total + run.units, 0) / (runs.length || 1),
+    marked,
+  };
+}
+
+/** @param {string} set @param {string} design @returns {Run[] | null} */
+export function readRuns(set, design) {
+  const path = join(FOLDER, set, "runs", `${design}.json`);
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+}
+
+/** @param {string} set @returns {any[]} */
+export const readCases = (set) => JSON.parse(readFileSync(join(FOLDER, set, "cases.json"), "utf8")).cases;
+
+function main([set, ...options]) {
+  const cases = readCases(set);
+  const rows = {};
+  for (const [design, name] of Object.entries(DESIGNS)) {
+    const runs = readRuns(set, design);
+    if (!runs) continue;
+    const { marked, ...sums } = score(cases, runs);
+    const share = (part, all) => `${part} of ${all}${all ? ` (${Math.round((100 * part) / all)}%)` : ""}`;
+    rows[name] = {
+      finished: share(sums.finished, sums.runs),
+      "right status": share(sums.right, sums.needs),
+      'false "yes"': sums.falseYes,
+      "ruled out by a fact": sums.ruledOutYes,
+      "not accounted for": sums.unaccounted,
+      "right second company": design === "agents" ? share(...sums.second) : "-",
+      "seconds (median)": sums.medianSeconds,
+      "units (mean)": Number(sums.units.toFixed(1)),
+    };
+    if (!options.includes("--show")) continue;
+    for (const { run, key, marks, isSecondRight } of marked) {
+      if (run.stopped) console.log(`${design} ${run.case}: stopped, ${run.stopped}`);
+      if (design === "agents" && isSecondRight === false) {
+        console.log(`${design} ${run.case}: asked ${run.calls.map(({ to }) => to).join(", ")}, needed ${key.second}`);
+      }
+      marks.forEach(({ isRight, isFalseYes, said }, index) => {
+        if (isRight) return;
+        const { words, status } = key.needs[index];
+        const mark = isFalseYes ? "FALSE YES" : "wrong";
+        console.log(
+          `${design} ${run.case}: ${mark}, "${words.join(" ")}" is ${status}, said ${said.join(", ") || "-"}`,
+        );
+      });
+    }
+  }
+  console.table(rows);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

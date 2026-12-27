@@ -114,6 +114,35 @@ describe("T9.14 the second question goes to the company that the reply depends o
     }
   });
 
+  test("a challenger that reports a condition without asking about it is sent back, once", async () => {
+    const quote = "We can add more within the hour, if our telecom has room.";
+    const findings = [1, 2].map((need) => ({ need, status: "depends", quote }));
+    const sentBack = [];
+    let isStubborn = false;
+    changeReply = (normal, input) => {
+      if (!isChallenger(input) || !hasResult(input, "supplier")) return normal;
+      const last = input.messages.at(-1);
+      if (last.name === "website_report_findings" && /still depends on something/.test(last.content)) {
+        sentBack.push(last.content);
+        return isStubborn ? { tools: [["website_report_findings", { findings }]] } : normal;
+      }
+      if (isStubborn && hasResult(input, "website_report_findings")) return { text: "It depends." };
+      const isDone = hasResult(input, "website_report_findings") || hasResult(input, "website_follow_up");
+      return isDone ? normal : { tools: [["website_report_findings", { findings }]] };
+    };
+    await runWithNote();
+    const { cards } = await challenge(page, [true, true]);
+    assert.equal(cards[1].host, sites.host("telecom-u"));
+    assert.equal(sentBack.length, 1);
+    assert.ok(sentBack[0].includes(`${NAMES["telecom-u"]} (`), "it says which company does which job");
+
+    isStubborn = true;
+    const { outcome } = await challenge(page, [true]);
+    assert.equal(sentBack.length, 2);
+    assert.equal(outcome.replies.length, 1);
+    assert.equal(outcome.needs[0].status, "depends");
+  });
+
   test("when that one can't be asked, the page names it and asks nobody else", async () => {
     const silent = (facts, host) => {
       facts.needs[1].any_of = [{ host: host("silent"), name: "Silent Telecom" }];

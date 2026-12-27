@@ -12,3 +12,32 @@ Each case has a visitor's note, a backup supplier, one to three companies behind
 **How they were written.** `write-cases.js` draws companies, amounts, days and terms from a seed, and works out the key from the same numbers. Then a model that Fallback doesn't ship rewords every sentence. Code keeps a new sentence only if it has the same numbers, days, times and conditions, and still says no where the old one did. Nobody read the sealed set. Its checksum is in `SHA256`, and a test compares the two.
 
 **What they can't show.** The rules in `needs.js` were tried on the practice cases and on fresh sets from this same generator, so the sealed cases test the model's reading more than those rules. We wrote the generator, so we know which kinds of need exist, though not which ones a case has. All the facts are short and clear, which real companies' facts may not be. And the notes are in English.
+
+## Running and scoring
+
+```bash
+node trials/run.js practice agents      # Fallback's own agents, on the real page. About 1,300 free units
+node trials/run.js practice reader      # one model that reads all the companies' facts
+node trials/run.js practice straight    # the note, sent as it is to every company's agent
+node trials/score.js practice --show    # the scores, worked out from the saved runs alone
+```
+
+Each run is saved in full in the set's `runs/` folder. A new run of a design replaces its last one. All three designs use the same model, the same meaning of each status and the same scorer. A need counts as right only when every part of it is.
+
+## Practice results, 27 December 2026
+
+| Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
+| --------------------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
+| Fallback's agents                       | 20 of 20     | 0           | 12 of 12 | 18               | 107          |
+| One model reads all the facts           | 19 of 20     | 0           | 12 of 12 | 4                | 9            |
+| The note goes straight to every company | 13 of 20     | 0           | 11 of 12 | 8                | 16           |
+
+**This isn't the comparison yet.** These cases were used for tuning, and our agents got more of it. Only the last runs are in `runs/`. All the tries, in order:
+
+| Design                                  | Right status of 20, try by try | What changed in between                                                                            |
+| --------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Fallback's agents                       | 13, 16, 19, 20                 | Three rounds of new rules in `needs.js` and `challenge.js`, and one line in the kit's instructions |
+| One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                  |
+| The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                    |
+
+**What it already shows.** When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask. The sealed cases will show whether our agents are any more accurate.

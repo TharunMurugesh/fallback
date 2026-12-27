@@ -1,0 +1,468 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-27T09:59:20.008Z",
+    "note": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+        "reply": "A new standby customer may transmit up to 27,500 codes per hour starting on the first day. We can utilize your own sender name on the same day if our telecom has it registered."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+        "reply": "A new sender name is registered within one hour. I don't know if you can carry your own sender name from the first day or the specifics of your dispatch volume."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "carry our own sender name from the first day",
+        "status": "yes",
+        "quote": "A new sender name is registered within one hour."
+      },
+      {
+        "text": "dispatch about 21,000 codes an hour",
+        "status": "yes",
+        "quote": "A new standby customer may transmit up to 27,500 codes per hour starting on the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"carry our own sender name from the first day\",\n    \"why\": \"Lorgate says they can use the name on the same day if the telecom has it registered. Elsstow (the telecom) says a new sender name is registered within one hour, which fits the 'first day' requirement. Therefore, the condition for Lorgate is met by Elsstow.\",\n    \"quote\": \"A new sender name is registered within one hour.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour\",\n    \"why\": \"Lorgate states they can handle up to 27,500 codes per hour, which covers the requirement of 21,000.\",\n    \"quote\": \"A new standby customer may transmit up to 27,500 codes per hour starting on the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.8454524949193,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 12,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-27T09:59:11.867Z",
+    "note": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [],
+    "answer": "Please provide the replies from Aldcombe Services, Pellmere Datacentre, and Marwick Bank. \n\nTo fulfill your request, I need the text of their responses to evaluate them against the requirements (the audit report and the Thursday morning transition) to determine the status and find the quotes.",
+    "units": 13.018181528896093,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 4,
+    "stopped": "its answer had no list"
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-27T09:59:18.692Z",
+    "note": "Ensure our texts display the sender name from day one.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Ensure our texts display the sender name from day one.",
+        "reply": "We may employ the sender name of your own account on the same day if the telecom has it registered."
+      },
+      {
+        "to": "behind-1",
+        "question": "Ensure our texts display the sender name from day one.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Ensure our texts display the sender name from day one.",
+        "reply": "A new sender name is registered within one hour."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Ensure our texts display the sender name",
+        "status": "depends",
+        "quote": "We may employ the sender name of your own account on the same day if the telecom has it registered."
+      },
+      {
+        "text": "from day one",
+        "status": "yes",
+        "quote": "A new sender name is registered within one hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Ensure our texts display the sender name\",\n    \"why\": \"Elsgate says they can employ the sender name of the firm's own account, provided the telecom has it registered. Elsley Telecom provides the text delivery service and does not rule out registering names.\",\n    \"quote\": \"We may employ the sender name of your own account on the same day if the telecom has it registered.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"from day one\",\n    \"why\": \"Elsgate states they can use the name on the same day (if the telecom has it registered). Elsley Telecom confirms a new name is registered within one hour, which satisfies the 'day one' requirement.\",\n    \"quote\": \"A new sender name is registered within one hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 16.990908920764923,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 11,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2026-12-27T09:59:23.596Z",
+    "note": "Prior to entrusting any party, we require their most recent audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to entrusting any party, we require their most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to entrusting any party, we require their most recent audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "most recent audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"most recent audit report\",\n    \"why\": \"Neither Lormere Services nor Fenley Telecom provided any information regarding an audit report.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 9.881817944347858,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 16,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2026-12-27T09:59:21.375Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "Your own sender name may be utilized the same day if the telecom has it registered. We can switch new customers on at any hour if our telecom's desk is open."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "A new sender name is registered within one hour. Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "yes",
+        "quote": "Your own sender name may be utilized the same day if the telecom has it registered."
+      },
+      {
+        "text": "If we ever switch, it will be on a Thursday night.",
+        "status": "no",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Elsworth says the name can be used the same day if the telecom has it registered. Holby says a new name is registered within one hour. Since the registration happens within an hour, the condition for same-day use is met.\",\n    \"quote\": \"Your own sender name may be utilized the same day if the telecom has it registered.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Thursday night.\",\n    \"why\": \"Elsworth says they can switch customers at any hour if the telecom's desk is open. Holby's desk is open Monday to Friday, which includes Thursday. However, Holby's desk closes at 18:00, so a 'Thursday night' switch is only possible if 'night' falls within the 08:00 to 18:00 window, which it typically does not. Since the supplier's ability to switch depends on the telecom's desk being open, and the telecom's desk closes at 18:00, they cannot perform a switch during the night.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 19.16363562270999,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2026-12-27T09:59:26.020Z",
+    "note": "Certain inventory items must be kept at frozen temperatures at all times.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Certain inventory items must be kept at frozen temperatures at all times.",
+        "reply": "We can take frozen goods if our haulier can carry them."
+      },
+      {
+        "to": "behind-1",
+        "question": "Certain inventory items must be kept at frozen temperatures at all times.",
+        "reply": "All our fleet is capable of transporting frozen goods."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Certain inventory items must be kept at frozen temperatures at all times.",
+        "status": "yes",
+        "quote": "All our fleet is capable of transporting frozen goods."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Certain inventory items must be kept at frozen temperatures at all times.\",\n    \"why\": \"The supplier (Elsley Services) can take frozen goods if their haulier (Fenggate Haulage) can carry them. Fenggate Haulage confirms their entire fleet is capable of transporting frozen goods, meeting the condition.\",\n    \"quote\": \"All our fleet is capable of transporting frozen goods.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 11.29090828076005,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2026-12-27T09:59:26.643Z",
+    "note": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+        "reply": "We are not permitted to use a customer's own sender name. We can switch new customers on at any hour if our telecom's desk is open."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "no",
+        "quote": "We are not permitted to use a customer's own sender name."
+      },
+      {
+        "text": "if we ever switch, it will happen on a Sunday morning",
+        "status": "depends",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day\",\n    \"why\": \"Lormere Services explicitly states they are not permitted to use a customer's own sender name.\",\n    \"quote\": \"We are not permitted to use a customer's own sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"if we ever switch, it will happen on a Sunday morning\",\n    \"why\": \"Lormere Services says they can switch on at any hour as long as the telecom's desk is open. However, Brenwick Telecom (the telecom provider) provides no information regarding their availability or opening hours on Sundays, so the condition cannot be verified.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 17.563635677099228,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2026-12-27T09:59:28.423Z",
+    "note": "All our data must remain within Switzerland.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "All our data must remain within Switzerland.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "All our data must remain within Switzerland.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "All our data must remain within Switzerland.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "All our data must remain within Switzerland.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"All our data must remain within Switzerland.\",\n    \"why\": \"None of the companies (Elsmere Services, Corholm Networks, or Kestley Software) provided any information regarding the geographical location of their data storage or processing.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 11.509089466184378,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2026-12-27T09:59:31.177Z",
+    "note": "If we ever switch, it will be on a Tuesday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Tuesday morning.",
+        "reply": "We can switch new customers on at any hour if our telecom's desk is open. Our operations have been underway since 2009."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will be on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever switch, it will be on a Tuesday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Tuesday morning",
+        "status": "depends",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Tuesday morning\",\n    \"why\": \"Garwick Services says they can switch new customers on at any hour if their telecom's desk is open. However, the ability to perform this depends on Marwick Telecom, which handles the business texts. Marwick Telecom states 'I don't know' regarding their availability or service capabilities.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 16.536362688988447,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2026-12-27T09:59:33.833Z",
+    "note": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+        "reply": "We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. I don't know if we provide support in Portuguese."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+        "reply": "We process Swiss francs on the same day they are received. Each customer is assigned a dedicated contact person. Our desk operates from 08:00 to 18:00, Monday through Friday only. I don't know if we provide support in Portuguese."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "it will occur on a Thursday morning",
+        "status": "yes",
+        "quote": "Our desk operates from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "support must also communicate in Portuguese",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "Part of our sales are conducted in Swiss francs",
+        "status": "yes",
+        "quote": "We process Swiss francs on the same day they are received."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"it will occur on a Thursday morning\",\n    \"why\": \"The supplier (Fenley) can onboard at any time if the bank (Holwick) is open. The bank is open Monday through Friday from 08:00 to 18:00, which covers Thursday mornings.\",\n    \"quote\": \"Our desk operates from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"support must also communicate in Portuguese\",\n    \"why\": \"Fenley says they don't know if they provide support in Portuguese, and Holwick also says they don't know.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"Part of our sales are conducted in Swiss francs\",\n    \"why\": \"Fenley can accept Swiss francs if their bank (Holwick) processes them. Holwick confirms they process Swiss francs on the same day they are received.\",\n    \"quote\": \"We process Swiss francs on the same day they are received.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 25.527271799743176,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2026-12-27T09:59:34.201Z",
+    "note": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+        "reply": "We can switch new customers on at any hour if our bank's desk is open. A new standby customer may handle up to 600 payments per minute from day one."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Sunday afternoon",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "processing approximately 460 payments per minute",
+        "status": "yes",
+        "quote": "A new standby customer may handle up to 600 payments per minute from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Sunday afternoon\",\n    \"why\": \"Norley Services can switch customers at any hour if the bank's desk is open. However, Holley Checks, Dungate Datacentre, and Brenwick Bank (the companies behind the supplier) all state 'I don't know' regarding their availability or capacity to support the service on that day/time.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"processing approximately 460 payments per minute\",\n    \"why\": \"Norley Services states they can handle up to 600 payments per minute, which satisfies the requirement of 460.\",\n    \"quote\": \"A new standby customer may handle up to 600 payments per minute from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.809090428054333,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2026-12-27T09:59:33.831Z",
+    "note": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
+        "reply": "We can onboard new customers at any hour on any day. Customers retain their own freephone number from day one."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Saturday morning",
+        "status": "yes",
+        "quote": "We can onboard new customers at any hour on any day."
+      },
+      {
+        "text": "callers must still reach us on our own freephone number",
+        "status": "depends",
+        "quote": "I don't know."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Saturday morning\",\n    \"why\": \"Holstow Services states they can onboard at any hour on any day, which includes Saturday mornings.\",\n    \"quote\": \"We can onboard new customers at any hour on any day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"callers must still reach us on our own freephone number\",\n    \"why\": \"Holstow Services confirms customers keep their own numbers from the start, but Duncombe Networks (who provides the lines) says 'I don't know' regarding whether they can support this specific requirement.\",\n    \"quote\": \"I don't know.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 14.045454259961843,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  }
+]

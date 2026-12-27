@@ -90,6 +90,7 @@ export class Challenger {
       behind,
       /** The company that the reply depends on, once our challenger has named it. */
       followed: /** @type {Company | null} */ (null),
+      wasSentBack: false, // It reported that something depends on a company it didn't ask.
       needs: new Needs(note),
       guard,
       replies: [],
@@ -237,7 +238,7 @@ export class Challenger {
           const names = behind.map(({ name }) => name).join(", ");
           return refused(names ? `Choose one of these: ${names}.` : `No company is behind this one. ${REPORT}`);
         }
-        needs.passOn(named.host, dependent);
+        needs.passOn(named.host, dependent, [named.name, named.service, named.for].filter(Boolean).join(" "));
         this.#tell(run);
         if (!named.canBeAsked) return refused(`This company can't be asked. ${REPORT}`);
         run.followed = named;
@@ -251,6 +252,16 @@ export class Challenger {
       reportFindings: ({ findings }) => {
         needs.report(findings);
         this.#tell(run);
+        const missed = needs.list.findIndex(({ status, quote }) => status === "depends" && quote !== "");
+        const canBeAsked = behind.filter((company) => company.canBeAsked);
+        // Once only, so a model that sees nothing to ask can still finish.
+        if (missed !== -1 && !run.followed && !run.wasSentBack && canBeAsked.length > 0 && !guard.stopped) {
+          run.wasSentBack = true;
+          const jobs = canBeAsked.map(({ name, for: job }) => (job ? `${name} (${job})` : name)).join(", ");
+          return refused(
+            `Need ${missed + 1} still depends on something: "${needs.list[missed].quote}" If one of these companies does that job, call website_follow_up now: ${jobs}. If none does, call website_report_findings again with the same findings.`,
+          );
+        }
         return {
           confirmed_by_the_page: Object.fromEntries(needs.list.map(({ status }, index) => [index + 1, status])),
           next_step: "Now answer, and use only these statuses.",

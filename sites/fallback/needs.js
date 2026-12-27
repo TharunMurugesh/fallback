@@ -8,16 +8,21 @@
 
 export const MAX_QUESTION = 300;
 const WITHOUT_A_NOTE = "What most often stops a new standby customer";
+/** A time is asked about in plain words too. On its own, a day got "I don't know" from a company that has hours. */
+const ASK_HOURS = " At which hours can you switch a new customer on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
+// "Our night team" is a team, not a time.
 const WHEN =
-  /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\bweek(?:end|day)s?\b|\b(?:morning|afternoon|evening|night)s?\b|\b(?:midnight|noon|overnight)\b|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(?:am|pm)\b|\b24\/7\b/gi;
+  /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\bweek(?:end|day)s?\b|(?<!\b(?:our|your|their|its) )\b(?:morning|afternoon|evening|night)s?\b|\b(?:midnight|noon|overnight)\b|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(?:am|pm)\b|\b24\/7\b/gi;
 const AMOUNT =
   /\d(?:[\d,.]*\d)?|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand|million)\b/gi;
 const CONDITION =
   /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|subject to|on condition)\b/i;
 const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
 const NO_LIMIT = /\b(?:no limit|unlimited|without (?:a |any )?limit)\b/i;
+/** A range of days belongs to a desk, not to invoices or reports. */
+const A_DESK = /\b(?:open|opening|desk|staffed|available|hours|operat\w*|switch\w*)\b/i;
 const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b|\b24\/7\b/i;
 /** Words that say nothing about what a need is about. */
 const COMMON = new Set(
@@ -65,11 +70,12 @@ export class Needs {
   get question() {
     if (this.#note === "") return `${WITHOUT_A_NOTE} from using your service?`;
     let question = "For a new standby customer: can you do each of these? ";
+    const ending = this.#texts.some((text) => kindsIn(text).includes("when")) ? `.${ASK_HOURS}` : "";
     const fits = [];
     for (const text of this.#texts) {
-      if (`${question}${[...fits, text].join("; ")}`.length <= MAX_QUESTION) fits.push(text);
+      if (`${question}${[...fits, text].join("; ")}${ending}`.length <= MAX_QUESTION) fits.push(text);
     }
-    question += fits.join("; ");
+    question += `${fits.join("; ")}${ending}`;
     return question;
   }
 
@@ -84,9 +90,24 @@ export class Needs {
     if (company) company.reply = reply;
   }
 
-  /** The supplier's reply depends on this company, for these needs, counted from 1. */
-  passOn(host, needs) {
-    this.#passedOn = { host, needs: new Set(Array.isArray(needs) ? needs.map(Number) : []) };
+  /**
+   * The supplier's reply depends on this company. Code adds the needs that the model missed: those whose
+   * sentence in the reply has a condition that names what the company does, such as "if our telecom agrees".
+   * @param {string} host
+   * @param {unknown} needs The model's list, counted from 1.
+   * @param {string} [job] The company's name, its service and what the supplier uses it for.
+   */
+  passOn(host, needs, job = "") {
+    const passedOn = new Set(Array.isArray(needs) ? needs.map(Number) : []);
+    const jobWords = keyWords(job);
+    const reply = [...this.#companies.values()][0]?.reply ?? "";
+    const conditions = sentencesOf(reply).filter(
+      (sentence) => CONDITION.test(sentence) && keyWords(sentence).some((word) => jobWords.includes(word)),
+    );
+    this.#texts.forEach((text, index) => {
+      if (conditions.some((sentence) => isAbout(sentence, text))) passedOn.add(index + 1);
+    });
+    this.#passedOn = { host, needs: passedOn };
   }
 
   /**
@@ -100,6 +121,7 @@ export class Needs {
     return this.#texts
       .filter((_, index) => this.#passedOn?.needs.has(index + 1))
       .map((text) => {
+        if (kindsIn(text) === "when") return `your opening hours, and whether they cover ${timesIn(text)}`;
         const [needed] = amountsIn(text).sort((one, other) => other.value - one.value);
         const missing = (needed?.value ?? 0) - already;
         if (!needed || already === 0 || missing <= 0) return text;
@@ -125,7 +147,7 @@ export class Needs {
   #statusOf(text, number) {
     const behind = this.#passedOn?.needs.has(number) ? this.#passedOn.host : null;
     const [first, supplier] = [...this.#companies].find(([host]) => host !== this.#passedOn?.host) ?? [null, null];
-    if (!supplier || !normal(supplier.question).includes(normal(text))) return none("not asked", null);
+    if (!supplier || !isAskedIn(supplier.question, text)) return none("not asked", null);
     if (supplier.reply === null) return none("no reply", first);
 
     const decider = behind ? this.#companies.get(behind) : supplier;
@@ -137,12 +159,19 @@ export class Needs {
     if (!finding) return none("not worked out", by);
     const found = findSentence(decider.reply, finding.quote);
     const quote = found?.text ?? "";
+    // Code can compare hours itself. It never turns a model's doubt into a "yes", only into a "no".
+    const hours = kindsIn(text) === "when" ? hoursFor(decider.reply, text) : null;
+    const hasProof = found && finding.status === "no" && isAbout(found.text, text);
+    if (hours?.status === "no" && finding.status !== "yes" && !hasProof)
+      return { status: "no", by, quote: hours.quote };
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
     if (!found) return none("depends", by);
     const already = behind ? largestAmount(supplier.reply) : 0;
     const isProved =
       isAbout(found.text, text) &&
       (finding.status === "no" || (finding.status === "yes" && canBeYes(found.text, text, already)));
+    const isPlainYes = finding.status === "yes" && !CONDITION.test(found.text) && !SAYS_NO.test(normal(found.text));
+    if (!isProved && isPlainYes && hours?.status === "yes") return { status: "yes", by, quote: hours.quote };
     return { status: isProved ? /** @type {Status} */ (finding.status) : "depends", by, quote };
   }
 }
@@ -252,8 +281,7 @@ function find(note, part) {
 function findSentence(reply, quotation) {
   const wanted = normal(quotation).replace(/^[\s.…]+|[\s.,;…]+$/g, "");
   if (wanted.length < 6 || !wanted.includes(" ")) return null;
-  // A line break alone doesn't end a sentence, or "If our telecom has room:" would lose its list.
-  const sentences = reply.split(/(?<=[.!?][*"”]*)\s+/).filter((sentence) => sentence.trim() !== "");
+  const sentences = sentencesOf(reply);
   let position = 0;
   const places = sentences.map((sentence) => {
     const start = position;
@@ -272,6 +300,22 @@ function findSentence(reply, quotation) {
       .join(" ")
       .trim(),
   };
+}
+
+/** A line break alone doesn't end a sentence, or "If our telecom has room:" would lose its list. */
+const sentencesOf = (reply) => reply.split(/(?<=[.!?][*"”]*)\s+/).filter((sentence) => sentence.trim() !== "");
+
+/** Whether a question has this need in it. A model that copies a question can change a small word. */
+function isAskedIn(question, need) {
+  if (normal(question).includes(normal(need))) return true;
+  const [asked, words, amounts] = [keyWords(question), keyWords(need), amountsIn(need)];
+  const askedAmounts = amountsIn(question).map(({ value }) => value);
+  return (
+    words.length > 0 &&
+    words.every((word) => asked.includes(word)) &&
+    amounts.every(({ value }) => askedAmounts.includes(value)) &&
+    hasTimesOf(need, question)
+  );
 }
 
 /** Whether a sentence can prove a "yes": no condition, no "no", and no amount that is too small. */
@@ -301,6 +345,23 @@ function isAbout(sentence, need) {
 }
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+/**
+ * What the opening hours in a reply say about a day and time, whatever the model made of them. Null when
+ * there are none, or when they aren't clear. "At any hour" beside them isn't clear.
+ * @returns {{ status: "yes" | "no", quote: string } | null}
+ */
+function hoursFor(reply, need) {
+  const sentences = sentencesOf(reply);
+  const plain = (sentence) => sentence.replace(/\bonly\b/gi, "");
+  const desks = sentences.filter((sentence) => A_DESK.test(sentence) && openingHours(sentence));
+  if (desks.length !== 1 || CONDITION.test(plain(desks[0]))) return null;
+  if (sentences.some((sentence) => HOURS.test(sentence))) return null;
+  const hours = openingHours(desks[0]);
+  if (hours && isOpen(hours, need)) return { status: "yes", quote: desks[0].trim() };
+  return hours && isClosed(hours, need) ? { status: "no", quote: desks[0].trim() } : null;
+}
+
 /** From when to when a part of the day must be open to count, in hours. A night goes past midnight. */
 const PARTS_OF_DAY = { morning: [9, 12], noon: [12, 12], afternoon: [13, 17], evening: [18, 21], night: [21, 26] };
 
@@ -343,6 +404,23 @@ function isOpen({ days, from, to }, need) {
     return start >= from && end <= to;
   });
 }
+
+/** Whether a day or time of the need is surely outside the hours. Unsure is no. */
+function isClosed({ days, from, to }, need) {
+  return (need.match(WHEN) ?? []).some((time) => {
+    const word = time.toLowerCase().replace(/(?<=[a-z])s$/, "");
+    if (word === "weekend") return !days.has(5) && !days.has(6);
+    const day = DAYS.indexOf(word.slice(0, 3));
+    if (word.endsWith("day") && day !== -1) return !days.has(day);
+    const at = /^(\d{1,2})(?::(\d{2}))?\s?(am|pm)?$/.exec(word);
+    const [start, end] = at ? Array(2).fill(hourOf(at[1], at[2], at[3])) : (PARTS_OF_DAY[word] ?? [0, 24]);
+    // Hours past midnight, such as 20:00 to 06:00, also hold the early morning of the next day.
+    return [0, 24].every((later) => start + later >= to || end + later <= from);
+  });
+}
+
+/** The days and times of a need, such as "Sunday morning". */
+const timesIn = (text) => (text.match(WHEN) ?? []).join(" ");
 
 const kindsIn = (text) => [...new Set(tokensOf(text).map(({ kind }) => kind))].join();
 

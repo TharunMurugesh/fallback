@@ -62,6 +62,16 @@ describe("the note is split and nothing gets lost", () => {
     const together = "We send 25,000 codes every Saturday night";
     assert.deepEqual(split(together, [together]), [together, "Saturday night"]);
   });
+  test("a night team isn't a time", () => {
+    const needs = afterFirstReply({
+      note: "Our night team speaks Portuguese, so support must too",
+      reply: "Our desk is open from 08:00 to 18:00, Monday to Friday.",
+    });
+    needs.split(["Our night team speaks Portuguese"]);
+    needs.report([{ need: 1, status: "nobody knows", quote: "" }]);
+    assert.deepEqual(statuses(needs), ["nobody knows"]);
+    assert.doesNotMatch(new Needs("Our night team speaks Portuguese").question, /At which hours/);
+  });
   test("the same words twice are one need", () => {
     assert.deepEqual(split(NOTE, [AMOUNT, AMOUNT, TIME]), [AMOUNT, TIME]);
   });
@@ -103,6 +113,73 @@ describe("the first question", () => {
     many.asked(BACKUP, many.question);
     assert.ok(many.question.length <= MAX_QUESTION);
     assert.ok(statuses(many).includes("not asked") && statuses(many).includes("no reply"));
+  });
+});
+
+describe("a question that a model copied", () => {
+  const isAsked = (question, note = TIME) => {
+    const needs = new Needs(note);
+    needs.asked(BACKUP, question);
+    return needs.list[0].status !== "not asked";
+  };
+  test("can differ in a small word", () => {
+    const note = "If we ever switch, it will be on a Saturday morning";
+    assert.ok(isAsked("Can you do this? If we ever switch, it will be a Saturday morning", note));
+  });
+  test("can't lose or change a day, an amount or a word that matters", () => {
+    const note = "Our own sender name on 25,000 codes";
+    assert.ok(isAsked("Can we use our own sender name, on all 25,000 codes?", note));
+    assert.ok(!isAsked("Can we use our own sender name, on all 20,000 codes?", note));
+    assert.ok(!isAsked("Can we use our own name, on all 25,000 codes?", note));
+    assert.ok(!isAsked("Is it mostly on Saturday?"));
+  });
+});
+
+test("a day or time is also asked about in plain words, and an amount alone isn't", () => {
+  assert.match(new Needs(NOTE).question, /At which hours can you switch a new customer on\?$/);
+  assert.doesNotMatch(new Needs("25,000 codes an hour").question, /At which hours/);
+});
+
+describe("T9.15 code compares opening hours itself", () => {
+  const DESK = "Our desk is open from 08:00 to 18:00, Monday to Friday only.";
+  const said = (note, reply, status, quote) => {
+    const needs = afterFirstReply({ note, parts: [note], reply });
+    needs.report([{ need: 1, status, quote }]);
+    return needs.list[0];
+  };
+  test("hours that rule the time out make it a no, whatever the model doubted", () => {
+    const reply = `I don't know. My facts only state this: ${DESK}`;
+    for (const status of ["nobody knows", "depends"]) {
+      for (const time of ["on a Sunday morning", "on a Thursday night", "at weekends", "on Friday at 7 pm"]) {
+        assert.equal(said(time, reply, status, "I don't know.").status, "no", `${status}, ${time}`);
+      }
+    }
+    assert.match(said("on a Sunday morning", reply, "nobody knows", "").quote, /08:00 to 18:00, Monday to Friday/);
+  });
+  test("hours that cover it prove a yes, but only one that a model gave", () => {
+    const reply = `${DESK} Since Thursday falls within these hours, we can support you.`;
+    const quote = "Since Thursday falls within these hours, we can support you.";
+    assert.deepEqual(
+      [said("on a Thursday morning", reply, "yes", quote)].map(({ status, quote }) => [status, quote]),
+      [["yes", DESK]],
+    );
+    assert.equal(said("on a Thursday morning", reply, "nobody knows", "").status, "nobody knows");
+    assert.equal(said("on a Thursday morning", reply, "yes", "Of course we can.").status, "depends", "invented");
+    const condition = `${DESK} We can support you on a Thursday if we have staff.`;
+    assert.equal(said("on a Thursday morning", condition, "yes", "We can support you on a Thursday").status, "depends");
+  });
+  test("hours that aren't clear decide nothing", () => {
+    const unclear = [
+      "Invoices are sent from 08:00 to 18:00, Monday to Friday.",
+      `${DESK} We can switch you on at any hour.`,
+      `${DESK} Our night desk is staffed 20:00 to 06:00, Friday to Monday.`,
+      "If our telecom agrees, our desk is open Monday to Friday.",
+      "Our desk is open on most days.",
+    ];
+    for (const reply of unclear) {
+      assert.equal(said("on a Sunday morning", reply, "nobody knows", "").status, "nobody knows", reply);
+    }
+    assert.equal(said("at midnight", "Our desk is open Monday to Friday.", "depends", "").status, "depends");
   });
 });
 
@@ -210,11 +287,33 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
   });
 });
 
+describe("a dependency that the model missed", () => {
+  const reply =
+    "We can switch you on at any hour if our telecom's desk is open. You can use your own name if we agree.";
+  const passedOn = (job) => {
+    const note = "Our own sender name, on a Saturday night";
+    const needs = afterFirstReply({ note, parts: ["Our own sender name", "on a Saturday night"], reply });
+    needs.passOn(TELECOM, [], job);
+    return needs.stillToAsk;
+  };
+  test("is passed on when the reply's condition names that company's job", () => {
+    assert.deepEqual(passedOn("Umber Telecom, for text delivery"), [
+      "your opening hours, and whether they cover Saturday night",
+    ]);
+  });
+  test("isn't when it is about another company", () => {
+    assert.deepEqual(passedOn("Marley Hosting, for servers"), []);
+  });
+});
+
 test("code works out how much the company behind would have to add", () => {
   const needs = afterFirstReply();
   assert.deepEqual(needs.stillToAsk, []);
   needs.passOn(TELECOM, [1, 2, 7]);
-  assert.deepEqual(needs.stillToAsk, ["15,000 more codes an hour", TIME]);
+  assert.deepEqual(needs.stillToAsk, [
+    "15,000 more codes an hour",
+    "your opening hours, and whether they cover Saturday night",
+  ]);
   const vague = afterFirstReply({ reply: "We can add more if our telecom has room." });
   vague.passOn(TELECOM, [1]);
   assert.deepEqual(vague.stillToAsk, [AMOUNT], "with no amount to take away, the whole need");

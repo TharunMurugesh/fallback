@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. The new recording and the 20 practice challenges are open |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. Step C is live except for its last changes. The new recording and the 20 practice challenges are open |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
@@ -263,7 +263,7 @@ All eight tasks are done. The sealed cases were committed on 27 December, before
 
 ### Step C: agents that drop nothing (2 January)
 
-Tasks 1 to 5 are done. Tasks 6 and 7 are open.
+Tasks 1 to 5 are done. Tasks 6 and 7 are open. The runner and the scorer of step E are written too, because the tuning needed them.
 
 1. `needs.js` and its rules, tested in Node with a list of replies and quotations. No model.
 2. The actions `split_note`, `follow_up` and `report_findings`, and the second link filled when `follow_up` names a company. **Try this on a live site on the first day,** because everything else in this step rests on it (C-15). If it fails, give the challenger one slot for each of the first three needed companies.

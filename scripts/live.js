@@ -3,7 +3,7 @@
 //   npm run live -- --runs 3 --note "Our busiest time is Saturday night"
 //   npm run record                               one challenge, kept as the recording (FR-66)
 //
-// It uses the real model. A challenge takes 125 to 145 units, and a visitor gets 500 a day, so more than
+// It uses the real model. A challenge takes 100 to 145 units, and a visitor gets 500 a day, so more than
 // two need a deploy with --trial.
 
 import { deepStrictEqual } from "node:assert/strict";
@@ -27,13 +27,7 @@ const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't cou
  */
 export async function runChallenge(browser, { url, hosts, note = NOTE }) {
   const page = await openPage(browser, url);
-  let units = 0;
-  page.on("response", async (response) => {
-    if (!response.url().endsWith("/chat/completions")) return;
-    const text = await response.text().catch(() => "");
-    // Each piece of a reply has its own count, and the last one has the total.
-    units += Number([...text.matchAll(/"neurons":([\d.]+)/g)].at(-1)?.[1] ?? 0);
-  });
+  const units = unitsUsed(page);
   try {
     page.setDefaultTimeout(LONGEST);
     await runSecondBackup(page, { host: (site) => hosts[site] });
@@ -42,10 +36,33 @@ export async function runChallenge(browser, { url, hosts, note = NOTE }) {
     await approveEveryCard(page);
     const seconds = Math.round((Date.now() - start) / 1000);
     const problem = await page.locator("#challenge-problem").allTextContents();
-    return { note, seconds, units, headline: await headline(page), problem: problem.join(), kept: await saved(page) };
+    return {
+      note,
+      seconds,
+      units: units(),
+      headline: await headline(page),
+      problem: problem.join(),
+      kept: await saved(page),
+    };
   } finally {
     await page.context().close();
   }
+}
+
+/**
+ * Counts what this page's model calls cost, from the replies themselves.
+ * @param {import("playwright").Page} page
+ * @returns {() => number} The units so far.
+ */
+export function unitsUsed(page) {
+  let units = 0;
+  page.on("response", async (response) => {
+    if (!response.url().endsWith("/chat/completions")) return;
+    const text = await response.text().catch(() => "");
+    // Each piece of a reply has its own count, and the last one has the total.
+    units += Number([...text.matchAll(/"neurons":([\d.]+)/g)].at(-1)?.[1] ?? 0);
+  });
+  return () => units;
 }
 
 /** The recording must show what the companies say today, so their live facts must be the repo's. */
