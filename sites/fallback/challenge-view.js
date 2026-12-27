@@ -7,7 +7,8 @@ import { hasQuestion } from "./challenges.js";
 import { COMPANIES } from "./companies.js";
 import { originOf } from "./core/host.js";
 import { el, goTo, isInAssistant } from "./dom.js";
-import { aboutNeed, askYourself, modelName, whyItStopped } from "./words.js";
+import { networkText } from "./network.js";
+import { aboutNeed, askYourself, conclusion, dateAndTime, modelName, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
   "We send about 60,000 codes an hour",
@@ -152,13 +153,13 @@ export class ChallengePanel {
   // --- What is happening now ---------------------------------------------------------------------
 
   #now({ running, problem }, names, finished) {
-    if (running) return [this.#running(running, names)];
+    if (running) return [this.#running(running, names, finished)];
     // A problem belongs to one verdict. After another drill it says nothing useful.
     if (!problem || problem.number !== finished.number) return [];
     return [this.#problem(problem, names, finished)];
   }
 
-  #running({ card, replies, needs, leftOut }, names) {
+  #running({ card, replies, needs, leftOut }, names, finished) {
     const stop = el(
       "button",
       {
@@ -173,14 +174,14 @@ export class ChallengePanel {
       ...needList(needs, leftOut, names),
       ...(replies.length > 0 ? [replyList(replies, names)] : []),
       card
-        ? this.#card(card, replies.length > 0, names)
+        ? this.#card(card, replies.length > 0, names, networkText(finished.networks[card.host]))
         : el("p", { class: "tm-tag", "data-state": "active" }, doing(replies, names)),
       el("div", { class: "actions" }, [stop]),
     ]);
   }
 
   /** One company, one whole question. There is no "always" (FR-12). */
-  #card({ host, question, isFree }, isSecond, names) {
+  #card({ host, question, isFree }, isSecond, names, whichAssistant) {
     const name = names(host);
     const answer = (approved) => () => this.#assistant.answerCard(approved);
     return el("section", { class: "tm-card tm-solid ask-card", id: "challenge-card", "aria-labelledby": "ask-title" }, [
@@ -198,6 +199,7 @@ export class ChallengePanel {
           ? "The first reply depends on this company. It gets only this question, and we don't tell it which supplier relies on it."
           : "It gets only this question, and can see that this site is asking. We don't tell it who you are or who your other supplier is.",
       ),
+      ...(whichAssistant ? [el("p", { class: "tm-body", id: "which-assistant" }, whichAssistant)] : []),
       el(
         "p",
         { class: "tm-body", id: "who-pays" },
@@ -220,7 +222,7 @@ export class ChallengePanel {
     const { text, help } = whyItStopped(problem, allowanceReturns());
     const supplier = suppliersToChallenge(finished)[0] ?? finished.backup;
     return el("div", { class: "tm-card tm-solid problem", id: "challenge-problem" }, [
-      el("h3", { class: "tm-title", tabindex: -1 }, text || "Our agents asked nobody and had nothing to add."),
+      el("h3", { class: "tm-title", tabindex: -1 }, text || "Our agents asked nobody."),
       ...(help ? [this.#help(help)] : []),
       ...(help
         ? [
@@ -296,7 +298,7 @@ export class ChallengePanel {
         ...(entry.replies.length > 0 ? [replyList(entry.replies, names)] : []),
         ...entry.notAsked.map((refused) => notAsked(refused, names)),
         ...(stopped ? [el("p", { class: "tm-body stopped" }, stopped), ...(help ? [this.#help(help)] : [])] : []),
-        ...opinion(entry),
+        ...whatItComesTo(entry, names),
         ...(hasQuestion(entry) && isOnPage ? [this.#closing(entry, isOpen)] : []),
       ],
     );
@@ -414,12 +416,16 @@ export function replyList(replies, names) {
   return el(
     "ol",
     { class: "replies" },
-    replies.map(({ host, question, reply }) =>
+    replies.map(({ host, question, asked_at, reply }) =>
       el("li", { class: "reply" }, [
         el("p", { class: "tm-body asked" }, [
           el("strong", {}, [el("bdi", {}, names(host))]),
           " was asked: ",
           el("q", {}, question),
+        ]),
+        el("p", { class: "tm-body asked-at" }, [
+          `Asked${asked_at ? ` on ${dateAndTime(asked_at)}` : ""}, at `,
+          el("span", { class: "tm-code host" }, host),
         ]),
         reply === null
           ? el("p", { class: "tm-body no-reply" }, "No reply.")
@@ -462,17 +468,16 @@ function notAsked({ host, question, by, why }, names) {
   ]);
 }
 
-/** Our own agents' words, marked as an opinion. The lead's are here only when the challenger had none. */
-function opinion({ opinion: challenger, summary, model }) {
-  const text = challenger || summary;
-  if (!text) return [];
+/** Written by code from the needs above, so it can't say more than the companies did. */
+function whatItComesTo(entry, names) {
+  if (entry.replies.length === 0) return [];
   return [
-    el("div", { class: "opinion" }, [
-      el("h4", { class: "tm-label" }, "What our challenger makes of it"),
-      el("p", { class: "tm-body words" }, text),
+    el("div", { class: "comes-to" }, [
+      el("h4", { class: "tm-label" }, "What it comes to"),
+      el("p", { class: "tm-body words" }, conclusion(entry, names)),
       el("p", { class: "tm-body" }, [
-        "An AI model wrote this, so check it against the replies. It doesn't count towards the verdict.",
-        ...(model ? [" Model: ", el("span", { class: "tm-code" }, modelName(model))] : []),
+        "This page wrote these lines from the statuses above, without an AI model. AI agents asked the questions and read the replies.",
+        ...(entry.model ? [" Model: ", el("span", { class: "tm-code" }, modelName(entry.model))] : []),
       ]),
     ]),
   ];

@@ -283,6 +283,17 @@ Tasks 1 to 5 are done. Tasks 6 and 7 are open. The runner and the scorer of step
 6. The first screen: who it's for, what is at stake, what the companies sell. The Assistant tab: the message box in view, and no developer wording.
 7. Three trials with real suppliers' public lists (T9.26).
 
+### Step F: what the first plan missed (28 December)
+
+All five evaluations were read again on 27 December. Six findings had no place in this plan.
+
+1. Closing words written by code instead of by our agents. **Done.**
+2. The world where each company knows only its own list, in the simulator. **Done.**
+3. Which of a site's assistants is asked. **Done.**
+4. A check for the parts of the runtime we rely on, and the steps for an update. **Done.**
+5. The address and time beside each reply in a challenge. **Done.**
+6. The practice cases on the second model (T9.32).
+
 ### Step E: evidence (7 January)
 
 1. Run the sealed cases twice each, on all three designs. Ours alone needs about 8,100 units, so start on 4 January and spread the three designs over three or four days. The sites' visitors use the same daily units.
@@ -319,11 +330,15 @@ Tasks 1 to 5 are done. Tasks 6 and 7 are open. The runner and the scorer of step
 | T9.25 | auto | D. When nobody answers, the page says so, says what can still be done, and why no company can be challenged | FR-74 |
 | T9.26 | manual | D. Three pairs of real suppliers' public lists: each ends in a shared company or a question that nobody typed in. Actions counted, and what didn't fit recorded | FR-58, FR-71 |
 | T9.27 | auto | D. The report holds the settings, date, who was and wasn't asked, whose word each line is, and a message for each silent supplier that names no other supplier | FR-34 |
+| T9.29 | auto | F. A challenge ends in words that code wrote from its statuses. A false claim by our own agents reaches neither the page nor the chat. Each reply shows where and when it was asked | FR-69, FR-62 |
+| T9.30 | auto | F. On a site with several assistants, the one marked for drills is asked, and the card names it before the user approves | FR-79 |
+| T9.31 | auto | F. A runtime that lacks a part our safety rules need keeps the assistant off, with a message, and drills still work | QR-45 |
+| T9.32 | manual | F. The practice cases on the second model, scored and published | QR-09 |
 | T9.28 | auto | D. The first screen says who it is for and what the companies sell. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
 
 The optional parts (FR-44, FR-72, FR-76, FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 
-**Gate, 7 January:** T9.1 to T9.28 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+**Gate, 7 January:** T9.1 to T9.32 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
 
 **What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
 

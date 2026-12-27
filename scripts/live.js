@@ -82,7 +82,8 @@ function print({ note, seconds, units, headline: verdict, problem, kept }, run) 
   for (const { host, question, reply } of challenge.replies) console.log(`  ${host}: ${question}\n    ${reply}`);
   for (const { host, question, why } of challenge.notAsked)
     console.log(`  ${host}: not asked, ${why}\n    ${question}`);
-  console.log(`  Challenger: ${challenge.opinion}\n  Lead: ${challenge.summary}`);
+  for (const { text, status, by, quote } of challenge.needs)
+    console.log(`  Need "${text}": ${status}, ${by}: ${quote}`);
   if (challenge.stopped) console.log(`  Stopped: ${challenge.stopped} ${challenge.error?.message ?? ""}`);
 }
 

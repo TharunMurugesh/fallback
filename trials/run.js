@@ -81,7 +81,7 @@ async function playOnPage(browser, sites, index, { note, supplier, behind }) {
       calls: entry.replies.map(({ host, question, reply }) => ({ to: idOf(host), question, reply })),
       not_asked: entry.notAsked.map(({ host, question, why }) => ({ to: idOf(host), question, why })),
       needs: entry.needs.map((need) => ({ ...need, by: idOf(need.by) })),
-      ...{ opinion: entry.opinion, summary: entry.summary, model: entry.model, model_calls: entry.modelCalls },
+      ...{ model: entry.model, model_calls: entry.modelCalls },
       ...{ units: units(), seconds, stopped: entry.stopped ?? null },
     };
   } finally {

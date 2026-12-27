@@ -9,7 +9,7 @@ const MAX_KEPT = 6;
 const WAYS_TO_CLOSE = ["settled", "ruled out"];
 
 /**
- * @typedef {{ host: string, question: string, reply: string | null }} Reply
+ * @typedef {{ host: string, question: string, asked_at: string, reply: string | null }} Reply
  * @typedef {{ host: string, question: string, by: "visitor" | "page", why: string }} NotAsked
  * @typedef {object} Entry One finished challenge.
  * @property {string} id
@@ -21,8 +21,6 @@ const WAYS_TO_CLOSE = ["settled", "ruled out"];
  * @property {import("./needs.js").Need[]} needs How far each need in the note got.
  * @property {string[]} leftOut Parts of the note that nobody took for a need.
  * @property {string} handover What the lead asked the challenger for.
- * @property {string} opinion The challenger's own words.
- * @property {string} summary The lead's own words.
  * @property {string | null} stopped
  * @property {{ status?: number, message: string } | null} error
  * @property {string} model
@@ -60,13 +58,12 @@ export class Challenges {
   }
 
   /**
-   * A challenge that asked nobody and says nothing isn't kept. Only the reason stays, until the next one.
+   * A challenge that asked nobody isn't kept. Only the reason stays, until the next one.
    * @param {Omit<Entry, "status">} entry
    */
   finish(entry) {
-    const { replies, notAsked, opinion, stopped, error, number } = entry;
-    const isEmpty = replies.length + notAsked.length + opinion.length === 0;
-    if (isEmpty) return this.#set({ running: null, problem: { stopped, error, number } });
+    const { stopped, error, number } = entry;
+    if (!hasQuestion(entry)) return this.#set({ running: null, problem: { stopped, error, number } });
     this.#set({ running: null, entries: [{ ...entry, status: "open" }, ...this.#state.entries].slice(0, MAX_KEPT) });
   }
 

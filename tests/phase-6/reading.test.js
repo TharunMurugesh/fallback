@@ -155,7 +155,11 @@ describe("T6.4 a reading in the drill's own state", () => {
     await run();
     drill.enterReading(MAIN, { ...works, answer: "stops", needs: [{ host: "secret.example", name: "Secret Ltd" }] });
     await finish();
-    const finished = { ...drill.state.finished, networks: { [SECOND_BACKUP]: "a", [MAIN]: "b" }, userNote: "" };
+    const finished = {
+      ...drill.state.finished,
+      networks: { [SECOND_BACKUP]: { name: "a" }, [MAIN]: { name: "b" } },
+      userNote: "",
+    };
     const companies = whoToChallenge(finished);
     assert.equal(companies.supplier.host, SECOND_BACKUP);
     assert.equal(whoToChallenge(finished, MAIN).supplier.host, SECOND_BACKUP, "a silent company was challenged");

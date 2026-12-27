@@ -12,15 +12,18 @@ import { load, save } from "../../sites/fallback/saved.js";
 import { explain, whyItStopped } from "../../sites/fallback/words.js";
 
 const NAMES = { [CLOUD_X.host]: CLOUD_X.name, [MAIN]: "Main", [FIRST_BACKUP]: "First", [SECOND_BACKUP]: "Second" };
-const REPLY = { host: SECOND_BACKUP, question: "Can you send 60,000 an hour?", reply: "Only 10,000." };
+const REPLY = {
+  host: SECOND_BACKUP,
+  question: "Can you send 60,000 an hour?",
+  asked_at: "2026-12-25T10:00:00.000Z",
+  reply: "Only 10,000.",
+};
 const NOTHING = {
   handover: "",
   replies: [],
   notAsked: [],
   needs: [],
   leftOut: [],
-  opinion: "",
-  summary: "",
   stopped: null,
   error: null,
   model: "",
@@ -154,7 +157,7 @@ describe("T5.6 what a reload brings back is checked like any other input", () =>
   /** Saves a good drill, lets the test spoil the stored text, and loads it again. */
   async function reload(spoil = () => {}, recheck = trust) {
     const [first, second] = [await runDrill(FIRST_BACKUP), await runDrill(SECOND_BACKUP)];
-    finish({ replies: [REPLY], opinion: "Too few." });
+    finish({ replies: [REPLY] });
     const box = storage();
     save(box, { finished: { ...second, number: 2 }, earlier: first, note: "60,000 an hour", entries: entries() });
     const stored = JSON.parse(box.getItem("fallback-drill"));
@@ -250,7 +253,7 @@ describe("T5.6 what a reload brings back is checked like any other input", () =>
 test("whom a challenge can ask: the one the verdict turns on comes first", async () => {
   const holds = await runDrill(SECOND_BACKUP);
   assert.deepEqual(suppliersToChallenge({ ...holds, networks: {} }), [], "nobody has an assistant");
-  const networks = { [MAIN]: "main", [SECOND_BACKUP]: "second" };
+  const networks = { [MAIN]: { name: "main" }, [SECOND_BACKUP]: { name: "second" } };
   assert.deepEqual(suppliersToChallenge({ ...holds, networks }), [SECOND_BACKUP, MAIN]);
   const notNeeded = { ...holds, networks, result: { ...holds.result, verdict: "not_needed" } };
   assert.deepEqual(suppliersToChallenge(notNeeded), [MAIN, SECOND_BACKUP]);

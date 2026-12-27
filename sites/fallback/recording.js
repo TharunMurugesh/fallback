@@ -4,7 +4,7 @@
 
 import { judge } from "./core/judge.js";
 import { el } from "./dom.js";
-import { explain, modelName } from "./words.js";
+import { aboutNeed, conclusion, explain, modelName } from "./words.js";
 
 export class Recording {
   #page;
@@ -100,8 +100,9 @@ export class Recording {
 
 const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, value)]);
 
-/** Every agent's words, in the order they were said. */
-export function stepsOf({ note, handover, replies, opinion, summary }, names) {
+/** The questions, the replies and the findings, in the order they came. */
+export function stepsOf(challenge, names) {
+  const { note, handover, replies, needs = [] } = challenge;
   const spoken = (who, text, isCompany = false) => (text ? [{ who, text, isCompany }] : []);
   return [
     ...spoken("The visitor's note", note),
@@ -110,7 +111,14 @@ export function stepsOf({ note, handover, replies, opinion, summary }, names) {
       ...spoken(`Our challenger, to ${names(host)}`, question),
       ...spoken(`${names(host)}'s assistant`, reply ?? "No reply.", true),
     ]),
-    ...spoken("Our challenger, to our lead agent", opinion),
-    ...spoken("Our lead agent, to the visitor", summary),
+    ...needs.map((need) => {
+      const { said, quote } = aboutNeed(need, names);
+      return {
+        who: `What our challenger found on "${need.text}"`,
+        text: quote ? `${said}: "${quote}"` : `${said}.`,
+        isCompany: false,
+      };
+    }),
+    ...spoken("The page, to the visitor", needs.length > 0 ? conclusion(challenge, names) : ""),
   ];
 }

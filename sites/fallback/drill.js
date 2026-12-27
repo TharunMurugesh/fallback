@@ -15,9 +15,9 @@ const NOT_ASKED = { missing: "not asked" };
 /**
  * @typedef {{ failure: string, failure_name: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
  * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
- * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string>, asked: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
- *   `answers` holds only what the companies said. `networks` has the name of each company's agent
- *   network, for a later challenge. `asked` says when each company was asked.
+ * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, import("./network.js").Network>, asked: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
+ *   `answers` holds only what the companies said. `networks` has which of each company's agent
+ *   networks a later challenge would ask. `asked` says when each company was asked.
  */
 
 export class Drill {
@@ -37,7 +37,7 @@ export class Drill {
   #state;
 
   /**
-   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: string) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
+   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: import("./network.js").Network) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
    *   `names` are the companies we know. A supplier can name others, but can't rename these.
    */
   constructor({ ask, setup, names, today, now = () => new Date(), newId, onChange = () => {} }) {

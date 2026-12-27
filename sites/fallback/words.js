@@ -29,6 +29,9 @@ export function splitHeadline(headline) {
   return end === -1 ? [headline, ""] : [headline.slice(0, end), headline.slice(end + 2)];
 }
 
+/** In the visitor's own time zone. */
+export const dateAndTime = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
 /** The whole set-up as one sentence. `name` turns "failure", "main" or "backup" into the company's name. */
 export function setupText({ lasts_minutes, accept_minutes }, name) {
   return (
@@ -212,6 +215,30 @@ export function aboutNeed({ status, by, quote }, name) {
     status,
   );
   return { label, said, quote };
+}
+
+/**
+ * What a challenge comes to, in code's words and never in a model's. It says no more than the list of needs
+ * does, so it can't call a need met that isn't (FR-69). It is also what the chat remembers.
+ * @param {{ note: string, supplier: string, needs: import("./needs.js").Need[], replies: { reply: string | null }[] }} challenge
+ * @param {(host: string) => string} name
+ */
+export function conclusion({ note, supplier, needs, replies }, name) {
+  const asked = name(supplier);
+  if (!replies.some(({ reply }) => reply !== null)) return `Nobody replied, so nothing is known about ${asked} yet.`;
+  if (note === "") {
+    return `You named no need, so this shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`;
+  }
+  const quoted = (some) => list(some.map(({ text }) => `"${text}"`));
+  const [yes, no] = ["yes", "no"].map((status) => needs.filter((need) => need.status === status));
+  const open = needs.filter((need) => need.status !== "yes" && need.status !== "no");
+  return [
+    ...no.map((need) => `Don't rely on ${asked} for "${need.text}": ${name(need.by ?? supplier)} says no.`),
+    ...(open.length > 0
+      ? [`Still open: ${quoted(open)}. Settle ${open.length === 1 ? "it" : "each one"} before you rely on ${asked}.`]
+      : []),
+    ...(yes.length > 0 ? [`They say yes to ${quoted(yes)}. Get that in writing.`] : []),
+  ].join(" ");
 }
 
 function needToSettle({ text, status, by }, say) {

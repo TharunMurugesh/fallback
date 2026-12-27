@@ -9,7 +9,7 @@ import { setupProblem } from "./core/judge.js";
 import { MAX_COMPANIES, SOURCES } from "./core/reading.js";
 
 const ITEM = "fallback-drill";
-const VERSION = 4;
+const VERSION = 5;
 const MAX_TEXT = 20_000;
 const MAX_ENTRIES = 20;
 const MISSING = [
@@ -69,6 +69,9 @@ const withoutResult = ({ result, names, ...drill }) => ({
 });
 
 const isText = (value, max = MAX_TEXT) => typeof value === "string" && value.length <= max;
+const isNetwork = (value) =>
+  isObject(value) && /^[\w-]{1,80}$/.test(value.name) && isCount(value.of) && typeof value.isMarked === "boolean";
+const isTime = (value) => isText(value, 30) && !Number.isNaN(Date.parse(value));
 const isCompany = (host) => companyId(host) === host;
 const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -97,8 +100,8 @@ function isDrill(drill) {
     isCount(number) &&
     isTableOf(isObject)(answers) &&
     isTableOf((name) => isText(name, 500))(names) &&
-    isTableOf((network) => /^[\w-]{1,80}$/.test(network))(networks) &&
-    isTableOf((time) => isText(time, 30) && !Number.isNaN(Date.parse(time)))(asked) &&
+    isTableOf(isNetwork)(networks) &&
+    isTableOf(isTime)(asked) &&
     isTableOf(isReading)(readings)
   );
 }
@@ -132,14 +135,16 @@ function isEntry(entry) {
     isCount(entry.number) &&
     isCompany(entry.supplier) &&
     isText(entry.note, MAX_NOTE) &&
-    isListOf((reply) => isAsked(reply) && (reply.reply === null || isText(reply.reply)))(entry.replies) &&
+    isListOf((reply) => isAsked(reply) && isTime(reply.asked_at) && (reply.reply === null || isText(reply.reply)))(
+      entry.replies,
+    ) &&
     isListOf((refused) => isAsked(refused) && isText(refused.why) && ["visitor", "page"].includes(refused.by))(
       entry.notAsked,
     ) &&
     isListOf(isNeed)(entry.needs) &&
     isListOf((text) => isText(text, MAX_NOTE))(entry.leftOut) &&
-    [entry.handover, entry.opinion, entry.summary, entry.model, entry.date].every((text) => isText(text)) &&
-    entry.replies.length + entry.notAsked.length + entry.opinion.length > 0 &&
+    [entry.handover, entry.model, entry.date].every((text) => isText(text)) &&
+    entry.replies.length + entry.notAsked.length > 0 &&
     (entry.stopped === null || isText(entry.stopped, 40)) &&
     (entry.error === null || isObject(entry.error)) &&
     isCount(entry.modelCalls) &&

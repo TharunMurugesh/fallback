@@ -9,6 +9,7 @@ import {
   hasSite,
   hopefulAnswer,
   randomNeeds,
+  shortSightedAnswer,
   trueDowntime,
   truthfulAnswer,
 } from "./random-world.js";
@@ -53,7 +54,7 @@ export function truthStudy({ seed, drills, hopefulShare = 0 }) {
  * How often are we wrong beside a plain reference, in the same worlds with the same answers? The reference
  * believes the two suppliers and asks nobody else (QR-01).
  */
-export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare = 0 }) {
+export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare = 0, isShortSighted = false }) {
   const random = createRandom(seed);
   const count = createCounter();
   for (let i = 0; i < drills; i++) {
@@ -61,7 +62,8 @@ export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare 
     forgetCompanies(world, random, forgetfulShare);
     const { answers, result } = runDrill(world.setup, (host) => {
       if (!hasSite(host) || random.chance(0.08)) return NO_ANSWER;
-      const answer = random.chance(hopefulShare) ? hopefulAnswer : truthfulAnswer;
+      const honest = isShortSighted ? shortSightedAnswer : truthfulAnswer;
+      const answer = random.chance(hopefulShare) ? hopefulAnswer : honest;
       return answer(host, world, random);
     });
     count.add("drills");

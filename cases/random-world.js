@@ -106,6 +106,19 @@ export function truthfulAnswer(host, world, random) {
   return answerFor(host, honestDowntime(host, world), world, random);
 }
 
+/**
+ * The answer of a company that knows only its own list. It sees that the failed company is on it, and takes
+ * for granted that everyone else on it stays up. This is how most firms know their suppliers.
+ */
+export function shortSightedAnswer(host, world, random) {
+  const { needs, knownNeeds = needs, restart } = world.companies[host];
+  const companies = Object.fromEntries(
+    Object.keys(world.companies).map((other) => [other, { needs: null, restart: 0 }]),
+  );
+  companies[host] = { needs: knownNeeds, restart };
+  return answerFor(host, trueDowntime(host, { ...world, companies }), world, random);
+}
+
 /** The answer of a company that honestly believes it does better than it will. */
 export function hopefulAnswer(host, world, random) {
   const truth = honestDowntime(host, world);

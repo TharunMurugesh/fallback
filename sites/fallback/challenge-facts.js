@@ -28,13 +28,13 @@ export function suppliersToChallenge({ main, backup, answers, result, networks }
 
 /**
  * The supplier to challenge, and every company it needs. Our challenger picks one of those from the reply.
- * @param {{ main: string, backup: string, answers: Record<string, any>, result: any, networks: Record<string, string>, names: Record<string, string> }} drill
+ * @param {{ main: string, backup: string, answers: Record<string, any>, result: any, networks: Record<string, import("./network.js").Network>, names: Record<string, string> }} drill
  * @param {string} [chosen] The visitor's own choice. Anyone who can't be asked is ignored.
  * @returns {Companies | null} Null when nobody can be asked.
  */
 export function whoToChallenge(drill, chosen) {
   const { main, backup, answers, networks, names } = drill;
-  const company = (host, name = names[host] ?? host) => ({ host, name, network: networks[host] ?? "" });
+  const company = (host, name = names[host] ?? host) => ({ host, name, network: networks[host]?.name ?? "" });
   const possible = suppliersToChallenge(drill);
   if (possible.length === 0) return null;
   const supplier = possible.includes(chosen) ? chosen : possible[0];

@@ -7,6 +7,7 @@ import { originOf } from "./core/host.js";
 import { Guard } from "./guard.js";
 import { Needs } from "./needs.js";
 import { setActionWindowPrompt } from "./runtime/action-transport.js";
+import { conclusion } from "./words.js";
 
 const SLOTS = ["supplier", "company_behind"]; // The names in fallback_assistant.hocon.
 const MESSAGE = "Challenge the result on the page.";
@@ -15,13 +16,11 @@ const CHALLENGER = "challenger"; // Our own agent, in the same file.
 /** @typedef {{ host: string, name: string, network: string }} Company */
 /** @typedef {{ supplier: Company, behind: (Company & { for: string, canBeAsked: boolean })[] }} Companies */
 /** @typedef {import("./needs.js").Need} Need */
-/** @typedef {{ host: string, question: string, reply: string | null }} Reply */
+/** @typedef {{ host: string, question: string, asked_at: string, reply: string | null }} Reply */
 
 /**
  * @typedef {object} Outcome
  * @property {string} handover What the lead asked the challenger for.
- * @property {string} opinion The challenger's own words, or "".
- * @property {string} summary The lead's own words, or "" when it was stopped.
  * @property {Reply[]} replies One for each company asked, in order. `reply` is null when none came.
  * @property {{ host: string, question: string, by: "visitor" | "page", why: string }[]} notAsked
  * @property {Need[]} needs How far each need of the visitor got. True after any step, also when it was stopped.
@@ -30,6 +29,9 @@ const CHALLENGER = "challenger"; // Our own agent, in the same file.
  * @property {{ status?: number, message: string } | null} error What the model's provider answered, for example.
  * @property {number} modelCalls
  * @property {string} model
+ *
+ * What our own agents say at the end isn't here. Nobody checks that text, and a tester was once told that a
+ * need was met when the list said otherwise. Code writes the closing words instead, from the needs.
  */
 
 export class Challenger {
@@ -97,8 +99,7 @@ export class Challenger {
       notAsked: [],
       calls: new Map(),
       handover: "",
-      opinion: "",
-      summary: "",
+      isDone: false, // The turn ended by itself.
       error: /** @type {Outcome["error"]} */ (null),
     };
     this.#run = run;
@@ -113,8 +114,8 @@ export class Challenger {
 
     const turn = engine
       .runTurn(MESSAGE)
-      .then((result) => {
-        if (!guard.stopped) run.summary = result.text;
+      .then(() => {
+        run.isDone = !guard.stopped;
       })
       .catch((error) => {
         run.error = { status: error?.status, message: String(error?.message ?? error) };
@@ -126,8 +127,8 @@ export class Challenger {
         engine.trace.removeEventListener("event", listen);
         setDesk(null);
         this.#emptySlots();
-        engine.history = run.summary
-          ? [...chat, { role: "user", content: MESSAGE }, { role: "assistant", content: run.summary }]
+        engine.history = run.isDone
+          ? [...chat, { role: "user", content: MESSAGE }, { role: "assistant", content: closingWords(run, note) }]
           : chat;
         this.#run = null;
         this.busy = false;
@@ -136,8 +137,6 @@ export class Challenger {
 
     return Promise.race([turn, stopped]).then(() => ({
       handover: run.handover,
-      opinion: run.opinion,
-      summary: guard.stopped ? "" : run.summary,
       replies: structuredClone(run.replies),
       notAsked: structuredClone(run.notAsked),
       needs: run.needs.list,
@@ -175,7 +174,7 @@ export class Challenger {
       run.guard.resume();
     }
     run.guard.approve(originOf(host));
-    run.replies.push({ host, question, reply: null });
+    run.replies.push({ host, question, asked_at: new Date().toISOString(), reply: null });
     run.needs.asked(host, question);
     this.#tell(run);
     return "allow";
@@ -195,7 +194,6 @@ export class Challenger {
       run.handover = String(event.args?.request ?? "");
     }
     if (event.kind !== "agent_result" || !event.text.trim()) return;
-    if (isOurs && event.agent === CHALLENGER) run.opinion = event.text.trim();
     const pinned = run.replies.find((reply) => reply.host === run.calls.get(event.parent));
     if (!pinned) return;
     pinned.reply = event.text.trim();
@@ -264,7 +262,7 @@ export class Challenger {
         }
         return {
           confirmed_by_the_page: Object.fromEntries(needs.list.map(({ status }, index) => [index + 1, status])),
-          next_step: "Now answer, and use only these statuses.",
+          next_step: "Now answer only: Done.",
         };
       },
     };
@@ -283,6 +281,12 @@ export class Challenger {
       this.#engine._forgetLink(base, network.name, slot);
     }
   }
+}
+
+/** What the chat remembers of a challenge, so that the visitor can ask about it. */
+function closingWords({ supplier, behind, needs, replies }, note) {
+  const names = new Map([supplier, ...behind].map(({ host, name }) => [host, name]));
+  return conclusion({ note, supplier: supplier.host, needs: needs.list, replies }, (host) => names.get(host) ?? host);
 }
 
 /** Why the page won't even show a card, or "" when it will. */

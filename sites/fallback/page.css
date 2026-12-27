@@ -459,7 +459,7 @@ a.host {
 .doubt,
 .problem,
 .ask-card,
-.opinion {
+.comes-to {
   display: grid;
   min-width: 0;
   align-content: start;
@@ -548,7 +548,7 @@ a.host {
   color: var(--tm-ink);
   font-weight: 600;
 }
-.opinion {
+.comes-to {
   gap: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--tm-line);
@@ -557,7 +557,7 @@ a.host {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.opinion .words {
+.comes-to .words {
   color: var(--tm-ink);
   font-size: 15px;
 }

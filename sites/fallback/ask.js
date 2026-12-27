@@ -2,6 +2,7 @@
 // involved. The steps are section 4.2 of docs/architecture.md.
 
 import { companyId, originOf } from "./core/host.js";
+import { chooseNetwork } from "./network.js";
 import { createReplyChecker } from "./reply.js";
 import { ActionBridgeClient } from "./runtime/action-transport.js";
 import { Validator } from "./vendor/json-schema/index.js";
@@ -17,8 +18,8 @@ const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.
  * @param {string} host A company ID.
  * @param {{ drill: string, failure: string, lasts_minutes: number }} question
  * @param {string[]} approved The company IDs the visitor approved for this question.
- * @param {(network: string) => void} [foundNetwork] Told the name of the company's agent network, which
- *   a later challenge needs.
+ * @param {(network: import("./network.js").Network) => void} [foundNetwork] Told which of the company's agent
+ *   networks a later challenge would ask.
  * @returns {Promise<object>} The answer, or `{ missing: reason }`. It never rejects because of
  *   something the company did.
  */
@@ -55,8 +56,8 @@ async function askWithin(signal, host, question, checkReply, foundNetwork) {
   const bridgeUrl = ownBridgeUrl(manifest.content, originOf(host));
   if (!bridgeUrl) return noFormat("agent-manifest.json names no actions.bridge on its own host.");
 
-  const network = manifest.content.networks?.[0]?.name;
-  if (typeof network === "string" && /^[\w-]{1,80}$/.test(network)) foundNetwork(network);
+  const network = chooseNetwork(manifest.content.networks);
+  if (network) foundNetwork(network);
 
   const bridge = await openBridge(bridgeUrl, signal);
   if (!bridge) return NO_ANSWER; // It closes when the signal stops, whatever happens next.

@@ -50,8 +50,8 @@ describe("T5.7 what may be the recording", () => {
     "didn't reply": (all) => {
       all.entries[0].replies[1].reply = null;
     },
-    "said nothing": (all) => {
-      all.entries[0].summary = "";
+    "didn't finish reading": (all) => {
+      all.entries[0].needs[0].status = "not worked out";
     },
   };
   for (const [why, spoil] of Object.entries(halves)) {

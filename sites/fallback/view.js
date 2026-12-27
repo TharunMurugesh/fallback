@@ -12,6 +12,7 @@ import { OwnCompany } from "./own-company.js";
 import { openReadingForm } from "./reading-view.js";
 import {
   answerInShort,
+  dateAndTime,
   duration,
   explain,
   inWords,
@@ -629,9 +630,6 @@ function whoSaidWhat(finished, titleId, enterReading) {
     ),
   ]);
 }
-
-/** In the visitor's own time zone. */
-const dateAndTime = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, [value].flat())]);
 

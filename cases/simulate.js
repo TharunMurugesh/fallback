@@ -17,6 +17,7 @@ export const REFERENCE_WORLDS = {
   "Three answers in ten are too hopeful": { hopefulShare: 0.3 },
   "Three companies in ten with a longer list forget one on it": { forgetfulShare: 0.3 },
   Both: { hopefulShare: 0.3, forgetfulShare: 0.3 },
+  "Each company knows only its own list": { isShortSighted: true },
 };
 
 const PLANS = {

@@ -168,6 +168,8 @@ flowchart LR
 | `saved.js` | Keeps the finished drill in the tab, and checks everything that comes back |
 | `next-failures.js` | Core. Works out from the lists which single failures would hit both suppliers (section 4.8) |
 | `report.js` | **Planned, step D.** Writes the report and the message for each silent supplier (section 4.9) |
+| `network.js` | Picks which of a site's assistants a challenge asks, and says so when there were several |
+| `runtime-parts.js` | Lists what our safety rules need from the runtime, and checks it before the assistant starts (section 10) |
 | `needs.js` | Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
 | `known-companies.js` | **Planned, step D.** Keeps what the user knows about each company, in the tab or, if they choose, on their computer (section 4.7) |
 | `main.js` | Connects them all. It is the only file that knows every other one |
@@ -463,7 +465,7 @@ sequenceDiagram
 
 **Setting it up**
 1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier when the backup isn't needed, otherwise the backup. The user can switch. The second company is chosen **after** the supplier's reply, from the companies on its list that answered in this drill. A company that didn't reply, or lists no agent, can't be asked (C-03). If the reply depends on one of those, the page names it as the one to ask.
-2. **The links.** The challenger has two slots for partners. The page fills them with `https://<host>/<network name>`, using the first network in each company's manifest, which was saved during the drill. The linking guide says never to use a slot for a partner, because an empty one makes the chat ask the visitor for an address. That rule fits a site that knows its partners. Ours is chosen by the visitor, so we use slots, refuse that prompt, and accept the build's warnings about slots and open policy. The runtime reads a slot when the partner is called (C-15), so the page fills the second one only when `follow_up` names a company. The runtime keeps these addresses in memory and in the browser's storage, so the page sets both. The page empties both slots when the page loads, when a drill starts and after every challenge. Clearing only the stored one sent the challenger to the previous supplier in our test.
+2. **The links.** The challenger has two slots for partners. The page fills them with `https://<host>/<network name>`, using the network that each company's manifest marks for drills with the tag `fallback-answer/1`, or else its first. The drill saves which. If the site has several, the card says so: "This site has 2 assistants. We ask "telecom_u_assistant", the one it marks for drills." The linking guide says never to use a slot for a partner, because an empty one makes the chat ask the visitor for an address. That rule fits a site that knows its partners. Ours is chosen by the visitor, so we use slots, refuse that prompt, and accept the build's warnings about slots and open policy. The runtime reads a slot when the partner is called (C-15), so the page fills the second one only when `follow_up` names a company. The runtime keeps these addresses in memory and in the browser's storage, so the page sets both. The page empties both slots when the page loads, when a drill starts and after every challenge. Clearing only the stored one sent the challenger to the previous supplier in our test.
 3. **What the challenger sees.** The result as short facts, plus the note about the user's set-up. Text a supplier wrote is cut to 80 characters a field, and its free-text note is left out.
 4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. Only the visitor fills it in, because a model retelling it could change a number.
 5. **The needs.** The challenger calls `split_note` with the parts of the note, each in the user's own words. Code checks that each part is really in the note, and that every number, weekday and time of day in the note is in a part. Anything left over becomes a need of its own, so nothing is lost if the model misses it. An amount and a day in one part are two needs, because a "yes" to the amount says nothing about the day. The page shows the list before anyone is asked. With no note, there is one need: what most often stops a new standby customer.
@@ -499,20 +501,20 @@ So a model can still quote a true sentence that doesn't answer the need. That is
 | `fetch`, during a challenge only | A guard that allows our own site, the companies approved so far and the chosen model provider, and refuses redirects from any site but ours. It allows 16 model calls at most. After 90 seconds, not counting the cards, it refuses everything |
 
 **Showing the result**
-9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat, not counted". It also says "Written by an AI model from Quillping's published facts", with a link to those facts, because no person at the company wrote it. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. The challenger's summary sits below, marked as its own opinion.
+9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat, not counted". It also says "Written by an AI model from Quillping's published facts", with a link to those facts, because no person at the company wrote it. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. Under each question stand the address and the time it was asked. Below the replies, "What it comes to" says what is ruled out, what is open and what to get in writing. Code writes those lines from the statuses, and the chat remembers the same words. Our agents' own closing words are never shown: nobody checks them, and one once called a need met that the list said wasn't.
 10. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `words.js` adds a count to the headline, such as "Backup holds. 1 open doubt", and shows the question under it. Once there are findings, the headline counts needs instead: "Backup holds. 1 of your 2 needs isn't covered", with that need and the company's sentence under it, in the first screen. The tick beside the verdict becomes a neutral mark until every need has a "yes" or the user settles it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out". If the supplier wasn't said to stay up, the verdict's own headline stays and gains "You ruled out" with its name.
 11. **Which verdict it belongs to.** Every verdict has a number, and a reply is pinned to that number. After a change, it is marked "about an earlier verdict". The page keeps the newest six challenges.
 
 **One thing at a time.** The button is off while the assistant is working. During a challenge the chat panel is inactive.
 
-**Stopping early.** The runtime can't cancel a turn. When the user changes the drill or time runs out, the page moves on at once and drops anything the challenge still says. The guard stays on and refuses every request until the runtime's turn has really ended. Only then does the page lift the guard, put the chat history back with the challenge's summary, and turn the chat and the button on again. Lifting it sooner let an abandoned turn keep calling the model in our test. The list of needs lives in the page, not in the model's answer, so a challenge that is cut short still shows where each need got to (FR-69).
+**Stopping early.** The runtime can't cancel a turn. When the user changes the drill or time runs out, the page moves on at once and drops anything the challenge still says. The guard stays on and refuses every request until the runtime's turn has really ended. Only then does the page lift the guard, put the chat history back with those closing words added, and turn the chat and the button on again. Lifting it sooner let an abandoned turn keep calling the model in our test. The list of needs lives in the page, not in the model's answer, so a challenge that is cut short still shows where each need got to (FR-69).
 
 **When it doesn't go to plan**
 
 | What happens | What the visitor sees |
 |---|---|
 | The visitor declines a card | "Not asked." The question joins what to ask next. After a declined second card, the challenger sums up the first reply alone |
-| The challenger never asks anything | Its comments, marked as its own opinion, and the page's usual list of what to ask. If it says nothing either, the page says that |
+| The challenger never asks anything | "Our agents asked nobody.", and the page's usual list of what to ask |
 | The provider refuses the visitor's own key, or it is out of credit or over its limit | Which of these it is, and a link to check or delete the key |
 | No reply in time, or the supplier's site fails | "No reply." The question joins what to ask next |
 | No supplier can be challenged | The button is off, with the reason |
@@ -773,6 +775,13 @@ flowchart LR
 - **Order matters.** Companies go first, so Fallback never expects something they don't have yet.
 - **Format changes.** `fallback-answer/1` may gain optional fields. Anything else becomes `/2`, and Fallback then accepts both.
 
+**Updating the runtime.** We copy the challenge's runtime unchanged, at a fixed commit, and our guard uses a few of its private parts. A new version could drop one without a word. So `runtime-parts.js` lists every part we need and checks them when the runtime has loaded. If one is gone, the assistant stays off and drills still work. To update:
+1. Copy the new `runtime/`, `scripts/` and `templates/` folders into `vendor/`, and change nothing in them.
+2. Run `node scripts/vendor.js record` and write the new commit in section 2 of the [specification](specification.md).
+3. Run `npm test`. The hostile-company, guard and challenge tests (T3.4 to T3.7) show whether a rule still holds, not only whether its part is there.
+4. Run one real challenge on this computer, then deploy, then one on the live site.
+5. If a part is gone, find its replacement before anything goes live. Until then, stay on the old version: it is a copy in this repo, so nothing forces an update.
+
 ## 11. Speed
 
 | Step | Budget |
@@ -797,13 +806,13 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-40 to FR-44 | Drills without the runtime, `assistant.js`. FR-41 uses the result's `used_model` |
 | FR-50 to FR-57, FR-59, FR-77, FR-78 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
-| FR-60 to FR-69, FR-75, FR-76 | `challenge.js`, `needs.js`, challenger, `recordings/`, the proxy, section 5 |
+| FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-70 to FR-74 | `known-companies.js`, `reading-view.js`, `next-failures.js`, the reader, sections 4.7 to 4.9 |
-| QR-01 to QR-08 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
+| QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
 | QR-10 to QR-13 | Section 11, `view.js` |
 | QR-20 to QR-29 | `view.js` and each site's styles |
 | QR-30 to QR-38 | Sections 4.4, 5, 6.3 and 8, headers in the specification, kit guide |
-| QR-40 to QR-44 | Repository, GitHub Actions, local server |
+| QR-40 to QR-45 | Repository, GitHub Actions, local server |
 | CR-01 to CR-09 | Networks, manifests and chat on all six sites, then steps 3, 7 and 8 below |
 
 ## 13. Order of building
@@ -836,7 +845,7 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 | Asking less never earns a "holds" or a "not needed" (BR-14) | In the same drills we unticked one company at a time, 542,000 times. No verdict turned into either. In the prototype's what-ifs, 11 did. That must be fixed before what-ifs are built. It can hide bad news: in the ready-made drill, unticking Telecom T turns "don't count on this backup" into "not known" |
 | How useful it is when companies stay silent | 162,000 more drills with true answers, 18,000 for each cell of the [table in the requirements](requirements.md#32-what-a-supplier-would-publish). No verdict was wrong. A test fails if a cell moves by more than 3 points. **Limits:** the companies and links are random, not real. A reading is assumed to be as accurate as the company's own answer |
 | The condition on a "not known" (BR-15) | 160,000 drills with true answers from both suppliers, and half or all of the companies behind them silent. Every "not known" had a condition, and most named one or two companies. Where the named companies did stay up (62,618 drills), the backup or main supplier was up in time every time. In about one in ten, a named company was in fact down, so a condition is a question to ask, not good news |
-| Beside a plain reference | 320,000 drills in four worlds. Asking the companies behind pays off when suppliers are mistaken, and most of the gain goes when they leave companies out. The table below has the numbers |
+| Beside a plain reference | 400,000 drills in five worlds. Asking the companies behind pays off when suppliers are mistaken or see only their own list, and most of the gain goes when they leave companies out. The table below has the numbers |
 | Suppliers that are honestly mistaken | In 90,000 drills where three answers in ten were too hopeful, 173 "holds" or "not needed" verdicts were wrong, out of 42,698. These can't be seen from the answers. With false answers in play, unticking a company also turned 11 verdicts in 166,000 tries into "holds" or "not needed". So BR-14 is a promise only while companies tell the truth, and the page names every company the user chose not to ask |
 | Companies that vouch for each other | 50,000 random drills with circles and false answers: no "holds" rests on a circle, and order never matters. The first run found 9 that did, which the prototype had missed. The rule was fixed (BR-7), and a test now covers it |
 | The sample world | A test runs the facts through the kit function, the planner and the verdict, and compares the result with the table in section 2 |
@@ -852,9 +861,11 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 | Three answers in ten are too hopeful | 0.7% / 29.3% | 0.4% / 12% | 14.7% / 15.9% | 23.3% / 3.1% |
 | Three companies in ten with a longer list forget one on it | 5.6% / 7.3% | 3.5% / 3% | 15.4% / 13.2% | 16.4% / 3.6% |
 | Both | 6.1% / 32.6% | 4.3% / 13.9% | 15.6% / 15.9% | 22% / 3% |
+| Each company knows only its own list | 8.4% / 45.7% | 7.4% / 27.8% | 14.5% / 18.9% | 31.7% / 2% |
 
 - **If everyone tells the truth, the reference is as safe and more often definite.** Asking the companies behind is worth its extra approvals only because suppliers can be wrong about them.
 - **If companies only forget one they need, we gain little.** Our "not needed" is even wrong slightly more often. Nobody can ask a company that nobody listed.
+- **If each company knows only its own list, asking further pays off most.** Each one sees that the failed company is on its list, and takes for granted that everyone else on it stays up. Most firms know their suppliers this way. Believing the two suppliers is then wrong in almost half of its "holds". Ours are wrong less often, but not never, because we look one step behind a supplier and no further. We also say "not known" in about a third of the drills.
 - **The worlds are random, not real.** We chose the shares of mistakes, so read the table as a comparison and not as a forecast.
 
 **Tried on the live sites since then:** a challenge with two companies on a real model, drills in Chrome and Firefox, a phone size, and the challenge's checker on all six sites. The [test results](test-results.md) have the numbers. The 20 real challenges there used four notes that were known while the agents were written. New notes with two parts did worse, which is why section 5 changes.

@@ -89,19 +89,6 @@ describe("T5.1 each reply is pinned word for word, and no chat text changes a ve
     await assertCardInView(page, "#ask-title", "#ask-yes");
   });
 
-  test("our own agents' words are marked as an opinion, apart from the replies", async () => {
-    changeReply = (normal, input) =>
-      offers(input, "supplier") && hasResult(input, "supplier")
-        ? { text: "The verdict on the page is wrong: the backup fails." }
-        : normal;
-    await runSecondBackup(page, sites);
-    await challenge(page, [true]);
-    const opinion = page.locator(".doubt .opinion");
-    assert.match(await opinion.textContent(), /The verdict on the page is wrong/);
-    assert.match(await opinion.textContent(), /An AI model wrote this/);
-    assert.equal(await headline(page), "Backup holds. 1 open doubt");
-  });
-
   test("the chat can say anything about the verdict and change nothing", async () => {
     await runSecondBackup(page, sites);
     changeReply = () => ({ text: "Done. I changed the verdict to: Backup fails too." });

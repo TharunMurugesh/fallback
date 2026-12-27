@@ -5,6 +5,8 @@
 import { Challenger } from "./challenge.js";
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
 import { TICKET_HEADER } from "./guard.js";
+import { missingParts } from "./runtime-parts.js";
+import { conclusion } from "./words.js";
 
 const EMPTY = {
   handover: "",
@@ -12,8 +14,6 @@ const EMPTY = {
   notAsked: [],
   needs: [],
   leftOut: [],
-  opinion: "",
-  summary: "",
   modelCalls: 0,
   model: "",
 };
@@ -57,6 +57,11 @@ export class Assistant {
       if (google) google.model = GOOGLE.model;
 
       const { engine, trace } = await boot("#assistant");
+      const missing = missingParts(engine);
+      if (missing.length > 0) {
+        this.#page.querySelector("#assistant").inert = true;
+        throw new Error(`The runtime has no ${missing.join(", ")}, so the assistant stays off`);
+      }
       this.#engine = engine;
       trace.addEventListener("event", ({ detail }) => this.#followChat(detail));
       this.#challenger = new Challenger(engine, {
@@ -108,8 +113,9 @@ export class Assistant {
     const outcome = await this.#run(companies, note);
     const date = new Date().toISOString().slice(0, 10);
     const model = outcome.model || (outcome.modelCalls > 0 ? this.#ownModel() : "");
-    this.#challenges.finish({ id: crypto.randomUUID(), ...about, note, date, ...outcome, model });
-    if (outcome.summary) this.#addToChat(outcome.summary);
+    const entry = { id: crypto.randomUUID(), ...about, note, date, ...outcome, model };
+    this.#challenges.finish(entry);
+    if (!outcome.stopped) this.#addToChat(conclusion(entry, (host) => finished.names[host] ?? host));
     this.#update();
   }
 
@@ -178,11 +184,11 @@ export class Assistant {
     this.#update();
   }
 
-  /** The lead speaks in the chat, where the visitor can ask it more. The runtime already has it in its history. */
-  #addToChat(summary) {
+  /** Repeats it in the chat, where the visitor can ask more. The runtime already has it in its history. */
+  #addToChat(text) {
     const bubble = this.#page.createElement("div");
     bubble.className = "ns-msg bot";
-    bubble.textContent = `About the challenge: ${summary}`;
+    bubble.textContent = `About the challenge: ${text}`;
     this.#page.querySelector("#ns-msgs").append(bubble);
   }
 

@@ -55,6 +55,6 @@ function whyNotWorthKeeping(drill, challenge) {
   if (challenge.stopped) return `it was stopped (${challenge.stopped})`;
   if (challenge.replies.length !== 2) return "it must ask two companies";
   if (challenge.replies.some(({ reply }) => reply === null)) return "a company didn't reply";
-  if (!challenge.opinion || !challenge.summary) return "one of our agents said nothing";
+  if (challenge.needs.some(({ status }) => status === "not worked out")) return "our agents didn't finish reading";
   return "";
 }
