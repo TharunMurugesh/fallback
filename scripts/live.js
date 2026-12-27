@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { approveEveryCard, headline, openPage, runSecondBackup, saved } from "../tests/support/page.js";
 import { launchBrowser } from "../tests/support/sites.js";
+import { publishedFacts } from "./build.js";
 import { fillHosts, liveHosts } from "./hosts.js";
 import { recordingFrom } from "./recording.js";
 
@@ -70,7 +71,11 @@ export async function checkLiveFacts(hosts, sites) {
   for (const site of sites) {
     const response = await fetch(`https://${hosts[site]}/facts.json`, { cache: "no-store" });
     const ours = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
-    deepStrictEqual(await response.json(), ours, `${site}'s live facts aren't the ones in this repo. Deploy first.`);
+    deepStrictEqual(
+      await response.json(),
+      publishedFacts(ours),
+      `${site}'s live facts aren't the ones in this repo. Deploy first.`,
+    );
   }
 }
 

@@ -61,8 +61,7 @@ function buildCompany(site, folder, { hosts, ...setup }) {
 export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names = {}, isMadeUp = false }) {
   copy("kit", folder, (path) => !KIT_GUIDE.includes(basename(path)));
   copy("vendor/runtime", join(folder, "runtime"));
-  const { on_request: onRequest = [], ...published } = facts;
-  writeJson(join(folder, "facts.json"), published);
+  writeJson(join(folder, "facts.json"), publishedFacts(facts));
   const page = join(folder, "index.html");
   writeFileSync(page, fillHosts(readFileSync(page, "utf8"), pageWords({ brand, facts, names, isMadeUp })));
 
@@ -70,7 +69,7 @@ export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names
   const words = {
     ...{ brand, model, service: facts.service, format: FORMAT },
     who: isMadeUp ? `${brand}, a made-up company` : brand,
-    agent_facts: factsForAssistant(facts.agent_facts, onRequest),
+    agent_facts: factsForAssistant(facts.agent_facts, facts.on_request),
   };
   moveAndFill(folder, "assistant.hocon", `${name}.hocon`, words);
   buildNetwork(folder, {
@@ -82,6 +81,11 @@ export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names
     peers: { allowed_peers: [], peer_policy: { mode: "closed", deny_origins: [] } },
     actions: { module: "./site-actions.js", agentTools: ["read_drill_answers"] },
   });
+}
+
+/** What a company's facts.json shows everyone. @param {Record<string, any>} facts */
+export function publishedFacts({ on_request, ...published }) {
+  return published;
 }
 
 /**

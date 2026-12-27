@@ -1,13 +1,13 @@
 // The recorded challenge: how it is made and checked, and how it plays for a visitor.
 
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { COMPANIES, localHosts, NAMES } from "../../scripts/hosts.js";
-import { runChallenge } from "../../scripts/live.js";
+import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "../../scripts/hosts.js";
+import { checkLiveFacts, runChallenge } from "../../scripts/live.js";
 import { checkedRecording, recordingFrom } from "../../scripts/recording.js";
 import { challenge, headline, openPage, runDrill } from "../support/page.js";
 import { editJson, launchBrowser, startSites } from "../support/sites.js";
@@ -98,6 +98,16 @@ describe("T5.7 the build", () => {
     assert.ok(checkedRecording(path, root));
     editJson(facts("telecom-u"), (all) => ({ ...all, agent_facts: all.agent_facts.slice(1) }));
     assert.throws(() => checkedRecording(path, root), /facts have changed/);
+  });
+  test("the live facts are compared with what a company publishes, not with what it gives on request", async (t) => {
+    const hosts = liveHosts();
+    const ours = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites/backup-two/facts.json"), "utf8"), hosts));
+    assert.ok(ours.on_request.length > 0);
+    const { on_request, ...published } = ours;
+    const answer = t.mock.method(globalThis, "fetch", async () => Response.json(published));
+    await checkLiveFacts(hosts, ["backup-two"]);
+    answer.mock.mockImplementation(async () => Response.json({ ...published, agent_facts: [] }));
+    await assert.rejects(checkLiveFacts(hosts, ["backup-two"]), /Deploy first/);
   });
   test("goes on when only another company changed", (t) => {
     const { root, path, facts } = copyOfRepo(t);

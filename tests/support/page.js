@@ -94,6 +94,19 @@ export async function approveEveryCard(page) {
   }
 }
 
+/**
+ * A file of one of the sites, as the browser gets it. The browser knows where "backup-two.localhost" is. Anything
+ * else would ask the operating system, which may say an address that the test server doesn't listen on.
+ */
+export async function fileAt(page, url) {
+  const tab = await page.context().newPage();
+  try {
+    return await (await tab.goto(url)).text();
+  } finally {
+    await tab.close();
+  }
+}
+
 /** What the page keeps in this tab, as it would bring it back after a sign-in. */
 export const saved = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("fallback-drill")));
 

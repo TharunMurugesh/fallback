@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
-import { challenge, headline, newest, openPage, runSecondBackup } from "../support/page.js";
+import { challenge, fileAt, headline, newest, openPage, runSecondBackup } from "../support/page.js";
 import { editJson, fromTheKit, launchBrowser, startSites } from "../support/sites.js";
 
 const NOTE = "We send 25,000 codes an hour, mostly on Saturday night";
@@ -244,11 +244,11 @@ describe("T9.36 a fact that a company gives only when asked", () => {
 
   test("isn't on its page or in its facts, and its page says that there is more to ask", async () => {
     const [facts, words] = await Promise.all(
-      ["facts.json", ""].map(async (file) => (await page.request.get(`${sites.url("backup-two")}/${file}`)).text()),
+      ["facts.json", ""].map(async (file) => fileAt(page, `${sites.url("backup-two")}/${file}`)),
     );
     for (const text of [facts, words]) assert.ok(!text.includes(FACT) && !text.includes("on_request"));
     assert.ok(words.includes("Not all our terms are on this page."));
-    const others = await (await page.request.get(`${sites.url("backup-one")}/`)).text();
+    const others = await fileAt(page, `${sites.url("backup-one")}/`);
     assert.ok(!others.includes("Not all our terms"), "only a company that has such facts says so");
   });
 
@@ -280,7 +280,7 @@ test("T9.18 each reply says that an AI model wrote it, with its facts, and the c
     );
     const link = await replies.nth(index).getByRole("link").getAttribute("href");
     assert.equal(link, `${sites.url(site)}/facts.json`);
-    const { agent_facts } = await (await page.request.get(link)).json();
+    const { agent_facts } = JSON.parse(await fileAt(page, link));
     assert.ok(agent_facts.length > 0);
   }
 });
