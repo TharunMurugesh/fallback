@@ -85,7 +85,9 @@ function companyReply(instructions, question) {
   return /an hour/.test(question) && facts.length > 0 ? facts[0].slice(2) : "I don't know";
 }
 
-/** Cut into pieces, as a real model streams. */
+const UNITS = 6.4; // What a live call cost on average.
+
+/** Cut into pieces, as a real model streams. The last piece says what the call cost. */
 function stream(model, { text = "", tools = [] }) {
   const pieces = text.match(/.{1,20}/gsu) ?? [];
   const chunks = [
@@ -100,5 +102,6 @@ function stream(model, { text = "", tools = [] }) {
     { delta: {}, finish_reason: tools.length > 0 ? "tool_calls" : "stop" },
   ];
   const lines = chunks.map((choice) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...choice }] })}\n\n`);
-  return new Response(`${lines.join("")}data: [DONE]\n\n`).body;
+  const cost = `data: ${JSON.stringify({ model, choices: [], usage: { neurons: UNITS } })}\n\n`;
+  return new Response(`${lines.join("")}${cost}data: [DONE]\n\n`).body;
 }

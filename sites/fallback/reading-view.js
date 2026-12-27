@@ -4,8 +4,8 @@
 import { answerProblem, MAX_AGE_DAYS } from "./core/answer.js";
 import { companyId, readAddress } from "./core/host.js";
 import { answerFrom, knownAnswers, MAX_COMPANIES } from "./core/reading.js";
+import { companiesOn } from "./core/witness.js";
 import { el } from "./dom.js";
-import { needsOf } from "./drill.js";
 import { addressProblem, inWords, SOURCES_IN_WORDS } from "./words.js";
 
 const MAX_NAME = 60;
@@ -240,6 +240,7 @@ function needsFields(finished, host, earlier) {
       if (name.value.trim() === "" && address.value.trim() === "") continue;
       if (name.value.trim() === "") throw new Mistake("Type the company's name.", name);
       const { host: typed, problem } = readAddress(address.value);
+      if (typed) address.value = typed;
       if (problem) throw new Mistake(addressProblem(problem), address);
       if (typed === host) throw new Mistake("A company can't need itself. Type the address of another one.", address);
       chosen.set(typed, { host: typed, name: name.value.trim() });
@@ -256,7 +257,7 @@ function needsFields(finished, host, earlier) {
 function companiesIn(drill, host) {
   const { question, main, backup, names } = drill;
   const failed = companyId(question.failure);
-  const needed = Object.values(knownAnswers(drill)).flatMap(needsOf);
+  const needed = Object.values(knownAnswers(drill)).flatMap(companiesOn);
   const hosts = new Set([failed, ...needed.map(({ id }) => id)]);
   for (const other of [host, main, backup]) hosts.delete(other);
   return [...hosts].map((id) => ({ host: id, name: id === failed ? question.failure_name : (names[id] ?? id) }));

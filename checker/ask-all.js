@@ -5,7 +5,7 @@ import { ask } from "./ask.js";
 import { answerProblem } from "./core/answer.js";
 import { companyId } from "./core/host.js";
 import { judge } from "./core/judge.js";
-import { needsOf } from "./drill.js";
+import { companiesOn } from "./core/witness.js";
 import { answerInShort } from "./words.js";
 
 const LENGTHS = [30, 240, 1440]; // The ones Fallback offers, in minutes.
@@ -31,7 +31,7 @@ export async function askAll({ host, failures, today }) {
     return Promise.all(
       questions.map(async (question) => {
         const answer = await askOnce(host, question);
-        for (const { id } of needsOf(answer)) if (id) needed.add(id);
+        for (const { id } of companiesOn(answer)) if (id) needed.add(id);
         return check(host, question, answer);
       }),
     );
@@ -85,7 +85,7 @@ function check(host, asked, answer) {
 function warningsAbout(host, question, answer) {
   const { reasons } = judge({ question, main: host, backup: ANOTHER, answers: { [host]: answer } });
   const isContradicted = ["contradicted", "doesn't add up", "says it is up before something it needs"];
-  const failsToo = needsOf(answer).some(({ id }) => id === companyId(question.failure));
+  const failsToo = companiesOn(answer).some(({ id }) => id === companyId(question.failure));
   return [
     ...(failsToo && isContradicted.includes(reasons.main.reason) ? ["contradicts its own list"] : []),
     ...(!answer.needs && SAYS_WHAT_HAPPENS.includes(answer.answer) ? ["lists no company"] : []),

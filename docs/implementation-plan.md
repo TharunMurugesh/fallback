@@ -1,6 +1,6 @@
 # Fallback: implementation plan
 
-Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-order-of-building) into phases, each with its tasks, its tests and a gate. The [requirements](requirements.md) say what must be true. This document says when it is built and how we know it works.
+Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-order-of-building) into phases, each with its tasks, its tests and a gate. The [requirements](requirements.md) say what must be true. This document says when it is built and how we know it works.
 
 ## How to use it
 
@@ -12,6 +12,8 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 - **Every Must belongs to at least one test here.** `npm test` fails if one is missing.
 - **When a date slips,** use the cuts in [section 13 of the requirements](requirements.md#13-order-of-work), in that order. Don't start the next phase's optional work.
 
+**Where we are.** Phases 0 to 6 are done, days early. A full review of the working build on 26 December found faults that those tests didn't look for, so **phase 9 comes next, before phases 7 and 8 close.** It has the higher number because test IDs never change.
+
 | Phase | By | What runs at the end | Status |
 |---|---|---|---|
 | [0. Set-up](#phase-0-set-up) | 24 Dec | Six empty sites online, checks on every push | **Done, 25 Dec** |
@@ -21,10 +23,11 @@ Version 1.1, 2026-12-23. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 pass, and the sites are live. T7.8 and T7.9 need a person |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1, and the live sites, wait for the repository to be public. **Step B:** T9.6 to T9.12 pass, 27 Dec. It isn't live yet |
+| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.8 and T7.9 need a person. T7.9 is now due on 28 Dec |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
-**What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server.
+**What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server. In phase 9, step E needs C, and everything else can move.
 
 ## Phase 0: set-up
 
@@ -215,14 +218,121 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 
 **Gate, 5 January:** T6.1 to T6.9 pass.
 
+## Phase 9: answers to the review
+
+**Goal:** fix what the review of the working build found. [Section 15 of the requirements](requirements.md#15-what-version-20-changed) matches each finding to its requirement, and the [architecture](architecture.md) describes each part under "Planned".
+
+**Rules for this phase**
+- For each fault, first write a test that fails on today's code.
+- After each step: `npm test`, deploy, one live drill, and take away the "Planned" marks that are no longer true.
+- Real model runs use the day's free units. Plan them, and never run them on 11 January or later.
+
+| Step | Days | What it answers | Mostly raises |
+|---|---|---|---|
+| A. Open and true | 27 to 28 Dec | Nobody can get the shared tools. Documents and product disagree | Impact, Implementation |
+| B. Trust | 28 to 30 Dec | A false "holds". Challenges that run out. The shared company played down | Implementation, Idea |
+| C. Agents that drop nothing | 30 Dec to 2 Jan | Half a note ignored, the wrong company asked, findings out of sight | Implementation, Design, Idea |
+| D. Useful with nobody on board | 3 to 5 Jan | A firm gets back what it typed | Impact, Design |
+| E. Evidence | 6 to 7 Jan | Narrow tests, and no comparison | Implementation, Idea |
+
+### Step A: open and true (28 December)
+
+Tasks 3 to 7 are done. Tasks 1, 2 and 8 are open.
+
+1. **Make the repository public** (T7.9, a person). The whole history was scanned on 27 December: no secrets and no private notes. The email address in the commits is already public in our other repositories.
+2. Follow the live guide signed out, from its first link to a new supplier that answers a drill on a host outside our six (T9.1).
+3. Make the kit refuse out-of-date facts, and name the file when its JSON is broken.
+4. Turn on the type check for every file marked for it, and fix what it finds. Keep `npm run check` out of ignored folders.
+5. Add the tag and the description to every kit site's manifest. Run the challenge's checker on one site first, to see that it accepts them.
+6. Correct the page's own claims. "Few real companies answer drills yet" becomes "We know of no real company that answers drills yet".
+7. README: what to change before running your own copy, and a deploy that refuses our host names on another account.
+8. Ask for the sites to be added to the challenge's list (a person).
+
+### Step B: trust (30 December)
+
+All eight tasks are done, except that the sealed cases still have to be committed. Step C can't change an instruction before that.
+
+1. Borrowed names, witnesses on the supplier's own host, and one-sided links in `judge.js`. Add the attacks to the known-answer set first. Run every simulation again.
+2. The optional `serves` field, if the rules above are done by 29 December.
+3. The plain reference and incomplete lists in the simulator, printed side by side.
+4. `next-failures.js`, and its list under the verdict.
+5. "Not asked" rows without "Asked at", and the time each company was asked.
+6. The message for an address with a folder.
+7. The ticket and the limit by cost in the proxy. Measure the units of the largest call allowed, on a local proxy with the real model, once.
+8. **Write and commit the sealed cases** (`trials/sealed-1/`), before any instruction changes. A script draws companies, facts and needs from a seed and writes the key. A model other than the ones we ship rewords the sentences. Whoever changes the instructions doesn't read them until step E. Write 12 practice cases the same way from another seed. Those may be read.
+
+### Step C: agents that drop nothing (2 January)
+
+1. `needs.js` and its rules, tested in Node with a list of replies and quotations. No model.
+2. The actions `split_note`, `follow_up` and `report_findings`, and the second link filled when `follow_up` names a company. **Try this on a live site on the first day,** because everything else in this step rests on it (C-15). If it fails, give the challenger one slot for each of the first three needed companies.
+3. The new instructions. Tune them on the practice cases only.
+4. The finding under the headline, the neutral mark, the list of needs, and the state after a challenge that was cut short.
+5. "Written by an AI model" with a link to the facts, and who pays, on the cards.
+6. If there is time: the question about independence, with its new fact for Quillping.
+7. Run the 20 practice challenges again (T5.9), read the page again (T5.10), and make a new recording.
+
+### Step D: useful with nobody on board (5 January)
+
+1. Split readings into what holds for the company and what holds for one failure.
+2. Use `next-failures.js` on lists alone, and say what can and can't be done when nobody answers.
+3. The report, and the message for each silent supplier.
+4. "Keep my suppliers on this computer", and "Forget everything".
+5. If there is time: the pasted list and its agent. The video uses it, so it is the first optional part to build.
+6. The first screen: who it's for, what is at stake, what the companies sell. The Assistant tab: the message box in view, and no developer wording.
+7. Three trials with real suppliers' public lists (T9.26).
+
+### Step E: evidence (7 January)
+
+1. Run the sealed cases twice each, on all three designs. We expect 5,000 to 8,000 units, so spread them over two days, 6 and 7 January.
+2. Publish every run and the scores, whatever they are, and put the numbers in the submission and the video.
+3. If a pass mark is missed, fix it on the practice cases, write `trials/sealed-2/`, and publish both. After 8 January, publish the miss and don't tune again.
+4. Run small and large models if units are left (QR-05).
+
+| Test | Kind | What it checks | Proves |
+|---|---|---|---|
+| T9.1 | manual | A. Signed out, from the live guide alone: clone, build a new supplier, put it on another host, run the checker and a drill. Every link works. Time recorded | FR-50, FR-51, FR-52, QR-40 |
+| T9.2 | auto | A. The kit builds nothing from facts reviewed over a year ago, and names the file when its JSON is broken | FR-51, FR-54 |
+| T9.3 | auto | A. Every file marked for type checks is checked, with no errors | QR-41 |
+| T9.4 | auto | A. Every message to the visitor that the architecture quotes is in the code, unless it is marked "Planned" | QR-44 |
+| T9.5 | auto | A. From Fallback's public files alone, a script finds a supplier that answers drills and the companies it says it needs | FR-57 |
+| T9.6 | auto | B. A telecom's name on another host, or a witness on the supplier's own host, never ends in "holds". A one-sided link is named under the headline with its address | FR-27, QR-37 |
+| T9.7 | auto | B. The simulator prints our error rates beside the plain reference, also with mistaken companies and incomplete lists. The numbers in the architecture still come out | QR-01 |
+| T9.8 | auto | B. After the drill with the second backup, the first failure to check next is Umberfell Telecom, and one click starts it. The list contacts nobody | FR-36 |
+| T9.9 | auto | B. A company that wasn't asked never shows an "Asked at" line, and every answer shows when it was asked | FR-23 |
+| T9.10 | auto | B. An address with a folder gets its message before anyone is contacted | FR-18 |
+| T9.11 | auto | B. A challenge whose check comes from one address and whose calls come from another still finishes. Two challenges can't share one ticket | FR-67 |
+| T9.12 | auto | B. A script that sends the largest calls gets at most 5% of a day's units | QR-38 |
+| T9.13 | auto | C. The needs are shown before anyone is asked. A number, day or time that the model leaves out becomes a need of its own, and one that isn't in a question shows "not asked" | FR-68 |
+| T9.14 | auto | C. With two needed companies, the second question goes to the one the reply depends on, also when it is last on the list. If that one can't be asked, the page names it | FR-61 |
+| T9.15 | auto | C. "Yes" and "no" need the company's own words. A quotation that isn't in the reply, or has a condition, becomes "it depends" | FR-69 |
+| T9.16 | auto | C. A need that isn't covered stands under the headline at 360 x 740 without scrolling, and the tick is gone | FR-62 |
+| T9.17 | auto | C. Stopped after each step in turn, a challenge still shows a true status for every need | FR-69 |
+| T9.18 | auto | C. Each reply says that an AI model wrote it and links to the company's facts. The card says who pays | FR-75 |
+| T9.19 | manual | E. The sealed cases, twice each on the default model, meet the pass marks of QR-06 | QR-06 |
+| T9.20 | manual | E. The same cases ran on two simpler designs, and all three results are published | QR-07 |
+| T9.21 | auto | E. The published scores come out again from the published runs, and the sealed cases still match the checksum from the day they were committed | QR-08 |
+| T9.22 | auto | D. After a change of failure or length, the list of needed companies, its source and its date are still there, and the old outcome isn't | FR-58, FR-70 |
+| T9.23 | auto | D. From two typed lists, the page names every failure that hits both, contacts nobody, and never says that a supplier stays up | FR-71 |
+| T9.24 | auto | D. Nothing is kept on the computer until the user chooses it. Kept work comes back in a new tab with its date, and one action removes all of it | FR-73, QR-34 |
+| T9.25 | auto | D. When nobody answers, the page says so, says what can still be done, and why no company can be challenged | FR-74 |
+| T9.26 | manual | D. Three pairs of real suppliers' public lists: each ends in a shared company or a question that nobody typed in. Actions counted, and what didn't fit recorded | FR-58, FR-71 |
+| T9.27 | auto | D. The report holds the settings, date, who was and wasn't asked, whose word each line is, and a message for each silent supplier that names no other supplier | FR-34 |
+| T9.28 | auto | D. The first screen says who it is for and what the companies sell. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
+
+The optional parts (FR-44, FR-72, FR-76, FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
+
+**Gate, 7 January:** T9.1 to T9.28 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+
+**What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
+
 ## Phase 7: quality
 
-**Goal:** everything holds on the live sites, for everyone. No new features after this.
+**Goal:** everything holds on the live sites, for everyone. No new features after this. Phase 9 changes the page, the agents and the proxy, so T7.1 to T7.7 run again on 8 January, and T7.6 needs a real model request on the final version.
 
 **Tasks**
 1. Fix what the tests below find.
 2. Turn on uptime checks for all six sites and the proxy.
-3. Make the repository public.
+3. Make the repository public. **Moved to 28 December,** as the first task of phase 9.
 
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|
@@ -236,15 +346,15 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T7.8 | manual | Uptime checks run at least every 15 minutes and send an alert | QR-04 |
 | T7.9 | manual | The repository is public, with our licence and every third-party licence | QR-40 |
 
-**Gate, 8 January:** T7.1 to T7.9 pass.
+**Gate, 8 January:** T7.1 to T7.9 pass, with results from after phase 9.
 
 ## Phase 8: submission
 
 **Goal:** submitted early, claiming only what the live site does.
 
 **Tasks**
-1. Record the video from the live site, following the script.
-2. Write the description, one criterion at a time.
+1. Record the video from the live site on 9 January, after the last change, following the script.
+2. Write the description, one criterion at a time. Leave room for the numbers of QR-06 and QR-07, which come on 7 January.
 3. Save the draft on 10 January, and submit by noon on 11 January.
 4. Check Cloudflare's model notices on 2, 8 and 15 January. Run no tests on that account while judging is open.
 

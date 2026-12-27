@@ -11,12 +11,7 @@
     "strict": true,
     "noImplicitAny": false,
     "skipLibCheck": true,
-    "rootDirs": ["sites/fallback", "."]
+    "rootDirs": ["sites/fallback", ".", "vendor"]
   },
-  "include": [
-    "sites/fallback/core/*.js",
-    "sites/fallback/reply.js",
-    "sites/fallback/proposal.js",
-    "kit/answer-drill.js"
-  ]
+  "include": ["sites/**/*.js", "kit/**/*.js", "proxy/**/*.js", "checker/**/*.js", "scripts/**/*.js", "cases/**/*.js"]
 }

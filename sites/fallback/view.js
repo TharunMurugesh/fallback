@@ -5,8 +5,8 @@
 
 import { originOf } from "./core/host.js";
 import { isOpenToReading, knownAnswers } from "./core/reading.js";
+import { companiesOn } from "./core/witness.js";
 import { el, goTo, shape } from "./dom.js";
-import { needsOf } from "./drill.js";
 import { LENGTHS } from "./first-drill.js";
 import { OwnCompany } from "./own-company.js";
 import { openReadingForm } from "./reading-view.js";
@@ -16,6 +16,7 @@ import {
   explain,
   inWords,
   list,
+  nextFailureText,
   questionText,
   SOURCES_IN_WORDS,
   setupProblemText,
@@ -345,8 +346,48 @@ export class View {
     const verdicts = this.#verdicts(state);
     return [
       el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
+      ...this.#nextFailures(finished),
       whoNeedsWhom(finished),
       whoSaidWhat(finished, "said-title", (host) => this.#enterReading(finished, host)),
+    ];
+  }
+
+  /** Other failures that the lists say would hit a supplier, each one a click away (FR-36). */
+  #nextFailures(finished) {
+    const next = finished.result.next_failures;
+    if (next.length === 0) return []; // Never "nothing else can hit you": a list can't say that (BR-19).
+    const known = knownAnswers(finished);
+    const nameOf = (host) => finished.names[host] ?? host;
+    const row = (entry) => {
+      const { effect, why } = nextFailureText(entry, nameOf, (host) => known[host]?.from === "user");
+      const name = nameOf(entry.failure);
+      const run = () => this.#drill.runNext(entry.failure);
+      return el("li", {}, [
+        companyRow(name, { text: effect, state: "bad" }),
+        el("p", { class: "tm-body" }, why),
+        el(
+          "button",
+          {
+            class: "in-text",
+            type: "button",
+            value: entry.failure,
+            "aria-label": `Run this drill for ${name}`,
+            onclick: run,
+          },
+          "Run this drill",
+        ),
+      ]);
+    };
+    return [
+      el("section", { class: "tm-panel tm-glass", "aria-labelledby": "next-title" }, [
+        el("h2", { class: "tm-title", id: "next-title" }, "Failures to check next"),
+        el(
+          "p",
+          { class: "tm-body" },
+          "Worked out from the companies' own lists, without contacting anyone. A failure that isn't listed here can still hit you.",
+        ),
+        el("ul", { class: "rows", id: "next-failures" }, next.map(row)),
+      ]),
     ];
   }
 
@@ -364,7 +405,7 @@ export class View {
 
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
-    const { verdict, isRuledOut, setting, headline, doubts, because, notes, askNext } = said;
+    const { verdict, isRuledOut, setting, headline, rests, doubts, because, notes, askNext } = said;
     // Our made-up suppliers say nothing about a drill with the visitor's own.
     const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
     const another = isOwn
@@ -393,7 +434,7 @@ export class View {
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
         el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(finished, setting)]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
-        ...conditionAndDoubts(condition, doubts),
+        ...underTheHeadline(condition, rests, doubts),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         ...(notes.length > 0 ? [listOf("notes", notes)] : []),
         ...(askNext.length > 0
@@ -433,7 +474,7 @@ export class View {
 
   /** The verdict on the backup before this one, to compare (FR-33). */
   #earlierVerdict(earlier) {
-    const { verdict, isRuledOut, setting, headline, doubts, because } = explain(
+    const { verdict, isRuledOut, setting, headline, rests, doubts, because } = explain(
       earlier,
       this.#doubtsAbout(earlier.number),
     );
@@ -450,7 +491,7 @@ export class View {
       [
         el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(earlier, setting)]),
         el("h2", { class: "tm-heading", id: "earlier-title" }, title),
-        ...conditionAndDoubts(condition, doubts),
+        ...underTheHeadline(condition, rests, doubts),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         el(
           "p",
@@ -478,10 +519,11 @@ export class View {
   }
 }
 
-/** Right under the headline: what it depends on, and the question behind each open doubt (FR-62). */
-function conditionAndDoubts(condition, doubts) {
+/** What it depends on, whose word it rests on (FR-27), and the question behind each open doubt (FR-62). */
+function underTheHeadline(condition, rests, doubts) {
   return [
     ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
+    ...(rests ? [el("p", { class: "tm-body rests" }, rests)] : []),
     ...(doubts.length > 0 ? [listOf("open-doubts", doubts)] : []),
   ];
 }
@@ -497,7 +539,7 @@ function whoNeedsWhom(finished) {
   const group = ({ for: purpose, any_of }) =>
     el("li", {}, [
       el("p", { class: "tm-body" }, any_of.length > 1 ? `One of these, for ${purpose}` : `For ${purpose}`),
-      ...needsOf({ needs: [{ any_of }] }).map(({ id, name }) => companyRow(names[id] ?? name, said(id))),
+      ...companiesOn({ needs: [{ any_of }] }).map(({ id, name }) => companyRow(names[id] ?? name, said(id))),
     ]);
   const supplier = (role, id) => {
     const groups = answers[id]?.needs ?? [];
@@ -522,7 +564,7 @@ function whoNeedsWhom(finished) {
  * the company said, and never in place of it.
  */
 function whoSaidWhat(finished, titleId, enterReading) {
-  const { question, answers, names, readings } = finished;
+  const { question, answers, names, asked, readings } = finished;
   const known = knownAnswers(finished);
   const own = (host) => {
     if (!isOpenToReading(finished, host)) return [];
@@ -542,8 +584,13 @@ function whoSaidWhat(finished, titleId, enterReading) {
   };
   const entry = ([host, answer]) => {
     const { applies_to, basis, reviewed_on, note, detail } = answer;
+    const wasAsked = Object.hasOwn(asked, host);
     const facts = [
-      ["Asked at", el("a", { href: originOf(host), rel: "noreferrer", class: "tm-code host" }, host)],
+      [
+        wasAsked ? "Asked at" : "Address",
+        el("a", { href: originOf(host), rel: "noreferrer", class: "tm-code host" }, host),
+      ],
+      ...(wasAsked ? [["Asked on", el("span", { class: "tm-num" }, dateAndTime(asked[host]))]] : []),
       ...(applies_to ? [["Covers", el("bdi", {}, `${applies_to.service}, plan: ${applies_to.plan}`)]] : []),
       ...(basis ? [["Based on", basis.type === "test" ? `A test on ${basis.tested_on}` : "Its own statement"]] : []),
       ...(reviewed_on ? [["Last reviewed", el("span", { class: "tm-num" }, reviewed_on)]] : []),
@@ -572,6 +619,9 @@ function whoSaidWhat(finished, titleId, enterReading) {
     ),
   ]);
 }
+
+/** In the visitor's own time zone. */
+const dateAndTime = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, [value].flat())]);
 

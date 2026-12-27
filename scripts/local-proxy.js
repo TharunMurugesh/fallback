@@ -17,10 +17,10 @@ export function memorySql() {
 }
 
 /**
- * @param {{ ai: object, origins: () => string[], callsPerVisitor?: number }} options
+ * @param {{ ai: object, origins: () => string[], unitsPerVisitor?: number }} options
  * @returns {import("node:http").RequestListener}
  */
-export function localProxy({ ai, origins, callsPerVisitor = 48 }) {
+export function localProxy({ ai, origins, unitsPerVisitor = 500 }) {
   const counter = new Counter(memorySql());
   return async (request, response) => {
     const chunks = await Array.fromAsync(request);
@@ -30,7 +30,7 @@ export function localProxy({ ai, origins, callsPerVisitor = 48 }) {
         headers: request.headers,
         ...(chunks.length > 0 && { body: Buffer.concat(chunks) }),
       }),
-      { ai, counter, origins: origins(), model: MODELS.default, standIn: MODELS.standIn, callsPerVisitor },
+      { ai, counter, origins: origins(), model: MODELS.default, standIn: MODELS.standIn, unitsPerVisitor },
     );
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     if (answer.body) Readable.fromWeb(answer.body).pipe(response);

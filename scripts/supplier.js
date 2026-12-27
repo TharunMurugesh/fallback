@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { howToFix } from "../checker/fixes.js";
 import { answerDrill } from "../kit/answer-drill.js";
+import { answerProblem } from "../sites/fallback/core/answer.js";
 import { createReplyChecker } from "../sites/fallback/reply.js";
 import { answerInShort } from "../sites/fallback/words.js";
 import { Validator } from "../vendor/json-schema/index.js";
@@ -13,6 +14,7 @@ import { MODELS } from "./local-proxy.js";
 
 const LENGTHS = [30, 240, 1440]; // The ones Fallback offers, in minutes.
 const NO_ONE = "not-listed.example"; // Stands for every failure the facts don't mention.
+const YOU = "you.example"; // The site has no address yet.
 
 const schema = JSON.parse(readFileSync(new URL("../format/fallback-answer-1.schema.json", import.meta.url), "utf8"));
 const checkReply = createReplyChecker(Validator, schema);
@@ -26,20 +28,46 @@ export function tryFacts(facts, today) {
   return [...Object.keys(facts.answers), NO_ONE].flatMap((failure) =>
     LENGTHS.map((lasts_minutes) => {
       const question = { drill: "try", failure, failure_name: failure, lasts_minutes, accept_minutes: 60, today };
-      const answer = checkReply(answerDrill(facts, question), question, "you.example");
-      const saysWhatHappens = !answer.missing && !["unknown", "declined"].includes(answer.answer);
-      const unlisted = {
-        missing: "names no company it needs",
-        detail: "A supplier must list the companies it needs, or its answer counts as not known.",
-      };
-      const wrong = answer.missing ? answer : saysWhatHappens && !answer.needs ? unlisted : null;
+      const answer = checkReply(answerDrill(facts, question), question, YOU);
+      const wrong = problemWith(answer, question, facts);
       return {
         ...{ failure, lasts_minutes },
-        says: answerInShort(answer, question, "you.example").text,
+        says: answerInShort(answer, question, YOU).text,
         ...{ problem: wrong?.detail ?? null, fix: wrong ? howToFix(wrong) : "" },
       };
     }),
   );
+}
+
+/** Why a drill wouldn't count this answer, or null. Saying "unknown" or "declined" is fine. */
+function problemWith(answer, question, facts) {
+  if (answer.missing) return answer;
+  const missing = answerProblem(answer, question, YOU);
+  if (missing === "unknown" || missing === "declined") return null;
+  if (missing === "out of date") {
+    return { missing, detail: `It was last reviewed on ${facts.reviewed_on}, over a year ago, so no drill counts it.` };
+  }
+  if (missing) return { missing, detail: `${missing}.` };
+  if (answer.needs) return null;
+  return {
+    missing: "names no company it needs",
+    detail: "A supplier must list the companies it needs, or its answer counts as not known.",
+  };
+}
+
+/** Reads a facts file, and names it when it can't be read. */
+function readFacts(path) {
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (error) {
+    throw new Error(`Can't read ${path}: ${error.code === "ENOENT" ? "there is no such file" : error.message}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${path} isn't valid JSON: ${error.message}`);
+  }
 }
 
 /** Builds the site only when every answer can be used. */
@@ -77,7 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   try {
-    const facts = JSON.parse(readFileSync(factsPath, "utf8"));
+    const facts = readFacts(factsPath);
     const answers = makeSupplierSite({ brand, facts, out, today: new Date().toISOString().slice(0, 10) });
     const rows = answers.map(({ failure, lasts_minutes, says }) => ({
       "if this fails": failure,

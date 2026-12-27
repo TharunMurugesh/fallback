@@ -87,6 +87,7 @@
               <tr><th scope="row"><code>back_after_minutes</code></th><td><strong class="when">Recovers</strong>Counted from the start of the failure, not from its end.</td></tr>
               <tr><th scope="row"><code>needs</code></th><td><strong class="when">Every supplier</strong>Who you can't run without, in one to six groups. Each group says what it is <code>for</code> and lists companies that can stand in for each other, as <code>any_of</code>: a <code>host</code> and a <code>name</code> each. With two or more, add <code>switch_minutes</code>.</td></tr>
               <tr><th scope="row"><code>hosting</code></th><td><strong class="when">Asked for</strong><code>own</code> for your own servers, or <code>listed</code> when the company you run on is in <code>needs</code>. Without it, every good result about you carries a warning.</td></tr>
+              <tr><th scope="row"><code>serves</code></th><td><strong class="when">Optional</strong>Hosts of customers that agreed to be named, 50 at most. If one of them lists you in its <code>needs</code>, the page says that both sides confirm the link. It never changes a verdict.</td></tr>
               <tr><th scope="row"><code>note</code></th><td><strong class="when">Optional</strong>Up to 200 characters. People see it, and it never counts.</td></tr>
             </tbody>
           </table>
@@ -108,7 +109,7 @@
 
       <section aria-labelledby="check">
         <h2 class="tm-title" id="check">Check it</h2>
-        <p class="tm-body">The checker asks your live site what a drill would ask, and names each answer that can't be used, why, and how to put it right. Add the companies you have answers about. It exits with an error code, so you can run it by itself after every change.</p>
+        <p class="tm-body">The checker asks your live site what a drill would ask, and names each answer that can't be used, why, and how to put it right. Add the companies you have answers about. It exits with an error code, so you can run it by itself after every change. It comes with <a href="https://github.com/TharunMurugesh/fallback">our code</a>: run this in your copy of it, after <code>npm ci</code>.</p>
         <pre class="tm-panel tm-solid"><code>node checker/check.mjs https://your-site.example cloud.example</code></pre>
       </section>
 

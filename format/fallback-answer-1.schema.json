@@ -49,6 +49,12 @@
       "minItems": 1,
       "maxItems": 6,
       "items": { "$ref": "#/$defs/group" }
+    },
+    "serves": {
+      "description": "Customers that agreed to be named, so that a customer's drill can say that both sides confirm the link. Never changes a verdict.",
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/host" }
     }
   },
   "if": { "properties": { "answer": { "enum": ["works", "stops", "recovers"] } } },

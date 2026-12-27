@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FORMAT } from "../sites/fallback/core/answer.js";
 import { firstDrill } from "../sites/fallback/first-drill.js";
 import { setupText } from "../sites/fallback/words.js";
 import { parseHocon } from "../vendor/runtime/hocon.js";
@@ -67,7 +68,7 @@ export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names
   const name = `${id.replaceAll("-", "_")}_assistant`;
   const listFacts = (facts.agent_facts ?? []).map((fact) => `- ${fact}`).join("\n");
   const words = {
-    ...{ brand, model, service: facts.service },
+    ...{ brand, model, service: facts.service, format: FORMAT },
     who: isMadeUp ? `${brand}, a made-up company` : brand,
     agent_facts: listFacts || "- (none)",
   };
@@ -77,6 +78,7 @@ export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names
     name,
     frontMan: "company_assistant",
     proxyUrl,
+    tags: [FORMAT], // So a program can tell from public files that this site answers drills (FR-57).
     peers: { allowed_peers: [], peer_policy: { mode: "closed", deny_origins: [] } },
     actions: { module: "./site-actions.js", agentTools: ["read_drill_answers"] },
   });
@@ -147,7 +149,7 @@ export function scriptsBehind(start) {
 }
 
 /** Writes the manifest, then lets the challenge's own builder check it and write the published files. */
-function buildNetwork(folder, { brand, name, frontMan, proxyUrl, peers, actions }) {
+function buildNetwork(folder, { brand, name, frontMan, proxyUrl, tags = [], peers, actions }) {
   const source = join(folder, `${name}.hocon`);
   const { metadata } = parseHocon(readFileSync(source, "utf8"));
   writeJson(join(folder, "agent-manifest.json"), {
@@ -158,7 +160,7 @@ function buildNetwork(folder, { brand, name, frontMan, proxyUrl, peers, actions 
         front_man: frontMan,
         hocon: `./${name}.network.json`,
         description: metadata.description,
-        tags: ["agentified-website"],
+        tags: ["agentified-website", ...tags],
         sample_queries: metadata.sample_queries,
       },
     ],

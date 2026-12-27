@@ -12,7 +12,7 @@ import { scriptedModel } from "../../scripts/scripted-model.js";
 import { createSiteServer } from "../../scripts/serve.js";
 
 /**
- * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string, host: (site: string) => string) => void>, changes?: Record<string, (folder: string) => void>, ai?: object, callsPerVisitor?: number }} [extra]
+ * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string, host: (site: string) => string) => void>, changes?: Record<string, (folder: string, host: (site: string) => string) => void>, ai?: object, unitsPerVisitor?: number }} [extra]
  *   `handlers` answer for a site by code. `copies` start from Telecom T's built site and change it.
  *   `changes` edit one of our own built sites.
  *   `ai` is the model behind the proxy.
@@ -22,11 +22,11 @@ export async function startSites({
   copies = {},
   changes = {},
   ai = scriptedModel(),
-  callsPerVisitor,
+  unitsPerVisitor,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "fallback-"));
   const requests = [];
-  const proxy = localProxy({ ai, callsPerVisitor, origins: () => SITES.map((site) => `http://${host(site)}`) });
+  const proxy = localProxy({ ai, unitsPerVisitor, origins: () => SITES.map((site) => `http://${host(site)}`) });
   const server = createSiteServer({ root, handlers: { proxy, ...handlers } });
   server.prependListener("request", (request) => {
     requests.push({ host: request.headers.host, path: request.url, headers: request.headers });
@@ -41,13 +41,18 @@ export async function startSites({
     ...Object.keys(handlers),
     ...Object.keys(copies),
   ];
-  build({ out: root, hosts, localHosts: names.map(host) });
+  try {
+    build({ out: root, hosts, localHosts: names.map(host) });
+  } catch (error) {
+    server.close(); // Or the test would wait for the server, and never say what went wrong.
+    throw error;
+  }
   for (const [site, change] of Object.entries(copies)) {
     cpSync(join(root, "telecom-t"), join(root, site), { recursive: true });
     change(join(root, site), host);
   }
 
-  for (const [site, change] of Object.entries(changes)) change(join(root, site));
+  for (const [site, change] of Object.entries(changes)) change(join(root, site), host);
 
   return {
     host,

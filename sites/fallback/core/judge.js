@@ -6,7 +6,8 @@
 // "not known". What-ifs (BR-9) and plans (BR-12) are optional features and aren't here yet.
 
 import { answerProblem, isDate, isWholeNumber, statedDowntime } from "./answer.js";
-import { companyId, namesAlike } from "./host.js";
+import { companyId } from "./host.js";
+import { createWitnessCheck } from "./witness.js";
 
 /** Why a drill can't start, or null when it can (BR-10). */
 export function setupProblem({ question, main, backup }) {
@@ -19,9 +20,10 @@ export function setupProblem({ question, main, backup }) {
 }
 
 /**
- * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer> }} input
+ * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer>, knownNames?: Record<string, string> }} input
  *   `answers` maps a company ID to its answer, or to `{ missing: reason }`. `missing: "not asked"`
  *   means the user chose not to ask it. A user's own reading is an answer with `from: "user"`.
+ *   `knownNames` is the page's own list of companies, so that a false one can't borrow a name (BR-2).
  */
 export function judge(input) {
   const problem = setupProblem(input);
@@ -35,6 +37,7 @@ export function judge(input) {
     reasons: { main: outcome.main, backup: outcome.backup },
     condition: outcome.verdict === "not_known" ? findCondition(input, drill) : null,
     based_on: findBasis(outcome, deciding, drill),
+    one_sided: findOneSided(outcome, deciding, drill),
     unchecked: findUnchecked(deciding, drill),
     shared: findShared(drill),
     ask_next: findGaps(outcome, drill),
@@ -97,10 +100,15 @@ function disagreement(reason, groups, drill) {
   return { status: "unclear", reason, disagrees };
 }
 
-/** Silence, a slow switch or a name that only looks alike is not a contradiction. */
+/**
+ * Silence, a slow switch or a borrowed name is not a contradiction. Bad news from the supplier's own
+ * site is one, because the supplier has no reason to invent it.
+ */
 function everyoneIsDown(group, drill) {
-  return group.companies.every(({ id, isLookAlike }) => !isLookAlike && drill.upAt.get(id) > drill.accept);
+  return group.companies.every(({ id, doubt }) => !hasBorrowedName(doubt) && drill.upAt.get(id) > drill.accept);
 }
+
+const hasBorrowedName = (doubt) => doubt !== null && "other" in doubt;
 
 // --- Which companies are confirmed -----------------------------------------------------------
 
@@ -171,9 +179,8 @@ function isUpTooEarly(company, drill, upAt) {
  * further back isn't held against them, unless the user chose not to ask (BR-6, BR-14).
  */
 function groupFate(group, drill, upAt, { excuseSilence = false } = {}) {
-  const isUnknown = ({ id, isLookAlike }) => isLookAlike || !upAt.has(id);
-  const isExcused = (company) =>
-    excuseSilence && isUnknown(company) && !company.isLookAlike && isSilent(company.id, drill);
+  const isUnknown = ({ id, doubt }) => doubt !== null || !upAt.has(id);
+  const isExcused = ({ id, doubt }) => excuseSilence && !doubt && !upAt.has(id) && isSilent(id, drill);
 
   const downtimes = group.companies.map((company) => (isUnknown(company) ? Infinity : upAt.get(company.id)));
   const downtime = Math.max(
@@ -225,9 +232,9 @@ function findCondition(input, drill) {
 /** Sorted, so the same drill always names the same companies. */
 function silentNeededCompanies(drill) {
   const listed = [...drill.companies.values()].flatMap(neededCompanies);
-  const lookAlikes = new Set(listed.filter((company) => company.isLookAlike).map(({ id }) => id));
+  const doubted = new Set(listed.filter((company) => company.doubt).map(({ id }) => id));
   const isCandidate = (id) =>
-    id !== drill.failed && id !== drill.main && id !== drill.backup && !lookAlikes.has(id) && !isUsable(id, drill);
+    id !== drill.failed && id !== drill.main && id !== drill.backup && !doubted.has(id) && !isUsable(id, drill);
   return [...new Set(listed.map(({ id }) => id))].filter(isCandidate).sort();
 }
 
@@ -254,14 +261,25 @@ function findBasis({ verdict, backup }, deciding, drill) {
   if (verdict === "not_known") return [];
   if (verdict === "dont_count") return [...deciding, ...(backup.disagrees ?? []).map(({ company }) => company)];
   if (verdict === "fails_too") return deciding;
-  const needed = deciding.flatMap((id) => neededCompanies(drill.companies.get(id)));
-  return unique([...deciding, ...needed.map(({ id }) => id).filter((id) => drill.upAt.has(id))]);
+  return unique([...deciding, ...witnesses(deciding, drill)]);
+}
+
+/** The needed companies whose word counts. */
+function witnesses(suppliers, drill) {
+  const needed = suppliers.flatMap((id) => neededCompanies(drill.companies.get(id)));
+  return unique(needed.filter(({ id, doubt }) => !doubt && drill.upAt.has(id)).map(({ id }) => id));
+}
+
+/** The companies behind good news that only the supplier names, so that link is a claim (BR-18). */
+function findOneSided({ verdict }, deciding, drill) {
+  if (verdict !== "holds" && verdict !== "not_needed") return [];
+  const saysSoToo = (id) => deciding.every((supplier) => drill.companies.get(id)?.serves.includes(supplier));
+  return witnesses(deciding, drill).filter((id) => id !== drill.failed && !saysSoToo(id));
 }
 
 /** Companies a needed company lists that gave no usable answer, such as "T also needs Cloud X". */
 function findUnchecked(deciding, drill) {
-  const needed = deciding.flatMap((id) => neededCompanies(drill.companies.get(id)));
-  const confirmed = unique(needed.map(({ id }) => id)).filter((id) => id !== drill.failed && drill.upAt.has(id));
+  const confirmed = witnesses(deciding, drill).filter((id) => id !== drill.failed);
   return confirmed.flatMap((company) =>
     unique(neededCompanies(drill.companies.get(company)).map(({ id }) => id))
       .filter((id) => id !== drill.failed && !isUsable(id, drill))
@@ -288,13 +306,13 @@ function findGaps({ main, backup }, drill) {
       return [{ company: id, reason: assessment.reason }];
     }
     return neededCompanies(drill.companies.get(id))
-      .filter((company) => company.isLookAlike || !drill.upAt.has(company.id))
+      .filter((company) => company.doubt || !drill.upAt.has(company.id))
       .map((company) => ({ company: company.id, needed_by: id, reason: gapReason(company, drill) }));
   });
 }
 
-function gapReason({ id, isLookAlike }, drill) {
-  if (isLookAlike) return "its name is like the failed company's";
+function gapReason({ id, doubt }, drill) {
+  if (doubt) return doubt.reason;
   const company = drill.companies.get(id);
   if (!company) return "not asked";
   return company.problem ?? "something it needs is not confirmed";
@@ -312,10 +330,28 @@ function findWarnings({ verdict, main, backup }, deciding, drill) {
   for (const id of isGoodNews ? deciding : []) {
     if (!drill.companies.get(id).hosting) warnings.push({ code: "doesn't say where it runs", company: id }); // BR-16
   }
+  warnings.push(...findDoubted(drill));
   for (const company of drill.companies.values()) {
     if (company.wasUnticked) warnings.push({ code: "you chose not to ask", company: company.id }); // BR-14
   }
   return warnings;
+}
+
+/** Said whatever the verdict is, so that no screen shows one name with two answers (QR-37). */
+function findDoubted(drill) {
+  const found = new Map();
+  for (const supplier of [drill.main, drill.backup]) {
+    for (const { id, name, doubt } of neededCompanies(drill.companies.get(supplier))) {
+      if (!doubt) continue;
+      if (hasBorrowedName(doubt)) {
+        const sites = [id, doubt.other].sort();
+        found.set(sites.join(), { code: "two sites use one name", company: id, name, sites });
+      } else {
+        found.set(id, { code: "on the supplier's own site", company: id, supplier });
+      }
+    }
+  }
+  return [...found.values()];
 }
 
 /** The user's own readings the verdict can rest on, however far back they are (BR-13). */
@@ -334,8 +370,10 @@ function findReadings(deciding, drill) {
 // --- Reading the input ---------------------------------------------------------------------------
 
 /** Checks every answer once and resolves its host names, so no rule above handles raw input. */
-function readDrill({ question, main, backup, answers }) {
+function readDrill(input) {
+  const { question, main, backup, answers } = input;
   const failed = companyId(question.failure);
+  const doubtAbout = createWitnessCheck(input);
   const companies = new Map(
     Object.entries(answers).map(([id, answer]) => {
       const problem = answerProblem(answer, question, id);
@@ -346,7 +384,8 @@ function readDrill({ question, main, backup, answers }) {
           problem,
           wasUnticked: answer?.missing === "not asked",
           downtime: problem ? null : statedDowntime(answer),
-          groups: problem || !answer.needs ? null : answer.needs.map((group) => readGroup(group, question, failed)),
+          groups: problem || !answer.needs ? null : answer.needs.map((group) => readGroup(group, id, doubtAbout)),
+          serves: problem || !Array.isArray(answer.serves) ? [] : answer.serves.map(companyId),
           hosting: problem ? null : answer.hosting,
           isReading: answer?.from === "user",
         },
@@ -364,13 +403,13 @@ function readDrill({ question, main, backup, answers }) {
   return { ...drill, upAt: confirmCompanies(drill) };
 }
 
-function readGroup(group, question, failed) {
+/** `doubt` says why a company can't back up the one that lists it, or is null. */
+function readGroup(group, lister, doubtAbout) {
   return {
     switchMinutes: group.switch_minutes ?? 0,
     companies: group.any_of.map(({ host, name }) => {
       const id = companyId(host);
-      // A like name on another host may be the failed company, so it confirms nothing (BR-2).
-      return { id, isLookAlike: id !== failed && namesAlike(name, question.failure_name) };
+      return { id, name, doubt: doubtAbout(lister, { id, name }) };
     }),
   };
 }

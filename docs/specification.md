@@ -1,6 +1,6 @@
 # Fallback: technical specification
 
-Version 1.9, 2026-12-23. Status: design approved, wording still a draft. It matches version 1.9 of the [requirements](requirements.md) and version 2.0 of the [architecture](architecture.md).
+Version 2.0, 2026-12-27. Status: design approved, wording still a draft. It describes the version in this repository. What version 2.0 of the [requirements](requirements.md) adds is marked "Planned" here, and version 3.0 of the [architecture](architecture.md) describes it.
 
 This document says what Fallback is built with. The [requirements](requirements.md) say what it must do, and the [architecture](architecture.md) shows how the parts work together and why the main choices were made. If they disagree, the requirements win. Codes such as FR-12 point to the requirements.
 
@@ -108,6 +108,7 @@ format/               schema, written guide, one example per kind of answer
 kit/                  what a supplier copies, plus its README. brand.css is the only file with its look
 checker/              command that tests a supplier's answers from outside, in a real browser
 cases/                the known-answer set (QR-01), the simulator and its seeds
+trials/               cases for the agents (QR-06): 12 for practice, 30 sealed, and the script that wrote them
 recordings/           one real challenge, exported from a live run, for visitors without a key
 vendor/               challenge runtime, its network builder and the schema checker, unchanged, with licences
 proxy/                the free model proxy (FR-67)
@@ -117,7 +118,7 @@ docs/                 requirements, this document, architecture, implementation 
 ```
 
 - `npm run build` copies each site, the runtime and the fonts into `dist/<site>/`, then runs the challenge's own `build_network.mjs` to write the network and bridge files. `dist/` is not committed.
-- `npm run supplier` builds one supplier's site from the kit and its facts, and refuses facts that give an answer nobody can use.
+- `npm run supplier` builds one supplier's site from the kit and its facts, and refuses facts that give an answer nobody can use, or that were last reviewed over a year ago.
 - The five company sites are built from `kit/`, so our own sites prove that the kit works. Each has its own `brand.css`, and nothing else of its own but its facts. They don't use Fallback's look on purpose, so that nobody mistakes one company for another (QR-25).
 - The build writes each company's facts into its page as plain words. It also puts two things into Fallback's page: the ready-made drill as a sentence, and a list of every script the page starts with. Without them a phone fetched the scripts in a chain, and the main text came after 3.1 seconds instead of 0.9.
 - `vendor/` is never edited. A test compares it with recorded checksums.
@@ -243,7 +244,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 - **Nobody pays.** Judges and visitors need nothing, and we need only the free Cloudflare account that hosts the sites.
 - **Both models are on the free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
 - **Both can call tools,** which the challenge needs. Whether they do it reliably through the runtime is **untested**.
-- **Capacity.** One challenge should use about 205 of the 10,000 daily units on Gemma (15,000 input and 2,500 output tokens, our estimate, **untested**). That is about 48 challenges a day. If the model reasons at length first, it could be half that, so we try to switch its reasoning off. The allowance returns at 00:00 UTC, 05:30 in India.
+- **Capacity.** One challenge uses about 59 of the 10,000 daily units on Gemma, measured on 27 December. That is about 170 challenges a day for everyone. The allowance returns at 00:00 UTC, 05:30 in India.
 
 **Will it last until judging ends on 19 January?** Probably, but nobody guarantees it. As of 23 December, Cloudflare's [notices](https://developers.cloudflare.com/changelog/product/workers-ai/) list neither model for retirement, and the last round of retirements, in November, recommended this Gemma as a replacement. That round gave only 15 days' notice, and it retired a model that July's notice had listed as free. So we have a stand-in, and read the notices on 2, 8 and 15 January.
 
@@ -287,9 +288,9 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 | Where | One Cloudflare Worker on the free plan, on its own host. It reaches the model through a Cloudflare binding, so there is no key |
 | Manifest | On all six sites, `llm_router.base_url` is the proxy, `publisher_funded` is true, and `byok_router` is Otari. The runtime never sends a visitor's key to `base_url` |
 | Requests it accepts | Our six origins, the one model named in the network files, and a capped size. It drops any `Authorization` header and sets the output cap itself |
-| Limits | 48 model calls a day for each visitor (about four challenges), and the plan's daily units for everyone |
-| Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps a count for each visitor's scrambled address for one day, and no chat text |
-| Before a challenge | The page asks it whether 16 calls are left (`GET /v1/allowance`). If not, the challenge doesn't start |
+| Limits | 500 units a day for each visitor, 5% of the plan's 10,000 (about five challenges), and the plan's daily units for everyone. A request can be 16 KB, and a reply 800 tokens |
+| Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps the units used by each visitor's scrambled address for one day, and no chat text |
+| Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 200 units aside for up to 16 calls and 10 minutes. With less left there is no ticket, and the challenge doesn't start. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
 | When it runs out | Status 200 and a chat reply asking for the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
 | When the model fails | It tries the stand-in once, if nothing has been sent back yet |
 | Money at risk | None. There is no paid plan behind it |
@@ -303,7 +304,7 @@ If no live challenge can run, the page says when the allowance returns and how t
 | Agent | Site | Tools | Instructions in short |
 |---|---|---|---|
 | **Lead** | Fallback | `read_result`, `run_drill`, and the challenger (which can contact nobody outside a challenge) | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. Pass a worry to `run_drill` once, and answer with the sentence it returns |
-| **Challenger** | Fallback | `read_result`, and up to two partners: a supplier from this drill and one company it needs | List up to three gaps no field covers, pick the one that matters most for the user's note, and say why in one line. Ask one question of up to 140 characters. If the reply depends on the company behind, ask that company one question too, without naming the supplier. Say what the replies mean together. The page shows each company's own words |
+| **Challenger** | Fallback | `read_result`, and up to two partners: a supplier from this drill and one company it needs | Pick the one gap that decides the user's note, and say why in one line. Ask one question of up to 140 characters. If the reply depends on the company behind, ask that company one question too, without naming the supplier. Say what the replies mean together. The page shows each company's own words. **Planned:** cover every need in the note, with a status and a quotation for each ([D-7](architecture.md#d-7-how-a-challenge-covers-every-need)) |
 | **A company's agent** | Each company site | The facts in its instructions. On its own page also `read_drill_answers`, because the challenge's checker fails a site whose agent has no tool. Another site's challenge doesn't get it, which saves a model call | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
 
 - Networks are written in the Neuro SAN HOCON format the challenge uses, and published as JSON.
@@ -335,7 +336,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 - Cloudflare joins repeated headers, so the narrower rules come last and first remove the broad one with `! Content-Security-Policy`.
 - The `Link` header is there for speed (QR-11). Each file the bridge page loads only names the next, so a browser would fetch them one by one. The list is in a header because the page itself belongs to the runtime and is never edited. A test fails when the list and the files differ. We never fetch anything from a company before its card is approved.
 - `style-src` needs `'unsafe-inline'` because the runtime adds its own styles.
-- `connect-src` and `frame-src` allow any `https` site on Fallback, because a user can paste any supplier. Suppliers' sites use `frame-src 'none'`.
+- `connect-src` and `frame-src` allow any `https` site on Fallback, because a user can paste any supplier. That also blocks a model on the visitor's own computer, and the page doesn't say so yet (FR-44). Suppliers' sites use `frame-src 'none'`.
 - Every site needs a `404.html`. Without one, Cloudflare returns the home page for a missing file, and a site without the format would look broken instead of getting the FR-53 message.
 
 ## 9. Security
@@ -346,9 +347,10 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 | A supplier's text tries to instruct our agents | Drills use no model. In a challenge, the reply can't change a verdict or skip an approval card |
 | A supplier's agent network tries to contact others or run up model calls | The page guards `fetch` during a challenge: our site, the companies approved so far and the model provider only, no redirects, 16 model calls, 90 seconds |
 | A supplier answers for another company | The page files each answer under the host it asked |
+| A supplier lists a false telecom that it controls | A company with a borrowed name, or on the supplier's own site, confirms nothing. One with a new name still counts, and a line under the headline says that only the supplier names it ([D-8](architecture.md#d-8-how-far-a-suppliers-witness-is-trusted)) |
 | The user's own reading leaks which suppliers a firm uses | It stays in the page and in that tab's `sessionStorage`, which no other site can read and which is gone when the tab closes. It is never sent to a supplier. The assistant's model provider sees it only if the user opens the chat, and the page says so first |
 | The second question tells a telecom who relies on it | The page refuses a question that contains the supplier's name or host |
-| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. Someone with many addresses could still use up a day's allowance. Visitors' own keys and the recording still work |
+| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. The limit goes by cost, so one address gets at most 5% of a day (QR-38). Twenty addresses could still use it up. Visitors' own keys and the recording still work |
 | A user mistakes their own reading for the supplier's word | The headline starts "On your own reading" and never says plain "holds" |
 | A supplier hangs or sends too much | 20-second limit; answers over 8 KB are dropped |
 | An old answer is reused | It must match the drill ID, failure and length, and be under 365 days old |
@@ -421,7 +423,7 @@ A scripted model stands in for the real one in automatic browser tests, so they 
 
 **On every push,** GitHub Actions runs format, lint, types, unit tests, the known-answer set, the build and the browser tests.
 
-**Deploys are by hand,** with `npm run deploy`: the proxy first, then the companies, and Fallback last. GitHub holds no Cloudflare token, so nothing in a public repo can deploy. A live drill is then run in Chrome and Firefox. To undo a bad deploy, roll back to the previous one in Cloudflare's dashboard.
+**Deploys are by hand,** with `npm run deploy`. It stops if the account doesn't have the projects in `sites/hosts.json`. Then it goes in this order: the proxy first, then the companies, and Fallback last. GitHub holds no Cloudflare token, so nothing in a public repo can deploy. A live drill is then run in Chrome and Firefox. To undo a bad deploy, roll back to the previous one in Cloudflare's dashboard.
 
 **Watching.** UptimeRobot checks each site's manifest and the proxy's `/health` every 5 minutes, and sends an email if one fails (QR-04). The proxy refuses everyone but our sites, so without `/health` it would always look down. GitHub's scheduled jobs were turned down for this because they can run late.
 
@@ -456,6 +458,6 @@ A scripted model stands in for the real one in automatic browser tests, so they 
 | Free Cloudflare account, and an API token limited to what we deploy | Hosting and deploys. The same account runs the free model proxy, so the token also needs Workers and Workers AI. No payment method | Before the 27 December test |
 | Free OpenRouter account, with no billing | The fallback model test | Before the 27 December test |
 | Otari account. No credit needed | Testing the sign-in redirect, and CR-08 | By the 2 January gate |
-| The GitHub repo made public | QR-40 and free automatic checks | By the 2 January gate |
+| The GitHub repo made public | QR-40 and free automatic checks | 28 December |
 | Free UptimeRobot account | Uptime alerts | When the sites are live |
 | Names and host names for the five made-up companies, checked with a web search | Hosts are hard to change once shared | Before the first deploy |

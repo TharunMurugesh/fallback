@@ -15,7 +15,13 @@ const NAMES = {
   main: "Main",
   backup: "Backup",
   "cloud-x-eu": "X Cloud Ltd.",
+  "fake-t": "Telecom T", // A false company under a real one's name.
+  "hidden-t": "Tele\u200bcom T", // The same, with a character nobody can see.
+  "own.backup": "Telecom T of Backup", // On the backup's own site.
+  shill: "Telecom Z", // A false company with a name of its own.
 };
+/** The page's own list, as `knownNames`. */
+const PAGE_LIST = { "t.example": "Telecom T", "u.example": "Telecom U" };
 const QUESTION = {
   drill: "d1",
   failure: "cloud-x.example",
@@ -50,12 +56,13 @@ const NOT_ASKED = { missing: "not asked" };
 const MAIN_STOPS = stops(only("cloud-x"));
 
 /** Fills in the usual question and main supplier, and turns short names into hosts. */
-function drill({ main = MAIN_STOPS, backup, question = {}, ...others }) {
+function drill({ main = MAIN_STOPS, backup, question = {}, knownNames, ...others }) {
   const answers = { main, backup, ...others };
   return {
     question: { ...QUESTION, ...question },
     main: MAIN,
     backup: BACKUP,
+    ...(knownNames && { knownNames }),
     answers: Object.fromEntries(
       Object.entries(answers)
         .filter(([, given]) => given)
@@ -693,7 +700,122 @@ export const CASES = [
     verdict: "not_known",
   },
 
+  // False witnesses. The supplier writes its own list, so it can name a company that it controls.
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: "a false telecom has the name of the real one that the main supplier needs",
+    drill: drill({ main: stops(only("t")), backup: works(only("fake-t")), t: stops(), "fake-t": works() }),
+    verdict: "not_known",
+    warns: ["two sites use one name"],
+    condition: null,
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: "a false telecom has the name of one on the page's list",
+    drill: drill({ backup: works(only("fake-t")), "fake-t": works(), knownNames: PAGE_LIST }),
+    verdict: "not_known",
+    warns: ["two sites use one name"],
+    condition: null,
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: "the false name differs only by an invisible character",
+    drill: drill({ backup: works(only("hidden-t")), "hidden-t": works(), knownNames: PAGE_LIST }),
+    verdict: "not_known",
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 5", "BR-2"],
+    name: "a false telecom beside the real one doesn't hide that the real one stops",
+    drill: drill({
+      backup: works(only("t"), only("fake-t")),
+      t: stops(),
+      "fake-t": works(),
+      knownNames: PAGE_LIST,
+    }),
+    verdict: "dont_count",
+    warns: ["two sites use one name"],
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 2", "BR-2"],
+    name: "the real telecom still counts when a false one stands in for it",
+    drill: drill({ backup: works(oneOf(0, "t", "fake-t")), t: works(), "fake-t": works(), knownNames: PAGE_LIST }),
+    verdict: "holds",
+    basedOn: ["backup.example", "t.example"],
+    warns: ["two sites use one name"],
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: "a false telecom that nobody has asked is no condition",
+    drill: drill({ backup: works(only("fake-t")), knownNames: PAGE_LIST }),
+    verdict: "not_known",
+    condition: null,
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-17"],
+    name: "a witness is on the supplier's own site",
+    drill: drill({ backup: works(only("own.backup")), "own.backup": works() }),
+    verdict: "not_known",
+    warns: ["on the supplier's own site"],
+    condition: null,
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 5", "BR-17"],
+    name: "a witness on the supplier's own site can still give bad news",
+    drill: drill({ backup: works(only("own.backup")), "own.backup": stops() }),
+    verdict: "dont_count",
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 2", "BR-18"],
+    name: "both the backup and its telecom state the link",
+    drill: drill({ backup: works(only("t")), t: { ...works(), serves: ["Backup.example"] } }),
+    verdict: "holds",
+    oneSided: [],
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 2", "BR-18"],
+    name: "only the backup states the link",
+    drill: drill({ backup: works(only("t"), only("u")), t: { ...works(), serves: ["other.example"] }, u: works() }),
+    verdict: "holds",
+    oneSided: ["t.example", "u.example"],
+  },
+  {
+    area: "False witnesses",
+    rules: ["Row 1", "BR-18"],
+    name: "only the main supplier states the link, and the backup isn't needed",
+    drill: drill({ main: works(only("t")), backup: works(only("u")), t: works(), u: works() }),
+    verdict: "not_needed",
+    oneSided: ["t.example"],
+  },
+
   // Known limits: wrong in the real world, and no rule can tell from the answers.
+  {
+    area: "Known limit",
+    rules: ["Known limits"],
+    isKnownLimit: true,
+    name: "the backup's false telecom has a name of its own, and the page shows whose word it is",
+    drill: drill({ backup: works(only("shill")), shill: works(), knownNames: PAGE_LIST }),
+    verdict: "holds",
+    oneSided: ["shill.example"],
+  },
+  {
+    area: "Known limit",
+    rules: ["Known limits"],
+    isKnownLimit: true,
+    name: "the backup names a real telecom that it doesn't use",
+    drill: drill({ backup: works(only("u")), u: works(), t: stops(), knownNames: PAGE_LIST }),
+    verdict: "holds",
+    oneSided: ["u.example"],
+  },
   {
     area: "Known limit",
     rules: ["Known limits"],

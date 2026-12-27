@@ -58,9 +58,10 @@ export class Challenger {
 
   /**
    * @param {{ supplier: Company, behind: Company | null }} companies
+   * @param {string | null} [ticket] What the free model's proxy set aside for it.
    * @returns {Promise<Outcome>} It settles as soon as the challenge is stopped, and never rejects.
    */
-  run({ supplier, behind }) {
+  run({ supplier, behind }, ticket = null) {
     if (this.busy) throw new Error("A challenge is still running");
     this.busy = true;
     const engine = this.#engine;
@@ -74,6 +75,7 @@ export class Challenger {
       ownOrigin: location.origin,
       modelUrl: engine.top.llm.baseUrl,
       onStop: () => stopNow(),
+      ticket,
     });
     const run = {
       supplier,
@@ -85,7 +87,7 @@ export class Challenger {
       handover: "",
       opinion: "",
       summary: "",
-      error: null,
+      error: /** @type {Outcome["error"]} */ (null),
     };
     this.#run = run;
 

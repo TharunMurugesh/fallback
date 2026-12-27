@@ -11,6 +11,6 @@
     "ALLOWED_ORIGINS": "",
     "MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "STAND_IN": "@cf/zai-org/glm-4.7-flash",
-    "CALLS_PER_VISITOR": "48"
+    "UNITS_PER_VISITOR": "500"
   }
 }

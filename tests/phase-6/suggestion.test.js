@@ -79,7 +79,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
   const model = scriptedModel({ change: (...args) => changeReply(...args) });
 
   before(async () => {
-    [sites, browser] = await Promise.all([startSites({ ai: model, callsPerVisitor: 100_000 }), launchBrowser()]);
+    [sites, browser] = await Promise.all([startSites({ ai: model, unitsPerVisitor: 100_000 }), launchBrowser()]);
   });
   after(async () => {
     await browser?.close();

@@ -4,15 +4,15 @@ How to test what `npm test` can't, step by step, with what should happen. The ex
 
 ## What still needs a person
 
-In this order. Everything else in this guide passed on 26 December.
+In this order. Everything else in this guide passed on 26 December. [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) changes the page and the agents, so Parts 1, 2 and 5 are run again on 8 January, and their expected outcomes are updated then.
 
 | | Do this | Time | By | Done when |
 |---|---|---|---|---|
 | 1 | Choose "Join Hackathon" on the [challenge page](https://cognizant-agenticweb.devpost.com) | 2 min | Now | Devpost lists you as taking part |
-| 2 | Set up the uptime alerts: [Part 7](#uptime-alerts-t78) (T7.8) | 15 min | 31 Dec | Seven monitors are up, and the test alert arrived |
-| 3 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 4 Jan | It covers the list in Part 8 |
-| 4 | Record the video and put it on YouTube (T8.1) | Half a day | 7 Jan | It is public and under 2 minutes |
-| 5 | Make the repository public: [Part 7](#the-public-repository-t79) (T7.9) | 5 min | 8 Jan | It opens in a private window |
+| 2 | Make the repository public: [Part 7](#the-public-repository-t79) (T7.9) | 30 min | 28 Dec | It opens in a private window, and so does the kit's link in the live guide |
+| 3 | Set up the uptime alerts: [Part 7](#uptime-alerts-t78) (T7.8) | 15 min | 31 Dec | Seven monitors are up, and the test alert arrived |
+| 4 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 8 Jan | It covers the list in Part 8 |
+| 5 | Record the video and put it on YouTube (T8.1) | Half a day | 9 Jan | It is public and under 2 minutes |
 | 6 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 9 Jan | Each one works as shown |
 | 7 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 10 Jan, submit by 11 Jan, 12:00 IST | Devpost shows it as submitted |
 
@@ -38,7 +38,7 @@ The parts that passed were run by script and from screenshots, except Part 4, wh
 - **Use the live site,** [fallback-drill.pages.dev](https://fallback-drill.pages.dev), in Chrome.
 - **For a phone screen,** press F12, then Ctrl+Shift+M, and set the size to 360 x 740.
 - **Start each part afresh.** If an old drill is there, choose "Clear everything and start over".
-- **Only the live challenge and the chat use the free AI model.** Your connection gets 48 calls a day. A challenge uses about 8, and a chat message one or two. The count starts again at 05:30 IST. A chat answer usually takes 5 to 7 seconds, but it can take 30 when the free model is busy.
+- **Only the live challenge and the chat use the free AI model.** Your connection gets about five challenges a day, and chat messages use the same allowance. The count starts again at 05:30 IST. A chat answer usually takes 5 to 7 seconds, but it can take 30 when the free model is busy.
 - **Parts 1, 2 and 5 ask for your opinion.** Answer their questions before you open "Expected outcome". Once you know what you should see, you can't tell whether the page showed it.
 
 **When something is wrong,** write down the step's number, what you saw and the screen size, and take a screenshot. "It took me a while to find" counts as wrong too.
@@ -310,7 +310,7 @@ Step 4 prints the first three rows, and ends with "Every answer can be used."
 
 ### The public repository (T7.9)
 
-Do this around 8 January, before you check your claims in Part 8. Scan the history for secrets first.
+Do this by 28 December. Shared tools don't count while nobody can open them. The history was scanned for secrets on 27 December, and has none.
 
 **Expected:** in a private window, where you aren't signed in, the repository opens and shows its Apache-2.0 licence. So does the kit's link in the [format guide](https://fallback-drill.pages.dev/format/). **T7.9 passes** if all of that is true.
 

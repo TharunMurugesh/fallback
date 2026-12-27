@@ -19,7 +19,7 @@ let model;
 
 before(async () => {
   model = scriptedModel({ change: (...args) => changeReply(...args) });
-  sites = await startSites({ ai: model, callsPerVisitor: 100_000 });
+  sites = await startSites({ ai: model, unitsPerVisitor: 100_000 });
   browser = await launchBrowser();
 });
 after(async () => {
@@ -241,14 +241,14 @@ test("T3.4 the chat keeps its history and gains the summary", async () => {
 });
 
 test("T3.4 with too little allowance left, no challenge starts and no company is asked", async () => {
-  const own = await startSites({ callsPerVisitor: 15 });
+  const own = await startSites({ unitsPerVisitor: 199 });
   const opened = await openPage(own);
   try {
     await runDrill(opened, own);
     const from = own.requests.length;
     await opened.click("#start-challenge");
     await opened.locator("#challenge-problem", { hasText: "too low" }).waitFor();
-    assert.deepEqual([...new Set(own.requests.slice(from).map((request) => request.path))], ["/v1/allowance"]);
+    assert.deepEqual([...new Set(own.requests.slice(from).map((request) => request.path))], ["/v1/challenge"]);
   } finally {
     await opened.context().close();
     await own.close();

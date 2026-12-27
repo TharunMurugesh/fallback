@@ -19,7 +19,7 @@ let hosts;
 let kept; // What the page has after one whole challenge.
 
 before(async () => {
-  [sites, browser] = await Promise.all([startSites({ callsPerVisitor: 100_000 }), launchBrowser()]);
+  [sites, browser] = await Promise.all([startSites({ unitsPerVisitor: 100_000 }), launchBrowser()]);
   hosts = localHosts(sites.port);
   ({ kept } = await runChallenge(browser, { url: sites.url("fallback"), hosts }));
 });
@@ -159,8 +159,8 @@ describe("T5.7 on the page", () => {
 
   test("it is offered when the free model has nothing left", async (t) => {
     const page = await openWith(t, recording());
-    await page.route("**/v1/allowance", (route) =>
-      route.fulfill({ json: { enough_for_a_challenge: false }, headers: { "access-control-allow-origin": "*" } }),
+    await page.route("**/v1/challenge", (route) =>
+      route.fulfill({ json: { ticket: null }, headers: { "access-control-allow-origin": "*" } }),
     );
     await runDrill(page);
     await page.locator("#start-challenge:enabled").click();

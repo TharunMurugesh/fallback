@@ -32,10 +32,11 @@ export function companyId(host) {
 }
 
 /**
- * The company ID in an address that a user typed or pasted. Only the host is kept, because a company
- * answers from the root of its site.
- * @param {string} text Such as "https://supplier.example/pricing" or "supplier.example".
- * @returns {{ host: string, problem: null } | { host: null, problem: "empty" | "not an address" | "not https" | "not public" }}
+ * The company ID in an address that a user typed or pasted. A company answers from the root of its site,
+ * so one in a folder, such as "name.github.io/shop", can't be asked. The root's owner may be someone else,
+ * so the host then comes with a problem, for the user to agree to first (FR-18).
+ * @param {string} text Such as "https://supplier.example" or "supplier.example".
+ * @returns {{ host: string, problem: null | "has a folder" } | { host: null, problem: "empty" | "not an address" | "not https" | "not public" }}
  */
 export function readAddress(text) {
   const failed = (problem) => ({ host: null, problem });
@@ -44,11 +45,12 @@ export function readAddress(text) {
   // "supplier.example:8443" has a port and no scheme, so only "://" counts as one.
   const url = URL.parse(typed.includes("://") ? typed : `https://${typed}`);
   if (!url || /\s/.test(typed)) return failed("not an address");
-  if (LOCAL_HOSTS.includes(url.host)) return { host: url.host, problem: null };
+  const found = (host) => ({ host, problem: url.pathname === "/" ? null : /** @type {const} */ ("has a folder") });
+  if (LOCAL_HOSTS.includes(url.host)) return found(url.host);
   if (url.protocol === "http:") return failed("not https");
   if (url.protocol !== "https:" || url.username || url.password) return failed("not an address");
   const host = companyId(url.host);
-  return host ? { host, problem: null } : failed("not public");
+  return host ? found(host) : failed("not public");
 }
 
 /** The origin of a company ID. Always https on the live site. */
@@ -66,9 +68,11 @@ export function namesAlike(a, b) {
   return comparableName(a) === comparableName(b);
 }
 
-function comparableName(name) {
+/** What two names have in common when they are alike. */
+export function comparableName(name) {
   return String(name ?? "")
     .normalize("NFKC")
+    .replace(/\p{Cf}/gu, "") // Characters that nobody can see.
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N} ]/gu, " ")
     .split(/\s+/)

@@ -5,16 +5,25 @@
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { circleStudy, conditionStudy, silenceStudy, truthStudy } from "./studies.js";
+import { circleStudy, conditionStudy, referenceStudy, silenceStudy, truthStudy } from "./studies.js";
 
-const STUDIES = { circleStudy, conditionStudy, silenceStudy, truthStudy };
+const STUDIES = { circleStudy, conditionStudy, referenceStudy, silenceStudy, truthStudy };
 const THIS_FILE = fileURLToPath(import.meta.url);
 const MAX_WORKERS = 8; // Leaves the rest of the computer usable.
+
+/** The worlds in which our error rates stand beside those of the reference (QR-01). */
+export const REFERENCE_WORLDS = {
+  "Everyone tells the truth": {},
+  "Three answers in ten are too hopeful": { hopefulShare: 0.3 },
+  "Three companies in ten with a longer list forget one on it": { forgetfulShare: 0.3 },
+  Both: { hopefulShare: 0.3, forgetfulShare: 0.3 },
+};
 
 const PLANS = {
   truth: [{ study: "truthStudy", drills: 390_000 }],
   mistaken: [{ study: "truthStudy", drills: 90_000, options: { hopefulShare: 0.3 } }],
   conditions: [0.5, 1].map((silentShare) => ({ study: "conditionStudy", drills: 80_000, options: { silentShare } })),
+  reference: Object.values(REFERENCE_WORLDS).map((options) => ({ study: "referenceStudy", drills: 80_000, options })),
   circles: [{ study: "circleStudy", drills: 50_000 }],
   silence: [
     { silentSuppliers: true, silentShare: 1 },
@@ -50,6 +59,18 @@ function addUp(results) {
   return totals;
 }
 
+/** Our numbers beside the reference's, as shares of the drills or of the verdicts they are about. */
+export function sideBySide(totals) {
+  const percent = (part, whole) => (whole ? Math.round((1000 * (part ?? 0)) / whole) / 10 : 0);
+  const about = (who) => ({
+    "wrong holds, % of its holds": percent(totals[`${who} wrong holds`], totals[`${who} holds`]),
+    "wrong not needed, % of those": percent(totals[`${who} wrong not_needed`], totals[`${who} not_needed`]),
+    "holds, % of drills": percent(totals[`${who} holds`], totals.drills),
+    "not known, % of drills": percent(totals[`${who} not_known`], totals.drills),
+  });
+  return { Fallback: about("ours"), "believes the suppliers": about("reference") };
+}
+
 async function main(names) {
   const unknown = names.filter((name) => !Object.hasOwn(PLANS, name));
   if (unknown.length > 0) {
@@ -58,6 +79,11 @@ async function main(names) {
   for (const name of names.length > 0 ? names : Object.keys(PLANS)) {
     for (const plan of PLANS[name]) {
       const totals = await runStudy(plan);
+      if (plan.study === "referenceStudy") {
+        console.log(name, JSON.stringify(plan.options));
+        console.table(sideBySide(totals));
+        continue;
+      }
       console.log(name, JSON.stringify(plan.options ?? {}), totals);
     }
   }

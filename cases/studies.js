@@ -5,6 +5,7 @@ import { judge } from "../sites/fallback/core/judge.js";
 import {
   createRandom,
   createWorld,
+  forgetCompanies,
   hasSite,
   hopefulAnswer,
   randomNeeds,
@@ -46,6 +47,46 @@ export function truthStudy({ seed, drills, hopefulShare = 0 }) {
     }
   }
   return count.totals;
+}
+
+/**
+ * How often are we wrong beside a plain reference, in the same worlds with the same answers? The reference
+ * believes the two suppliers and asks nobody else (QR-01).
+ */
+export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare = 0 }) {
+  const random = createRandom(seed);
+  const count = createCounter();
+  for (let i = 0; i < drills; i++) {
+    const world = createWorld(random, PAGE_TIMES);
+    forgetCompanies(world, random, forgetfulShare);
+    const { answers, result } = runDrill(world.setup, (host) => {
+      if (!hasSite(host) || random.chance(0.08)) return NO_ANSWER;
+      const answer = random.chance(hopefulShare) ? hopefulAnswer : truthfulAnswer;
+      return answer(host, world, random);
+    });
+    count.add("drills");
+    for (const [who, verdict] of [
+      ["ours", result.verdict],
+      ["reference", believeTheSuppliers(world.setup, answers)],
+    ]) {
+      count.add(`${who} ${verdict}`);
+      if (isWrong(verdict, world)) count.add(`${who} wrong ${verdict}`);
+    }
+  }
+  return count.totals;
+}
+
+/** The reference: what a firm knows after it has asked only its two suppliers. */
+function believeTheSuppliers({ question, main, backup }, answers) {
+  const saysItIsUp = (host) =>
+    answers[host].missing
+      ? null
+      : answers[host].answer === "works" || answers[host].back_after_minutes <= question.accept_minutes;
+  const [mainIsUp, backupIsUp] = [saysItIsUp(main), saysItIsUp(backup)];
+  if (mainIsUp) return "not_needed";
+  if (backupIsUp) return "holds";
+  if (backupIsUp === null) return "not_known";
+  return mainIsUp === null ? "dont_count" : "fails_too";
 }
 
 /** When a "not known" says "holds if Cloud Y stays up" and Cloud Y does, is that right? */

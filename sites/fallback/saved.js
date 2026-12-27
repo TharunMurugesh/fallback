@@ -9,7 +9,7 @@ import { setupProblem } from "./core/judge.js";
 import { MAX_COMPANIES, SOURCES } from "./core/reading.js";
 
 const ITEM = "fallback-drill";
-const VERSION = 2;
+const VERSION = 3;
 const MAX_TEXT = 20_000;
 const MAX_ENTRIES = 20;
 const MISSING = [
@@ -89,7 +89,7 @@ function isSaved(saved) {
 
 function isDrill(drill) {
   if (!isObject(drill) || !isObject(drill.question)) return false;
-  const { question, main, backup, number, answers, names, networks, readings } = drill;
+  const { question, main, backup, number, answers, names, networks, asked, readings } = drill;
   return (
     setupProblem({ question, main, backup }) === null &&
     isText(question.drill, 80) &&
@@ -98,6 +98,7 @@ function isDrill(drill) {
     isTableOf(isObject)(answers) &&
     isTableOf((name) => isText(name, 500))(names) &&
     isTableOf((network) => /^[\w-]{1,80}$/.test(network))(networks) &&
+    isTableOf((time) => isText(time, 30) && !Number.isNaN(Date.parse(time)))(asked) &&
     isTableOf(isReading)(readings)
   );
 }

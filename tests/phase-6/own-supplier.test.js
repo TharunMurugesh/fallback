@@ -79,7 +79,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
   test("nobody is contacted before the card, which shows only the address", async (t) => {
     const page = await visit(t);
     const contacted = contacts(page);
-    await paste(page, "backup", `${sites.url("theirs")}/pricing?from=ad#top`);
+    await paste(page, "backup", `${sites.url("theirs")}/?from=ad#top`);
     await page.click(".own:not([hidden]) button");
     assert.equal(await page.inputValue("[name=backup]"), sites.host("theirs"));
     assert.ok((await page.textContent("#summary")).includes(`${sites.host("theirs")} is the backup`));
@@ -191,7 +191,7 @@ test("T6.2 a site without the format and a site that is down get different messa
 describe("T6.1 what counts as an address", () => {
   const good = {
     "supplier.example": "supplier.example",
-    " https://Supplier.Example/pricing?a=1#b ": "supplier.example",
+    " https://Supplier.Example/?a=1#b ": "supplier.example",
     "https://supplier.example.": "supplier.example",
     // Look-alike letters show in their encoded form, so they stand out.
     "https://suррlier.example": "xn--sulier-crfa.example",

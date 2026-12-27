@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { createCommands, deployCommands } from "../../scripts/deploy.js";
+import { checkAccount, createCommands, deployCommands, readOptions } from "../../scripts/deploy.js";
 import { SITES } from "../../scripts/hosts.js";
 import { MODELS } from "../../scripts/local-proxy.js";
 
@@ -17,7 +17,7 @@ test("T3.1 the live proxy serves exactly our six sites, with the usual limits", 
     origins.split(","),
     SITES.map((site) => `https://${site}-demo.pages.dev`),
   );
-  assert.ok(proxy.includes("CALLS_PER_VISITOR:48"));
+  assert.ok(proxy.includes("UNITS_PER_VISITOR:500"));
   assert.equal(sites.length, 6);
 });
 
@@ -25,6 +25,13 @@ test("T3.1 making the projects never publishes this folder", () => {
   const commands = createCommands(HOSTS);
   assert.equal(commands.length, 6);
   for (const args of commands) assert.ok(args.includes("--force"), args.join(" "));
+});
+
+test("QR-43 a copy with someone else's names isn't deployed, and says what to change", () => {
+  const ours = SITES.map((site) => `${site}-demo`);
+  assert.doesNotThrow(() => checkAccount(HOSTS, [...ours, "something-else"]));
+  assert.throws(() => checkAccount(HOSTS, ["something-else"]), /fallback-demo.*sites\/hosts\.json/);
+  assert.throws(() => checkAccount(HOSTS, ours.slice(1)), /no project named main-supplier-demo\./);
 });
 
 test("T3.1 a host we couldn't deploy to is refused", () => {
@@ -39,4 +46,12 @@ test("T3.1 the proxy's own settings name the same models as the build", () => {
   const settings = readFileSync(new URL("../../proxy/wrangler.jsonc", import.meta.url), "utf8");
   assert.ok(settings.includes(`"MODEL": "${MODELS.default}"`));
   assert.ok(settings.includes(`"STAND_IN": "${MODELS.standIn}"`));
+});
+
+test("T3.1 an option it doesn't know stops the deploy, and isn't ignored", () => {
+  for (const args of [["--help"], ["--dryrun"], ["--trial", "--dry-rn"]]) {
+    assert.throws(() => readOptions(args), /Unknown option .*Nothing was deployed/, args.join(" "));
+  }
+  assert.deepEqual(readOptions([]), new Set());
+  assert.deepEqual(readOptions(["--trial", "--swap"]), new Set(["--trial", "--swap"]));
 });

@@ -16,21 +16,28 @@ import { MODELS } from "./local-proxy.js";
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const WRANGLER = join(ROOT, "node_modules/wrangler/bin/wrangler.js");
 const PROXY_NAME = "fallback-models";
+const OPTIONS = ["--create", "--dry-run", "--trial", "--swap"];
 
 /** The Wrangler commands, in order. The proxy comes first, because the sites point at it. */
-export function deployCommands({ hosts, out, model = MODELS.default, standIn = MODELS.standIn, callsPerVisitor = 48 }) {
+export function deployCommands({
+  hosts,
+  out,
+  model = MODELS.default,
+  standIn = MODELS.standIn,
+  unitsPerVisitor = 500,
+}) {
   if (!hosts.proxy.startsWith(`${PROXY_NAME}.`)) throw new Error(`The proxy's host must start with ${PROXY_NAME}.`);
   const settings = {
     ALLOWED_ORIGINS: SITES.map((site) => `https://${hosts[site]}`).join(","),
     MODEL: model,
     STAND_IN: standIn,
-    CALLS_PER_VISITOR: String(callsPerVisitor),
+    UNITS_PER_VISITOR: String(unitsPerVisitor),
   };
   const proxy = ["deploy", "--config", join(ROOT, "proxy/wrangler.jsonc")];
   for (const [name, value] of Object.entries(settings)) proxy.push("--var", `${name}:${value}`);
 
   const sites = SITES.map((site) => {
-    const project = hosts[site].replace(/\.pages\.dev$/, "");
+    const project = projectOf(hosts[site]);
     if (project === hosts[site] || project.includes(".")) throw new Error(`${hosts[site]} isn't a pages.dev host`);
     return ["pages", "deploy", join(out, site), "--project-name", project, "--branch", "main", "--commit-dirty=true"];
   });
@@ -43,9 +50,42 @@ export function deployCommands({ hosts, out, model = MODELS.default, standIn = M
  */
 export function createCommands(hosts) {
   return SITES.map((site) => {
-    const project = hosts[site].replace(/\.pages\.dev$/, "");
+    const project = projectOf(hosts[site]);
     return ["pages", "project", "create", project, "--production-branch", "main", "--force"];
   });
+}
+
+/**
+ * Stops a copy of this project from being deployed with somebody else's names. The proxy would go online
+ * first, and serve sites that its owner doesn't have.
+ * @param {string[]} onAccount The projects on the account that Wrangler is signed in to.
+ */
+export function checkAccount(hosts, onAccount) {
+  const missing = SITES.map((site) => projectOf(hosts[site])).filter((project) => !onAccount.includes(project));
+  if (missing.length === 0) return;
+  throw new Error(
+    `Your Cloudflare account has no project named ${missing.join(", ")}. ` +
+      "Put your own names in sites/hosts.json, then run: npm run deploy -- --create",
+  );
+}
+
+/** Refuses an option it does not know. Ignoring "--help" or a misspelled "--dry-run" would deploy for real. */
+export function readOptions(args) {
+  const unknown = args.filter((arg) => !OPTIONS.includes(arg));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown option ${unknown.join(", ")}. Nothing was deployed. Choose from ${OPTIONS.join(", ")}`);
+  }
+  return new Set(args);
+}
+
+const projectOf = (host) => host.replace(/\.pages\.dev$/, "");
+
+function projectsOnAccount() {
+  const env = { ...process.env, WRANGLER_SEND_METRICS: "false" };
+  const args = [WRANGLER, "pages", "project", "list", "--json"];
+  const { status, stdout, stderr } = spawnSync(process.execPath, args, { cwd: ROOT, env, encoding: "utf8" });
+  if (status !== 0) throw new Error(`Can't list your Cloudflare projects. Sign in with: npx wrangler login\n${stderr}`);
+  return JSON.parse(stdout).map((project) => project["Project Name"]);
 }
 
 function wrangler(args) {
@@ -54,18 +94,21 @@ function wrangler(args) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = new Set(process.argv.slice(2));
+  const flags = readOptions(process.argv.slice(2));
   const hosts = liveHosts();
   const out = join(ROOT, "dist");
   const [model, standIn] = flags.has("--swap") ? [MODELS.standIn, MODELS.default] : [MODELS.default, MODELS.standIn];
-  const callsPerVisitor = flags.has("--trial") ? 1000 : 48;
+  const unitsPerVisitor = flags.has("--trial") ? 10_000 : 500;
   const commands = flags.has("--create")
     ? createCommands(hosts)
-    : deployCommands({ hosts, out, model, standIn, callsPerVisitor });
+    : deployCommands({ hosts, out, model, standIn, unitsPerVisitor });
   if (flags.has("--dry-run")) {
     for (const args of commands) console.log(`wrangler ${args.join(" ")}`);
   } else {
-    if (!flags.has("--create")) build({ out, hosts, model });
+    if (!flags.has("--create")) {
+      checkAccount(hosts, projectsOnAccount());
+      build({ out, hosts, model });
+    }
     for (const args of commands) {
       if (!wrangler(args)) throw new Error(`Stopped: wrangler ${args.slice(0, 3).join(" ")} failed`);
     }

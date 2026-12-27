@@ -2,9 +2,13 @@
 // The free model proxy: lets our own sites use Cloudflare's free models, within limits.
 // Section 6 of docs/specification.md. It never sees a visitor's key, and keeps no chat text.
 
-export const MAX_REQUEST_BYTES = 32 * 1024;
-export const MAX_OUTPUT_TOKENS = 1500;
-export const CALLS_IN_A_CHALLENGE = 16;
+import { CostReader, mostItCanCost } from "./cost.js";
+
+// Our agents' largest request was 6 KB and their longest reply 300 tokens. The rest is room to grow.
+export const MAX_REQUEST_BYTES = 16 * 1024;
+export const MAX_OUTPUT_TOKENS = 800;
+/** Names the challenge that a call belongs to. Its units were set aside before it started. */
+export const TICKET_HEADER = "X-Fallback-Ticket";
 
 /** On a reply that isn't from a model. The page's guard stops a challenge when it sees this. */
 export const STOPPED_HEADER = "X-Fallback-Stopped";
@@ -17,11 +21,11 @@ const USED_UP =
 /**
  * @typedef {object} Services
  * @property {{ run: (model: string, input: object) => Promise<any> }} ai
- * @property {{ take: (address: string, limit: number) => Promise<boolean>, left: (address: string, limit: number) => Promise<number>, markUsedUp: () => any }} counter
+ * @property {{ open: Function, close: Function, take: Function, settle: Function, markUsedUp: Function }} counter A Counter, here or in its Durable Object.
  * @property {string[]} origins The sites that may use the proxy.
  * @property {string} model The one model a request may name.
  * @property {string} standIn Used once when the first model fails.
- * @property {number} callsPerVisitor
+ * @property {number} unitsPerVisitor For each day.
  */
 
 /**
@@ -42,16 +46,23 @@ export async function handle(request, services) {
     Vary: "Origin",
   };
   const address = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const ticket = request.headers.get(TICKET_HEADER);
   const route = `${request.method} ${new URL(request.url).pathname}`;
 
   if (request.method === "OPTIONS") {
-    const allowed = { "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type" };
+    const allowed = {
+      "Access-Control-Allow-Methods": "GET, POST, DELETE",
+      "Access-Control-Allow-Headers": `Content-Type, ${TICKET_HEADER}`,
+    };
     return new Response(null, { status: 204, headers: { ...cors, ...allowed, "Access-Control-Max-Age": "86400" } });
   }
-  if (route === "GET /v1/allowance") {
-    const left = await services.counter.left(address, services.callsPerVisitor);
-    const body = { calls_left: left, enough_for_a_challenge: left >= CALLS_IN_A_CHALLENGE };
-    return Response.json(body, { headers: { ...cors, "Cache-Control": "no-store" } });
+  if (route === "POST /v1/challenge") {
+    const opened = await services.counter.open(address, services.unitsPerVisitor);
+    return Response.json({ ticket: opened }, { headers: { ...cors, "Cache-Control": "no-store" } });
+  }
+  if (route === "DELETE /v1/challenge") {
+    if (ticket) await services.counter.close(ticket);
+    return new Response(null, { status: 204, headers: cors });
   }
   if (route === "GET /v1/models") {
     return Response.json({ object: "list", data: [{ id: services.model, object: "model" }] }, { headers: cors });
@@ -60,8 +71,10 @@ export async function handle(request, services) {
 
   const input = await readInput(request, services.model);
   if ("problem" in input) return text(input.status, input.problem, cors);
-  if (!(await services.counter.take(address, services.callsPerVisitor))) return usedUp(cors);
-  return answer(input, services, cors);
+  const bytes = new TextEncoder().encode(JSON.stringify(input)).length;
+  const units = mostItCanCost([services.model, services.standIn], bytes, MAX_OUTPUT_TOKENS);
+  const charge = await services.counter.take({ address, ticket, units }, services.unitsPerVisitor);
+  return charge ? answer(input, charge, services, cors) : usedUp(cors);
 }
 
 /** Takes only the fields a chat needs, so nobody can set the output cap or other costly options. */
@@ -85,7 +98,7 @@ async function readInput(request, model) {
   return { messages: body.messages, ...(body.tools?.length && { tools: body.tools, tool_choice: "auto" }) };
 }
 
-async function answer(input, { ai, counter, model, standIn }, cors) {
+async function answer(input, charge, { ai, counter, model, standIn }, cors) {
   const options = {
     ...input,
     stream: true,
@@ -95,17 +108,22 @@ async function answer(input, { ai, counter, model, standIn }, cors) {
   };
   for (const name of [model, standIn]) {
     try {
-      const stream = await started(await ai.run(name, options));
+      // When the reply doesn't say what it cost, or nobody waits for its end, the most it could cost stands.
+      const cost = new CostReader(name);
+      const settle = () => (cost.units === null ? undefined : counter.settle(charge, cost.units));
+      const stream = await started(await ai.run(name, options), cost, settle);
       const headers = { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-store" };
       return new Response(stream, { headers: { ...headers, [MODEL_HEADER]: name } });
     } catch (error) {
       if (isOutOfUnits(error)) {
+        await counter.settle(charge, 0);
         await counter.markUsedUp();
         return usedUp(cors); // The second model draws on the same units.
       }
       console.error(`${name} failed: ${String(error).slice(0, 300)}`);
     }
   }
+  await counter.settle(charge, 0);
   return text(502, "The free model isn't answering right now. Try again, or use your own key.", {
     ...cors,
     [STOPPED_HEADER]: "model",
@@ -113,18 +131,23 @@ async function answer(input, { ai, counter, model, standIn }, cors) {
 }
 
 /** Waits for the first piece, so a model that fails at once can still be replaced. */
-async function started(stream) {
+async function started(stream, cost, settle) {
   const reader = stream.getReader();
   const first = await reader.read();
   if (first.done) throw new Error("The model sent nothing");
+  cost.read(first.value);
   return new ReadableStream({
     start(controller) {
       controller.enqueue(first.value);
     },
     async pull(controller) {
       const { done, value } = await reader.read();
-      if (done) controller.close();
-      else controller.enqueue(value);
+      if (!done) {
+        cost.read(value);
+        return controller.enqueue(value);
+      }
+      await settle();
+      controller.close();
     },
     cancel: (reason) => reader.cancel(reason),
   });

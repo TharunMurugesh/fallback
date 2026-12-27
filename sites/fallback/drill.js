@@ -4,24 +4,26 @@
 // A new run works on a copy. The finished drill is replaced only when the new one is done, so
 // cancelling always brings the earlier verdict back.
 
-import { companyId } from "./core/host.js";
 import { judge, setupProblem } from "./core/judge.js";
+import { nextFailures } from "./core/next-failures.js";
 import { nextToAsk } from "./core/plan.js";
 import { answerFrom, isOpenToReading, knownAnswers } from "./core/reading.js";
+import { companiesOn } from "./core/witness.js";
 
 const NOT_ASKED = { missing: "not asked" };
 
 /**
  * @typedef {{ failure: string, failure_name: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
  * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
- * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
+ * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, string>, asked: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
  *   `answers` holds only what the companies said. `networks` has the name of each company's agent
- *   network, for a later challenge.
+ *   network, for a later challenge. `asked` says when each company was asked.
  */
 
 export class Drill {
   #ask;
   #today;
+  #now;
   #newId;
   #knownNames;
   #onChange;
@@ -35,12 +37,13 @@ export class Drill {
   #state;
 
   /**
-   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: string) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, newId: () => string, onChange?: (state: object) => void }} options
+   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: string) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
    *   `names` are the companies we know. A supplier can name others, but can't rename these.
    */
-  constructor({ ask, setup, names, today, newId, onChange = () => {} }) {
+  constructor({ ask, setup, names, today, now = () => new Date(), newId, onChange = () => {} }) {
     this.#ask = ask;
     this.#today = today;
+    this.#now = now;
     this.#newId = newId;
     this.#knownNames = names;
     this.#onChange = onChange;
@@ -136,6 +139,7 @@ export class Drill {
       backup: setup.backup,
       answers: keepsAnswers ? answersThatCame(finished.answers) : {},
       networks: keepsAnswers ? { ...finished.networks } : {},
+      asked: keepsAnswers ? { ...finished.asked } : {},
       readings,
       names: {
         ...namesInReadings(readings, finished?.question),
@@ -161,6 +165,14 @@ export class Drill {
     this.#judgeAgain({ ...finished.readings, [host]: reading });
   }
 
+  /** Runs the finished drill again with another failure, from the list under its verdict (FR-36). */
+  runNext(failure) {
+    const { phase, finished } = this.#state;
+    if (phase !== "done") return;
+    this.change({ ...setupOf(finished), failure, failure_name: finished.names[failure] ?? failure });
+    this.start();
+  }
+
   removeReading(host) {
     const { phase, finished } = this.#state;
     if (phase !== "done" || !Object.hasOwn(finished.readings, host)) return;
@@ -183,6 +195,7 @@ export class Drill {
     try {
       if (approved.length > 0) this.#set({ phase: "asking", card: null, asking: approved });
       const askOne = async (host) => {
+        working.asked[host] = this.#now().toISOString();
         const answer = await this.#ask(host, working.question, approved, (network) => {
           working.networks[host] = network;
         });
@@ -212,7 +225,7 @@ export class Drill {
   restore({ finished, earlier }) {
     if (this.#run > 0 || this.#state.phase !== "setup") return;
     const withResult = (drill) =>
-      drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: judgeKnown(drill) };
+      drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: this.#judge(drill) };
     this.#lastNumber = Math.max(finished.number, earlier?.number ?? 0);
     this.#set({
       phase: "done",
@@ -229,13 +242,19 @@ export class Drill {
     this.#set({ phase: "setup", setup: this.#firstSetup, card: null, asking: [], finished: null, earlier: null });
   }
 
+  #judge(drill) {
+    const known = { ...drill, answers: knownAnswers(drill), knownNames: this.#knownNames };
+    return { ...judge(known), next_failures: nextFailures(known) };
+  }
+
   #judgeAgain(readings) {
-    const { question, main, backup, answers, networks, names } = this.#state.finished;
+    const { question, main, backup, answers, networks, asked, names } = this.#state.finished;
     this.#run++;
     this.#working = {
       ...{ question, main, backup, readings },
       answers: { ...answers },
       networks: { ...networks },
+      asked: { ...asked },
       names: { ...namesInReadings(readings, question), ...names },
     };
     this.#planNext();
@@ -243,14 +262,15 @@ export class Drill {
 
   #planNext() {
     const { question, main, backup, names } = this.#working;
-    const next = nextToAsk({ question, main, backup, answers: knownAnswers(this.#working) });
+    const answers = knownAnswers(this.#working);
+    const next = nextToAsk({ question, main, backup, answers, knownNames: this.#knownNames });
     if (next.length === 0) return this.#finish();
     const card = next.map((host) => ({ host, name: names[host] ?? host, neededBy: this.#whoNeeds(host) }));
     this.#set({ phase: "card", card, asking: [] });
   }
 
   #finish() {
-    const finished = { ...this.#working, number: ++this.#lastNumber, result: judgeKnown(this.#working) };
+    const finished = { ...this.#working, number: ++this.#lastNumber, result: this.#judge(this.#working) };
     // After a reading, the verdict before it was about the same backup. The one to compare stays.
     const { finished: previous, earlier } = this.#state;
     const other = [previous, earlier].find((drill) => drill && differsOnlyInBackup(drill, finished));
@@ -281,7 +301,7 @@ export class Drill {
   #whoNeeds(host) {
     const { main, backup } = this.#working;
     const answers = knownAnswers(this.#working);
-    return [main, backup].filter((supplier) => needsOf(answers[supplier]).some((company) => company.id === host));
+    return [main, backup].filter((supplier) => companiesOn(answers[supplier]).some((company) => company.id === host));
   }
 
   #question(drill, { failure, failure_name, lasts_minutes, accept_minutes } = this.#state.setup) {
@@ -309,8 +329,6 @@ const setupOf = ({ question, main, backup }) => ({
   backup,
 });
 
-const judgeKnown = (drill) => judge({ ...drill, answers: knownAnswers(drill) });
-
 const isSameSetup = (finished, setup) =>
   Object.entries(setupOf(finished)).every(([setting, value]) => setup[setting] === value);
 
@@ -335,13 +353,6 @@ function movedToEnd(answers, hosts) {
   return Object.fromEntries([...others, ...hosts].map((host) => [host, answers[host]]));
 }
 
-/** The companies an answer lists, by company ID. */
-export function needsOf(answer) {
-  return (answer?.needs ?? []).flatMap((group) =>
-    group.any_of.map(({ host, name }) => ({ id: companyId(host), name })),
-  );
-}
-
 // Invisible characters that turn the text around them backwards, and line breaks and the like.
 const HIDDEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
 
@@ -350,5 +361,5 @@ function namesInReadings(readings, question) {
 }
 
 function namesIn(answer) {
-  return Object.fromEntries(needsOf(answer).map(({ id, name }) => [id, name.replace(HIDDEN, "").trim() || id]));
+  return Object.fromEntries(companiesOn(answer).map(({ id, name }) => [id, name.replace(HIDDEN, "").trim() || id]));
 }

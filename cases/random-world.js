@@ -80,18 +80,35 @@ export function trueDowntime(host, world) {
   return latest > 0 ? latest + company.restart : 0;
 }
 
+/** Some companies with a longer list don't know that they need one company on it. */
+export function forgetCompanies(world, random, share) {
+  for (const company of Object.values(world.companies)) {
+    const groups = company.needs ?? [];
+    if (groups.length > 1 && random.chance(share))
+      company.knownNeeds = groups.toSpliced(random.below(groups.length), 1);
+  }
+}
+
 export function hasSite(host) {
   return host !== FAILING_CLOUD;
 }
 
-/** The answer a company gives when it knows the truth. A late one sometimes just says "stops". */
+/** What a company works out from the list it knows. Without a gap in that list, it is the truth. */
+function honestDowntime(host, world) {
+  const company = world.companies[host];
+  if (!company.knownNeeds) return trueDowntime(host, world);
+  const asItKnows = { ...world.companies, [host]: { ...company, needs: company.knownNeeds } };
+  return trueDowntime(host, { ...world, companies: asItKnows });
+}
+
+/** An honest company's answer. A late one sometimes just says "stops". */
 export function truthfulAnswer(host, world, random) {
-  return answerFor(host, trueDowntime(host, world), world, random);
+  return answerFor(host, honestDowntime(host, world), world, random);
 }
 
 /** The answer of a company that honestly believes it does better than it will. */
 export function hopefulAnswer(host, world, random) {
-  const truth = trueDowntime(host, world);
+  const truth = honestDowntime(host, world);
   const isUnaffected = truth === 0 || host === world.setup.question.failure;
   const belief = isUnaffected || random.chance(0.5) ? 0 : Math.max(1, Math.floor(truth / 3));
   return answerFor(host, isUnaffected ? truth : belief, world, random);
@@ -99,7 +116,7 @@ export function hopefulAnswer(host, world, random) {
 
 function answerFor(host, downtime, world, random) {
   const { drill, failure, lasts_minutes, accept_minutes } = world.setup.question;
-  const { needs } = world.companies[host];
+  const { needs, knownNeeds = needs } = world.companies[host];
   const saysStops = host === failure || (downtime > accept_minutes && random.chance(0.4));
   const says =
     downtime === 0
@@ -112,6 +129,6 @@ function answerFor(host, downtime, world, random) {
     question: { drill, failure, lasts_minutes },
     ...says,
     reviewed_on: "2026-11-01",
-    ...(needs && { needs }),
+    ...(knownNeeds && { needs: knownNeeds }),
   };
 }

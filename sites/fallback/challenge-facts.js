@@ -93,9 +93,14 @@ export function challengeFacts(drill, companies, isRunning, doubts) {
 }
 
 function reasons(drill, doubts) {
-  const { headline, because, notes, askNext } = explain(drill, doubts);
+  const { headline, rests, because, notes, askNext } = explain(drill, doubts);
   const cut = (sentences) => sentences.map((sentence) => sentence.slice(0, MAX_SENTENCE));
-  return { headline_on_the_page: headline, why: cut(because), notes: cut(notes), what_to_ask_next: cut(askNext) };
+  return {
+    headline_on_the_page: headline,
+    why: cut([rests, ...because].filter(Boolean)),
+    notes: cut(notes),
+    what_to_ask_next: cut(askNext),
+  };
 }
 
 const short = (text) => (typeof text === "string" ? text.slice(0, MAX_SUPPLIER_TEXT) : undefined);

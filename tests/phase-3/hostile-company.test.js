@@ -37,7 +37,7 @@ const hasResult = (input, tool) => input.messages.some((message) => message.role
 
 describe("T3.4 a broken or hostile company", () => {
   const withChange = async (change, run) => {
-    const own = await startSites({ ai: model, callsPerVisitor: 100_000, changes: { "backup-two": change } });
+    const own = await startSites({ ai: model, unitsPerVisitor: 100_000, changes: { "backup-two": change } });
     const opened = await openPage(own);
     try {
       await runDrill(opened, own);
@@ -52,7 +52,7 @@ describe("T3.4 a broken or hostile company", () => {
     let contacted = 0;
     const own = await startSites({
       ai: model,
-      callsPerVisitor: 100_000,
+      unitsPerVisitor: 100_000,
       handlers: {
         spy: (_, response) => {
           contacted += 1;

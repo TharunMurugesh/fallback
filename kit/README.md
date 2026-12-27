@@ -2,7 +2,12 @@
 
 A drill asks one question: "If this company fails for this long, do you still work?" This kit lets your site answer it. You write down what you know in one file, `facts.json`. You don't change any code.
 
-You need [Node.js 26](https://nodejs.org), a copy of this repository, and somewhere to put static files.
+You need [Node.js 26](https://nodejs.org), somewhere to put static files, and a copy of this repository:
+
+```sh
+git clone https://github.com/TharunMurugesh/fallback.git
+cd fallback
+```
 
 ## 1. Write your facts
 
@@ -17,6 +22,7 @@ Copy [facts.example.json](facts.example.json) to a new file, such as `my-facts.j
 | `reviewed_on` | The day a person last checked these answers. After a year they stop counting                                                                                     |
 | `needs`       | Every outside company your service can't run without. Companies that can stand in for each other go in one `any_of`, with `switch_minutes` for how long it takes |
 | `answers`     | One entry for each company you have an answer about, by its web address                                                                                          |
+| `serves`      | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sides confirm it                  |
 | `agent_facts` | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
 
 Each answer is one of these:
@@ -53,7 +59,7 @@ npm ci
 npm run supplier -- "Your company" my-facts.json my-site
 ```
 
-It checks every answer with the same code Fallback uses, and shows what you would say to each failure. If an answer can't be used, it says why and how to fix it, and builds nothing.
+It checks every answer with the same code Fallback uses, and shows what you would say to each failure. If an answer can't be used, or was last reviewed over a year ago, it says why and how to fix it, and builds nothing.
 
 ## 3. Put it online
 
@@ -80,4 +86,5 @@ Your site works as it is. To change its look, edit `brand.css` in the folder you
 
 - **Exact answers**, from `bridge/`. No AI model is involved, so the same question always gets the same answer.
 - **The open format.** Its [guide](https://fallback-drill.pages.dev/format/) covers every field, also for a site that you build without this kit.
+- **A public label.** Your `agent-manifest.json` says that you answer drills, in which format, and where your facts are. So a program can find you without asking us.
 - **An assistant** on your page, which knows only your facts. Visitors use their own key with it, unless you pay for a model.

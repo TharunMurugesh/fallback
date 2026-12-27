@@ -93,7 +93,9 @@ export class OwnCompany {
     const name = this.#name?.value.trim();
     if (name === "") return this.#complain("Type its name, as you know it.", this.#name);
     const { host, problem } = readAddress(this.#address.value);
-    if (problem) return this.#complain(addressProblem(problem), this.#address);
+    if (host) this.#address.value = host; // What it will be asked at, so the visitor sees it first.
+    // The company that fails is never contacted, so its folder makes no difference.
+    if (problem && !(host && this.#name)) return this.#complain(addressProblem(problem), this.#address);
     this.#address.value = "";
     if (this.#name) this.#name.value = "";
     this.#shown = ""; // So that `show` closes the box, even when it is the company from before.

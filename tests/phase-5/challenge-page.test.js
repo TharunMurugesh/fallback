@@ -20,7 +20,7 @@ let changeReply; // Lets one test change what the scripted model says.
 const model = scriptedModel({ change: (...args) => changeReply(...args) });
 
 before(async () => {
-  [sites, browser] = await Promise.all([startSites({ ai: model, callsPerVisitor: 100_000 }), launchBrowser()]);
+  [sites, browser] = await Promise.all([startSites({ ai: model, unitsPerVisitor: 100_000 }), launchBrowser()]);
 });
 after(async () => {
   await browser?.close();
@@ -145,8 +145,8 @@ describe("T5.2 only the visitor can close a doubt", () => {
 test("T5.4 a second challenge that can't start says so where the visitor can see it", async () => {
   await runSecondBackup(page, sites);
   await challenge(page, [true, true]); // Its doubt now sits between the message and the button.
-  await page.route("**/v1/allowance", (route) =>
-    route.fulfill({ json: { enough_for_a_challenge: false }, headers: { "access-control-allow-origin": "*" } }),
+  await page.route("**/v1/challenge", (route) =>
+    route.fulfill({ json: { ticket: null }, headers: { "access-control-allow-origin": "*" } }),
   );
   await page.click("#start-challenge");
   const title = page.locator("#challenge-problem h3");

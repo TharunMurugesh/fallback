@@ -124,7 +124,7 @@ const NO_DOUBTS = { open: [], ruledOut: [], questions: [] };
  * headline and to what to ask next, and never change `verdict` (FR-62).
  * @param {Finished} drill
  * @param {{ open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
- * @returns {{ verdict: string, isRuledOut: boolean, setting: string, headline: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
+ * @returns {{ verdict: string, isRuledOut: boolean, setting: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
  */
 export function explain(drill, doubts = NO_DOUBTS) {
   const finished = { ...drill, answers: knownAnswers(drill) };
@@ -150,6 +150,7 @@ export function explain(drill, doubts = NO_DOUBTS) {
     isRuledOut,
     setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
     headline: withMore(headline, doubtCount),
+    rests: restsOn(finished, say),
     doubtCount,
     doubts: doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
     because: [
@@ -220,6 +221,44 @@ function reasons({ question, main, backup, result }, say) {
         ...(mainSide.status === "unclear" ? [say.unclear(main, mainSide)] : [`${say.claim(main)}.`]),
       ];
   }
+}
+
+/**
+ * One other failure that would hit a supplier, and whose word that is (FR-36).
+ * @param {import("./core/next-failures.js").NextFailure} next
+ * @param {(host: string) => string} nameOf
+ * @param {(host: string) => boolean} isRead Whether the user entered a company's list.
+ */
+export function nextFailureText({ hits, because }, nameOf, isRead) {
+  const everyoneWhoSpoke = because.flatMap(({ supplier, through }) => [supplier, ...through]);
+  const byReading = everyoneWhoSpoke.some(isRead) ? " This rests partly on what you entered." : "";
+  const isDirect = because.every(({ through }) => through.length === 0);
+  const whom = { both: "both suppliers", backup: "the backup", main: "the main supplier" }[hits];
+  if (hits === "both" && isDirect && !byReading) {
+    return { effect: `Would hit ${whom}`, why: "Both suppliers say they need it." };
+  }
+  const why = because.map(({ supplier, through }) => {
+    const needs =
+      through.length === 0
+        ? "it"
+        : `${through.map(nameOf).join(" or ")}, which ${through.length === 1 ? "needs" : "need"} it`;
+    return `${nameOf(supplier)} needs ${needs}.`;
+  });
+  return { effect: `Would hit ${whom}`, why: `${why.join(" ")}${byReading}` };
+}
+
+/** Whose word good news rests on besides the supplier's, and who says that they work together (FR-27). */
+function restsOn({ question, main, backup, result }, say) {
+  const { verdict, based_on, one_sided } = result;
+  if (verdict !== "holds" && verdict !== "not_needed") return "";
+  const supplier = verdict === "holds" ? backup : main;
+  const others = based_on.filter((company) => company !== supplier && company !== question.failure);
+  if (others.length === 0) return "";
+  const start = `Rests on ${list(others.map((company) => `${say.name(company)} (${company})`))}.`;
+  if (one_sided.length === 0) return `${start} Both sides say so.`;
+  const whom = one_sided.length === others.length ? "them" : list(one_sided.map(say.name));
+  if (say.isRead(supplier)) return `${start} Only you say that it uses ${whom}.`;
+  return `${start} Only the ${verdict === "holds" ? "backup" : "main supplier"} says it uses ${whom}.`;
 }
 
 /** What the verdict rests on, what it leaves out, and any warning. */
@@ -299,8 +338,12 @@ function sentences({ question, answers, names }) {
     return `${claim(id)}, but that doesn't add up: ${disagreement(side)}.`;
   };
 
-  const warning = ({ code, company }, result) => {
+  const warning = ({ code, company, ...more }, result) => {
     switch (code) {
+      case "two sites use one name":
+        return `Two sites use the name ${more.name}: ${list(more.sites)}. We can't tell that ${company} is the real one, so its word doesn't count.`;
+      case "on the supplier's own site":
+        return `${name(company)} (${company}) is on ${name(more.supplier)}'s own site, so it can't back up what ${name(more.supplier)} says.`;
       case "backup is down":
         return `This backup wouldn't have helped: ${claim(company)}.`;
       case "backup is unclear":
@@ -317,7 +360,7 @@ function sentences({ question, answers, names }) {
     }
   };
 
-  const askNext = ({ company, reason }) => pick(NEXT_STEPS, reason)(name(company), failure);
+  const askNext = ({ company, reason, needed_by }) => pick(NEXT_STEPS, reason)(name(company), failure, name(needed_by));
   return { name, isRead, claim, disagreement, unclear, warning, askNext };
 }
 
@@ -358,6 +401,10 @@ const NEXT_STEPS = {
   "something it needs is not confirmed": (name) => `Ask ${name} about the companies it needs itself.`,
   "its name is like the failed company's": (name, failure) =>
     `Ask whether ${name} is the same company as the one that fails. The drill is: ${failure}.`,
+  "another site uses its name": (name, _, supplier) =>
+    `Ask ${supplier} for the web address of the ${name} that it uses.`,
+  "it is on the supplier's own site": (name, _, supplier) =>
+    `Ask ${supplier} which company outside its own site runs ${name}.`,
 };
 
 function pick(table, code) {
@@ -386,6 +433,8 @@ const ADDRESS_PROBLEMS = {
   empty: "Type its web address, such as supplier.example.",
   "not an address": "That isn't a web address. It should look like supplier.example.",
   "not https": "That address starts with http. Fallback only asks sites that use https.",
+  "has a folder":
+    "Fallback can ask only the root of a site, not a folder in it. The address above is now the root. If that is the right company, go on.",
   "not public": "Only a public website can be used, not an IP address, a port or a name on a private network.",
 };
 

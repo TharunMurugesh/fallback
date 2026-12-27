@@ -140,6 +140,7 @@ function hostOf(address) {
   const local = address.replace(/^http:\/\//, "").replace(/\/$/, "");
   if (LOCAL.test(local)) return local;
   const { host, problem } = readAddress(address);
+  // The checker only reads, and says which address it asked. So a folder needs no question here.
   if (!host) throw new Mistake(`${address}: ${addressProblem(problem)}`);
   return host;
 }

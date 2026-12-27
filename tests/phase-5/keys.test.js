@@ -14,7 +14,7 @@ let sites;
 let page;
 
 before(async () => {
-  [sites, browser] = await Promise.all([startSites({ callsPerVisitor: 100_000 }), launchBrowser()]);
+  [sites, browser] = await Promise.all([startSites({ unitsPerVisitor: 100_000 }), launchBrowser()]);
 });
 after(async () => {
   await browser?.close();

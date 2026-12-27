@@ -31,6 +31,7 @@ import { companyId } from "./host.js";
  * @property {string} [hosting]
  * @property {Group[]} [needs]
  * @property {string} [reviewed_on]
+ * @property {string[]} [serves] Hosts of customers that agreed to be named. Never changes a verdict.
  * @property {"user"} [from] Set on the user's own reading.
  */
 

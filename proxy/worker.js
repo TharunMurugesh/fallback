@@ -9,11 +9,17 @@ export class VisitorCounter extends DurableObject {
     super(state, env);
     this.counter = new Counter(state.storage.sql);
   }
-  take(address, limit) {
-    return this.counter.take(address, limit);
+  open(address, limit) {
+    return this.counter.open(address, limit);
   }
-  left(address, limit) {
-    return this.counter.left(address, limit);
+  close(ticket) {
+    this.counter.close(ticket);
+  }
+  take(call, limit) {
+    return this.counter.take(call, limit);
+  }
+  settle(charge, used) {
+    this.counter.settle(charge, used);
   }
   markUsedUp() {
     this.counter.markUsedUp();
@@ -28,7 +34,7 @@ export default {
       origins: env.ALLOWED_ORIGINS.split(","),
       model: env.MODEL,
       standIn: env.STAND_IN,
-      callsPerVisitor: Number(env.CALLS_PER_VISITOR),
+      unitsPerVisitor: Number(env.UNITS_PER_VISITOR),
     });
   },
 };

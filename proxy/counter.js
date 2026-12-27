@@ -1,9 +1,16 @@
 // @ts-check
-// Counts model calls for each visitor and day. Keeps no chat text and no readable address.
+// Counts what each visitor uses in a day, in units of the plan. Keeps no chat text and no readable address.
+//
+// Whatever could be used is taken first, and what wasn't is given back. So two calls at once can't both
+// spend the same units, and a challenge that has started can't run out (FR-67, QR-38).
+
+/** What one challenge can use. The live ones used about 60 units and 8 calls. */
+export const CHALLENGE = { units: 200, calls: 16, minutes: 10 };
 
 /**
  * @typedef {{ exec: (query: string, ...values: any[]) => { toArray: () => any[] } }} Sql
  */
+/** What was taken for one call. @typedef {{ visitor: string, ticket: string | null, units: number }} Charge */
 
 export class Counter {
   /**
@@ -14,29 +21,63 @@ export class Counter {
     this.sql = sql;
     this.now = now;
     sql.exec("CREATE TABLE IF NOT EXISTS day (date TEXT, salt TEXT, used_up INTEGER)");
-    sql.exec("CREATE TABLE IF NOT EXISTS calls (visitor TEXT PRIMARY KEY, count INTEGER)");
+    sql.exec("DROP TABLE IF EXISTS calls"); // From before 28 December, when it counted calls.
+    sql.exec("CREATE TABLE IF NOT EXISTS spent (visitor TEXT PRIMARY KEY, units REAL)");
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, visitor TEXT, units REAL, calls INTEGER, ends INTEGER)",
+    );
   }
 
   /**
-   * Takes one call from the visitor's allowance, if any is left.
+   * Sets a whole challenge aside, whatever address its calls will come from.
    * @param {string} address
-   * @param {number} limit Calls for each visitor and day.
-   * @returns {Promise<boolean>} Whether the call may go ahead.
+   * @param {number} limit Units for each visitor and day.
+   * @returns {Promise<string | null>} A ticket for its calls, or null when too little is left.
    */
-  async take(address, limit) {
+  async open(address, limit) {
     const visitor = await this.#scramble(address);
-    // Nothing below waits, so two calls at once can't both take the last one.
-    if (this.#left(visitor, limit) === 0) return false;
-    this.sql.exec(
-      "INSERT INTO calls (visitor, count) VALUES (?, 1) ON CONFLICT (visitor) DO UPDATE SET count = count + 1",
-      visitor,
-    );
-    return true;
+    // Nothing below waits, so two requests at once can't both take the last units.
+    if (this.#left(visitor, limit) < CHALLENGE.units) return null;
+    this.#spend(visitor, CHALLENGE.units);
+    const id = crypto.randomUUID();
+    const ends = this.now() + CHALLENGE.minutes * 60_000;
+    this.sql.exec("INSERT INTO tickets VALUES (?, ?, ?, ?, ?)", id, visitor, CHALLENGE.units, CHALLENGE.calls, ends);
+    return id;
   }
 
-  /** How many calls the visitor has left today. 0 for everyone once the plan's units are gone. */
-  async left(address, limit) {
-    return this.#left(await this.#scramble(address), limit);
+  /** Gives back what a challenge didn't use. @param {string} ticket */
+  close(ticket) {
+    this.#today();
+    this.#end(this.sql.exec("SELECT * FROM tickets WHERE id = ?", ticket).toArray());
+  }
+
+  /**
+   * Takes the most that one call can cost, from its challenge if it has one, or else from the visitor's day.
+   * @param {{ address: string, ticket: string | null, units: number }} call
+   * @param {number} limit Units for each visitor and day.
+   * @returns {Promise<Charge | null>} Null when the call may not go ahead.
+   */
+  async take({ address, ticket, units }, limit) {
+    const caller = await this.#scramble(address);
+    this.#endOldTickets();
+    const [open] = ticket ? this.sql.exec("SELECT * FROM tickets WHERE id = ?", ticket).toArray() : [];
+    if (open) {
+      if (this.#today().used_up || open.calls < 1 || open.units < units) return null;
+      this.sql.exec("UPDATE tickets SET units = units - ?, calls = calls - 1 WHERE id = ?", units, open.id);
+      return { visitor: open.visitor, ticket: open.id, units };
+    }
+    // A ticket can end while its visitor reads a card. Its calls then count like any others.
+    if (this.#left(caller, limit) < units) return null;
+    this.#spend(caller, units);
+    return { visitor: caller, ticket: null, units };
+  }
+
+  /** Puts a charge right, once the model has said what the call cost. @param {Charge} charge */
+  settle({ visitor, ticket, units }, used) {
+    this.#today();
+    const isOpen = ticket && this.sql.exec("SELECT id FROM tickets WHERE id = ?", ticket).toArray().length > 0;
+    if (isOpen) this.sql.exec("UPDATE tickets SET units = units + ? WHERE id = ?", units - used, ticket);
+    else this.#spend(visitor, used - units);
   }
 
   /** Remembers that the plan's own daily units ran out, so no challenge starts that can't finish. */
@@ -47,8 +88,28 @@ export class Counter {
 
   #left(visitor, limit) {
     if (this.#today().used_up) return 0;
-    const row = this.sql.exec("SELECT count FROM calls WHERE visitor = ?", visitor).toArray()[0];
-    return Math.max(0, limit - (row?.count ?? 0));
+    this.#endOldTickets();
+    const row = this.sql.exec("SELECT units FROM spent WHERE visitor = ?", visitor).toArray()[0];
+    return limit - (row?.units ?? 0);
+  }
+
+  #spend(visitor, units) {
+    this.sql.exec(
+      "INSERT INTO spent (visitor, units) VALUES (?, ?) ON CONFLICT (visitor) DO UPDATE SET units = units + excluded.units",
+      visitor,
+      units,
+    );
+  }
+
+  #endOldTickets() {
+    this.#end(this.sql.exec("SELECT * FROM tickets WHERE ends <= ?", this.now()).toArray());
+  }
+
+  #end(tickets) {
+    for (const { id, visitor, units } of tickets) {
+      this.#spend(visitor, -units);
+      this.sql.exec("DELETE FROM tickets WHERE id = ?", id);
+    }
   }
 
   /** Today's row. A new day (UTC, as on the plan) clears every count and changes the salt. */
@@ -57,7 +118,8 @@ export class Counter {
     const saved = this.sql.exec("SELECT date, salt, used_up FROM day").toArray()[0];
     if (saved?.date === date) return saved;
     const today = { date, salt: crypto.randomUUID(), used_up: 0 };
-    this.sql.exec("DELETE FROM calls");
+    this.sql.exec("DELETE FROM spent");
+    this.sql.exec("DELETE FROM tickets");
     this.sql.exec("DELETE FROM day");
     this.sql.exec("INSERT INTO day (date, salt, used_up) VALUES (?, ?, 0)", today.date, today.salt);
     return today;

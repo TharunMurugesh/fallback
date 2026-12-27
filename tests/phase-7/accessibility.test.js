@@ -18,7 +18,10 @@ let sites;
 let browser;
 before(async () => {
   const ordinary = (_, response) => response.writeHead(200, { "content-type": "text/html" }).end("<h1>A shop</h1>");
-  [sites, browser] = await Promise.all([startSites({ handlers: { ordinary } }), launchBrowser()]);
+  [sites, browser] = await Promise.all([
+    startSites({ handlers: { ordinary }, unitsPerVisitor: 100_000 }),
+    launchBrowser(),
+  ]);
 });
 after(async () => {
   await browser?.close();

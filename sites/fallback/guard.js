@@ -5,6 +5,7 @@
 export const MAX_MODEL_CALLS = 16;
 export const TIME_LIMIT_MS = 90_000;
 const STOPPED_HEADER = "X-Fallback-Stopped"; // Set by proxy/proxy.js.
+export const TICKET_HEADER = "X-Fallback-Ticket"; // Read by it.
 
 /** @typedef {"time" | "calls" | "allowance" | "model" | "user"} StopReason */
 
@@ -21,14 +22,16 @@ export class Guard {
   #timer;
 
   /**
-   * @param {{ fetch: typeof fetch, ownOrigin: string, modelUrl: string, onStop: (reason: StopReason) => void, timeLimit?: number }} options
-   *   `modelUrl` is the chosen provider's base address.
+   * @param {{ fetch: typeof globalThis.fetch, ownOrigin: string, modelUrl: string, onStop: (reason: StopReason) => void, timeLimit?: number, ticket?: string | null }} options
+   *   `modelUrl` is the chosen provider's base address. `ticket` is what our own proxy set aside for this
+   *   challenge, and null with the visitor's own key.
    */
-  constructor({ fetch, ownOrigin, modelUrl, onStop, timeLimit = TIME_LIMIT_MS }) {
+  constructor({ fetch, ownOrigin, modelUrl, onStop, timeLimit = TIME_LIMIT_MS, ticket = null }) {
     this.realFetch = fetch;
     this.ownOrigin = ownOrigin;
     this.modelEndpoint = `${modelUrl.replace(/\/$/, "")}/chat/completions`;
     this.onStop = onStop;
+    this.ticket = ticket;
     this.#timeLeft = timeLimit;
     this.resume();
   }
@@ -84,7 +87,12 @@ export class Guard {
     const theirs = init.signal ?? request?.signal;
     const signal = theirs ? AbortSignal.any([theirs, this.#abort.signal]) : this.#abort.signal;
     // An approved company could otherwise pass the request on to one that wasn't approved.
-    const response = await this.realFetch(input, { ...init, signal, ...(!isOwn && { redirect: "error" }) });
+    const response = await this.realFetch(input, {
+      ...init,
+      signal,
+      ...(!isOwn && { redirect: "error" }),
+      ...(isModelCall && this.ticket && { headers: withTicket(init.headers ?? request?.headers, this.ticket) }),
+    });
     if (isModelCall) this.#checkModelReply(response);
     return response;
   };
@@ -97,4 +105,10 @@ export class Guard {
     this.stop(reason === "allowance" ? "allowance" : "model");
     throw new Error("The free model isn't available");
   }
+}
+
+function withTicket(headers, ticket) {
+  const all = new Headers(headers);
+  all.set(TICKET_HEADER, ticket);
+  return all;
 }

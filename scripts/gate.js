@@ -10,7 +10,7 @@ import { readManualResults, readPlannedTests } from "./plan.js";
 const phase = Number(process.argv[2]);
 const planned = readPlannedTests().filter((entry) => entry.phase === phase);
 if (planned.length === 0) {
-  console.error("Say which phase to check, from 0 to 8. For example: npm run gate -- 2");
+  console.error("Say which phase to check, from 0 to 9. For example: npm run gate -- 2");
   process.exit(2);
 }
 

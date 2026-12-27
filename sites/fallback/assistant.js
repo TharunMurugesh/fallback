@@ -4,6 +4,7 @@
 
 import { Challenger } from "./challenge.js";
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
+import { TICKET_HEADER } from "./guard.js";
 
 const EMPTY = { handover: "", replies: [], notAsked: [], opinion: "", summary: "", modelCalls: 0, model: "" };
 // The runtime suggests a Google model that allows about 20 requests a day on a free key. A challenge needs 9.
@@ -20,6 +21,8 @@ export class Assistant {
   /** The chat's own turns that are still going. */
   #chats = new Set();
   #answerCard = null;
+  /** What the free model's proxy set aside for the challenge that is running. */
+  #ticket = /** @type {string | null} */ (null);
   #checking = new AbortController();
 
   /**
@@ -49,7 +52,10 @@ export class Assistant {
       this.#challenger = new Challenger(engine, {
         showCard: (card) => this.#showCard(card),
         onProgress: (replies) => this.#challenges.progress({ replies }),
-        onIdle: () => this.#update(),
+        onIdle: () => {
+          this.#giveBack();
+          this.#update();
+        },
       });
       this.#offerToDelete(keys);
       this.status = "ready";
@@ -112,21 +118,34 @@ export class Assistant {
   async #run(companies) {
     const { signal } = this.#checking;
     try {
-      if (!(await this.#hasEnoughCalls(signal))) return { ...EMPTY, stopped: "too few calls", error: null };
+      if (!(await this.#setAside(signal))) return { ...EMPTY, stopped: "too few calls", error: null };
     } catch (error) {
       if (!signal.aborted) console.error(error);
       return { ...EMPTY, stopped: signal.aborted ? "user" : "unreachable", error: null };
     }
-    return this.#challenger.run(companies);
+    return this.#challenger.run(companies, this.#ticket);
   }
 
-  /** Only our own proxy counts calls. With the visitor's own key there is nothing to check (FR-67). */
-  async #hasEnoughCalls(signal) {
+  /**
+   * Sets aside all that a challenge can use, so that one that starts can't run out (FR-67). Only our own
+   * proxy has a limit of ours. With the visitor's own key there is nothing to set aside.
+   */
+  async #setAside(signal) {
     const { publisherFunded, baseUrl } = this.#engine.top.llm;
     if (!publisherFunded) return true;
-    const response = await fetch(`${baseUrl}/allowance`, { signal, cache: "no-store" });
+    const response = await fetch(`${baseUrl}/challenge`, { method: "POST", signal, cache: "no-store" });
     if (!response.ok) throw new Error(`The free model's proxy answered ${response.status}`);
-    return (await response.json()).enough_for_a_challenge === true;
+    this.#ticket = (await response.json()).ticket ?? null;
+    return this.#ticket !== null;
+  }
+
+  /** Lets the visitor use the rest today. If this doesn't arrive, the proxy does it after 10 minutes. */
+  #giveBack() {
+    if (!this.#ticket) return;
+    const headers = { [TICKET_HEADER]: this.#ticket };
+    this.#ticket = null;
+    const { baseUrl } = this.#engine.top.llm;
+    fetch(`${baseUrl}/challenge`, { method: "DELETE", headers, keepalive: true }).catch(console.error);
   }
 
   /** Every company gets its own card, with the whole question. There is no "always". */

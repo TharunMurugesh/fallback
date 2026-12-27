@@ -1,7 +1,7 @@
 # This company's assistant. The build fills in the double braces: the name, and agent_facts from facts.json.
 {
     "metadata": {
-        "description": "Answers questions about using {{brand}} as a backup.",
+        "description": "Answers questions about using {{brand}} as a backup. This site answers drills in the format {{format}}. Its facts are at /facts.json.",
         "sample_queries": ["What should a new standby customer know?"]
     },
     "llm_config": { "model_name": "{{model}}" },
