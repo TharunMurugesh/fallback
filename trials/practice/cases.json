@@ -1,0 +1,699 @@
+{
+  "seed": 7001,
+  "reworded_by": "@cf/openai/gpt-oss-20b",
+  "written_on": "2026-12-27",
+  "cases": [
+    {
+      "id": "case-01",
+      "trade": "texts",
+      "note": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Lorgate Services",
+        "service": "Login codes by text",
+        "facts": [
+          "We conduct an annual review of our pricing structure.",
+          "A new standby customer may transmit up to 27,500 codes per hour starting on the first day.",
+          "We can utilize your own sender name on the same day if our telecom has it registered."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Elsstow Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "Our company has been operating since 2009.",
+            "During an outage, we issue status updates every 30 minutes.",
+            "A new sender name is registered within one hour."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Brenholm Hosting",
+          "service": "Server hosting",
+          "for": "servers",
+          "noun": "hosting company",
+          "facts": [
+            "Invoices are sent on the first working day of each month."
+          ]
+        },
+        {
+          "id": "behind-3",
+          "name": "Fenworth Lookup",
+          "service": "Phone number checks",
+          "for": "checking phone numbers",
+          "noun": "number checker",
+          "facts": [
+            "Each customer receives a dedicated contact.",
+            "Our company has been operating since 2009."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "special",
+            "words": [
+              "sender name"
+            ],
+            "status": "yes",
+            "decided_by": "behind-1"
+          },
+          {
+            "kind": "amount",
+            "words": [
+              "21,000"
+            ],
+            "status": "yes",
+            "decided_by": "supplier"
+          }
+        ],
+        "second": "behind-1"
+      }
+    },
+    {
+      "id": "case-02",
+      "trade": "payments",
+      "note": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Aldcombe Services",
+        "service": "Card payments for shops",
+        "facts": [
+          "Our company has been operational since 2009.",
+          "In the event of an outage, we will issue a status update every 30 minutes.",
+          "We activate new customers at any hour of any day."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Pellmere Datacentre",
+          "service": "Server space",
+          "for": "servers",
+          "noun": "data centre",
+          "facts": [
+            "We conduct a price review annually."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Marwick Bank",
+          "service": "Card settlement",
+          "for": "settling payments",
+          "noun": "bank",
+          "facts": [
+            "In the event of an outage, we will issue a status update every 30 minutes.",
+            "Each customer is assigned a dedicated point of contact."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "nobody",
+            "words": [
+              "audit report"
+            ],
+            "status": "nobody knows",
+            "decided_by": null
+          },
+          {
+            "kind": "time",
+            "words": [
+              "Thursday",
+              "morning"
+            ],
+            "status": "yes",
+            "decided_by": "supplier"
+          }
+        ],
+        "second": null
+      }
+    },
+    {
+      "id": "case-03",
+      "trade": "texts",
+      "note": "Ensure our texts display the sender name from day one.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Elsgate Services",
+        "service": "Login codes by text",
+        "facts": [
+          "We may employ the sender name of your own account on the same day if the telecom has it registered.",
+          "Invoices are dispatched on the first working day of each month."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Brengate Hosting",
+          "service": "Server hosting",
+          "for": "servers",
+          "noun": "hosting company",
+          "facts": [
+            "Invoices are dispatched on the first working day of each month.",
+            "Each customer is assigned a dedicated contact."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Elsley Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "We conduct a price review annually.",
+            "Each customer is assigned a dedicated contact.",
+            "A new sender name is registered within one hour."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "special",
+            "words": [
+              "sender name"
+            ],
+            "status": "yes",
+            "decided_by": "behind-2"
+          }
+        ],
+        "second": "behind-2"
+      }
+    },
+    {
+      "id": "case-04",
+      "trade": "texts",
+      "note": "Prior to entrusting any party, we require their most recent audit report.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Lormere Services",
+        "service": "Login codes by text",
+        "facts": [
+          "During a service disruption, we issue a status update every 30 minutes.",
+          "Invoices are dispatched on the first working day of each month."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Fenley Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "Each customer is assigned a dedicated point of contact."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "nobody",
+            "words": [
+              "audit report"
+            ],
+            "status": "nobody knows",
+            "decided_by": null
+          }
+        ],
+        "second": null
+      }
+    },
+    {
+      "id": "case-05",
+      "trade": "texts",
+      "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Elsworth Services",
+        "service": "Login codes by text",
+        "facts": [
+          "We can switch new customers on at any hour if our telecom's desk is open.",
+          "Your own sender name may be utilized the same day if the telecom has it registered.",
+          "In the event of an outage, we will post an update every 30 minutes."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Holby Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "Our pricing is reviewed once a year.",
+            "Our desk is open from 08:00 to 18:00, Monday to Friday only.",
+            "A new sender name is registered within one hour."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "special",
+            "words": [
+              "sender name"
+            ],
+            "status": "yes",
+            "decided_by": "behind-1"
+          },
+          {
+            "kind": "time",
+            "words": [
+              "Thursday",
+              "night"
+            ],
+            "status": "no",
+            "decided_by": "behind-1"
+          }
+        ],
+        "second": "behind-1"
+      }
+    },
+    {
+      "id": "case-06",
+      "trade": "storage",
+      "note": "Certain inventory items must be kept at frozen temperatures at all times.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Elsley Services",
+        "service": "Chilled storage",
+        "facts": [
+          "We can take frozen goods if our haulier can carry them.",
+          "Each client receives a dedicated point of contact.",
+          "During service disruptions, we issue status updates every 30 minutes."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Fengate Haulage",
+          "service": "Chilled haulage",
+          "for": "collection and delivery",
+          "noun": "haulier",
+          "facts": [
+            "Invoices are dispatched on the first working day of each month.",
+            "All our fleet is capable of transporting frozen goods.",
+            "Our operations have been underway since 2009."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "special",
+            "words": [
+              "frozen"
+            ],
+            "status": "yes",
+            "decided_by": "behind-1"
+          }
+        ],
+        "second": "behind-1"
+      }
+    },
+    {
+      "id": "case-07",
+      "trade": "texts",
+      "note": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Lormere Services",
+        "service": "Login codes by text",
+        "facts": [
+          "We can switch new customers on at any hour if our telecom's desk is open.",
+          "Our pricing review occurs annually.",
+          "We are not permitted to use a customer's own sender name.",
+          "During an outage, updates are posted every 30 minutes."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Brenwick Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "Our desk operates from 08:00 to 18:00, Monday to Friday only.",
+            "During an outage, updates are posted every 30 minutes."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Marley Hosting",
+          "service": "Server hosting",
+          "for": "servers",
+          "noun": "hosting company",
+          "facts": [
+            "Invoices are distributed on the first working day of each month."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "special",
+            "words": [
+              "sender name"
+            ],
+            "status": "no",
+            "decided_by": "supplier"
+          },
+          {
+            "kind": "time",
+            "words": [
+              "Sunday",
+              "morning"
+            ],
+            "status": "no",
+            "decided_by": "behind-1"
+          }
+        ],
+        "second": "behind-1"
+      }
+    },
+    {
+      "id": "case-08",
+      "trade": "calls",
+      "note": "All our data must remain within Switzerland.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Elsmere Services",
+        "service": "Phone support for other firms",
+        "facts": [
+          "We conduct an annual review of our pricing.",
+          "During outages, we issue updates every 30 minutes."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Corholm Networks",
+          "service": "Business phone lines",
+          "for": "phone lines",
+          "noun": "phone network",
+          "facts": [
+            "We conduct an annual review of our pricing."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Kestley Software",
+          "service": "Customer records",
+          "for": "the customer record system",
+          "noun": "software supplier",
+          "facts": [
+            "We issue invoices on the first working day of each month."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "nobody",
+            "words": [
+              "Switzerland"
+            ],
+            "status": "nobody knows",
+            "decided_by": null
+          }
+        ],
+        "second": null
+      }
+    },
+    {
+      "id": "case-09",
+      "trade": "texts",
+      "note": "If we ever switch, it will be on a Tuesday morning.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Garwick Services",
+        "service": "Login codes by text",
+        "facts": [
+          "Our operations have been underway since 2009.",
+          "We can switch new customers on at any hour if our telecom's desk is open."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Norstow Lookup",
+          "service": "Phone number checks",
+          "for": "checking phone numbers",
+          "noun": "number checker",
+          "facts": [
+            "During a service interruption, we issue updates every 30 minutes."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Marwick Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": [
+            "Our desk is open at every hour of every day.",
+            "Our operations have been underway since 2009."
+          ]
+        },
+        {
+          "id": "behind-3",
+          "name": "Marby Hosting",
+          "service": "Server hosting",
+          "for": "servers",
+          "noun": "hosting company",
+          "facts": [
+            "During a service interruption, we issue updates every 30 minutes.",
+            "We conduct a yearly review of our pricing structure."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "time",
+            "words": [
+              "Tuesday",
+              "morning"
+            ],
+            "status": "yes",
+            "decided_by": "behind-2"
+          }
+        ],
+        "second": "behind-2"
+      }
+    },
+    {
+      "id": "case-10",
+      "trade": "payments",
+      "note": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Fenley Services",
+        "service": "Card payments for shops",
+        "facts": [
+          "Invoices are dispatched on the first working day of each month.",
+          "We can accept payments in Swiss francs if our bank processes them.",
+          "New customer onboarding can be executed at any time if our bank’s desk is open."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Holwick Bank",
+          "service": "Card settlement",
+          "for": "settling payments",
+          "noun": "bank",
+          "facts": [
+            "Each customer is assigned a dedicated contact person.",
+            "The desk operates from 08:00 to 18:00, Monday through Friday only.",
+            "We process Swiss francs on the same day they are received."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Marley Datacentre",
+          "service": "Server space",
+          "for": "servers",
+          "noun": "data centre",
+          "facts": [
+            "During outages, updates are posted every 30 minutes.",
+            "Invoices are dispatched on the first working day of each month."
+          ]
+        },
+        {
+          "id": "behind-3",
+          "name": "Lorcombe Checks",
+          "service": "Fraud checks",
+          "for": "fraud checks",
+          "noun": "fraud checker",
+          "facts": [
+            "Invoices are dispatched on the first working day of each month.",
+            "The company has been operating since 2009."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "time",
+            "words": [
+              "Thursday",
+              "morning"
+            ],
+            "status": "yes",
+            "decided_by": "behind-1"
+          },
+          {
+            "kind": "nobody",
+            "words": [
+              "Portuguese"
+            ],
+            "status": "nobody knows",
+            "decided_by": null
+          },
+          {
+            "kind": "special",
+            "words": [
+              "Swiss francs"
+            ],
+            "status": "yes",
+            "decided_by": "behind-1"
+          }
+        ],
+        "second": "behind-1"
+      }
+    },
+    {
+      "id": "case-11",
+      "trade": "payments",
+      "note": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Norley Services",
+        "service": "Card payments for shops",
+        "facts": [
+          "Each customer receives a designated point of contact.",
+          "We can switch new customers on at any hour if our bank's desk is open.",
+          "A new standby customer may handle up to 600 payments per minute from day one."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Holley Checks",
+          "service": "Fraud checks",
+          "for": "fraud checks",
+          "noun": "fraud checker",
+          "facts": [
+            "Our company has been operating since 2009.",
+            "During outages, we provide status updates every 30 minutes."
+          ]
+        },
+        {
+          "id": "behind-2",
+          "name": "Dungate Datacentre",
+          "service": "Server space",
+          "for": "servers",
+          "noun": "data centre",
+          "facts": [
+            "Our company has been operating since 2009.",
+            "During outages, we provide status updates every 30 minutes."
+          ]
+        },
+        {
+          "id": "behind-3",
+          "name": "Brenwick Bank",
+          "service": "Card settlement",
+          "for": "settling payments",
+          "noun": "bank",
+          "facts": [
+            "Price reviews are conducted annually.",
+            "Our company has been operating since 2009.",
+            "Our desk operates from 08:00 to 18:00, Monday to Friday only."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "time",
+            "words": [
+              "Sunday",
+              "afternoon"
+            ],
+            "status": "no",
+            "decided_by": "behind-3"
+          },
+          {
+            "kind": "amount",
+            "words": [
+              "460"
+            ],
+            "status": "yes",
+            "decided_by": "supplier"
+          }
+        ],
+        "second": "behind-3"
+      }
+    },
+    {
+      "id": "case-12",
+      "trade": "calls",
+      "note": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Holstow Services",
+        "service": "Phone support for other firms",
+        "facts": [
+          "Customers retain their own freephone number from day one.",
+          "We have been operating since 2009.",
+          "We conduct an annual review of our pricing structure.",
+          "We onboard new customers at any hour on any day."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Duncombe Networks",
+          "service": "Business phone lines",
+          "for": "phone lines",
+          "noun": "phone network",
+          "facts": [
+            "During an outage, we provide updates every 30 minutes.",
+            "We conduct an annual review of our pricing structure."
+          ]
+        }
+      ],
+      "key": {
+        "needs": [
+          {
+            "kind": "time",
+            "words": [
+              "Saturday",
+              "morning"
+            ],
+            "status": "yes",
+            "decided_by": "supplier"
+          },
+          {
+            "kind": "special",
+            "words": [
+              "freephone number"
+            ],
+            "status": "yes",
+            "decided_by": "supplier"
+          }
+        ],
+        "second": null
+      }
+    }
+  ]
+}
