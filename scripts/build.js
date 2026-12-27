@@ -91,6 +91,8 @@ export function publishedFacts({ on_request, ...published }) {
 /**
  * What a company's assistant knows, as it stands in its instructions. A fact given on request is on neither the
  * page nor facts.json. It isn't a secret: like every file of a static site, the instructions can be downloaded.
+ * Told to mark such a fact with a phrase, the free model put the phrase before public facts too, and left the fact
+ * itself out in 2 of 10 replies. Told to give it first, it did so in 10 of 10.
  * @param {string[]} [published] @param {string[]} [onRequest]
  */
 export function factsForAssistant(published = [], onRequest = []) {
@@ -99,7 +101,7 @@ export function factsForAssistant(published = [], onRequest = []) {
   if (onRequest.length === 0) return known;
   return `${known}
 
-These facts aren't on your page. When a question is about one of them, always give it, and start that sentence with "What we tell those who ask:".
+These facts aren't on your page, but you tell them to anyone who asks. If the question touches one of them, give that one first:
 ${lines(onRequest)}`;
 }
 

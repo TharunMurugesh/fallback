@@ -265,8 +265,11 @@ function splitNote(note, parts) {
   };
   for (const span of parts.map((part) => find(note, part)).filter((found) => found !== null)) {
     const own = clauses.filter((clause) => clause.start >= span.start && clause.end <= span.end);
+    const around = clauses.find((clause) => inside(clause, span));
+    // The free model sometimes copies only "within an hour". A company can't tell what that is about.
+    const isOnlyALimit = keyWords(note.slice(span.start, span.end).replace(LIMIT, "")).length === 0;
     if (isMixed(span) && own.length > 1) own.forEach(add);
-    else add(span);
+    else add(isOnlyALimit && LIMIT.test(note.slice(span.start, span.end)) && around ? around : span);
   }
   if (needs.length === 0) clauses.forEach(add);
 

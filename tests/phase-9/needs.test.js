@@ -208,6 +208,13 @@ describe("T9.36 code compares a waiting time with the time the user has", () => 
     needs.report([{ need: 1, status: "depends", quote: "if our telecom's desk is open" }]);
     assert.deepEqual([needs.list[0].status, needs.list[0].by], ["no", BACKUP]);
   });
+  test("a time limit that the model cuts off gets its clause back, or nobody could tell what it is about", () => {
+    const needs = new Needs("We must be switched on within an hour, and we send about 8,000 codes an hour.");
+    needs.split(["within an hour", "8,000 codes an hour"]);
+    assert.deepEqual(texts(needs), [SOON, "8,000 codes an hour"]);
+    needs.split(["switched on within an hour"]);
+    assert.equal(texts(needs)[0], "switched on within an hour", "it says what it is about");
+  });
   test("a wait that is short enough can be a yes, and one that may be too long can't", () => {
     assert.equal(said("Switching you on takes about 30 minutes.", "yes").status, "yes");
     assert.equal(said("We switch you on within two hours.", "yes").status, "depends");

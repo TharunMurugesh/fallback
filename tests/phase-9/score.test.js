@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { needsIn, wordsIn } from "../../trials/designs.js";
+import { needsIn, reader, wordsIn } from "../../trials/designs.js";
 import { DESIGNS, markNeed, readCases, readRuns, score } from "../../trials/score.js";
 
 const TIME = { words: ["Saturday", "night"], status: "no", decided_by: "behind-1" };
@@ -55,6 +55,21 @@ describe("QR-07 reading a simple design's answer", () => {
   });
   test("an answer without one has no needs, so the run counts as not finished", () => {
     for (const answer of ["", "I can't tell.", '[{"need": "At night", "sta']) assert.deepEqual(needsIn(answer), []);
+  });
+  test("a call whose connection breaks is made again, and a bad answer isn't", async () => {
+    const trial = { note: "At night", supplier: { name: "A", service: "B", facts: [] }, behind: [] };
+    const stream = (content) =>
+      new Response(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\ndata: [DONE]\n\n`).body;
+    const answers = [new TypeError("terminated"), '[{"need": "At night", "status": "no"}]'];
+    const run = async () => {
+      const next = answers.shift();
+      if (next instanceof Error) throw next;
+      return stream(next);
+    };
+    assert.equal((await reader({ run }, trial)).needs.length, 1);
+    answers.push("I can't tell.", '[{"need": "At night", "status": "no"}]');
+    assert.equal((await reader({ run }, trial)).needs.length, 0);
+    assert.equal(answers.length, 1, "nobody asked again for a better answer");
   });
   test("a streamed reply is put together", () => {
     const piece = (content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;

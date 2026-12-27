@@ -1,0 +1,137 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-27T17:42:16.805Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "within an hour",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "8,000 codes an hour",
+        "status": "yes",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"within an hour\",\n    \"why\": \"The firm needs to be switched on within an hour. The supplier (Harlowe Codes) does not mention a response or activation time, and the delivery partner (Pellmoor Telecom) only mentions update frequency. There is no information regarding the activation speed.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"8,000 codes an hour\",\n    \"why\": \"The firm requires 8,000 codes per hour. Harlowe Codes explicitly states they can handle up to 12,000 codes an hour.\",\n    \"quote\": \"New standby customers can send up to 12,000 codes an hour from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.072727281600237,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-27T17:42:35.296Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "a trial run before we sign",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a trial run before we sign\",\n    \"why\": \"Neither Wexcombe Pay nor Ostley Bank mentions anything about providing a trial run in their published service descriptions.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.409090913832188,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 24,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-27T17:42:22.833Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "keep our present sender name",
+        "status": "depends",
+        "quote": "You can keep your present sender name, if our telecom takes it over from your last one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"keep our present sender name\",\n    \"why\": \"The supplier Brackwell Messaging says this is possible if their telecom provider, Tarnside Telecom, takes it over. Since the text regarding Tarnside Telecom does not mention sender names or anything that would rule it out, the outcome depends on Tarnside's ability to do so.\",\n    \"quote\": \"You can keep your present sender name, if our telecom takes it over from your last one.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 5.8818171583116055,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 12,
+    "stopped": null
+  },
+  {
+    "case": "case-01",
+    "time": 2,
+    "date": "2026-12-27T17:42:22.625Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "switched on within an hour",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "8,000 codes an hour",
+        "status": "yes",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"switched on within an hour\",\n    \"why\": \"The firm requires a 1-hour turnaround for being switched on. Neither Harlowe Codes nor Pellmoor Telecom provides any information regarding their response time or activation speed.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"8,000 codes an hour\",\n    \"why\": \"Harlowe Codes explicitly states they can handle up to 12,000 codes an hour, which satisfies the firm's requirement of 8,000.\",\n    \"quote\": \"New standby customers can send up to 12,000 codes an hour from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.71818182617426,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 11,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 2,
+    "date": "2026-12-27T17:42:18.980Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "trial run before we sign",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"trial run before we sign\",\n    \"why\": \"Neither Wexcombe Pay nor Ostley Bank mentions anything regarding a trial period or trial run in their service descriptions.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.41818181425333,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 2,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 2,
+    "date": "2026-12-27T17:42:23.453Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "keep our present sender name",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "15,000 codes an hour",
+        "status": "yes",
+        "quote": "New standby customers can send up to 15,000 codes an hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"keep our present sender name\",\n    \"why\": \"The supplier Brackwell Messaging states this is possible only if their telecom provider, Tarnside Telecom, takes it over. However, Tarnside Telecom provides no information regarding sender name transfers or compatibility.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"15,000 codes an hour\",\n    \"why\": \"Brackwell Messaging explicitly states they can send up to 15,000 codes an hour for new standby customers.\",\n    \"quote\": \"New standby customers can send up to 15,000 codes an hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.40909068658948,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 4,
+    "stopped": null
+  }
+]

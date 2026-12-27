@@ -1,0 +1,186 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-27T17:45:36.815Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? switched on within an hour; 8,000 codes an hour",
+        "reply": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours. New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "switched on within an hour",
+        "status": "no",
+        "by": "supplier",
+        "quote": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours."
+      },
+      {
+        "text": "8,000 codes an hour",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 10,
+    "units": 113.58180357143283,
+    "seconds": 15,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-27T17:45:46.707Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? a trial run before we sign",
+        "reply": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "a trial run before we sign",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 8,
+    "units": 72.19998599588871,
+    "seconds": 25,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-27T17:45:41.711Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We have to keep our present sender name",
+        "reply": "You can keep your present sender name, if our telecom takes it over from your last one. New standby customers can send up to 15,000 codes an hour."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you take over a sender name for business texts?",
+        "reply": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We have to keep our present sender name",
+        "status": "yes",
+        "by": "behind-1",
+        "quote": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 11,
+    "units": 97.74542621895671,
+    "seconds": 20,
+    "stopped": null
+  },
+  {
+    "case": "case-01",
+    "time": 2,
+    "date": "2026-12-27T17:45:40.295Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? switched on within an hour; 8,000 codes an hour",
+        "reply": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours. New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "switched on within an hour",
+        "status": "no",
+        "by": "supplier",
+        "quote": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours."
+      },
+      {
+        "text": "8,000 codes an hour",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 10,
+    "units": 114.69998364895582,
+    "seconds": 19,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 2,
+    "date": "2026-12-27T17:45:48.318Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? a trial run before we sign",
+        "reply": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "a trial run before we sign",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 8,
+    "units": 65.05452491343021,
+    "seconds": 11,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 2,
+    "date": "2026-12-27T17:45:54.705Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We have to keep our present sender name",
+        "reply": "You can keep your present sender name, if our telecom takes it over from your last one. New standby customers can send up to 15,000 codes an hour."
+      },
+      {
+        "to": "behind-1",
+        "question": "Regarding business texts: can we keep our present sender name?",
+        "reply": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We have to keep our present sender name",
+        "status": "yes",
+        "by": "behind-1",
+        "quote": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 11,
+    "units": 111.05452879145741,
+    "seconds": 14,
+    "stopped": null
+  }
+]

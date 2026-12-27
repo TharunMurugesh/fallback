@@ -75,7 +75,21 @@ function companyInstructions({ name, service, facts, on_request }) {
     .replace("{{agent_facts}}", factsForAssistant(facts, on_request));
 }
 
-async function ask(ai, messages) {
+/**
+ * One call to the model. A connection that breaks says nothing about a design, so the call is made again. Our
+ * own agents get a second try too, from the proxy. A bad answer is never asked for twice.
+ */
+async function ask(ai, messages, pauses = [1000, 4000]) {
+  try {
+    return await askOnce(ai, messages);
+  } catch (error) {
+    if (pauses.length === 0) throw error;
+    await new Promise((resolve) => setTimeout(resolve, pauses[0]));
+    return ask(ai, messages, pauses.slice(1));
+  }
+}
+
+async function askOnce(ai, messages) {
   const stream = await ai.run(MODELS.default, {
     ...{ messages, stream: true, max_completion_tokens: MAX_OUTPUT },
     chat_template_kwargs: { enable_thinking: false }, // As in our proxy.

@@ -7,7 +7,7 @@ These cases measure whether Fallback's agents tell a visitor the truth about wha
 | `practice/` | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                        |
 | `sealed-1/` | 30 cases, written before the instructions changed. **Don't read them while you change the instructions** |
 
-`on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets. They haven't been run on the real model yet.
+`on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets.
 
 Each case has a visitor's note, a backup supplier, one to three companies behind it with their published facts, and a key: for each need, "yes", "no", "depends" or "nobody knows", and the company whose words settle it.
 
@@ -43,4 +43,20 @@ Each run is saved in full in the set's `runs/` folder. A new run of a design rep
 | One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                                                                                           |
 | The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                                                                                             |
 
-**What it already shows.** When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask, which is what `on-request/` is for. The sealed cases will show whether our agents are any more accurate.
+## Facts given only on request, 27 December 2026
+
+The 3 cases in `on-request/`, twice each, 8 needs in all. Run them with `node trials/run.js on-request agents --times 2`.
+
+| Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
+| --------------------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
+| Fallback's agents                       | 8 of 8       | 0           | 6 of 6   | 19               | 96           |
+| One model reads all the published facts | 2 of 8       | 0           | 6 of 6   | 11               | 7            |
+| The note goes straight to every company | 8 of 8       | 0           | 6 of 6   | 8                | 13           |
+
+- **Asking reaches what reading can't.** That is so by construction: the deciding facts aren't published. The one model was right to say "nobody knows".
+- **Our agents did no better than sending the note to everyone,** and cost about seven times as much. What they add here isn't accuracy: the user approves each question, and a company behind the supplier is asked only when the reply depends on it, without the user's whole note.
+- **The tries.** Our agents had 7 of 8 at first, because the model cut "within an hour" away from what it was about. Code now keeps the two together, so these cases were used for tuning. The third design had 5 of 8 twice and 7 of 8 once, only because calls broke off on our side. Broken calls are now made again, for both simpler designs.
+
+## What this already shows
+
+When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask, which is what `on-request/` is for. The sealed cases will show whether our agents are any more accurate.

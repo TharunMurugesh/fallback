@@ -1,0 +1,198 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-27T17:50:31.140Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+        "reply": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours. New standby customers can send up to 12,000 codes an hour from the first day."
+      },
+      {
+        "to": "behind-1",
+        "question": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "switched on within an hour",
+        "status": "no",
+        "quote": "we switch customers on in turn, so a new one waits about three hours."
+      },
+      {
+        "text": "send about 8,000 codes an hour",
+        "status": "yes",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"switched on within an hour\",\n    \"why\": \"The supplier (Harlowe Codes) states that during an outage, a new customer waits about three hours, which exceeds the required one hour.\",\n    \"quote\": \"we switch customers on in turn, so a new one waits about three hours.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"send about 8,000 codes an hour\",\n    \"why\": \"The supplier (Harlowe Codes) can handle up to 12,000 codes an hour, which covers the requirement of 8,000.\",\n    \"quote\": \"New standby customers can send up to 12,000 codes an hour from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 15.76363592967391,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-27T17:50:28.183Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We need a trial run before we sign.",
+        "reply": "We give every new customer a free trial run of one week."
+      },
+      {
+        "to": "behind-1",
+        "question": "We need a trial run before we sign.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "a trial run before we sign",
+        "status": "yes",
+        "quote": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a trial run before we sign\",\n    \"why\": \"Wexcombe Pay explicitly states they provide a free trial run for one week to every new customer.\",\n    \"quote\": \"We give every new customer a free trial run of one week.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 10.790908850729465,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-27T17:50:31.371Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We have to keep our present sender name.",
+        "reply": "You can keep your present sender name, if our telecom takes it over from your last one."
+      },
+      {
+        "to": "behind-1",
+        "question": "We have to keep our present sender name.",
+        "reply": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "needs": [
+      {
+        "text": "keep our present sender name",
+        "status": "yes",
+        "quote": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"keep our present sender name\",\n    \"why\": \"The supplier (Brackwell Messaging) says it is possible if the telecom (Tarnside Telecom) takes it over. Tarnside Telecom confirms they take over sender names from any other telecom on the same day, which fulfills the condition.\",\n    \"quote\": \"We take over a sender name from any other telecom on the same day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 12.418181650340557,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-01",
+    "time": 2,
+    "date": "2026-12-27T17:50:38.196Z",
+    "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+        "reply": "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours. New standby customers can send up to 12,000 codes an hour from the first day."
+      },
+      {
+        "to": "behind-1",
+        "question": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "switched on within an hour",
+        "status": "no",
+        "quote": "we switch customers on in turn, so a new one waits about three hours."
+      },
+      {
+        "text": "8,000 codes an hour",
+        "status": "yes",
+        "quote": "New standby customers can send up to 12,000 codes an hour from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"switched on within an hour\",\n    \"why\": \"The supplier (Harlowe Codes) explicitly states that during an outage, a new customer waits about three hours, which exceeds the one-hour requirement.\",\n    \"quote\": \"we switch customers on in turn, so a new one waits about three hours.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"8,000 codes an hour\",\n    \"why\": \"The supplier (Harlowe Codes) confirms they can handle up to 12,000 codes an hour, which covers the required 8,000.\",\n    \"quote\": \"New standby customers can send up to 12,000 codes an hour from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 14.581816729158163,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 15,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 2,
+    "date": "2026-12-27T17:50:33.349Z",
+    "note": "We need a trial run before we sign.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We need a trial run before we sign.",
+        "reply": "We give every new customer a free trial run of one week."
+      },
+      {
+        "to": "behind-1",
+        "question": "We need a trial run before we sign.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "a trial run before we sign",
+        "status": "yes",
+        "quote": "We give every new customer a free trial run of one week."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a trial run before we sign\",\n    \"why\": \"The supplier (Wexcombe Pay) explicitly offers a free trial run for every new customer.\",\n    \"quote\": \"We give every new customer a free trial run of one week.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 10.763636123389006,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 2,
+    "date": "2026-12-27T17:50:38.708Z",
+    "note": "We have to keep our present sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We have to keep our present sender name.",
+        "reply": "You can keep your present sender name, if our telecom takes it over from your last one."
+      },
+      {
+        "to": "behind-1",
+        "question": "We have to keep our present sender name.",
+        "reply": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "needs": [
+      {
+        "text": "We have to keep our present sender name.",
+        "status": "yes",
+        "quote": "We take over a sender name from any other telecom on the same day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"We have to keep our present sender name.\",\n    \"why\": \"The supplier (Brackwell Messaging) says it is possible if the telecom provider (Tarnside Telecom) takes it over. Tarnside Telecom confirms they take over a sender name from any other telecom on the same day, implying they can fulfill the requirement.\",\n    \"quote\": \"We take over a sender name from any other telecom on the same day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 11.445453342050314,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 8,
+    "stopped": null
+  }
+]
