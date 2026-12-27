@@ -27,3 +27,5 @@ One row for each run of a manual test in the [implementation plan](implementatio
 | T7.5 | pass | 2026-12-26 | Part 4 of the test guide, done by a person and reported as complete. The keyboard half was also checked by script, live in Edge: the focus was always visible, and it moved to each card's title and then to the verdict |
 | T7.6 | pass | 2026-12-27 | After steps A and B went live: check_site.mjs says "Result: PASS" for all six live sites |
 | T7.9 | pass | 2026-12-27 | Cloned with no account signed in. LICENSE, NOTICE and the licences in vendor/ are there. Checked by script |
+| T7.6 | pass | 2026-12-27 | After step C went live, and again after its last changes: check_site.mjs says "Result: PASS" for all six live sites |
+| T3.6 | pass | 2026-12-27 | One live challenge with the version that covers every need, Gemma, run by script: 122.8 units, 11 calls, 27 s. It chose the telecom after the backup's reply (C-15), and ended with "1 of your 2 needs isn't covered", which is right. This was before the last changes of the day. They are live, but no live challenge has run on them yet, because the address had used its daily units |
