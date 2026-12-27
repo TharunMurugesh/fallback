@@ -1,0 +1,353 @@
+// @ts-check
+// The needs of one challenge, and how far each one got. Models split the note and read the replies. This
+// file decides what counts, and it is the only one that sets a status. When in doubt, it isn't a "yes".
+// Section 5 of docs/architecture.md. It has no page and no model in it.
+//
+// It keeps what happened, and works the status out when asked. So a challenge that stops after any step
+// has a true status for every need, with nothing to clean up.
+
+export const MAX_QUESTION = 300;
+const WITHOUT_A_NOTE = "What most often stops a new standby customer";
+const FINDINGS = ["yes", "no", "depends", "nobody knows"];
+
+const WHEN =
+  /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\bweek(?:end|day)s?\b|\b(?:morning|afternoon|evening|night)s?\b|\b(?:midnight|noon|overnight)\b|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(?:am|pm)\b|\b24\/7\b/gi;
+const AMOUNT =
+  /\d(?:[\d,.]*\d)?|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand|million)\b/gi;
+const CONDITION =
+  /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|subject to|on condition)\b/i;
+const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
+const NO_LIMIT = /\b(?:no limit|unlimited|without (?:a |any )?limit)\b/i;
+const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b/i;
+/** Words that say nothing about what a need is about. */
+const COMMON = new Set(
+  "about after also been before can cannot customer customers each every first from have into just more most must need needs only ours over send sends some standby such than that their them then there these they this those very want when which will with within would your".split(
+    " ",
+  ),
+);
+const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
+
+/** @typedef {"yes" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
+/** @typedef {{ text: string, status: Status, by: string | null, quote: string }} Need */
+/** @typedef {{ start: number, end: number }} Span */
+
+export class Needs {
+  /** Parts of the note that are in no need, so that the page can say so. @type {string[]} */
+  leftOut = [];
+  #note;
+  /** @type {string[]} */
+  #texts = [];
+  /** @type {Map<string, { question: string, reply: string | null }>} */
+  #companies = new Map();
+  /** @type {{ host: string, needs: Set<number> } | null} */
+  #passedOn = null;
+  /** @type {Map<number, { status: string, quote: string }>} */
+  #findings = new Map();
+
+  /** @param {string} note What the visitor wrote. Until a model splits it, code does. */
+  constructor(note) {
+    this.#note = note.trim();
+    this.split([]);
+  }
+
+  /** @param {unknown} parts The model's list, each part in the user's own words. */
+  split(parts) {
+    if (this.#note === "") {
+      this.#texts = [WITHOUT_A_NOTE];
+      return;
+    }
+    const { needs, leftOut } = splitNote(this.#note, strings(parts));
+    this.#texts = needs;
+    this.leftOut = leftOut;
+  }
+
+  /** The first question. Code writes it, because a model that words a list can drop a line. */
+  get question() {
+    if (this.#note === "") return `${WITHOUT_A_NOTE} from using your service?`;
+    let question = "For a new standby customer: can you do each of these? ";
+    const fits = [];
+    for (const text of this.#texts) {
+      if (`${question}${[...fits, text].join("; ")}`.length <= MAX_QUESTION) fits.push(text);
+    }
+    question += fits.join("; ");
+    return question;
+  }
+
+  /** @param {string} host @param {string} question What the visitor approved, word for word. */
+  asked(host, question) {
+    this.#companies.set(host, { question, reply: null });
+  }
+
+  /** @param {string} host @param {string} reply */
+  replied(host, reply) {
+    const company = this.#companies.get(host);
+    if (company) company.reply = reply;
+  }
+
+  /** The supplier's reply depends on this company, for these needs, counted from 1. */
+  passOn(host, needs) {
+    this.#passedOn = { host, needs: new Set(Array.isArray(needs) ? needs.map(Number) : []) };
+  }
+
+  /** @param {unknown} findings The model's reading: for each need its number, a status and a quotation. */
+  report(findings) {
+    for (const finding of Array.isArray(findings) ? findings : []) {
+      const { need, status, quote } = finding ?? {};
+      if (!this.#texts[need - 1] || !FINDINGS.includes(status)) continue;
+      this.#findings.set(need, { status, quote: typeof quote === "string" ? quote : "" });
+    }
+  }
+
+  /** @returns {Need[]} */
+  get list() {
+    return this.#texts.map((text, index) => ({ text, ...this.#statusOf(text, index + 1) }));
+  }
+
+  /** @returns {Omit<Need, "text">} */
+  #statusOf(text, number) {
+    const behind = this.#passedOn?.needs.has(number) ? this.#passedOn.host : null;
+    const [first, supplier] = [...this.#companies].find(([host]) => host !== this.#passedOn?.host) ?? [null, null];
+    if (!supplier || !normal(supplier.question).includes(normal(text))) return none("not asked", null);
+    if (supplier.reply === null) return none("no reply", first);
+
+    const decider = behind ? this.#companies.get(behind) : supplier;
+    const by = behind ?? first;
+    if (!decider || (behind && !asksAbout(decider.question, text))) return none("depends", by);
+    if (decider.reply === null) return none("no reply", by);
+
+    const finding = this.#findings.get(number);
+    if (!finding) return none("not worked out", by);
+    const found = findSentence(decider.reply, finding.quote);
+    const quote = found?.text ?? "";
+    if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
+    if (!found) return none("depends", by);
+    const already = behind ? largestAmount(supplier.reply) : 0;
+    const isProved =
+      isAbout(found.text, text) &&
+      (finding.status === "no" || (finding.status === "yes" && canBeYes(found.text, text, already)));
+    return { status: isProved ? /** @type {Status} */ (finding.status) : "depends", by, quote };
+  }
+}
+
+/** @param {Status} status @param {string | null} by */
+const none = (status, by) => ({ status, by, quote: "" });
+
+const strings = (value) => (Array.isArray(value) ? value.filter((part) => typeof part === "string") : []);
+
+const normal = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”"*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// --- The note ------------------------------------------------------------------------------------
+
+/** Splits the note into needs. Each number, day and time ends up in one, whatever the model left out. */
+function splitNote(note, parts) {
+  const clauses = clausesOf(note);
+  const tokens = tokensOf(note);
+  const inside = (span, token) => token.start >= span.start && token.end <= span.end;
+  const isMixed = (span) => new Set(tokens.filter((token) => inside(span, token)).map(({ kind }) => kind)).size === 2;
+  // "Yes" to an amount says nothing about the day, so a day beside an amount isn't covered yet.
+  const covers = (span, token) => inside(span, token) && !(token.kind === "when" && isMixed(span));
+
+  /** @type {Span[]} */
+  const needs = [];
+  const add = (span) => {
+    if (!needs.some(({ start, end }) => start === span.start && end === span.end)) needs.push(span);
+  };
+  for (const span of parts.map((part) => find(note, part)).filter((found) => found !== null)) {
+    const own = clauses.filter((clause) => clause.start >= span.start && clause.end <= span.end);
+    if (isMixed(span) && own.length > 1) own.forEach(add);
+    else add(span);
+  }
+  if (needs.length === 0) clauses.forEach(add);
+
+  for (const token of tokens) {
+    if (needs.some((span) => covers(span, token))) continue;
+    const clause = clauses.find((span) => inside(span, token)) ?? { start: 0, end: note.length };
+    add(isMixed(clause) && token.kind === "when" ? wholeTime(note, tokens, token) : clause);
+  }
+  const isUsed = (clause) => needs.some(({ start, end }) => start < clause.end && end > clause.start);
+  const textOf = ({ start, end }) => note.slice(start, end);
+  return { needs: needs.map(textOf), leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };
+}
+
+/** Numbers, days and times, with where they stand. A time such as 02:00 isn't an amount. */
+function tokensOf(text) {
+  const at = (kind) => (match) => ({ kind, start: match.index, end: match.index + match[0].length });
+  const whens = [...text.matchAll(WHEN)].map(at("when"));
+  const amounts = [...text.matchAll(AMOUNT)].map(at("amount"));
+  const isInTime = ({ start }) => whens.some((when) => start >= when.start && start < when.end);
+  return [...whens, ...amounts.filter((amount) => !isInTime(amount))].sort((a, b) => a.start - b.start);
+}
+
+/** "Saturday night" from either of its words. */
+function wholeTime(note, tokens, { start, end }) {
+  const whens = tokens.filter(({ kind }) => kind === "when");
+  const touches = (from, to) => /^[\s,–-]*(?:(?:and|to|or)\s+)?$/i.test(note.slice(from, to));
+  for (const when of whens) if (when.start > end && touches(end, when.start)) end = when.end;
+  for (const when of whens.toReversed()) if (when.end < start && touches(when.end, start)) start = when.start;
+  return { start, end };
+}
+
+/** The note's clauses. "Saturday and Sunday" and "02:00 and 04:00" stay together. */
+function clausesOf(note) {
+  const tokens = tokensOf(note);
+  const spans = [];
+  let start = 0;
+  const cut = (end, next) => {
+    const text = note.slice(start, end);
+    const from = start + text.length - text.trimStart().length;
+    if (text.trim() !== "") spans.push({ start: from, end: from + text.trim().length });
+    start = next;
+  };
+  for (const { 0: gap, index } of note.matchAll(/[.;!?]+(?:\s+|$)|,\s+(?:and\s+)?|\n+|\s+and\s+/gi)) {
+    const next = index + gap.length;
+    const isBetween = tokens.some(({ end }) => end === index) && tokens.some((token) => token.start === next);
+    if (!(/and/i.test(gap) && isBetween)) cut(index, next);
+  }
+  cut(note.length, note.length);
+  return spans;
+}
+
+/** Where the note says this, whatever the capitals and spaces. */
+function find(note, part) {
+  const words = part
+    .trim()
+    .replace(/[.,;!?]+$/, "")
+    .split(/\s+/);
+  if (words[0] === "") return null;
+  const pattern = words.map((word) => word.replace(/[$()*+./?[\\\]^{|}]/g, "\\$&")).join("\\s+");
+  const match = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(note);
+  return match && { start: match.index, end: match.index + match[0].length };
+}
+
+// --- The replies ---------------------------------------------------------------------------------
+
+/**
+ * The whole sentence, or sentences, that a quotation comes from. A next sentence that takes something back,
+ * such as "This depends on our telecom", belongs to it. Null when the reply doesn't say it.
+ */
+function findSentence(reply, quotation) {
+  const wanted = normal(quotation).replace(/^[\s.…]+|[\s.,;…]+$/g, "");
+  if (wanted.length < 6 || !wanted.includes(" ")) return null;
+  // A line break alone doesn't end a sentence, or "If our telecom has room:" would lose its list.
+  const sentences = reply.split(/(?<=[.!?][*"”]*)\s+/).filter((sentence) => sentence.trim() !== "");
+  let position = 0;
+  const places = sentences.map((sentence) => {
+    const start = position;
+    position += normal(sentence).length + 1;
+    return { start, end: position - 1 };
+  });
+  const at = sentences.map(normal).join(" ").indexOf(wanted);
+  if (at === -1) return null;
+  const first = places.findIndex(({ end }) => end > at);
+  let last = places.findIndex(({ end }) => end >= at + wanted.length);
+  const next = normal(sentences[last + 1] ?? "");
+  if (GOES_ON.test(next) && CONDITION.test(next)) last += 1;
+  return {
+    text: sentences
+      .slice(first, last + 1)
+      .join(" ")
+      .trim(),
+  };
+}
+
+/** Whether a sentence can prove a "yes": no condition, no "no", and no amount that is too small. */
+function canBeYes(sentence, need, already) {
+  if (NO_LIMIT.test(sentence)) return !CONDITION.test(sentence);
+  const hours = openingHours(sentence);
+  if (hours && kindsIn(need) === "when") {
+    // "Monday to Friday only" is a yes for a Friday, and without its "only" still no yes for a Saturday.
+    const others = sentence.replace(/\bonly\b/gi, "");
+    return isOpen(hours, need) && !CONDITION.test(others) && !SAYS_NO.test(normal(others));
+  }
+  if (CONDITION.test(sentence) || SAYS_NO.test(normal(sentence))) return false;
+  const [needed, offered] = [largestAmount(need), largestAmount(sentence)];
+  return needed === 0 || (offered > 0 && offered + already >= needed);
+}
+
+/**
+ * Whether a sentence is about the need at all. A true sentence about something else, such as "In business
+ * since 2009", would otherwise prove anything. A day or time needs hours, and the rest a word in common.
+ */
+function isAbout(sentence, need) {
+  if (kindsIn(need) === "when") return HOURS.test(sentence) || sentence.match(WHEN) !== null;
+  const said = keyWords(sentence);
+  return keyWords(need).some((word) => said.includes(word));
+}
+
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+/** From when to when a part of the day must be open to count, in hours. A night goes past midnight. */
+const PARTS_OF_DAY = { morning: [9, 12], noon: [12, 12], afternoon: [13, 17], evening: [18, 21], night: [21, 26] };
+
+/**
+ * The days and hours that a sentence gives as a range, such as "08:00 to 18:00, Monday to Friday".
+ * @returns {{ days: Set<number>, from: number, to: number } | null}
+ */
+function openingHours(sentence) {
+  const to = "\\s*(?:to|through|until|till|–|-)\\s*";
+  const day = "(mon|tue|wed|thu|fri|sat|sun)[a-z]*";
+  const range = new RegExp(`\\b${day}${to}${day}`, "i").exec(sentence);
+  const isWeekdays = /\b(?:weekdays|working days)\b/i.test(sentence);
+  if (!range && !isWeekdays) return null;
+  const [first, last] = range ? [range[1], range[2]].map((name) => DAYS.indexOf(name.toLowerCase())) : [0, 4];
+  const days = new Set([first]);
+  for (let at = first; at !== last; days.add(at)) at = (at + 1) % 7;
+
+  const hour = "(\\d{1,2})(?::(\\d{2}))?\\s?(am|pm)?";
+  const times = new RegExp(`\\b${hour}${to}${hour}\\b`, "i").exec(sentence);
+  if (!times) return { days, from: 0, to: 24 };
+  const [from, end] = [hourOf(times[1], times[2], times[3]), hourOf(times[4], times[5], times[6])];
+  return { days, from, to: end <= from ? end + 24 : end };
+}
+
+function hourOf(hours, minutes = "0", half = "") {
+  const isAfternoon = half.toLowerCase() === "pm";
+  return (half ? (Number(hours) % 12) + (isAfternoon ? 12 : 0) : Number(hours)) + Number(minutes) / 60;
+}
+
+/** Whether every day and time of the need is inside the hours. Unsure is no. */
+function isOpen({ days, from, to }, need) {
+  return (need.match(WHEN) ?? []).every((time) => {
+    const word = time.toLowerCase().replace(/(?<=[a-z])s$/, "");
+    if (word === "weekend") return days.has(5) && days.has(6);
+    if (word === "weekday") return [0, 1, 2, 3, 4].every((day) => days.has(day));
+    const day = DAYS.indexOf(word.slice(0, 3));
+    if (word.endsWith("day") && day !== -1) return days.has(day);
+    const at = /^(\d{1,2})(?::(\d{2}))?\s?(am|pm)?$/.exec(word);
+    const [start, end] = at ? Array(2).fill(hourOf(at[1], at[2], at[3])) : (PARTS_OF_DAY[word] ?? [0, 24]);
+    return start >= from && end <= to;
+  });
+}
+
+const kindsIn = (text) => [...new Set(tokensOf(text).map(({ kind }) => kind))].join();
+
+/** The first five letters are enough to match "sender" with "senders", and "register" with "registered". */
+const keyWords = (text) =>
+  (normal(text).match(/\p{L}{4,}/gu) ?? []).filter((word) => !COMMON.has(word)).map((word) => word.slice(0, 5));
+
+/** The largest amount in a text. A year isn't one, nor is a length of time, where less is usually better. */
+function largestAmount(text) {
+  const withoutTimes = text
+    .replace(/\b(?:since|in|until|from) (?:19|20)\d{2}\b/gi, " ")
+    .replace(WHEN, " ")
+    .replace(/\d[\d,.]*\s*-?(?:seconds?|secs?|minutes?|mins?|hours?|days?|weeks?|months?|years?)\b/gi, " ");
+  const size = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 };
+  const amounts = [...withoutTimes.matchAll(/(\d(?:[\d,.]*\d)?)\s?(k|m|thousand|million)?\b/gi)].map(
+    ([, digits, unit]) => Number(digits.replaceAll(",", "")) * (size[unit?.toLowerCase() ?? ""] ?? 1),
+  );
+  return Math.max(0, ...amounts.filter(Number.isFinite));
+}
+
+/** Whether a question that a model wrote still has the days and times of the need. */
+function asksAbout(question, need) {
+  const said = normal(question);
+  return (need.match(WHEN) ?? []).every((time) => {
+    const word = time.toLowerCase().replace(/(?<=[a-z])s$/, "");
+    return said.includes(word) || (/^(?:satur|sun)day$/.test(word) && said.includes("weekend"));
+  });
+}

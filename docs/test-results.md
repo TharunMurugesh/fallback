@@ -25,3 +25,5 @@ One row for each run of a manual test in the [implementation plan](implementatio
 | T7.7 | pass | 2026-12-26 | All five live sites at 1100 and 360 px wide: each has its own colours, font and layout, and says near the top that the company is made up. Plain English, apart from "1 website actions connected" and "web of agents", which come from the challenge's own chat box. Checked from screenshots, not by a person |
 | T7.6 | pass | 2026-12-26 | check_site.mjs says "Result: PASS" for the live Fallback after its last change, with a real reply from Gemma. The five company sites were not run again, because not one of their files has changed since they passed |
 | T7.5 | pass | 2026-12-26 | Part 4 of the test guide, done by a person and reported as complete. The keyboard half was also checked by script, live in Edge: the focus was always visible, and it moved to each card's title and then to the verdict |
+| T7.6 | pass | 2026-12-27 | After steps A and B went live: check_site.mjs says "Result: PASS" for all six live sites |
+| T7.9 | pass | 2026-12-27 | Cloned with no account signed in. LICENSE, NOTICE and the licences in vendor/ are there. Checked by script |

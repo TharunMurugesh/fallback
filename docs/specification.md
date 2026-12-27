@@ -244,7 +244,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 - **Nobody pays.** Judges and visitors need nothing, and we need only the free Cloudflare account that hosts the sites.
 - **Both models are on the free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
 - **Both can call tools,** which the challenge needs. Whether they do it reliably through the runtime is **untested**.
-- **Capacity.** One challenge uses about 59 of the 10,000 daily units on Gemma, measured on 27 December. That is about 170 challenges a day for everyone. The allowance returns at 00:00 UTC, 05:30 in India.
+- **Capacity.** One challenge uses about 60 to 70 of the 10,000 daily units on Gemma, measured on 27 December. That is about 150 challenges a day for everyone. The allowance returns at 00:00 UTC, 05:30 in India.
 
 **Will it last until judging ends on 19 January?** Probably, but nobody guarantees it. As of 23 December, Cloudflare's [notices](https://developers.cloudflare.com/changelog/product/workers-ai/) list neither model for retirement, and the last round of retirements, in November, recommended this Gemma as a replacement. That round gave only 15 days' notice, and it retired a model that July's notice had listed as free. So we have a stand-in, and read the notices on 2, 8 and 15 January.
 

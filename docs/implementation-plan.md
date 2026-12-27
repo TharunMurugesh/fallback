@@ -23,8 +23,8 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1, and the live sites, wait for the repository to be public. **Step B:** T9.6 to T9.12 pass, 27 Dec. It isn't live yet |
-| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.8 and T7.9 need a person. T7.9 is now due on 28 Dec |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** the rules in `needs.js` are written and tested. No agent uses them yet |
+| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
 **What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server. In phase 9, step E needs C, and everything else can move.
@@ -237,7 +237,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 
 ### Step A: open and true (28 December)
 
-Tasks 3 to 7 are done. Tasks 1, 2 and 8 are open.
+Tasks 1 and 3 to 7 are done. Tasks 2 and 8 are open.
 
 1. **Make the repository public** (T7.9, a person). The whole history was scanned on 27 December: no secrets and no private notes. The email address in the commits is already public in our other repositories.
 2. Follow the live guide signed out, from its first link to a new supplier that answers a drill on a host outside our six (T9.1).
@@ -250,7 +250,7 @@ Tasks 3 to 7 are done. Tasks 1, 2 and 8 are open.
 
 ### Step B: trust (30 December)
 
-All eight tasks are done, except that the sealed cases still have to be committed. Step C can't change an instruction before that.
+All eight tasks are done. The sealed cases were committed on 27 December, before any instruction changed.
 
 1. Borrowed names, witnesses on the supplier's own host, and one-sided links in `judge.js`. Add the attacks to the known-answer set first. Run every simulation again.
 2. The optional `serves` field, if the rules above are done by 29 December.
