@@ -4,6 +4,7 @@
 //   node trials/run.js practice reader             one model that reads all the facts
 //   node trials/run.js practice straight           the note, sent straight to every company
 //     --only case-05,case-10    some of the cases     --times 2    each case twice
+//     --second                 the model that takes over when the first one fails, saved in a file of its own
 //     --scripted                no real model: only shows that this script works, and saves nothing
 //
 // Our agents run on the built sites on this computer, behind the same proxy, with the companies of each case
@@ -125,6 +126,9 @@ export async function playCases(cases, design, ai, times = 1) {
   return runs.sort((a, b) => a.time - b.time || a.case.localeCompare(b.case));
 }
 
+/** Sends every call to one model, whichever was asked for, as the proxy does when the first one fails. */
+const always = (model, ai) => ({ run: (_, input) => ai.run(model, input) });
+
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -132,6 +136,7 @@ async function main() {
       only: { type: "string" },
       times: { type: "string", default: "1" },
       scripted: { type: "boolean", default: false },
+      second: { type: "boolean", default: false },
     },
   });
   const [set, design] = positionals;
@@ -142,13 +147,14 @@ async function main() {
     ? { env: { AI: scriptedModel() }, dispose: async () => {} }
     : await getPlatformProxy({ configPath: join(FOLDER, "../proxy/wrangler.jsonc"), persist: false });
   try {
-    const runs = await playCases(cases, design, cloud.env.AI, Number(values.times));
+    const ai = values.second ? always(MODELS.standIn, cloud.env.AI) : cloud.env.AI;
+    const runs = await playCases(cases, design, ai, Number(values.times));
     const stopped = runs.filter((run) => run.stopped).length;
     const units = runs.reduce((total, run) => total + run.units, 0);
     console.log(`${design}: ${runs.length} runs, ${stopped} stopped, ${units.toFixed(0)} units`);
     if (values.scripted) return;
     // A part of the cases is for trying something out, so it never replaces a whole set's runs.
-    const path = join(FOLDER, set, "runs", `${design}${only ? "-part" : ""}.json`);
+    const path = join(FOLDER, set, "runs", `${design}${values.second ? "-second" : ""}${only ? "-part" : ""}.json`);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(runs, null, 2)}\n`);
   } finally {

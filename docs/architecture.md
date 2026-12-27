@@ -175,6 +175,7 @@ flowchart LR
 | `keeping.js` | Keeps the visitor's work in the tab or, if they choose, on their computer (section 4.7) |
 | `guarded-turn.js` | Runs one turn of our agents under the guard, for a challenge or for a pasted list |
 | `pasted-list.js` | Decides which of the reader's companies the page may show |
+| `big-providers.js` | The web addresses of about 40 companies that many suppliers share |
 | `list-desk.js` | Where the reader's two tools meet the pasted list. Closed at any other time |
 | `local-model.js` | Says that the live site can't reach a model on the visitor's own computer |
 | `main.js` | Connects them all. It is the only file that knows every other one |
@@ -387,9 +388,9 @@ The user can also name a failed company that isn't on the published list, by its
 **Keeping it.** A reading lives in the tab. "Keep my suppliers on this computer" copies what the user knows about each company, and their last results, to the browser's `localStorage`. It is off until chosen, because it holds a list of a firm's suppliers. "Forget everything, on this computer too" removes it all. What comes back goes through the same checks as a saved drill (section 6.1), and every verdict is worked out again.
 
 **From a pasted list.** Many suppliers publish the companies they use, as a table for privacy law. A browser can't read those pages from another site, so the user pastes the text.
-1. The page keeps the text, up to 8,000 bytes, and says that it goes to the AI model.
-2. A third agent of ours, the **reader**, gets it from the page's own action. It returns each company, what it is for and a likely web address, through a second action.
-3. Code drops any company whose name isn't in the pasted text, word for word.
+1. The page keeps the text, up to 32,000 bytes, and says that it goes to the AI model.
+2. A third agent of ours, the **reader**, gets it from the page's own action. A list over 8,000 bytes is cut between lines and read in up to four parts, one turn each. Three of six real lists we tried needed that. It returns each company, what it is for and a likely web address, through a second action. Long table cells are cut first, because they hold legal text and cost allowance.
+3. Code drops any company whose name isn't in the pasted text, word for word. For the big shared providers, code also sets the address, and joins their branches into one line. Two lists seldom write "AWS" the same way, and the same company must get the same address on both.
 4. The form shows what is left. Nothing is ticked, because "uses" isn't "can't run without". The user ticks those, and checks the address.
 5. A click applies it, as an ordinary reading. No company is contacted.
 
@@ -953,7 +954,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 **Turned down**
 - *Agents run the drill.* Slower, and the verdict would depend on the model.
 - *One question to one supplier.* The supplier's site could simply publish the fact, so an agent adds little. It stays as the fallback if two questions don't fit in 90 seconds.
-- *One model that reads both companies' public facts.* Simpler, and maybe as accurate. We turned it down by argument only, which isn't enough, so QR-07 measures it. If it does as well, the submission says so. On the 12 practice cases it nearly does: 19 of 20 needs right against our 20, neither with a false "yes", in 4 seconds instead of 18. Our agents were tuned on those cases more often than it was, so only the sealed ones can settle it ([all tries](../trials/README.md)). What several agents still have then: each company answers from its own site after the visitor's approval, and may use facts it doesn't publish. Our sample companies publish all of theirs.
+- *One model that reads both companies' public facts.* Simpler, and maybe as accurate. We turned it down by argument only, which isn't enough, so QR-07 measures it. If it does as well, the submission says so. On the 12 practice cases it nearly does: 19 of 20 needs right against our 20, neither with a false "yes", in 4 seconds instead of 21. Our agents were tuned on those cases more often than it was, so only the sealed ones can settle it ([all tries](../trials/README.md)). What several agents still have then: each company answers from its own site after the visitor's approval, and may use facts it doesn't publish. Our sample companies publish all of theirs.
 - *An agent that only lists doubts.* Code could print the same checklist from the answer's fields.
 - *The reply can lower the verdict.* The same answers could then give different verdicts with different models.
 - *Refusing suppliers whose networks have extra tools.* Honest suppliers may use them, and a hostile one could hide them. The guard in section 5 limits what they can reach instead.

@@ -19,6 +19,10 @@ export const DESIGNS = {
   reader: "One model reads all the facts",
   straight: "The note goes straight to every company",
 };
+/** The same designs on the model that takes over when the first one fails (`run.js --second`). */
+const ON_SECOND = Object.fromEntries(
+  Object.entries(DESIGNS).map(([design, name]) => [`${design}-second`, `${name}, second model`]),
+);
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 
 /**
@@ -82,7 +86,7 @@ export const readCases = (set) => JSON.parse(readFileSync(join(FOLDER, set, "cas
 function main([set, ...options]) {
   const cases = readCases(set);
   const rows = {};
-  for (const [design, name] of Object.entries(DESIGNS)) {
+  for (const [design, name] of Object.entries({ ...DESIGNS, ...ON_SECOND })) {
     const runs = readRuns(set, design);
     if (!runs) continue;
     const { marked, ...sums } = score(cases, runs);
@@ -93,14 +97,14 @@ function main([set, ...options]) {
       'false "yes"': sums.falseYes,
       "ruled out by a fact": sums.ruledOutYes,
       "not accounted for": sums.unaccounted,
-      "right second company": design === "agents" ? share(...sums.second) : "-",
+      "right second company": design.startsWith("agents") ? share(...sums.second) : "-",
       "seconds (median)": sums.medianSeconds,
       "units (mean)": Number(sums.units.toFixed(1)),
     };
     if (!options.includes("--show")) continue;
     for (const { run, key, marks, isSecondRight } of marked) {
       if (run.stopped) console.log(`${design} ${run.case}: stopped, ${run.stopped}`);
-      if (design === "agents" && isSecondRight === false) {
+      if (design.startsWith("agents") && isSecondRight === false) {
         console.log(`${design} ${run.case}: asked ${run.calls.map(({ to }) => to).join(", ")}, needed ${key.second}`);
       }
       marks.forEach(({ isRight, isFalseYes, said }, index) => {

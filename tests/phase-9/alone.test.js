@@ -6,7 +6,14 @@ import { CLOUD_X } from "../../cases/sample-world.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
 import { knownAnswers } from "../../sites/fallback/core/reading.js";
 import { Drill, MAX_KNOWN } from "../../sites/fallback/drill.js";
-import { acceptedCompanies, listProblem, MAX_LIST_BYTES } from "../../sites/fallback/pasted-list.js";
+import {
+  acceptedCompanies,
+  listProblem,
+  MAX_LIST_BYTES,
+  PART_BYTES,
+  partsOf,
+  withoutLongCells,
+} from "../../sites/fallback/pasted-list.js";
 import { messageTo, nobodyJoined, reportText, silentCompanies } from "../../sites/fallback/report.js";
 import { explain } from "../../sites/fallback/words.js";
 import { approveCards, challenge, headline, openPage, runDrill, runSecondBackup, saved } from "../support/page.js";
@@ -174,20 +181,77 @@ describe("T9.34 the companies our reader agent finds in a pasted list", () => {
       { name: "Stripe", for: "Hosting", host: "stripe.com" },
     ]);
   });
+  test("a big provider gets one address however it's written, even when the model gives none", () => {
+    for (const name of [
+      "AWS",
+      "Amazon Web Services, Inc.",
+      "Amazon Web Services EMEA SARL",
+      "Amazon Web Services (AWS)",
+    ]) {
+      assert.equal(acceptedCompanies(name, [one(name, "")], [], A)[0].host, "aws.amazon.com", name);
+    }
+    const google = "Google Cloud EMEA";
+    assert.equal(acceptedCompanies(google, [one(google, "x.example")], [], A)[0].host, "google.com");
+    assert.equal(acceptedCompanies("Awsome Hosting", [one("Awsome Hosting", "")], [], A)[0].host, "");
+  });
+  test("its branches become one line with every use, and another product of it stays apart", () => {
+    const text = "Amazon Bedrock, AWS, Amazon Web Services EMEA SARL";
+    const found = acceptedCompanies(
+      text,
+      [
+        { name: "Amazon Bedrock", used_for: "AI", web_address: "aws.amazon.com" },
+        { name: "AWS", used_for: "Hosting", web_address: "" },
+        { name: "Amazon Web Services EMEA SARL", used_for: "Text to speech", web_address: "" },
+      ],
+      [],
+      A,
+    );
+    assert.deepEqual(
+      found.map(({ name, for: use }) => [name, use]),
+      [
+        ["Amazon Bedrock", "AI"],
+        ["AWS", "Hosting, Text to speech"],
+      ],
+    );
+  });
+  test("a table's long cells are cut, and its names and any prose aren't", () => {
+    const row = `Stripe\tPayments\t${"legal text ".repeat(40)}`;
+    const prose = `We use ${"Pay Co, ".repeat(40)}and Last Co.`;
+    const text = withoutLongCells(`${row}\n\n${prose}`);
+    assert.ok(text.startsWith("Stripe\tPayments\tlegal text") && text.endsWith(prose));
+    assert.ok(text.length < 120 + prose.length);
+  });
+  test("a footnote mark isn't part of a name", () => {
+    assert.equal(acceptedCompanies("Stripe Inc.** | Cards", [one("Stripe Inc.**")], [], A)[0].name, "Stripe Inc.");
+  });
   test("one that the drill knows gets the same address, so that it can be seen on both lists", () => {
     const known = [{ host: "aws.example", name: "Amazon Web Services" }];
     assert.equal(accept([one("Amazon Web Services, Inc.", "aws.amazon.com")], known)[0].host, "aws.example");
   });
   test("an address that can't be used is left empty, a second one is dropped, and so is the supplier", () => {
-    assert.equal(accept([one("Stripe", "10.0.0.1")])[0].host, "");
+    assert.equal(accept([one("Pay Co", "10.0.0.1")])[0].host, "");
     assert.equal(accept([one("Stripe"), one("STRIPE")]).length, 1);
-    assert.equal(accept([one("Stripe", A)]).length, 0);
+    assert.equal(accept([one("Pay Co", A)]).length, 0);
     assert.deepEqual(accept("no list"), []);
   });
   test("an empty or very long text is refused before any AI model gets it", () => {
     assert.match(listProblem("  "), /Paste/);
     assert.match(listProblem("é".repeat(MAX_LIST_BYTES / 2 + 1)), /too long/);
     assert.equal(listProblem(TEXT), "");
+  });
+  test("a long one is cut between lines, and nothing is lost", () => {
+    const text = Array.from({ length: 600 }, (_, i) => `Company ${i} é | ${"purpose ".repeat(3)}`).join("\n");
+    const parts = partsOf(text);
+    assert.ok(parts.length > 1);
+    for (const part of parts) assert.ok(new TextEncoder().encode(part).length <= PART_BYTES);
+    assert.equal(parts.join("").trimEnd(), text.trimEnd());
+    assert.ok(
+      parts.every((part) => part.startsWith("Company ")),
+      "a company was cut in two",
+    );
+    const oneLine = partsOf("é ".repeat(6000));
+    assert.equal(oneLine.join("").replaceAll("\n", ""), "é ".repeat(6000));
+    assert.deepEqual(partsOf("\n \n"), []);
   });
 });
 
@@ -277,7 +341,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await typeList(page, "beta", ["Pay Co"]);
     const [first] = await page.locator("#next-failures > li").allInnerTexts();
     assert.match(first, /^Pay Co\s+Would hit both suppliers/);
-    assert.match(first, /Ask .* what happens to them if it fails/);
+    assert.match(first, /This rests on what you entered\. Ask .* what happens to them if it fails/);
     assert.match(await page.innerText("#next-failures ~ *, #stage"), /Worked out from the lists you entered/);
     contacted.delete("fallback");
     assert.deepEqual([...contacted], []);
@@ -377,6 +441,20 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.deepEqual(readings[sites.host("alpha")].needs, [{ host: "pay.example", name: "Pay Co", for: "Cards" }]);
     const chat = await page.evaluate(() => window.__nsweb.engine.history.length);
     assert.equal(chat, 0, "the chat remembers the list");
+  });
+
+  test("T9.34 a long list is read in parts, and all its companies are found", async (t) => {
+    const page = await visit(t);
+    await withTwoOwn(page);
+    await page.click(`#nobody [data-list="${sites.host("alpha")}"]`);
+    await page.click(".paste summary");
+    const [first, last] = ["First Co | Hosting", "Last Co | Payments"];
+    await page.fill("#pasted", [first, ...Array.from({ length: 160 }, () => "x".repeat(60)), last].join("\n"));
+    await page.locator("#read-list:enabled").waitFor();
+    await page.waitForFunction(() => document.querySelector("#assistant-status").textContent === "");
+    await page.click("#read-list");
+    await page.locator("#found li").first().waitFor();
+    assert.deepEqual(await page.locator("#found bdi").allTextContents(), ["First Co", "Last Co"]);
   });
 
   test("T9.27 the report and each message can be copied, and the challenge is in it", async (t) => {

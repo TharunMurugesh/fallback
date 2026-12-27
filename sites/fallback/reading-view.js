@@ -23,7 +23,7 @@ const MAX_MINUTES = 525_600; // A year.
  * @param {(reading: import("./core/reading.js").Reading) => void} options.save
  * @param {() => void} options.remove
  * @param {boolean} options.isOnlyList Whether the visitor came to list companies, and not to say what happens.
- * @param {(text: string) => Promise<{ companies: object[], problem: string }>} options.readList
+ * @param {(text: string, onPart: (part: number, parts: number) => void) => Promise<{ companies: object[], problem: string }>} options.readList
  */
 export function openReadingForm(finished, host, { save, remove, isOnlyList, readList }) {
   const { question, names, readings } = finished;
@@ -348,14 +348,15 @@ function pastedList(finished, host, known, readList) {
     }
     const text = input.value;
     button.disabled = true;
-    status.textContent = "Our reader agent is going through it.";
-    const { companies, problem: stopped } = await readList(text);
+    const { companies, problem: stopped } = await readList(text, (part, parts) => {
+      status.textContent = `Our reader agent is going through it${parts > 1 ? `, part ${part} of ${parts}` : ""}.`;
+    });
     button.disabled = false;
     const usable = acceptedCompanies(text, companies, known, host);
     show(usable);
     status.textContent =
       usable.length > 0
-        ? `${stopped ? `${stopped} So this may not be all. ` : ""}An AI model found these in your text. Tick only the ones ${finished.names[host] ?? host} can't run without, and check each web address.`
+        ? `${stopped ? `${stopped} So this may not be all. ` : ""}An AI model found these in your text. Tick only the ones ${finished.names[host] ?? host} can't run a day without, ${MAX_COMPANIES} at most, and check each web address.`
         : stopped || "It found no company in that text. You can add them yourself.";
   });
   const element = el("details", { class: "paste" }, [
@@ -363,7 +364,7 @@ function pastedList(finished, host, known, readList) {
     el(
       "p",
       { class: "tm-body" },
-      'Many companies publish who they use, often as "subprocessors". What you paste goes to the AI model. Nothing else does, and no company is contacted.',
+      'Many companies publish who they use, often as "subprocessors". What you paste goes to the AI model. Nothing else does, and no company is contacted. Paste only the part for the service you use, because a long list can use up your free AI allowance for the day.',
     ),
     el("label", { class: "tm-field" }, ["The list", input]),
     button,

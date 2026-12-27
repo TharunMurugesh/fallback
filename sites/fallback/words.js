@@ -311,7 +311,8 @@ function reasons({ question, main, backup, result }, say) {
  */
 export function nextFailureText({ hits, because }, nameOf, isRead) {
   const everyoneWhoSpoke = because.flatMap(({ supplier, through }) => [supplier, ...through]);
-  const byReading = everyoneWhoSpoke.some(isRead) ? " This rests partly on what you entered." : "";
+  const partly = everyoneWhoSpoke.every(isRead) ? "" : " partly";
+  const byReading = everyoneWhoSpoke.some(isRead) ? ` This rests${partly} on what you entered.` : "";
   const isDirect = because.every(({ through }) => through.length === 0);
   const whom = { both: "both suppliers", backup: "the backup", main: "the main supplier" }[hits];
   if (hits === "both" && isDirect && !byReading) {
