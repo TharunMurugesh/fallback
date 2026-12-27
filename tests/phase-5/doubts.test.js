@@ -159,7 +159,14 @@ describe("T5.6 what a reload brings back is checked like any other input", () =>
     const [first, second] = [await runDrill(FIRST_BACKUP), await runDrill(SECOND_BACKUP)];
     finish({ replies: [REPLY] });
     const box = storage();
-    save(box, { finished: { ...second, number: 2 }, earlier: first, note: "60,000 an hour", entries: entries() });
+    save(box, {
+      finished: { ...second, number: 2 },
+      earlier: first,
+      note: "60,000 an hour",
+      known: {},
+      alsoAsk: true,
+      entries: entries(),
+    });
     const stored = JSON.parse(box.getItem("fallback-drill"));
     const changed = spoil(stored) ?? stored;
     box.setItem("fallback-drill", typeof changed === "string" ? changed : JSON.stringify(changed));

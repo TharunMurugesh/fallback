@@ -14,19 +14,21 @@ const WORST_FIRST = ["both", "backup", "main"];
  * @typedef {object} NextFailure
  * @property {string} failure A company ID.
  * @property {string} name As the first list that has it calls it.
+ * @property {boolean} isThisDrill The failure of this drill, which is here only when a list is all we have.
  * @property {"both" | "backup" | "main"} hits
  * @property {{ supplier: string, through: string[] }[]} because One for each supplier that it hits.
  *   `through` has the companies in between, and is empty when the supplier lists the failure itself.
  */
 
 /**
- * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer>, knownNames?: Record<string, string> }} drill
- *   `answers` may hold the user's own readings.
+ * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer>, knownNames?: Record<string, string>, lists?: Record<string, import("./answer.js").Answer> }} drill
+ *   `answers` may hold the user's own readings. `lists` has the companies that only a list is known of.
  * @returns {NextFailure[]}
  */
 export function nextFailures(drill) {
-  const { question, main, backup, answers } = drill;
-  const doubtAbout = createWitnessCheck(drill);
+  const { question, main, backup, lists = {} } = drill;
+  const answers = { ...drill.answers, ...lists };
+  const doubtAbout = createWitnessCheck({ ...drill, answers });
   const isUsable = (host) => answerProblem(answers[host], question, host) === null;
   /** Each group on a company's list, by company ID. A false site under a real name would only mislead. */
   const groupsOf = (host) =>
@@ -41,7 +43,10 @@ export function nextFailures(drill) {
   for (const { id, name } of [...suppliersLists, ...suppliersLists.flatMap(({ id }) => groupsOf(id).flat())]) {
     if (!candidates.has(id)) candidates.set(id, name);
   }
-  for (const host of [companyId(question.failure), main, backup]) candidates.delete(host);
+  const failed = companyId(question.failure);
+  for (const host of [main, backup]) candidates.delete(host);
+  // A drill that ran has said what this failure does. A list alone hasn't, so then it is still news.
+  if (![main, backup].some((supplier) => Object.hasOwn(lists, supplier))) candidates.delete(failed);
 
   /** How a failure takes a supplier down, or null when the lists don't say that it would. */
   const wayInto = (supplier, failure) => {
@@ -59,7 +64,13 @@ export function nextFailures(drill) {
     .map(([failure, name]) => {
       const because = [main, backup].map((supplier) => wayInto(supplier, failure)).filter((way) => way !== null);
       const hits = because.length === 2 ? "both" : because[0]?.supplier === backup ? "backup" : "main";
-      return { failure, name, hits: /** @type {NextFailure["hits"]} */ (hits), because };
+      return {
+        failure,
+        name,
+        isThisDrill: failure === failed,
+        hits: /** @type {NextFailure["hits"]} */ (hits),
+        because,
+      };
     })
     .filter(({ because }) => because.length > 0)
     .sort((a, b) => WORST_FIRST.indexOf(a.hits) - WORST_FIRST.indexOf(b.hits) || (a.failure < b.failure ? -1 : 1))

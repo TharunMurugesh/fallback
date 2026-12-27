@@ -1,14 +1,17 @@
 // The form for what the visitor already knows about a company that gave no usable answer (FR-58).
-// Nothing in it leaves the page: drill.js keeps the reading, and saved.js keeps it in this tab.
+// Nothing in it leaves the page, except a list that the visitor pastes and asks our reader agent to read.
+// drill.js keeps the reading, and keeping.js keeps it in the browser.
 
 import { answerProblem, MAX_AGE_DAYS } from "./core/answer.js";
-import { companyId, readAddress } from "./core/host.js";
-import { answerFrom, knownAnswers, MAX_COMPANIES } from "./core/reading.js";
+import { companyId, namesAlike, readAddress } from "./core/host.js";
+import { answerFrom, knownAnswers, MAX_COMPANIES, onlyLists } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
 import { el } from "./dom.js";
+import { acceptedCompanies, listProblem } from "./pasted-list.js";
 import { addressProblem, inWords, SOURCES_IN_WORDS } from "./words.js";
 
 const MAX_NAME = 60;
+const NOT_SAID = "not said";
 const MINUTES = { minutes: 1, hours: 60 };
 const MAX_MINUTES = 525_600; // A year.
 
@@ -16,15 +19,19 @@ const MAX_MINUTES = 525_600; // A year.
  * Opens the form over the page.
  * @param {object} finished The drill it is about.
  * @param {string} host
- * @param {{ save: (reading: import("./core/reading.js").Reading) => void, remove: () => void }} actions
+ * @param {object} options
+ * @param {(reading: import("./core/reading.js").Reading) => void} options.save
+ * @param {() => void} options.remove
+ * @param {boolean} options.isOnlyList Whether the visitor came to list companies, and not to say what happens.
+ * @param {(text: string) => Promise<{ companies: object[], problem: string }>} options.readList
  */
-export function openReadingForm(finished, host, { save, remove }) {
+export function openReadingForm(finished, host, { save, remove, isOnlyList, readList }) {
   const { question, names, readings } = finished;
   const name = names[host] ?? host;
   const earlier = readings[host] ?? null;
   const error = el("p", { class: "tm-error", id: "reading-error", role: "alert" });
-  const outcome = outcomeFields(question, name, earlier);
-  const needs = needsFields(finished, host, earlier);
+  const outcome = outcomeFields(question, name, earlier ?? (isOnlyList ? {} : null));
+  const needs = needsFields(finished, host, earlier, readList);
   const source = el(
     "select",
     { class: "tm-input", id: "reading-source" },
@@ -40,7 +47,7 @@ export function openReadingForm(finished, host, { save, remove }) {
       el(
         "p",
         { class: "tm-body" },
-        "This stays in this tab. No company is told, and neither are we. Only if you ask the assistant does its AI model see it. If the company answers for itself in a later drill, that answer counts instead.",
+        "This stays in your browser. No company is told, and neither are we. Only if you ask the assistant does its AI model see it. If the company answers for itself in a later drill, that answer counts instead.",
       ),
     ]),
     el("div", { class: "reading-fields", tabindex: -1 }, [
@@ -93,7 +100,15 @@ export function openReadingForm(finished, host, { save, remove }) {
         reviewed_on: readDate(date, question),
       };
       // The same check as for a company's answer. The fields above should leave it nothing to find.
-      const problem = answerProblem(answerFrom(reading, question), question, host);
+      if (!reading.answer && reading.needs.length === 0) {
+        throw new Mistake("List at least one company that it needs, or say what happens to it.");
+      }
+      // A list alone is checked like an answer too, so that it can be used in every later drill.
+      const problem = answerProblem(
+        answerFrom({ ...reading, answer: reading.answer ?? "works" }, question),
+        question,
+        host,
+      );
       if (problem) throw new Mistake("This can't be used as an answer. Check what you entered.");
       end(() => save(reading));
     } catch (mistake) {
@@ -116,15 +131,18 @@ class Mistake extends Error {
   }
 }
 
-/** Works, stops, or back after a time. */
+/** Works, stops, back after a time, or nothing yet. An `earlier` without an answer is a list alone. */
 function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
+  const before = earlier && (earlier.answer ?? NOT_SAID);
   const option = (value, text) => {
-    const input = el("input", { type: "radio", name: "outcome", value, checked: earlier?.answer === value });
+    const input = el("input", { type: "radio", name: "outcome", value, checked: before === value });
     return { input, element: el("label", { class: "choice" }, [input, el("span", {}, text)]) };
   };
   const works = option("works", "It keeps working");
   const recovers = option("recovers", "It stops, and is back after a while");
   const stops = option("stops", "It stops, and I don't know for how long");
+
+  const notSaid = option(NOT_SAID, "I don't know yet. I only know which companies it needs");
 
   const inHours = earlier?.back_after_minutes >= 60 && earlier.back_after_minutes % 60 === 0;
   const amount = el("input", { class: "tm-input", id: "reading-time", inputmode: "numeric", autocomplete: "off" });
@@ -149,10 +167,12 @@ function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
     recovers.element,
     time,
     stops.element,
+    notSaid.element,
   ]);
   const read = () => {
-    const chosen = [works, recovers, stops].find(({ input }) => input.checked)?.input.value;
+    const chosen = [works, recovers, stops, notSaid].find(({ input }) => input.checked)?.input.value;
     if (!chosen) throw new Mistake(`Say what happens to ${name}.`, works.input);
+    if (chosen === NOT_SAID) return {};
     if (chosen !== "recovers") return { answer: chosen };
     const minutes = Number(amount.value.trim()) * MINUTES[unit.value];
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) {
@@ -164,7 +184,7 @@ function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
 }
 
 /** The companies it can't run without: a tick for one this drill already knows, or a name and address. */
-function needsFields(finished, host, earlier) {
+function needsFields(finished, host, earlier, readList) {
   const known = companiesIn(finished, host);
   const listed = earlier?.needs ?? [];
   const boxes = known.map((company) => ({
@@ -214,13 +234,14 @@ function needsFields(finished, host, earlier) {
     known.length > 0 ? "Add another company" : "Add a company",
   );
   for (const company of listed) if (!known.some((other) => other.host === company.host)) add(company);
+  const pasted = pastedList(finished, host, known, readList);
 
   const element = el("fieldset", { class: "tm-field" }, [
     el("legend", {}, "Which companies can't it run without?"),
     el(
       "p",
       { class: "tm-body" },
-      "Its cloud or telecom, for example. We ask them too, if you approve. Without at least one, a supplier that keeps working can't be confirmed.",
+      "Its cloud or telecom, for example. Without at least one, a supplier that keeps working can't be confirmed. If you say what happens to it, we can ask these companies too, once you approve.",
     ),
     ...boxes.map(({ company, input }) =>
       el("label", { class: "choice" }, [
@@ -230,6 +251,7 @@ function needsFields(finished, host, earlier) {
     ),
     list,
     more,
+    pasted.element,
   ]);
 
   const read = () => {
@@ -243,8 +265,18 @@ function needsFields(finished, host, earlier) {
       if (typed) address.value = typed;
       if (problem) throw new Mistake(addressProblem(problem), address);
       if (typed === host) throw new Mistake("A company can't need itself. Type the address of another one.", address);
+      const { [typed]: _, ...others } = finished.names;
+      const same = Object.entries(others).find(([, other]) => namesAlike(other, name.value));
+      if (same) {
+        // At two addresses it would count as two companies, and nobody would see that both suppliers need it.
+        throw new Mistake(
+          `${same[1]} is already in this drill, as ${same[0]}. Use that address, or another name.`,
+          address,
+        );
+      }
       chosen.set(typed, { host: typed, name: name.value.trim() });
     }
+    for (const company of pasted.read()) chosen.set(company.host, company);
     if (chosen.size > MAX_COMPANIES) {
       throw new Mistake(`List ${MAX_COMPANIES} companies at most: the ones it can't run a day without.`, more);
     }
@@ -257,10 +289,98 @@ function needsFields(finished, host, earlier) {
 function companiesIn(drill, host) {
   const { question, main, backup, names } = drill;
   const failed = companyId(question.failure);
-  const needed = Object.values(knownAnswers(drill)).flatMap(companiesOn);
+  const needed = Object.values({ ...knownAnswers(drill), ...onlyLists(drill) }).flatMap(companiesOn);
   const hosts = new Set([failed, ...needed.map(({ id }) => id)]);
   for (const other of [host, main, backup]) hosts.delete(other);
   return [...hosts].map((id) => ({ host: id, name: id === failed ? question.failure_name : (names[id] ?? id) }));
+}
+
+/**
+ * A public list, pasted. Our reader agent picks the companies out, and code drops any that the text doesn't
+ * name. None is ticked, because "uses" isn't "can't run without".
+ */
+function pastedList(finished, host, known, readList) {
+  const input = el("textarea", { class: "tm-input", id: "pasted", spellcheck: "false" });
+  const status = el("p", { class: "tm-body", id: "pasted-status", role: "status" });
+  const found = el("ul", { class: "found", id: "found" });
+  let rows = [];
+  const show = (companies) => {
+    rows = companies.map((company) => {
+      const tick = el("input", { type: "checkbox" });
+      const address = el("input", {
+        class: "tm-input",
+        inputmode: "url",
+        autocomplete: "off",
+        autocapitalize: "none",
+        spellcheck: "false",
+        placeholder: "Its web address",
+        "aria-label": `Web address of ${company.name}`,
+      });
+      address.value = company.host;
+      return { company, tick, address };
+    });
+    found.replaceChildren(
+      ...rows.map(({ company, tick, address }) =>
+        el("li", { class: "found-company" }, [
+          el("label", { class: "choice" }, [
+            tick,
+            el("span", {}, [
+              el("bdi", {}, company.name),
+              ...(company.for ? [el("span", { class: "tm-body" }, company.for)] : []),
+            ]),
+          ]),
+          address,
+        ]),
+      ),
+    );
+  };
+  const button = el(
+    "button",
+    { class: "tm-button tm-button-quiet", type: "button", id: "read-list" },
+    "Find the companies in it",
+  );
+  button.addEventListener("click", async () => {
+    const problem = listProblem(input.value);
+    if (problem) {
+      status.textContent = problem;
+      input.focus();
+      return;
+    }
+    const text = input.value;
+    button.disabled = true;
+    status.textContent = "Our reader agent is going through it.";
+    const { companies, problem: stopped } = await readList(text);
+    button.disabled = false;
+    const usable = acceptedCompanies(text, companies, known, host);
+    show(usable);
+    status.textContent =
+      usable.length > 0
+        ? `${stopped ? `${stopped} So this may not be all. ` : ""}An AI model found these in your text. Tick only the ones ${finished.names[host] ?? host} can't run without, and check each web address.`
+        : stopped || "It found no company in that text. You can add them yourself.";
+  });
+  const element = el("details", { class: "paste" }, [
+    el("summary", { class: "tm-label" }, "Or paste its public list"),
+    el(
+      "p",
+      { class: "tm-body" },
+      'Many companies publish who they use, often as "subprocessors". What you paste goes to the AI model. Nothing else does, and no company is contacted.',
+    ),
+    el("label", { class: "tm-field" }, ["The list", input]),
+    button,
+    status,
+    found,
+  ]);
+  const read = () =>
+    rows
+      .filter(({ tick }) => tick.checked)
+      .map(({ company, address }) => {
+        const { host: typed, problem } = readAddress(address.value);
+        if (typed) address.value = typed;
+        if (problem) throw new Mistake(addressProblem(problem), address);
+        if (typed === host) throw new Mistake("A company can't need itself. Type the address of another one.", address);
+        return { host: typed, name: company.name, ...(company.for && { for: company.for }) };
+      });
+  return { element, read };
 }
 
 function readDate(input, { today }) {

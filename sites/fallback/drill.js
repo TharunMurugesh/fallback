@@ -7,7 +7,7 @@
 import { judge, setupProblem } from "./core/judge.js";
 import { nextFailures } from "./core/next-failures.js";
 import { nextToAsk } from "./core/plan.js";
-import { answerFrom, isOpenToReading, knownAnswers } from "./core/reading.js";
+import { answerFrom, isOpenToReading, knownAnswers, onlyLists } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
 
 const NOT_ASKED = { missing: "not asked" };
@@ -18,7 +18,12 @@ const NOT_ASKED = { missing: "not asked" };
  * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, import("./network.js").Network>, asked: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
  *   `answers` holds only what the companies said. `networks` has which of each company's agent
  *   networks a later challenge would ask. `asked` says when each company was asked.
+ * @typedef {Record<string, { needs: { host: string, name: string, for?: string }[], source: string, reviewed_on: string }>} Known
+ *   What the user knows about a company, whatever fails. It is typed once (FR-70).
  */
+
+/** The most companies the page remembers a list of. */
+export const MAX_KNOWN = 20;
 
 export class Drill {
   #ask;
@@ -57,6 +62,7 @@ export class Drill {
       finished: null,
       earlier: null,
       proposal: null,
+      known: /** @type {Known} */ ({}),
     };
   }
 
@@ -129,8 +135,8 @@ export class Drill {
     const isSameQuestion =
       finished?.question.failure === setup.failure && finished.question.lasts_minutes === setup.lasts_minutes;
     const keepsAnswers = isSameQuestion && !isSameSetup(finished, setup);
-    // A reading is about one failure of one length. Asked the same again, it still holds.
-    const readings = isSameQuestion ? finished.readings : {};
+    // What happens to a company was said about one failure of one length. Its list holds for every one.
+    const readings = { ...this.#state.known, ...(isSameQuestion && finished.readings) };
 
     this.#run++;
     this.#working = {
@@ -162,7 +168,13 @@ export class Drill {
   enterReading(host, reading) {
     const { phase, finished } = this.#state;
     if (phase !== "done" || !isOpenToReading(finished, host)) return;
-    this.#judgeAgain({ ...finished.readings, [host]: reading });
+    const { needs, source, reviewed_on } = reading;
+    const { [host]: _, ...others } = this.#state.known;
+    // The newest last, so that the oldest go when there are too many.
+    const known = Object.fromEntries(
+      [...Object.entries(others), [host, { needs, source, reviewed_on }]].slice(-MAX_KNOWN),
+    );
+    this.#judgeAgain({ ...finished.readings, [host]: reading }, known);
   }
 
   /** Runs the finished drill again with another failure, from the list under its verdict (FR-36). */
@@ -177,7 +189,8 @@ export class Drill {
     const { phase, finished } = this.#state;
     if (phase !== "done" || !Object.hasOwn(finished.readings, host)) return;
     const { [host]: _, ...others } = finished.readings;
-    this.#judgeAgain(others);
+    const { [host]: __, ...known } = this.#state.known;
+    this.#judgeAgain(others, known);
   }
 
   /**
@@ -222,7 +235,7 @@ export class Drill {
   }
 
   /** Puts back what saved.js has already checked. The verdicts are worked out again, never trusted. */
-  restore({ finished, earlier }) {
+  restore({ finished, earlier, known = {} }) {
     if (this.#run > 0 || this.#state.phase !== "setup") return;
     const withResult = (drill) =>
       drill && { ...drill, names: { ...drill.names, ...this.#knownNames }, result: this.#judge(drill) };
@@ -232,6 +245,7 @@ export class Drill {
       setup: setupOf(finished),
       finished: withResult(finished),
       earlier: withResult(earlier),
+      known,
     });
   }
 
@@ -239,15 +253,23 @@ export class Drill {
   reset() {
     this.#run++;
     this.#working = null;
-    this.#set({ phase: "setup", setup: this.#firstSetup, card: null, asking: [], finished: null, earlier: null });
+    this.#set({
+      phase: "setup",
+      setup: this.#firstSetup,
+      card: null,
+      asking: [],
+      finished: null,
+      earlier: null,
+      known: {},
+    });
   }
 
   #judge(drill) {
     const known = { ...drill, answers: knownAnswers(drill), knownNames: this.#knownNames };
-    return { ...judge(known), next_failures: nextFailures(known) };
+    return { ...judge(known), next_failures: nextFailures({ ...known, lists: onlyLists(drill) }) };
   }
 
-  #judgeAgain(readings) {
+  #judgeAgain(readings, known) {
     const { question, main, backup, answers, networks, asked, names } = this.#state.finished;
     this.#run++;
     this.#working = {
@@ -257,6 +279,7 @@ export class Drill {
       asked: { ...asked },
       names: { ...namesInReadings(readings, question), ...names },
     };
+    this.#set({ known });
     this.#planNext();
   }
 
@@ -270,7 +293,11 @@ export class Drill {
   }
 
   #finish() {
-    const finished = { ...this.#working, number: ++this.#lastNumber, result: this.#judge(this.#working) };
+    const { answers, readings } = this.#working;
+    // Lists of companies that aren't in this drill say nothing about it.
+    const ours = Object.fromEntries(Object.entries(readings).filter(([host]) => Object.hasOwn(answers, host)));
+    const drill = { ...this.#working, readings: ours };
+    const finished = { ...drill, number: ++this.#lastNumber, result: this.#judge(drill) };
     // After a reading, the verdict before it was about the same backup. The one to compare stays.
     const { finished: previous, earlier } = this.#state;
     const other = [previous, earlier].find((drill) => drill && differsOnlyInBackup(drill, finished));

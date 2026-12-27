@@ -159,7 +159,7 @@ describe("T9.14 the second question goes to the company that the reply depends o
       await runWithNote(NOTE, own);
       const { outcome } = await challenge(page, [true]);
       assert.deepEqual(statuses(outcome), ["depends", "depends"]);
-      assert.match(await page.locator(".doubt .needs").textContent(), /Only Silent Telecom can settle this/);
+      assert.match(await page.locator(".doubt .need-list").textContent(), /Only Silent Telecom can settle this/);
       assert.ok((await page.locator("#verdict").textContent()).includes("Ask Silent Telecom yourself"));
     } finally {
       await own.close();

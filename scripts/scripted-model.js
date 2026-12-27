@@ -23,6 +23,7 @@ function nextStep({ messages, tools = [] }) {
   const request = messages.findLast((message) => message.role === "user").content;
   if (offered.includes("challenger")) return leadStep(request, results);
   if (offered.includes("supplier")) return challengerStep(results);
+  if (offered.includes("website_read_pasted_list")) return readerStep(results);
   return { text: companyReply(messages[0].content, request) };
 }
 
@@ -41,12 +42,29 @@ function leadStep(request, results) {
     if (!results.website_run_drill) return { tools: [["website_run_drill", worryIn(request)]] };
     return { text: JSON.parse(results.website_run_drill).result.tell_the_visitor };
   }
+  if (request.startsWith("Read the pasted list")) {
+    return results.reader ? { text: "Done." } : { tools: [["reader", { request: "Read the pasted list." }]] };
+  }
   if (!request.startsWith("Challenge")) {
     if (!results.website_read_result) return { tools: [["website_read_result", {}]] };
     return { text: "The page shows the result. (Scripted reply.)" };
   }
   if (!results.challenger) return { tools: [["challenger", { request: "Challenge the result on the page" }]] };
   return { text: `Summary: ${results.challenger}` };
+}
+
+/** Takes the first cell of each line for a company, and also makes one up, as a model sometimes does. */
+function readerStep(results) {
+  if (!results.website_read_pasted_list) return { tools: [["website_read_pasted_list", {}]] };
+  if (results.website_suggest_companies) return { text: "Done." };
+  const { pasted_text = "" } = JSON.parse(results.website_read_pasted_list).result;
+  const companies = pasted_text
+    .split("\n")
+    .map((line) => line.split("|").map((cell) => cell.trim()))
+    .filter(([name, used_for]) => name && used_for)
+    .map(([name, used_for]) => ({ name, used_for, web_address: `${name.toLowerCase().split(" ")[0]}.example` }));
+  const madeUp = { name: "Invented Cloud", used_for: "hosting", web_address: "invented.example" };
+  return { tools: [["website_suggest_companies", { companies: [...companies, madeUp] }]] };
 }
 
 /** Knows one kind of failure and one unit of time. A real model has to understand the rest. */
@@ -75,6 +93,7 @@ function challengerStep(results) {
 
   /** The sentence that decides a need. One with a condition or a "no" comes first. */
   const sentenceFor = ({ text }, reply) => {
+    if (/ is down$/.test(text)) return sentences(reply).find((sentence) => /is down/.test(sentence)) ?? "";
     const told = /(tur|sun|mon|fri)day|night|morning/.test(text) ? /desk|any hour|closed/ : /an hour|the hour|add more/;
     const about = sentences(reply).filter((sentence) => told.test(sentence));
     return about.find((sentence) => /if our|closed/.test(sentence)) ?? about.at(0) ?? "";
@@ -97,7 +116,7 @@ function challengerStep(results) {
       if (!quote) return { need: need.need, status: "nobody knows", quote };
       return {
         need: need.need,
-        status: /if our/.test(quote) ? "depends" : /closed|20,000/.test(quote) ? "no" : "yes",
+        status: /if our|is down/.test(quote) ? "depends" : /closed|20,000/.test(quote) ? "no" : "yes",
         quote,
       };
     });
@@ -114,6 +133,7 @@ function companyReply(instructions, question) {
   const about = (asked, told) => (asked.test(question) ? facts.filter((line) => told.test(line)).slice(0, 1) : []);
   const found = [
     ...about(/an hour|most often|codes/, /\d,000 .*an hour/),
+    ...about(/is down/, /is down/),
     ...about(/(mon|tues|wednes|thurs|fri|satur|sun)day|weekend|night|morning/i, /any hour|desk/),
   ].map((line) => line.slice(2));
   return found.join(" ") || "I don't know";

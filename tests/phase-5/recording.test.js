@@ -85,6 +85,13 @@ describe("T5.7 the build", () => {
       assert.throws(() => checkedRecording(path, root), new RegExp(`${site}'s facts have changed.*npm run record`));
     });
   }
+  test("goes on when a fact was only added, because every recorded answer is still true", (t) => {
+    const { root, path, facts } = copyOfRepo(t);
+    editJson(facts("backup-two"), (all) => ({ ...all, agent_facts: [...all.agent_facts, "We also speak Tamil."] }));
+    assert.ok(checkedRecording(path, root));
+    editJson(facts("backup-two"), (all) => ({ ...all, agent_facts: all.agent_facts.toReversed() }));
+    assert.throws(() => checkedRecording(path, root), /facts have changed/);
+  });
   test("goes on when only another company changed", (t) => {
     const { root, path, facts } = copyOfRepo(t);
     editJson(facts("telecom-t"), (all) => ({ ...all, agent_facts: ["Something new."] }));

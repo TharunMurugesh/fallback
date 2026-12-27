@@ -4,7 +4,7 @@
 
 import { setDesk } from "./challenge-desk.js";
 import { originOf } from "./core/host.js";
-import { Guard } from "./guard.js";
+import { GuardedTurn } from "./guarded-turn.js";
 import { Needs } from "./needs.js";
 import { setActionWindowPrompt } from "./runtime/action-transport.js";
 import { conclusion } from "./words.js";
@@ -69,80 +69,55 @@ export class Challenger {
    * @param {Companies} companies
    * @param {string} note What the visitor wrote about how they use the supplier.
    * @param {string | null} [ticket] What the free model's proxy set aside for it.
+   * @param {string} [failure] The name of the company that fails, to ask whether they can take a new customer
+   *   on without it (FR-76). Without a name, that isn't asked.
    * @returns {Promise<Outcome>} It settles as soon as the challenge is stopped, and never rejects.
    */
-  run({ supplier, behind }, note, ticket = null) {
+  run({ supplier, behind }, note, ticket = null, failure = "") {
     if (this.busy) throw new Error("A challenge is still running");
     this.busy = true;
     const engine = this.#engine;
-    const realFetch = globalThis.fetch;
-    let stopNow = () => {};
-    const stopped = new Promise((resolve) => {
-      stopNow = () => resolve(undefined);
-    });
-    const guard = new Guard({
-      fetch: realFetch.bind(globalThis),
-      ownOrigin: location.origin,
-      modelUrl: engine.top.llm.baseUrl,
-      onStop: () => stopNow(),
-      ticket,
-    });
+    const turn = new GuardedTurn(engine, ticket);
+    const { guard } = turn;
     const run = {
       supplier,
       behind,
       /** The company that the reply depends on, once our challenger has named it. */
       followed: /** @type {Company | null} */ (null),
       wasSentBack: false, // It reported that something depends on a company it didn't ask.
-      needs: new Needs(note),
+      needs: new Needs(note, failure),
       guard,
       replies: [],
       notAsked: [],
       calls: new Map(),
       handover: "",
-      isDone: false, // The turn ended by itself.
-      error: /** @type {Outcome["error"]} */ (null),
     };
     this.#run = run;
-
-    const chat = engine.history;
-    engine.history = [];
     this.#fillSlot("supplier", supplier);
     setDesk(this.#deskFor(run));
     const listen = (event) => this.#onTrace(event.detail);
     engine.trace.addEventListener("event", listen);
-    globalThis.fetch = guard.fetch;
 
-    const turn = engine
-      .runTurn(MESSAGE)
-      .then(() => {
-        run.isDone = !guard.stopped;
-      })
-      .catch((error) => {
-        run.error = { status: error?.status, message: String(error?.message ?? error) };
-      })
-      .finally(() => {
-        // Only now. An abandoned turn keeps going, and must stay blocked until it has ended.
-        guard.finish();
-        globalThis.fetch = realFetch;
+    const settled = turn.run(
+      MESSAGE,
+      () => closingWords(run, note),
+      () => {
         engine.trace.removeEventListener("event", listen);
         setDesk(null);
         this.#emptySlots();
-        engine.history = run.isDone
-          ? [...chat, { role: "user", content: MESSAGE }, { role: "assistant", content: closingWords(run, note) }]
-          : chat;
         this.#run = null;
         this.busy = false;
         this.#onIdle();
-      });
-
-    return Promise.race([turn, stopped]).then(() => ({
+      },
+    );
+    return settled.then(() => ({
       handover: run.handover,
       replies: structuredClone(run.replies),
       notAsked: structuredClone(run.notAsked),
       needs: run.needs.list,
       leftOut: [...run.needs.leftOut],
-      stopped: guard.stopped ?? (run.error ? "error" : null),
-      error: guard.stopped ? null : run.error,
+      stopped: guard.stopped ?? (turn.error ? "error" : null),
+      error: guard.stopped ? null : turn.error,
       modelCalls: guard.modelCalls,
       model: guard.model,
     }));
@@ -238,6 +213,8 @@ export class Challenger {
         }
         needs.passOn(named.host, dependent, [named.name, named.service, named.for].filter(Boolean).join(" "));
         this.#tell(run);
+        // Only the supplier knows how it takes customers on. A second card for that would waste an approval.
+        if (needs.stillToAsk.length === 0) return refused(`Nothing is left to ask this company. ${REPORT}`);
         if (!named.canBeAsked) return refused(`This company can't be asked. ${REPORT}`);
         run.followed = named;
         this.#fillSlot("company_behind", named);
@@ -250,7 +227,9 @@ export class Challenger {
       reportFindings: ({ findings }) => {
         needs.report(findings);
         this.#tell(run);
-        const missed = needs.list.findIndex(({ status, quote }) => status === "depends" && quote !== "");
+        const missed = needs.list.findIndex(
+          ({ text, status, quote }) => status === "depends" && quote !== "" && !needs.isAboutTheFailure(text),
+        );
         const canBeAsked = behind.filter((company) => company.canBeAsked);
         // Once only, so a model that sees nothing to ask can still finish.
         if (missed !== -1 && !run.followed && !run.wasSentBack && canBeAsked.length > 0 && !guard.stopped) {

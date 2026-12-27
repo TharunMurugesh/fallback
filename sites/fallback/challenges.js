@@ -4,6 +4,8 @@
 // A doubt never touches a verdict (FR-63). It is pinned to one verdict's number, and only the
 // visitor's own click can close it (FR-62).
 
+import { isNeed } from "./words.js";
+
 export const MAX_NOTE = 200;
 const MAX_KEPT = 6;
 const WAYS_TO_CLOSE = ["settled", "ruled out"];
@@ -30,7 +32,7 @@ const WAYS_TO_CLOSE = ["settled", "ruled out"];
  */
 
 export class Challenges {
-  #state = { note: "", running: null, problem: null, entries: /** @type {Entry[]} */ ([]) };
+  #state = { note: "", alsoAsk: true, running: null, problem: null, entries: /** @type {Entry[]} */ ([]) };
   #onChange;
 
   constructor({ onChange = () => {} } = {}) {
@@ -45,6 +47,11 @@ export class Challenges {
   /** Typing isn't announced, because redrawing the page would move the cursor. */
   setNote(text) {
     this.#state = { ...this.#state, note: text.slice(0, MAX_NOTE) };
+  }
+
+  /** Whether to ask too if they can take a new customer on during this failure (FR-76). */
+  setAlsoAsk(alsoAsk) {
+    this.#set({ alsoAsk });
   }
 
   /** @param {{ number: number, supplier: string }} about */
@@ -78,12 +85,12 @@ export class Challenges {
   }
 
   clear() {
-    this.#set({ note: "", running: null, problem: null, entries: [] });
+    this.#set({ note: "", alsoAsk: true, running: null, problem: null, entries: [] });
   }
 
   /** Puts back what saved.js has already checked. */
-  restore({ note, entries }) {
-    this.#set({ note, entries });
+  restore({ note, alsoAsk, entries }) {
+    this.#set({ note, alsoAsk, entries });
   }
 
   #change(id, status) {
@@ -114,13 +121,13 @@ export const hasQuestion = (entry) => entry.replies.length + entry.notAsked.leng
 /** Whether a company said something in this challenge. Without a reply there is no doubt to count. */
 const hasReply = (entry) => entry.replies.some(({ reply }) => reply !== null);
 
-/** Whether the note gave this challenge needs to count. Without one, it is a single open question. */
-const hasNeeds = (entry) => entry.note !== "" && entry.needs.length > 0;
+/** Whether this challenge has needs to count. Without one, it is a single open question. */
+const hasNeeds = (entry) => entry.needs.some(isNeed);
 
 /** The needs of every open challenge. Asked twice, the same need has its newest status. */
 function openNeeds(entries) {
   const needs = new Map();
-  for (const need of entries.filter(hasNeeds).flatMap((entry) => entry.needs)) {
+  for (const need of entries.flatMap((entry) => entry.needs.filter(isNeed))) {
     const key = need.text.toLowerCase();
     if (!needs.has(key)) needs.set(key, need);
   }

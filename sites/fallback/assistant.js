@@ -2,11 +2,9 @@
 // The runtime is large and drills don't need it, so it loads once the page is usable, and a failure
 // here leaves the rest working (QR-03). It never edits the runtime's files.
 
-import { Challenger } from "./challenge.js";
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
-import { TICKET_HEADER } from "./guard.js";
-import { missingParts } from "./runtime-parts.js";
-import { conclusion } from "./words.js";
+import { watchModelAddress } from "./local-model.js";
+import { allowanceReturns, conclusion, whyItStopped } from "./words.js";
 
 const EMPTY = {
   handover: "",
@@ -27,9 +25,12 @@ export class Assistant {
   #challenges;
   #onChange;
   #engine = /** @type {any} */ (null);
+  /** What only a turn of our agents needs. It loads with the runtime, so it never delays a drill. */
+  #parts = /** @type {any} */ (null);
   #challenger = /** @type {any} */ (null);
   /** The chat's own turns that are still going. */
   #chats = new Set();
+  #isReading = false;
   #answerCard = null;
   /** What the free model's proxy set aside for the challenge that is running. */
   #ticket = /** @type {string | null} */ (null);
@@ -48,11 +49,17 @@ export class Assistant {
   async load() {
     const line = this.#page.querySelector("#assistant-status");
     try {
-      const [{ boot }, { API_KEY_PROVIDERS }, keys] = await Promise.all([
+      const [{ boot }, { API_KEY_PROVIDERS }, keys, { Challenger }, { missingParts }, ...parts] = await Promise.all([
         import("./runtime/index.js"),
         import("./runtime/ui.js"),
         import("./runtime/byok.js"),
+        import("./challenge.js"),
+        import("./runtime-parts.js"),
+        import("./guarded-turn.js"),
+        import("./guard.js"),
+        import("./list-desk.js"),
       ]);
+      this.#parts = Object.assign({}, ...parts);
       const google = API_KEY_PROVIDERS.find(({ name }) => name === GOOGLE.name);
       if (google) google.model = GOOGLE.model;
 
@@ -73,6 +80,7 @@ export class Assistant {
         },
       });
       this.#offerToDelete(keys);
+      this.#putPlainly();
       this.status = "ready";
       line.textContent = "";
     } catch (error) {
@@ -86,11 +94,12 @@ export class Assistant {
   /** Why no challenge can start now, or "" when one can. */
   whyNot(finished) {
     if (suppliersToChallenge(finished).length === 0) {
-      return "Neither supplier answered this drill and has an assistant, so there is nobody to ask.";
+      return "Neither supplier can be asked in this drill.";
     }
     if (this.status === "loading") return "The assistant is still loading.";
     if (this.status === "failed")
       return "The assistant couldn't load, so nobody can be asked. Loading the page again may help.";
+    if (this.#isReading) return "The assistant is reading your list. Wait until it's done.";
     if (this.#challenger.busy) return "The last challenge is still ending. This takes a few seconds.";
     if (this.#chats.size > 0) return "The assistant is answering you in its own tab. Wait until it's done.";
     return "";
@@ -105,18 +114,44 @@ export class Assistant {
     if (this.#challenges.state.running || this.whyNot(finished)) return;
     const companies = whoToChallenge(finished, chosen);
     const about = { number: finished.number, supplier: companies.supplier.host };
-    const { note } = this.#challenges.state;
+    const { note, alsoAsk } = this.#challenges.state;
     this.#checking = new AbortController();
     this.#challenges.begin(about);
     this.#update();
 
-    const outcome = await this.#run(companies, note);
+    const outcome = await this.#run(companies, note, alsoAsk ? finished.question.failure_name : "");
     const date = new Date().toISOString().slice(0, 10);
     const model = outcome.model || (outcome.modelCalls > 0 ? this.#ownModel() : "");
     const entry = { id: crypto.randomUUID(), ...about, note, date, ...outcome, model };
     this.#challenges.finish(entry);
     if (!outcome.stopped) this.#addToChat(conclusion(entry, (host) => finished.names[host] ?? host));
     this.#update();
+  }
+
+  /**
+   * Lets our reader agent pick the companies out of a pasted list. No company can be reached while it works.
+   * @param {string} text
+   * @returns {Promise<{ companies: object[], problem: string }>} What it suggests, not yet checked. It never rejects.
+   */
+  async readList(text) {
+    const isBusy = this.#isReading || this.#challenges.state.running || this.#challenger?.busy || this.#chats.size > 0;
+    if (this.status !== "ready" || isBusy) {
+      const why = isBusy ? "The assistant is busy." : "The assistant isn't ready.";
+      return { companies: [], problem: `${why} Try again in a moment, or add the companies yourself.` };
+    }
+    this.#isReading = true;
+    this.#update();
+    const close = this.#parts.openListDesk(text);
+    const turn = new this.#parts.GuardedTurn(this.#engine, null);
+    const done = () => {
+      close();
+      this.#isReading = false;
+      this.#update();
+    };
+    await turn.run("Read the pasted list on the page.", undefined, done);
+    const stopped = turn.guard.stopped ?? (turn.error ? "error" : null);
+    const { text: problem } = whyItStopped({ stopped, error: turn.error }, allowanceReturns());
+    return { companies: close(), problem };
   }
 
   /** Ends the challenge at once, for the visitor or because the drill has changed. */
@@ -131,7 +166,7 @@ export class Assistant {
     this.#answerCard?.(approved);
   }
 
-  async #run(companies, note) {
+  async #run(companies, note, failure) {
     const { signal } = this.#checking;
     try {
       if (!(await this.#setAside(signal))) return { ...EMPTY, stopped: "too few calls", error: null };
@@ -139,7 +174,7 @@ export class Assistant {
       if (!signal.aborted) console.error(error);
       return { ...EMPTY, stopped: signal.aborted ? "user" : "unreachable", error: null };
     }
-    return this.#challenger.run(companies, note, this.#ticket);
+    return this.#challenger.run(companies, note, this.#ticket, failure);
   }
 
   /**
@@ -158,7 +193,7 @@ export class Assistant {
   /** Lets the visitor use the rest today. If this doesn't arrive, the proxy does it after 10 minutes. */
   #giveBack() {
     if (!this.#ticket) return;
-    const headers = { [TICKET_HEADER]: this.#ticket };
+    const headers = { [this.#parts.TICKET_HEADER]: this.#ticket };
     this.#ticket = null;
     const { baseUrl } = this.#engine.top.llm;
     fetch(`${baseUrl}/challenge`, { method: "DELETE", headers, keepalive: true }).catch(console.error);
@@ -178,7 +213,7 @@ export class Assistant {
   }
 
   #followChat({ kind, phase, id }) {
-    if (kind !== "run" || this.#challenger.busy) return;
+    if (kind !== "run" || this.#challenger.busy || this.#isReading) return;
     if (phase === "start") this.#chats.add(id);
     if (phase === "end") this.#chats.delete(id);
     this.#update();
@@ -194,11 +229,11 @@ export class Assistant {
 
   /** The chat is off until an ended challenge has really left the runtime. */
   #update() {
-    const isTaken = Boolean(this.#challenges.state.running) || Boolean(this.#challenger?.busy);
+    const isTaken = Boolean(this.#challenges.state.running) || Boolean(this.#challenger?.busy) || this.#isReading;
     if (this.status === "ready") {
       this.#page.querySelector("#assistant").inert = isTaken;
       this.#page.querySelector("#assistant-status").textContent = isTaken
-        ? "The agents are working on a challenge. You can chat again when it ends."
+        ? `The agents are ${this.#isReading ? "reading your list" : "working on a challenge"}. You can chat again when they are done.`
         : "";
     }
     this.#onChange();
@@ -212,6 +247,21 @@ export class Assistant {
    * The runtime's own "Delete setup" leaves the key working in this tab, so the page has its own
    * button, which removes every copy (FR-42).
    */
+  /** The runtime's panel speaks to developers. Its technical parts go under "Technical details" (QR-29). */
+  #putPlainly() {
+    const panel = this.#page.querySelector("#assistant");
+    const parts = panel.querySelectorAll(".ns-action-status, .ns-dev");
+    panel.querySelector("#technical").append(...parts);
+    const messages = panel.querySelector("#ns-msgs");
+    messages.firstElementChild.textContent =
+      'Hello. You could ask "What if our cloud provider fails for 24 hours?" or "Why did I get this result?"';
+    // It scrolls, so it must be reachable with the keyboard.
+    messages.tabIndex = 0;
+    messages.setAttribute("role", "region");
+    messages.setAttribute("aria-label", "Conversation");
+    watchModelAddress(panel, panel.querySelector("#local-model"));
+  }
+
   #offerToDelete({ loadByokStore, deleteByokProfile, saveTabByokSetup, loadTabByokSetup }) {
     const button = this.#page.querySelector("#delete-key");
     const show = () => {

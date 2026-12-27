@@ -12,10 +12,12 @@ export const MAX_COMPANIES = 6;
 
 /**
  * What the user typed. It has no drill ID, so it can be used again when the same question is asked again.
+ * Its list, source and date describe the company, so they stay when the failure changes. What happens to it
+ * was said about one failure of one length, so that part goes (FR-70). A reading without it is only a list.
  * @typedef {object} Reading
- * @property {"works" | "stops" | "recovers"} answer
+ * @property {"works" | "stops" | "recovers"} [answer]
  * @property {number} [back_after_minutes] From the start of the failure.
- * @property {{ host: string, name: string }[]} needs Every company it can't run without.
+ * @property {{ host: string, name: string, for?: string }[]} needs Every company it can't run without.
  * @property {string} source One of SOURCES: where the user read it.
  * @property {string} reviewed_on The date of that source.
  */
@@ -35,7 +37,9 @@ export function answerFrom({ answer, back_after_minutes, needs, reviewed_on }, {
     ...(answer === "recovers" && { back_after_minutes }),
     reviewed_on,
     // The user isn't asked which companies can stand in for each other, so every one counts as needed.
-    ...(needs.length > 0 && { needs: needs.map((company) => ({ for: "its service", any_of: [company] })) }),
+    ...(needs.length > 0 && {
+      needs: needs.map(({ host, name, for: use }) => ({ for: use || "its service", any_of: [{ host, name }] })),
+    }),
     from: "user",
   };
 }
@@ -55,9 +59,25 @@ export function isOpenToReading({ question, answers }, host) {
 export function knownAnswers(drill) {
   const known = { ...drill.answers };
   for (const [host, reading] of Object.entries(drill.readings ?? {})) {
-    if (!isOpenToReading(drill, host)) continue;
+    if (!reading.answer || !isOpenToReading(drill, host)) continue;
     const answer = answerFrom(reading, drill.question);
     if (answerProblem(answer, drill.question, host) === null) known[host] = answer;
   }
   return known;
+}
+
+/**
+ * The lists of companies whose own fate nobody has said. They look like answers, so that the same rules read
+ * them, but they must never reach the judge: a list can give bad news, and never a verdict (BR-19).
+ * @param {Drill} drill
+ * @returns {Record<string, import("./answer.js").Answer>}
+ */
+export function onlyLists(drill) {
+  const lists = {};
+  for (const [host, reading] of Object.entries(drill.readings ?? {})) {
+    if (reading.answer || reading.needs.length === 0 || !isOpenToReading(drill, host)) continue;
+    const list = answerFrom({ ...reading, answer: "works" }, drill.question);
+    if (answerProblem(list, drill.question, host) === null) lists[host] = list;
+  }
+  return lists;
 }

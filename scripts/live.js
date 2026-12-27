@@ -30,7 +30,7 @@ export async function runChallenge(browser, { url, hosts, note = NOTE }) {
   const units = unitsUsed(page);
   try {
     page.setDefaultTimeout(LONGEST);
-    await runSecondBackup(page, { host: (site) => hosts[site] });
+    await runSecondBackup(page, { host: (site) => hosts[site] }, { alsoAsk: true });
     await page.fill("#note", note);
     const start = Date.now();
     await approveEveryCard(page);

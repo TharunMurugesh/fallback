@@ -4,12 +4,14 @@
 // Text from a company is only ever set as text, never as markup (QR-31).
 
 import { originOf } from "./core/host.js";
-import { isOpenToReading, knownAnswers } from "./core/reading.js";
+import { isOpenToReading, knownAnswers, onlyLists } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
 import { el, goTo, shape } from "./dom.js";
 import { LENGTHS } from "./first-drill.js";
 import { OwnCompany } from "./own-company.js";
 import { openReadingForm } from "./reading-view.js";
+import { nobodyJoined } from "./report.js";
+import { takeAway } from "./report-view.js";
 import {
   answerInShort,
   dateAndTime,
@@ -36,6 +38,10 @@ export class View {
   #status;
   #panel;
   #doubtsAbout;
+  #entriesAbout;
+  #readList;
+  #keeping;
+  #keepBox;
   #shown = null;
 
   /**
@@ -46,12 +52,18 @@ export class View {
    * @param {{ host: string, name: string }[]} options.suppliers
    * @param {HTMLElement} options.panel The challenge panel, which goes under the verdict.
    * @param {(number: number) => object} options.doubtsAbout What challenges left open about one verdict.
+   * @param {(number: number) => any[]} options.entriesAbout The challenges about one verdict, for the report.
+   * @param {(text: string) => Promise<any>} options.readList Lets our reader agent pick the companies out of a pasted list.
+   * @param {{ isOn: () => boolean, choose: (isOn: boolean) => void }} options.keeping
    * @param {() => void} options.startAgain
    */
-  constructor(page, drill, { failures, suppliers, panel, doubtsAbout, startAgain }) {
+  constructor(page, drill, { failures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain }) {
     this.#drill = drill;
     this.#panel = panel;
     this.#doubtsAbout = doubtsAbout;
+    this.#entriesAbout = entriesAbout;
+    this.#readList = readList;
+    this.#keeping = keeping;
     this.#suppliers = suppliers;
     this.#samples = new Map([...failures, ...suppliers].map(({ host, name }) => [host, name]));
     this.#setup = page.querySelector("#setup");
@@ -61,6 +73,12 @@ export class View {
     this.#setup.querySelector("#start-again").addEventListener("click", () => {
       for (const own of Object.values(this.#owns)) own.clear();
       startAgain();
+    });
+    // At the end of a result. In the set-up form it pushed the verdict down as it appeared.
+    this.#keepBox = el("input", { type: "checkbox", name: "keep" });
+    this.#keepBox.addEventListener("change", () => {
+      this.#keeping.choose(this.#keepBox.checked);
+      this.#showKeeping(this.#drill.state);
     });
   }
 
@@ -83,6 +101,7 @@ export class View {
   showDoubts() {
     if (this.#shown?.phase !== "done") return;
     for (const verdict of this.#verdicts(this.#shown)) this.#stage.querySelector(`#${verdict.id}`).replaceWith(verdict);
+    this.#stage.querySelector(".take-away").replaceWith(this.#takeAway(this.#shown.finished));
   }
 
   // --- Set-up ----------------------------------------------------------------------------------
@@ -166,7 +185,7 @@ export class View {
   }
 
   #showSetup(state) {
-    const { setup, finished } = state;
+    const { setup } = state;
     const form = this.#setup;
     const name = (field) => this.#nameOf(setup[field], setup);
     for (const [field, own] of Object.entries(this.#owns)) own.show(setup[field], name(field));
@@ -181,8 +200,18 @@ export class View {
     form.querySelector("#made-up").hidden = !isAllMadeUp;
     this.#showProblem(state);
     form.querySelector("#fields").disabled = this.#drill.isBusy;
-    form.querySelector("#start-again").hidden = !finished || this.#drill.isBusy;
+    this.#showKeeping(state);
     if (this.#drill.isBusy) this.#openFields(false);
+  }
+
+  /** Off until the visitor chooses it, because the list of a firm's suppliers is private (FR-73). */
+  #showKeeping({ finished }) {
+    const isOn = this.#keeping.isOn();
+    const isIdle = Boolean(finished) && !this.#drill.isBusy;
+    this.#keepBox.checked = isOn;
+    const startAgain = this.#setup.querySelector("#start-again");
+    startAgain.hidden = !isIdle;
+    startAgain.textContent = isOn ? "Forget everything, on this computer too" : "Clear everything and start over";
   }
 
   // --- The stage: what happens now -------------------------------------------------------------
@@ -346,18 +375,69 @@ export class View {
     const { finished } = state;
     const verdicts = this.#verdicts(state);
     return [
-      el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
-      ...this.#nextFailures(finished),
+      ...(nobodyJoined(finished)
+        ? // No challenge can start, so what still helps comes first.
+          [
+            el("div", { class: "verdicts", "data-count": verdicts.length }, verdicts),
+            this.#nobodyJoined(finished),
+            ...this.#nextFailures(finished),
+            this.#panel,
+          ]
+        : [
+            el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
+            ...this.#nextFailures(finished),
+          ]),
       whoNeedsWhom(finished),
       whoSaidWhat(finished, "said-title", (host) => this.#enterReading(finished, host)),
+      this.#takeAway(finished),
     ];
+  }
+
+  #takeAway(finished) {
+    const { number } = finished;
+    return takeAway(
+      finished,
+      { doubts: this.#doubtsAbout(number), entries: this.#entriesAbout(number) },
+      this.#keepBox,
+    );
+  }
+
+  /** Every real firm's drill ends here today, so it says so, and what the firm can still get (FR-74). */
+  #nobodyJoined(finished) {
+    const { main, backup, names, readings } = finished;
+    const button = (host) =>
+      el(
+        "button",
+        {
+          class: "tm-button tm-button-quiet",
+          type: "button",
+          "data-list": host,
+          onclick: () => this.#enterReading(finished, host, true),
+        },
+        `${readings[host] ? "Change" : "List"} what ${names[host] ?? host} needs`,
+      );
+    return el("section", { class: "tm-panel tm-glass", id: "nobody", "aria-labelledby": "nobody-title" }, [
+      el("h2", { class: "tm-title", id: "nobody-title" }, "Neither supplier answers drills yet"),
+      el(
+        "p",
+        { class: "tm-body" },
+        "We know of no real company that does, so this is normal. No AI agent can question them until they join. You can still find out what they share:",
+      ),
+      el("ol", { class: "tm-body points" }, [
+        el("li", {}, "List the companies each one can't run without, from its contract or its public list."),
+        el("li", {}, "See which failures would hit both. You type each list once, and it counts for every failure."),
+        el("li", {}, "Send each supplier the message at the bottom of this page. It asks about those failures."),
+      ]),
+      el("div", { class: "actions" }, [button(main), button(backup)]),
+    ]);
   }
 
   /** Other failures that the lists say would hit a supplier, each one a click away (FR-36). */
   #nextFailures(finished) {
     const next = finished.result.next_failures;
     if (next.length === 0) return []; // Never "nothing else can hit you": a list can't say that (BR-19).
-    const known = knownAnswers(finished);
+    const lists = onlyLists(finished);
+    const known = { ...knownAnswers(finished), ...lists };
     const nameOf = (host) => finished.names[host] ?? host;
     const row = (entry) => {
       const { effect, why } = nextFailureText(entry, nameOf, (host) => known[host]?.from === "user");
@@ -366,17 +446,19 @@ export class View {
       return el("li", {}, [
         companyRow(name, { text: effect, state: "bad" }),
         el("p", { class: "tm-body" }, why),
-        el(
-          "button",
-          {
-            class: "in-text",
-            type: "button",
-            value: entry.failure,
-            "aria-label": `Run this drill for ${name}`,
-            onclick: run,
-          },
-          "Run this drill",
-        ),
+        entry.isThisDrill
+          ? el("p", { class: "tm-body" }, "This is the failure in your drill.")
+          : el(
+              "button",
+              {
+                class: "in-text",
+                type: "button",
+                value: entry.failure,
+                "aria-label": `Run this drill for ${name}`,
+                onclick: run,
+              },
+              "Run this drill",
+            ),
       ]);
     };
     return [
@@ -385,15 +467,17 @@ export class View {
         el(
           "p",
           { class: "tm-body" },
-          "Worked out from the companies' own lists, without contacting anyone. A failure that isn't listed here can still hit you.",
+          `Worked out from ${Object.keys(lists).length > 0 ? "the lists you entered" : "the companies' own lists"}, without contacting anyone. A failure that isn't listed here can still hit you.`,
         ),
         el("ul", { class: "rows", id: "next-failures" }, next.map(row)),
       ]),
     ];
   }
 
-  #enterReading(finished, host) {
+  #enterReading(finished, host, isOnlyList = false) {
     openReadingForm(finished, host, {
+      isOnlyList,
+      readList: this.#readList,
       save: (reading) => this.#drill.enterReading(host, reading),
       remove: () => this.#drill.removeReading(host),
     });
@@ -414,7 +498,7 @@ export class View {
       : this.#suppliers.find(({ host }) => host !== finished.main && host !== finished.backup);
     const gap = finished.result.ask_next
       .map(({ company }) => company)
-      .find((host) => isOpenToReading(finished, host) && !Object.hasOwn(finished.readings, host));
+      .find((host) => isOpenToReading(finished, host) && !finished.readings[host]?.answer);
     const tryAnother = () => {
       this.#drill.change({ backup: another.host });
       this.#drill.start();
@@ -434,6 +518,7 @@ export class View {
         ...(isCurrent
           ? []
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
+        ...fromAnotherDay(finished),
         el("p", { class: "verdict-about" }, [
           shape(markOf({ verdict, isRuledOut, isUnsettled })),
           about(finished, setting),
@@ -524,6 +609,12 @@ export class View {
   }
 }
 
+/** A verdict that was kept is worked out again, but the answers under it are as old as the drill. */
+function fromAnotherDay({ question }) {
+  if (question.today === new Date().toISOString().slice(0, 10)) return [];
+  return [el("p", { class: "tm-tag stale from-before" }, `From ${question.today}. Run it again for today's answers`)];
+}
+
 /** What it depends on, whose word it rests on (FR-27), and the question behind each open doubt (FR-62). */
 function underTheHeadline(condition, rests, doubts) {
   return [
@@ -542,6 +633,7 @@ function markOf({ verdict, isRuledOut, isUnsettled }) {
 /** Both suppliers with the companies each one needs, and what each of those said (FR-24). */
 function whoNeedsWhom(finished) {
   const { question, main, backup, names, result } = finished;
+  const lists = onlyLists(finished);
   const answers = knownAnswers(finished);
   const said = (id) => {
     if (id === question.failure) return { text: "The company that fails", state: "bad" };
@@ -553,10 +645,11 @@ function whoNeedsWhom(finished) {
       ...companiesOn({ needs: [{ any_of }] }).map(({ id, name }) => companyRow(names[id] ?? name, said(id))),
     ]);
   const supplier = (role, id) => {
-    const groups = answers[id]?.needs ?? [];
+    const groups = (answers[id]?.needs ?? lists[id]?.needs) || [];
     return el("li", { class: "supplier" }, [
       el("p", { class: "tm-label" }, role),
       companyRow(names[id] ?? id, said(id)),
+      ...(lists[id] ? [el("p", { class: "tm-body" }, "You entered this list.")] : []),
       groups.length > 0
         ? el("ul", { class: "needs" }, groups.map(group))
         : el("p", { class: "tm-body" }, "We don't know which companies it needs."),
@@ -584,10 +677,12 @@ function whoSaidWhat(finished, titleId, enterReading) {
     const button = (text, label) =>
       el("button", { class: "in-text", type: "button", "aria-label": label, onclick: () => enterReading(host) }, text);
     if (!reading) return [button("Enter what you know", `Enter what you know about ${name}`)];
-    const said = answerInShort(known[host], question, host);
+    const said = reading.answer
+      ? answerInShort(known[host], question, host).text.replace(", by your reading", "")
+      : `It needs ${list(reading.needs.map((company) => company.name))}. Not what happens to it`;
     return [
       el("dl", { class: "facts tm-body", "data-reading": host }, [
-        fact("You entered", el("strong", {}, said.text.replace(", by your reading", ""))),
+        fact("You entered", el("strong", {}, said)),
         fact("Read", `${SOURCES_IN_WORDS[reading.source]}, ${reading.reviewed_on}`),
       ]),
       button("Change what you entered", `Change what you entered about ${name}`),

@@ -270,18 +270,21 @@ Tasks 1 to 5 are done. Tasks 6 and 7 are open. The runner and the scorer of step
 3. The new instructions. Tune them on the practice cases only.
 4. The finding under the headline, the neutral mark, the list of needs, and the state after a challenge that was cut short.
 5. "Written by an AI model" with a link to the facts, and who pays, on the cards.
-6. If there is time: the question about independence, with its new fact for Quillping.
+6. The question about independence, with its new fact for Quillping. **Done** with step D.
 7. Run the 20 practice challenges again (T5.9), read the page again (T5.10), and make a new recording.
 
 ### Step D: useful with nobody on board (5 January)
+
+Tasks 1 to 6 and 8 are done. Task 7 is open.
 
 1. Split readings into what holds for the company and what holds for one failure.
 2. Use `next-failures.js` on lists alone, and say what can and can't be done when nobody answers.
 3. The report, and the message for each silent supplier.
 4. "Keep my suppliers on this computer", and "Forget everything".
-5. If there is time: the pasted list and its agent. The video uses it, so it is the first optional part to build.
+5. The pasted list and its agent. The video uses it.
 6. The first screen: who it's for, what is at stake, what the companies sell. The Assistant tab: the message box in view, and no developer wording.
 7. Three trials with real suppliers' public lists (T9.26).
+8. The message about a model on the visitor's own computer.
 
 ### Step F: what the first plan missed (28 December)
 
@@ -335,10 +338,13 @@ All five evaluations were read again on 27 December. Six findings had no place i
 | T9.31 | auto | F. A runtime that lacks a part our safety rules need keeps the assistant off, with a message, and drills still work | QR-45 |
 | T9.32 | manual | F. The practice cases on the second model, scored and published | QR-09 |
 | T9.28 | auto | D. The first screen says who it is for and what the companies sell. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
+| T9.33 | auto | D. Unless it is turned off, a challenge also asks whether the supplier can switch a customer on while the failed company is down. A "yes" that doesn't name that company isn't accepted | FR-76 |
+| T9.34 | auto | D. From a pasted list, only companies that the text names are suggested. Nothing is ticked or applied without a click, and no company is contacted | FR-72 |
+| T9.35 | auto | D. The address of a model on the visitor's own computer gets its message before anything is sent. A local copy reaches one | FR-44 |
 
-The optional parts (FR-44, FR-72, FR-76, FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
+The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 
-**Gate, 7 January:** T9.1 to T9.32 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+**Gate, 7 January:** T9.1 to T9.35 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
 
 **What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
 

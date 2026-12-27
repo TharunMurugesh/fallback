@@ -1,6 +1,7 @@
 // The recorded challenge (FR-66). It is one real run on the live sites, saved by
 // scripts/live.js and never edited. A company's facts can change after it was recorded, and it
-// would then show an answer the company no longer gives, so the build stops.
+// would then show an answer the company no longer gives, so the build stops. A fact added at the end
+// changes no answer that was given, so that is allowed.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -9,8 +10,18 @@ import { COMPANIES } from "./hosts.js";
 
 /** A checksum of a company's facts. Spacing in the file makes no difference. */
 export function factsChecksum(site, root) {
-  const facts = JSON.parse(readFileSync(join(root, "sites", site, "facts.json"), "utf8"));
-  return createHash("sha256").update(JSON.stringify(facts)).digest("hex");
+  return checksum(readFacts(site, root));
+}
+
+const readFacts = (site, root) => JSON.parse(readFileSync(join(root, "sites", site, "facts.json"), "utf8"));
+const checksum = (facts) => createHash("sha256").update(JSON.stringify(facts)).digest("hex");
+
+/** Whether the company still says all that it said then: the same facts, or the same with more at the end. */
+function stillSays(recorded, facts) {
+  const { agent_facts = [] } = facts;
+  return Array.from({ length: agent_facts.length + 1 }, (_, added) =>
+    checksum({ ...facts, agent_facts: agent_facts.slice(0, agent_facts.length - added) }),
+  ).includes(recorded);
 }
 
 /**
@@ -26,7 +37,7 @@ export function checkedRecording(path, root) {
     throw new Error("The recorded challenge must have the facts of two of our companies");
   }
   for (const site of asked) {
-    if (facts[site] !== factsChecksum(site, root)) {
+    if (!stillSays(facts[site], readFacts(site, root))) {
       throw new Error(`${site}'s facts have changed since the challenge was recorded. Record it again: npm run record`);
     }
   }

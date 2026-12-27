@@ -1,5 +1,6 @@
 // Keeps the finished drill in this tab, because signing in to an AI provider and saving a key both
-// load the page again (FR-42). Only this site can read it, and closing the tab removes it.
+// load the page again (FR-42). Only this site can read it, and closing the tab removes it. If the visitor
+// chooses to, keeping.js keeps the same on their computer.
 //
 // What comes back is checked like any other input, and its verdicts are worked out again.
 
@@ -7,6 +8,7 @@ import { MAX_NOTE } from "./challenges.js";
 import { companyId } from "./core/host.js";
 import { setupProblem } from "./core/judge.js";
 import { MAX_COMPANIES, SOURCES } from "./core/reading.js";
+import { MAX_KNOWN } from "./drill.js";
 
 const ITEM = "fallback-drill";
 const VERSION = 5;
@@ -22,12 +24,12 @@ const MISSING = [
   "failed company says it is up",
 ];
 
-/** @param {{ finished: any, earlier: any, note: string, entries: any[] }} drill */
-export function save(storage, { finished, earlier, note, entries }) {
+/** @param {{ finished: any, earlier: any, known: any, note: string, alsoAsk: boolean, entries: any[] }} drill */
+export function save(storage, { finished, earlier, known, note, alsoAsk, entries }) {
   try {
     if (!finished) return storage.removeItem(ITEM);
     const drills = { finished: withoutResult(finished), earlier: earlier && withoutResult(earlier) };
-    storage.setItem(ITEM, JSON.stringify({ version: VERSION, ...drills, note, entries }));
+    storage.setItem(ITEM, JSON.stringify({ version: VERSION, ...drills, known, note, alsoAsk, entries }));
   } catch {
     // Storage is blocked or full. The page works, but a sign-in would lose this drill.
   }
@@ -36,7 +38,7 @@ export function save(storage, { finished, earlier, note, entries }) {
 /**
  * @param {Storage} storage
  * @param {(answer: any, question: any, host: string) => Promise<any>} recheck Checks an answer against the format.
- * @returns {Promise<{ finished: any, earlier: any, note: string, entries: any[] } | null>} Null when there is
+ * @returns {Promise<{ finished: any, earlier: any, known: any, note: string, alsoAsk: boolean, entries: any[] } | null>} Null when there is
  *   nothing to bring back, or something in it is wrong.
  */
 export async function load(storage, recheck) {
@@ -57,7 +59,9 @@ export async function load(storage, recheck) {
   return {
     finished: await checked(saved.finished),
     earlier: saved.earlier && (await checked(saved.earlier)),
+    known: saved.known,
     note: saved.note,
+    alsoAsk: saved.alsoAsk,
     entries: saved.entries,
   };
 }
@@ -85,7 +89,10 @@ function isSaved(saved) {
     saved.version === VERSION &&
     isDrill(saved.finished) &&
     (saved.earlier === null || isDrill(saved.earlier)) &&
+    isTableOf(isKnown)(saved.known) &&
+    Object.keys(saved.known).length <= MAX_KNOWN &&
     isText(saved.note, MAX_NOTE) &&
+    typeof saved.alsoAsk === "boolean" &&
     isListOf(isEntry)(saved.entries)
   );
 }
@@ -109,14 +116,23 @@ function isDrill(drill) {
 /** Only its shape. Whether it can be used is checked each time, with the same rules as an answer. */
 function isReading(reading) {
   return (
-    isObject(reading) &&
-    ["works", "stops", "recovers"].includes(reading.answer) &&
-    (reading.back_after_minutes === undefined || isCount(reading.back_after_minutes)) &&
-    Array.isArray(reading.needs) &&
-    reading.needs.length <= MAX_COMPANIES &&
-    reading.needs.every((company) => isObject(company) && isCompany(company.host) && isText(company.name, 100)) &&
-    SOURCES.includes(reading.source) &&
-    isText(reading.reviewed_on, 10)
+    isKnown(reading) &&
+    [undefined, "works", "stops", "recovers"].includes(reading.answer) &&
+    (reading.back_after_minutes === undefined || isCount(reading.back_after_minutes))
+  );
+}
+
+/** What holds for a company whatever fails. */
+function isKnown(known) {
+  const isNeeded = (company) =>
+    isObject(company) && isCompany(company.host) && isText(company.name, 100) && isText(company.for ?? "", 100);
+  return (
+    isObject(known) &&
+    Array.isArray(known.needs) &&
+    known.needs.length <= MAX_COMPANIES &&
+    known.needs.every(isNeeded) &&
+    SOURCES.includes(known.source) &&
+    isText(known.reviewed_on, 10)
   );
 }
 

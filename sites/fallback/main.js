@@ -10,9 +10,9 @@ import { FAILURES, SUPPLIERS } from "./choices.js";
 import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
 import { firstDrill, LENGTHS } from "./first-drill.js";
+import { Keeping } from "./keeping.js";
 import { Recording } from "./recording.js";
 import { setResult } from "./result-store.js";
-import { load, save } from "./saved.js";
 import { Shell } from "./shell.js";
 import { View } from "./view.js";
 import { proposalText } from "./words.js";
@@ -20,6 +20,10 @@ import { proposalText } from "./words.js";
 const names = Object.fromEntries([CLOUD_X, ...COMPANIES].map(({ host, name }) => [host, name]));
 
 const shell = new Shell(document);
+const keeping = new Keeping(
+  () => sessionStorage,
+  () => localStorage,
+);
 const recording = new Recording(document);
 const challenges = new Challenges({ onChange: showChallenges });
 const assistant = new Assistant(document, { challenges, onChange: () => panel.show(drill.state) });
@@ -37,7 +41,11 @@ const view = new View(document, drill, {
   suppliers: SUPPLIERS,
   panel: panel.element,
   doubtsAbout: (number) => doubtsAbout(challenges.state.entries, number),
+  entriesAbout: (number) => challenges.state.entries.filter((entry) => entry.number === number),
+  readList: (text) => assistant.readList(text),
+  keeping: { isOn: () => keeping.isOn, choose: (isOn) => keeping.choose(isOn, work()) },
   startAgain() {
+    keeping.forget();
     challenges.clear();
     drill.reset();
   },
@@ -113,16 +121,21 @@ function tellAgents() {
   setResult(challengeFacts(noted, companies, Boolean(running), doubtsAbout(entries, finished.number)));
 }
 
+/** All that a reload, or a visit on another day, brings back. */
+function work() {
+  const { finished, earlier, known } = drill.state;
+  const { note, alsoAsk, entries } = challenges.state;
+  return { finished, earlier, known, note, alsoAsk, entries };
+}
+
 function keep() {
-  const { finished, earlier } = drill.state;
-  const { note, entries } = challenges.state;
-  save(sessionStorage, { finished, earlier, note, entries });
+  keeping.keep(work());
 }
 
 /** After a sign-in or a saved key, the page loads again with the same drill (FR-42). */
 async function bringBack() {
   try {
-    const saved = await load(sessionStorage, recheck);
+    const saved = await keeping.bringBack(recheck);
     if (!saved || drill.state.phase !== "setup") return;
     challenges.restore(saved);
     drill.restore(saved);

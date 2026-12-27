@@ -110,7 +110,15 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
     peers: { allowed_peers: companyOrigins, peer_policy: { mode: "open", deny_origins: [] } },
     actions: {
       module: "./site-actions.js",
-      agentTools: ["read_result", "run_drill", "split_note", "follow_up", "report_findings"],
+      agentTools: [
+        "read_result",
+        "run_drill",
+        "split_note",
+        "follow_up",
+        "report_findings",
+        "read_pasted_list",
+        "suggest_companies",
+      ],
     },
   });
   if (localHosts.length > 0) {

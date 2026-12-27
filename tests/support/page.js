@@ -47,13 +47,18 @@ export async function assertCardInView(page, title, button) {
   assert.ok(top >= from && bottom <= to, `${title} to ${button} is at ${top} to ${bottom}, of ${from} to ${to}`);
 }
 
-/** The ready-made drill with the second backup, whose verdict is "Backup holds". */
-export async function runSecondBackup(page, { host }) {
+/**
+ * The ready-made drill with the second backup, whose verdict is "Backup holds".
+ * @param {{ alsoAsk?: boolean }} [options] Whether a challenge also asks about the failed company, as it does for
+ *   a visitor who leaves the box ticked. Most tests count the needs in a note, so for them it is off.
+ */
+export async function runSecondBackup(page, { host }, { alsoAsk = false } = {}) {
   await page.locator("#run:enabled").waitFor(); // Its tab can still be opening.
   if (!(await page.locator("#fields").isVisible())) await page.click("#change");
   await page.selectOption("[name=backup]", host("backup-two"));
   await runDrill(page);
   await page.locator("#start-challenge:enabled").waitFor();
+  await page.setChecked("#also-ask", alsoAsk);
 }
 
 /** Answers each card in turn, then waits for the challenge to end. */

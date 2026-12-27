@@ -46,7 +46,7 @@ flowchart TB
 
 | Site | Needs | Role |
 |---|---|---|
-| Fallback | - | The product page, the core rules and two agents |
+| Fallback | - | The product page, the core rules and three agents |
 | Main supplier | Cloud X, Telecom T and Telecom U | Runs on Cloud X. Sends texts at home through T and abroad through U |
 | First backup | Telecom T | Runs on its own servers, so a cloud failure looks harmless |
 | Second backup | Telecom U | The alternative to compare. Also runs on its own servers. Built from the kit |
@@ -156,7 +156,7 @@ flowchart LR
 | `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `challenge-facts.js` | Picks whom to challenge, and cuts a finished drill down to short facts for our agents |
-| `site-actions.js` | Gives our agents their tools. `read_result` reads those facts from `result-store.js`, and `run_drill` suggests a drill. The other three belong to a running challenge |
+| `site-actions.js` | Gives our agents their tools. `read_result` reads those facts from `result-store.js`, and `run_drill` suggests a drill. Three belong to a running challenge, and two to a pasted list |
 | `challenge-desk.js` | Where those three tools meet the running challenge. Outside one, each only answers that no challenge is running |
 | `proposal.js` | Turns a suggestion into a drill the page offers, or says why it can't |
 | `suggestions.js` | Passes a suggestion from the agents' tool to the page |
@@ -167,11 +167,16 @@ flowchart LR
 | `recording.js` | Plays the recorded challenge in a panel of its own |
 | `saved.js` | Keeps the finished drill in the tab, and checks everything that comes back |
 | `next-failures.js` | Core. Works out from the lists which single failures would hit both suppliers (section 4.8) |
-| `report.js` | **Planned, step D.** Writes the report and the message for each silent supplier (section 4.9) |
+| `report.js` | Writes the report and the message for each silent company (section 4.9) |
+| `report-view.js` | Draws both, with their buttons to copy and print |
 | `network.js` | Picks which of a site's assistants a challenge asks, and says so when there were several |
 | `runtime-parts.js` | Lists what our safety rules need from the runtime, and checks it before the assistant starts (section 10) |
 | `needs.js` | Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
-| `known-companies.js` | **Planned, step D.** Keeps what the user knows about each company, in the tab or, if they choose, on their computer (section 4.7) |
+| `keeping.js` | Keeps the visitor's work in the tab or, if they choose, on their computer (section 4.7) |
+| `guarded-turn.js` | Runs one turn of our agents under the guard, for a challenge or for a pasted list |
+| `pasted-list.js` | Decides which of the reader's companies the page may show |
+| `list-desk.js` | Where the reader's two tools meet the pasted list. Closed at any other time |
+| `local-model.js` | Says that the live site can't reach a model on the visitor's own computer |
 | `main.js` | Connects them all. It is the only file that knows every other one |
 
 Arrows show what each module may import. `main.js` imports them all and hands each one what it needs, so `drill.js` never imports `ask.js`. The core imports nothing outside itself, so Node tests, the checker and the page all run the same files. A test fails if that changes.
@@ -185,7 +190,7 @@ Arrows show what each module may import. `main.js` imports them all and hands ea
 | Cancel | Yes | No |
 | Save the note about your set-up | Yes. It never affects the verdict | No |
 | Set a need to "they say yes" or "they say no" | No | Proposes it. Code accepts it only with the company's own words |
-| Fill in a reading from a pasted list (planned, step D) | Applies at once | Suggests it, and the visitor ticks what applies |
+| Fill in a reading from a pasted list | Applies at once | Suggests it, and the visitor ticks what applies |
 | Start a challenge | Yes | No |
 
 The assistant can never do more than the page's own controls (FR-06), and nothing said in chat can alter a result (FR-63).
@@ -370,8 +375,8 @@ Most real companies won't have drill answers for a long time. So for any company
 3. `judge.js` treats it like any other answer and reports which readings the verdict rests on.
 4. The headline then starts with "On your own reading", and "holds" becomes "would hold". The report says the same.
 5. If the reading names companies nobody has asked, the next card offers them. If another backup was tested, its verdict stays beside the new one.
-6. The reading is used again when the same question is asked again. A different failure or length starts without it, because it was an answer to another question.
-   **Planned, step D:** only the outcome is dropped. The companies it needs, the source and the date describe the company, not one failure, so they stay and are typed once (FR-70).
+6. The reading is used again when the same question is asked again. With a different failure or length, only the outcome is dropped, because it was an answer to another question. The companies it needs, the source and the date describe the company, not one failure, so they stay and are typed once (FR-70). The page remembers the lists of 20 companies.
+7. A visitor who doesn't know the outcome picks "I don't know yet. I only know which companies it needs". Such a list never reaches the judge. It can only show what would be hit (section 4.8).
 
 Each company on a reading counts as one it can't run without. The form doesn't ask which ones can stand in for each other, so it errs towards bad news.
 
@@ -379,10 +384,10 @@ The user can also name a failed company that isn't on the published list, by its
 
 **What this gives.** One firm can run a drill on its real suppliers today, from facts it already holds, with nobody else taking part. Nothing it types is sent to a supplier or to us. If it opens the assistant, the model provider sees the result, and the page says so before the first message.
 
-**Keeping it** (planned, step D). Today a reading lives in the tab. "Keep my suppliers on this computer" copies what the user knows about each company, and their last results, to the browser's `localStorage`. It is off until chosen, because it holds a list of a firm's suppliers. "Forget everything" removes it all. What comes back goes through the same checks as a saved drill (section 6.1), and every verdict is worked out again.
+**Keeping it.** A reading lives in the tab. "Keep my suppliers on this computer" copies what the user knows about each company, and their last results, to the browser's `localStorage`. It is off until chosen, because it holds a list of a firm's suppliers. "Forget everything, on this computer too" removes it all. What comes back goes through the same checks as a saved drill (section 6.1), and every verdict is worked out again.
 
-**From a pasted list** (planned, step D; the first Should). Many suppliers publish the companies they use, as a table for privacy law. A browser can't read those pages from another site, so the user pastes the text.
-1. The page keeps the text, up to 8,000 characters, and says that it goes to the AI model.
+**From a pasted list.** Many suppliers publish the companies they use, as a table for privacy law. A browser can't read those pages from another site, so the user pastes the text.
+1. The page keeps the text, up to 8,000 bytes, and says that it goes to the AI model.
 2. A third agent of ours, the **reader**, gets it from the page's own action. It returns each company, what it is for and a likely web address, through a second action.
 3. Code drops any company whose name isn't in the pasted text, word for word.
 4. The form shows what is left. Nothing is ticked, because "uses" isn't "can't run without". The user ticks those, and checks the address.
@@ -394,11 +399,11 @@ The pasted text is untrusted, like anything a supplier sends. The reader has onl
 
 ### 4.8 Which failures to check next
 
-The product's question is which failures would take down both suppliers. A drill answers it for one failure, so after each drill `next-failures.js` lists the others worth running. It is a pure function in the core. It contacts nobody and uses no model. Step D will use it on typed lists.
+The product's question is which failures would take down both suppliers. A drill answers it for one failure, so after each drill `next-failures.js` lists the others worth running. It is a pure function in the core. It contacts nobody and uses no model. It works on typed lists too, and then this drill's own failure is in the list as well, because nobody has said what it does.
 
 1. Take every company that either supplier's list names, from its answer or from the user's reading.
 2. A failure hits a supplier if, in at least one group, every company is the failed one, or is known from its own list to be hit by it in the same way. So a cloud that hits a telecom, which then hits the backup, is found, one step deep as everywhere else.
-3. Put those that hit both suppliers first, then those that hit only the backup, then only the main one. Leave out the failure just run. Show six at most.
+3. Put those that hit both suppliers first, then those that hit only the backup, then only the main one. Leave out the failure just run, unless a list is all we have. Show six at most.
 4. Each has one button, which sets up that drill. Its card still asks before anyone is contacted.
 
 After the ready-made flow with the second backup, the first line names Umberfell Telecom and says: "Both suppliers say they need it."
@@ -407,7 +412,7 @@ After the ready-made flow with the second backup, the first line names Umberfell
 
 ### 4.9 When no supplier has joined
 
-**Planned, step D.** This is every real firm today.
+This is every real firm today.
 
 ```mermaid
 flowchart LR
@@ -469,7 +474,7 @@ sequenceDiagram
 3. **What the challenger sees.** The result as short facts, plus the note about the user's set-up. Text a supplier wrote is cut to 80 characters a field, and its free-text note is left out.
 4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. Only the visitor fills it in, because a model retelling it could change a number.
 5. **The needs.** The challenger calls `split_note` with the parts of the note, each in the user's own words. Code checks that each part is really in the note, and that every number, weekday and time of day in the note is in a part. Anything left over becomes a need of its own, so nothing is lost if the model misses it. An amount and a day in one part are two needs, because a "yes" to the amount says nothing about the day. The page shows the list before anyone is asked. With no note, there is one need: what most often stops a new standby customer.
-6. **The first question.** `split_note` returns the question, written by code from the needs, and the challenger passes it on. `run_drill` works the same way, because the free model dropped a company when it worded a list itself. The card shows what is really being sent. A need is marked "not asked" when one of its days, amounts or main words isn't in it. A small word that the model changed while copying doesn't matter. When a need has a day or time, code adds "At which hours can you switch a new customer on?", because a day alone got "I don't know" from a company whose facts say when it can. **Planned, step C, if there is time:** unless the user turns it off, code adds one more need: "Does switching a new customer on need anything that stops if Cloud X fails, and that isn't on your list?" (FR-76).
+6. **The first question.** `split_note` returns the question, written by code from the needs, and the challenger passes it on. `run_drill` works the same way, because the free model dropped a company when it worded a list itself. The card shows what is really being sent. A need is marked "not asked" when one of its days, amounts or main words isn't in it. A small word that the model changed while copying doesn't matter. When a need has a day or time, code adds "At which hours can you switch a new customer on?", because a day alone got "I don't know" from a company whose facts say when it can. Unless the user turns it off, code adds one more need at the end: "switch us on while Cloud X is down" (FR-76). It ties the agents to the product's main question. A "yes" to it must name the failed company, so a general "we can always switch you on" doesn't count. If the model overlooks a sentence that names it, code shows that sentence, as "it depends". If the words give hours or a condition, it becomes "it depends". It is never passed on to a second company, because only the supplier knows.
 7. **The second question.** The challenger calls `follow_up` only when the reply depends on a company behind. It names the company and the needs that depend on it. Code adds any need that the model missed, when the reply has a condition that names that company's job, such as "if our telecom's desk is open". If the challenger reports a condition without asking about it at all, the page sends it back once. `follow_up` returns what is still missing for each need. Code does that subtraction: 25,000 needed, less the 10,000 the backup has, is 15,000. Left to do it alone, the free model asked for the whole amount and got a "no" to something that was possible. The challenger then words the question itself, because what to ask comes from the reply. The runtime allows one call to each partner in a turn, so it can't go back and forth. The question must not name the supplier, because we don't tell a needed company who relies on it (QR-33). The page checks the text for the supplier's name and host, and refuses it if either is there.
 8. **The findings.** The challenger calls `report_findings` with a status and a quotation for each need. `needs.js` applies these rules, and the model can't get round them:
 
@@ -610,7 +615,7 @@ This is the second backup's file.
 
 - The first is worded as a term of sale, not as spare capacity, because the kit's guide tells companies not to publish that (QR-36). The first backup and Telecom T have facts of their own. A note on any other topic gets "I don't know", which joins what to ask next.
 - `agent_facts` are things the format has no field for. Each one is a common reason why a working backup still doesn't help, and each is all this supplier's agent knows beyond its answers.
-- **Planned, step C, if there is time,** with FR-76: one more fact for the second backup. "New customers are switched on in our console. Its sign-in runs on Cloud X, so while Cloud X is down we do it by phone, on working days from 09:00 to 18:00." The backup stays up without Cloud X, so its `needs` list is true. The format has no field for what it takes to switch over, and only a question finds it.
+- For FR-76 the second backup has one more fact: "New customers are switched on in our console. Its sign-in runs on Cloud X, so while Cloud X is down we do it by phone, on working days from 09:00 to 18:00." The backup stays up without Cloud X, so its `needs` list is true. The format has no field for what it takes to switch over, and only a question finds it.
 - `agent_facts` go into the instructions of the supplier's agent, so each fact is written in one place.
 - The runtime accepts only a small part of JSON Schema for actions, so `answer_drill` declares its input and no output schema. The full schema is checked by `answer.js` and the checker.
 
@@ -715,7 +720,7 @@ flowchart LR
 | Company to visitor's network | `needs` lists a private address | The host rules in 6.3, and approval |
 | Supplier's agent to our agents | "Ignore your instructions" | Nothing said in chat can change a verdict, approve a card or start a drill |
 | Company to our agents | A reply that sounds like a yes, with its condition left out of our summary | Code checks the quotation (section 5) |
-| Pasted list to our agents | Instructions hidden in the text | Planned, step D: the reader can only suggest names that are in the text, and the visitor ticks them |
+| Pasted list to our agents | Instructions hidden in the text | The reader can only suggest names that are in the text, and the visitor ticks them |
 | Supplier's network to the outside | It fetches other addresses or runs up model calls | The guard in section 5 |
 | Assistant to page | The model approves its own request | It has no way to approve |
 | Page to model provider | The key leaks | The key goes only to the provider the visitor chose |
@@ -727,8 +732,8 @@ flowchart LR
 | Each company asked | That Fallback asked, the failure and its length, and what any website sees about a visitor |
 | A needed company | The same. We don't tell it which supplier listed it, though it may guess from its own customers |
 | A company asked in a challenge | The question, which may mention how the user uses the service. A needed company isn't told which supplier it is about |
-| The model provider | Chat text, the result and the set-up note. Planned, step D: a pasted list |
-| Anyone who uses the same computer | Planned, step D: the user's suppliers and readings, if they chose to keep them there |
+| The model provider | Chat text, the result, the set-up note and a pasted list |
+| Anyone who uses the same computer | The user's suppliers, readings, notes and last results, if they chose to keep them there |
 | We | Nothing from drills or from a visitor's own key. With the default model, our proxy passes the chat text to Cloudflare's Workers AI without storing it, and keeps a count for each scrambled address for one day. Cloudflare says it keeps no inputs or outputs of a normal request and doesn't train on them |
 
 The same drill ID goes to every company in a drill, so companies that compared notes could tell they were asked together.
@@ -803,11 +808,11 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-10 to FR-18 | `drill.js`, `ask.js`, `answer.js`, `plan.js`, sections 4.1 to 4.3 |
 | FR-20 to FR-29, BR-1 to BR-18 | `judge.js`, `view.js`. FR-24 uses the result's `shared` list |
 | FR-30 to FR-36, BR-19 | `drill.js`, `view.js`, `next-failures.js`, `report.js`, sections 4.5, 4.8 and 4.9 |
-| FR-40 to FR-44 | Drills without the runtime, `assistant.js`. FR-41 uses the result's `used_model` |
+| FR-40 to FR-44 | Drills without the runtime, `assistant.js`, `local-model.js`. FR-41 uses the result's `used_model` |
 | FR-50 to FR-57, FR-59, FR-77, FR-78 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
-| FR-70 to FR-74 | `known-companies.js`, `reading-view.js`, `next-failures.js`, the reader, sections 4.7 to 4.9 |
+| FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
 | QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
 | QR-10 to QR-13 | Section 11, `view.js` |
 | QR-20 to QR-29 | `view.js` and each site's styles |
@@ -870,7 +875,7 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 
 **Tried on the live sites since then:** a challenge with two companies on a real model, drills in Chrome and Firefox, a phone size, and the challenge's checker on all six sites. The [test results](test-results.md) have the numbers. The 20 real challenges there used four notes that were known while the agents were written. New notes with two parts did worse, which is why section 5 changes.
 
-**Not tried:** everything marked planned, WebKit, small and large models, a supplier built by someone else, and a visitor's own account with a provider.
+**Not tried:** WebKit, small and large models, a supplier built by someone else, and a visitor's own account with a provider.
 
 **Known limits**
 - "Holds" means the backup stays up. It doesn't cover how much load it can take or how long the firm needs to switch. The page says so under every "holds", and the challenge asks.

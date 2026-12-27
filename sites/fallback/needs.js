@@ -6,8 +6,9 @@
 // It keeps what happened, and works the status out when asked. So a challenge that stops after any step
 // has a true status for every need, with nothing to clean up.
 
+import { WITHOUT_A_NOTE } from "./words.js";
+
 export const MAX_QUESTION = 300;
-const WITHOUT_A_NOTE = "What most often stops a new standby customer";
 /** A time is asked about in plain words too. On its own, a day got "I don't know" from a company that has hours. */
 const ASK_HOURS = " At which hours can you switch a new customer on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
@@ -19,6 +20,8 @@ const AMOUNT =
   /\d(?:[\d,.]*\d)?|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand|million)\b/gi;
 const CONDITION =
   /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|subject to|on condition)\b/i;
+const DOESNT_KNOW =
+  /\b(?:(?:do|did|does) ?n[o']t (?:know|say|have)|not (?:sure|aware|known)|no (?:information|facts?|idea)|unknown|unsure)\b/;
 const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
 const NO_LIMIT = /\b(?:no limit|unlimited|without (?:a |any )?limit)\b/i;
 /** A range of days belongs to a desk, not to invoices or reports. */
@@ -49,26 +52,47 @@ export class Needs {
   /** @type {Map<number, { status: string, quote: string }>} */
   #findings = new Map();
 
-  /** @param {string} note What the visitor wrote. Until a model splits it, code does. */
-  constructor(note) {
+  #failure;
+
+  /**
+   * @param {string} note What the visitor wrote. Until a model splits it, code does.
+   * @param {string} [failure] The name of the company that fails. The drill asked whether the supplier stays up
+   *   without it. This asks whether it can also take on a new customer then (FR-76).
+   */
+  constructor(note, failure = "") {
     this.#note = note.trim();
+    this.#failure = failure;
     this.split([]);
   }
 
   /** @param {unknown} parts The model's list, each part in the user's own words. */
   split(parts) {
+    // Last, so that the visitor's own needs come first when a question has no room for all of them.
+    const added = this.#failure ? [this.#withoutTheFailed] : [];
     if (this.#note === "") {
-      this.#texts = [WITHOUT_A_NOTE];
+      this.#texts = [WITHOUT_A_NOTE, ...added];
       return;
     }
     const { needs, leftOut } = splitNote(this.#note, strings(parts));
-    this.#texts = needs;
+    this.#texts = [...needs, ...added];
     this.leftOut = leftOut;
+  }
+
+  get #withoutTheFailed() {
+    return `switch us on while ${this.#failure} is down`;
+  }
+
+  /** Whether this is the need that code added. Only the supplier knows how it takes customers on. */
+  isAboutTheFailure(text) {
+    return this.#failure !== "" && text === this.#withoutTheFailed;
   }
 
   /** The first question. Code writes it, because a model that words a list can drop a line. */
   get question() {
-    if (this.#note === "") return `${WITHOUT_A_NOTE} from using your service?`;
+    if (this.#note === "") {
+      const alsoAsk = this.#failure ? ` And can you ${this.#withoutTheFailed}?` : "";
+      return `${WITHOUT_A_NOTE} from using your service?${alsoAsk}`;
+    }
     let question = "For a new standby customer: can you do each of these? ";
     const ending = this.#texts.some((text) => kindsIn(text).includes("when")) ? `.${ASK_HOURS}` : "";
     const fits = [];
@@ -106,6 +130,7 @@ export class Needs {
     );
     this.#texts.forEach((text, index) => {
       if (conditions.some((sentence) => isAbout(sentence, text))) passedOn.add(index + 1);
+      if (this.isAboutTheFailure(text)) passedOn.delete(index + 1);
     });
     this.#passedOn = { host, needs: passedOn };
   }
@@ -159,6 +184,8 @@ export class Needs {
     if (!finding) return none("not worked out", by);
     const found = findSentence(decider.reply, finding.quote);
     const quote = found?.text ?? "";
+    if (this.isAboutTheFailure(text))
+      return { ...this.#withoutTheFailedCompany(finding.status, quote, decider.reply), by };
     // Code can compare hours itself. It never turns a model's doubt into a "yes", only into a "no".
     const hours = kindsIn(text) === "when" ? hoursFor(decider.reply, text) : null;
     const hasProof = found && finding.status === "no" && isAbout(found.text, text);
@@ -173,6 +200,24 @@ export class Needs {
     const isPlainYes = finding.status === "yes" && !CONDITION.test(found.text) && !SAYS_NO.test(normal(found.text));
     if (!isProved && isPlainYes && hours?.status === "yes") return { status: "yes", by, quote: hours.quote };
     return { status: isProved ? /** @type {Status} */ (finding.status) : "depends", by, quote };
+  }
+
+  /**
+   * "We can switch you on at any hour" says nothing about a day when the failed company is down. So the sentence
+   * must name that company, and one that gives only certain hours is no plain "yes". The model sometimes says that
+   * nobody knows, or quotes another sentence, when the reply does have one. Then code shows that one, as "depends".
+   * @returns {{ status: Status, quote: string }}
+   */
+  #withoutTheFailedCompany(status, quote, reply) {
+    const namesIt = (text) => normal(text).includes(normal(this.#failure));
+    if (status === "nobody knows" || !namesIt(quote)) {
+      const missed = sentencesOf(reply).find((text) => namesIt(text) && !DOESNT_KNOW.test(normal(text)));
+      if (missed) return { status: "depends", quote: missed.trim() };
+      return { status: status === "nobody knows" ? status : "depends", quote };
+    }
+    const isLimited = CONDITION.test(quote) || openingHours(quote) !== null;
+    const isYes = status === "yes" && !isLimited && !SAYS_NO.test(normal(quote));
+    return { status: isYes || status === "no" ? status : "depends", quote };
   }
 }
 

@@ -100,7 +100,7 @@ describe("T6.4 a reading in the drill's own state", () => {
     assert.deepEqual(drill.state.finished.result.readings_used, []);
   });
 
-  test("another failure or length needs another reading", async () => {
+  test("another failure or length keeps the list, its source and its date, and drops the outcome", async () => {
     const { drill, finish, run } = start(new Set([SECOND_BACKUP]));
     await run();
     drill.enterReading(SECOND_BACKUP, works);
@@ -108,7 +108,9 @@ describe("T6.4 a reading in the drill's own state", () => {
     drill.change({ lasts_minutes: 1440 });
     await run();
     assert.equal(drill.state.finished.result.verdict, "not_known");
-    assert.deepEqual(drill.state.finished.readings, {});
+    const { answer: _, ...list } = works;
+    assert.deepEqual(drill.state.finished.readings, { [SECOND_BACKUP]: list });
+    assert.deepEqual(knownAnswers(drill.state.finished)[SECOND_BACKUP], { missing: "no answer" });
   });
 
   test("it is refused for a company that answered, that nobody asked about, or that fails", async () => {
@@ -181,7 +183,7 @@ describe("T6.4 a reading in the drill's own state", () => {
         kept = text;
       },
     };
-    save(storage, { finished, earlier: null, note: "", entries: [] });
+    save(storage, { finished, earlier: null, known: {}, note: "", alsoAsk: true, entries: [] });
     const recheck = async (answer) => answer;
     assert.deepEqual((await load(storage, recheck)).finished.readings, { [SECOND_BACKUP]: works });
 

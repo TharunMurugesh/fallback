@@ -226,13 +226,16 @@ export function aboutNeed({ status, by, quote }, name) {
 export function conclusion({ note, supplier, needs, replies }, name) {
   const asked = name(supplier);
   if (!replies.some(({ reply }) => reply !== null)) return `Nobody replied, so nothing is known about ${asked} yet.`;
-  if (note === "") {
-    return `You named no need, so this shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`;
-  }
   const quoted = (some) => list(some.map(({ text }) => `"${text}"`));
-  const [yes, no] = ["yes", "no"].map((status) => needs.filter((need) => need.status === status));
-  const open = needs.filter((need) => need.status !== "yes" && need.status !== "no");
+  const named = needs.filter(isNeed);
+  const [yes, no] = ["yes", "no"].map((status) => named.filter((need) => need.status === status));
+  const open = named.filter((need) => need.status !== "yes" && need.status !== "no");
   return [
+    ...(note === ""
+      ? [
+          `You named no need, so the first reply shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`,
+        ]
+      : []),
     ...no.map((need) => `Don't rely on ${asked} for "${need.text}": ${name(need.by ?? supplier)} says no.`),
     ...(open.length > 0
       ? [`Still open: ${quoted(open)}. Settle ${open.length === 1 ? "it" : "each one"} before you rely on ${asked}.`]
@@ -314,6 +317,10 @@ export function nextFailureText({ hits, because }, nameOf, isRead) {
   if (hits === "both" && isDirect && !byReading) {
     return { effect: `Would hit ${whom}`, why: "Both suppliers say they need it." };
   }
+  const isListed = because.some(({ supplier }) => isRead(supplier));
+  const ask = isListed
+    ? ` Ask ${list(because.map(({ supplier }) => nameOf(supplier)))} what happens to them if it fails. The messages below do.`
+    : "";
   const why = because.map(({ supplier, through }) => {
     const needs =
       through.length === 0
@@ -321,7 +328,7 @@ export function nextFailureText({ hits, because }, nameOf, isRead) {
         : `${through.map(nameOf).join(" or ")}, which ${through.length === 1 ? "needs" : "need"} it`;
     return `${nameOf(supplier)} needs ${needs}.`;
   });
-  return { effect: `Would hit ${whom}`, why: `${why.join(" ")}${byReading}` };
+  return { effect: `Would hit ${whom}`, why: `${why.join(" ")}${byReading}${ask}` };
 }
 
 /** Whose word good news rests on besides the supplier's, and who says that they work together (FR-27). */
@@ -561,6 +568,13 @@ export function whyItStopped({ stopped, error }, returnsAt) {
   return { text, help: isUsedUp || stopped === "model" || stopped === "unreachable" ? "free model" : "" };
 }
 
+/** The free allowance is counted per day in UTC. The visitor sees their own time. */
+export function allowanceReturns() {
+  const now = new Date();
+  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return midnight.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
 /** What to ask by hand when no agent can (FR-65). The format has no field for either one. */
 export function askYourself(name) {
   return [
@@ -573,3 +587,9 @@ export function askYourself(name) {
 export function modelName(id) {
   return id.split("/").at(-1);
 }
+
+/** What our agents ask when the visitor wrote no note. */
+export const WITHOUT_A_NOTE = "What most often stops a new standby customer";
+
+/** Whether a line is something the firm needs, and not the open question that stands in for a missing note. */
+export const isNeed = ({ text }) => text !== WITHOUT_A_NOTE;

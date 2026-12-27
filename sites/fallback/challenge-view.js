@@ -8,13 +8,25 @@ import { COMPANIES } from "./companies.js";
 import { originOf } from "./core/host.js";
 import { el, goTo, isInAssistant } from "./dom.js";
 import { networkText } from "./network.js";
-import { aboutNeed, askYourself, conclusion, dateAndTime, modelName, whyItStopped } from "./words.js";
+import {
+  aboutNeed,
+  allowanceReturns,
+  askYourself,
+  conclusion,
+  dateAndTime,
+  isNeed,
+  modelName,
+  whyItStopped,
+} from "./words.js";
 
 const EXAMPLES = [
   "We send about 60,000 codes an hour",
   "Our busiest time is Saturday night",
   "Codes must come from our own sender name",
 ];
+
+const NOBODY_TO_ASK =
+  "Here our AI agents would ask a supplier's own assistant whether it can really take over. They can question a company only once its site answers drills.";
 
 export class ChallengePanel {
   element;
@@ -40,7 +52,8 @@ export class ChallengePanel {
     this.#drill = drill;
     if (!drill?.finished) return;
     const state = this.#challenges.state;
-    const { intro, note, form, now, list, choice, supplier, whyNot, start, play } = this.#parts;
+    const { intro, note, alsoAsk, failure, ownNeeds, form, now, list, choice, supplier, whyNot, start, play } =
+      this.#parts;
 
     const { finished } = drill;
     const names = (host) => finished.names[host] ?? host;
@@ -50,8 +63,12 @@ export class ChallengePanel {
       supplier.dataset.for = possible.join();
     }
     choice.hidden = possible.length < 2;
-    intro.textContent = introduction(finished, names(supplier.value || finished.backup));
+    intro.textContent =
+      possible.length === 0 ? NOBODY_TO_ASK : introduction(finished, names(supplier.value || finished.backup));
     if (note.value !== state.note) note.value = state.note;
+    alsoAsk.checked = state.alsoAsk;
+    failure.textContent = finished.question.failure_name;
+    ownNeeds.hidden = possible.length === 0;
 
     form.hidden = state.running !== null;
     const reason = this.#assistant.whyNot(finished);
@@ -114,9 +131,22 @@ export class ChallengePanel {
         text,
       ),
     );
-    const form = el("form", { class: "challenge-form", id: "challenge-form" }, [
+    const alsoAsk = el("input", {
+      type: "checkbox",
+      id: "also-ask",
+      onchange: () => this.#challenges.setAlsoAsk(alsoAsk.checked),
+    });
+    const failure = el("bdi");
+    const ownNeeds = el("div", { class: "own-needs" }, [
       el("label", { class: "tm-field" }, ["Anything about how you use them?", note]),
       el("div", { class: "examples" }, [el("span", { class: "tm-body" }, "For example"), ...examples]),
+      el("label", { class: "choice tm-body" }, [
+        alsoAsk,
+        el("span", {}, [el("span", {}, ["Also ask if they can switch you on while ", failure, " is down"])]),
+      ]),
+    ]);
+    const form = el("form", { class: "challenge-form", id: "challenge-form" }, [
+      ownNeeds,
       choice,
       el("div", { class: "actions" }, [start, play]),
       whyNot,
@@ -147,7 +177,22 @@ export class ChallengePanel {
         status,
       ],
     );
-    this.#parts = { intro, note, form, now, list, choice, supplier, whyNot, start, play, status };
+    this.#parts = {
+      intro,
+      note,
+      alsoAsk,
+      failure,
+      ownNeeds,
+      form,
+      now,
+      list,
+      choice,
+      supplier,
+      whyNot,
+      start,
+      play,
+      status,
+    };
   }
 
   // --- What is happening now ---------------------------------------------------------------------
@@ -294,7 +339,7 @@ export class ChallengePanel {
         el("h3", { class: "tm-title", id: `doubt-${entry.id}`, tabindex: -1 }, title(entry, names)),
         ...(isCurrent ? [] : [el("p", { class: "tm-tag" }, "About an earlier verdict")]),
         ...(entry.note ? [el("p", { class: "tm-body" }, `You said: "${entry.note}"`)] : []),
-        ...(entry.note ? needList(entry.needs, entry.leftOut, names) : []),
+        ...needList(entry.needs, entry.leftOut, names),
         ...(entry.replies.length > 0 ? [replyList(entry.replies, names)] : []),
         ...entry.notAsked.map((refused) => notAsked(refused, names)),
         ...(stopped ? [el("p", { class: "tm-body stopped" }, stopped), ...(help ? [this.#help(help)] : [])] : []),
@@ -392,7 +437,8 @@ function title({ status, supplier, replies, notAsked: refused }, names) {
  * Each need of the visitor and how far it got. A yes or no has the company's own sentence, which code found
  * in its reply. Shown before anyone is asked too, so that a wrong split can be seen in time (FR-68).
  */
-function needList(needs, leftOut, names) {
+function needList(all, leftOut, names) {
+  const needs = all.filter(isNeed);
   if (needs.length === 0) return [];
   const item = (need) => {
     const { label, said, quote } = aboutNeed(need, names);
@@ -406,7 +452,7 @@ function needList(needs, leftOut, names) {
   };
   return [
     el("h4", { class: "tm-label" }, needs.length === 1 ? "What you need" : "What you need, one by one"),
-    el("ul", { class: "needs" }, needs.map(item)),
+    el("ul", { class: "need-list" }, needs.map(item)),
     ...(leftOut.length > 0 ? [el("p", { class: "tm-body" }, `Not taken for a need: "${leftOut.join('", "')}".`)] : []),
   ];
 }
@@ -481,11 +527,4 @@ function whatItComesTo(entry, names) {
       ]),
     ]),
   ];
-}
-
-/** The free allowance is counted per day in UTC. The visitor sees their own time. */
-function allowanceReturns() {
-  const now = new Date();
-  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return midnight.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }

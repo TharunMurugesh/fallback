@@ -239,7 +239,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-41 | The site shall say which steps ran without a model. Anything recorded shall be labelled as recorded | Must | review |
 | FR-42 | A visitor shall be able to choose a model provider, model and key, and delete a saved key. Signing in to a provider shall bring them back to the same finished drill, note and readings | Must | auto |
 | FR-43 | If a key is missing, refused or out of credit, the site shall say what happened, how to fix it, and that drills still work without one | Must | auto |
-| FR-44 | If a visitor enters the address of a model on their own computer, the live site shall say, before anything is sent, that it can't reach one, and that a copy of the project run locally can | Should | auto |
+| FR-44 | If a visitor enters the address of a model on their own computer, the live site shall say, before anything is sent, that it can't reach one, and that a copy of the project run locally can | Must | auto |
 
 ### 7.6 Let other suppliers join
 
@@ -274,7 +274,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-69 | Every challenge shall end with one line for each need: they say yes, they say no, it depends, nobody knows, not asked, or no reply. If the challenge stopped after a reply came, a need can also be "not worked out". "They say yes" and "they say no" shall appear only with the company's own words, which code has found in its reply. If a need depends on the company behind, only that company's words can settle it. A challenge that is cut short shall show the same list, as far as it got. The closing words, on the page and in the chat, shall be written by code from that list, and no agent's own closing words shall be shown, because nobody can check them | Must | auto |
 | FR-75 | Every reply in a challenge shall say that an AI model wrote it from that company's published facts, and link to those facts. The approval card shall say whose allowance or key pays for it | Must | auto |
 | FR-79 | If a company's site has several assistants, a challenge shall ask the one its public manifest marks for drills, and otherwise the first. The card shall say which one, before the user approves | Must | auto |
-| FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Should | auto |
+| FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Must | auto |
 
 ### 7.8 When no supplier has joined
 
@@ -284,7 +284,7 @@ This is every real firm today, so it must end in something the firm didn't type 
 |---|---|---|---|
 | FR-70 | What a user enters about a company shall be kept in two parts. The companies it needs, the source and the date hold for every failure, so they are typed once. What happens to it holds only for the failure and length it was given for | Must | auto |
 | FR-71 | From the lists alone, given by companies or typed by the user, the site shall work out which single failures would hit both suppliers, with no model and without contacting anyone (BR-19). It shall name them as the first failures to check, with whom to ask and what to ask them | Must | auto |
-| FR-72 | The user shall be able to paste a supplier's public list of the companies it uses. An agent shall pick out the companies and what each is for, and suggest them as the user's reading. Code shall refuse any name that isn't in the pasted text. The user ticks the ones the supplier can't run without, and nothing applies without that click. The page shall say first that the text goes to the AI model. This is the first Should to build | Should | auto |
+| FR-72 | The user shall be able to paste a supplier's public list of the companies it uses. An agent shall pick out the companies and what each is for, and suggest them as the user's reading. Code shall refuse any name that isn't in the pasted text. The user ticks the ones the supplier can't run without, and nothing applies without that click. The page shall say first that the text goes to the AI model | Must | auto |
 | FR-73 | The user shall be able to keep their suppliers, readings and last results on their own computer. This is off until they choose it, and one action deletes everything. When they come back, each result shows its date and is worked out again | Must | auto |
 | FR-74 | When neither supplier answers drills, the page shall say so in plain words: we know of no real company that answers yet, what the user can still get, and that the agents can question a company only once it has joined | Must | auto |
 
@@ -412,7 +412,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | ID | Requirement | Priority | Check |
 |---|---|---|---|
 | CR-01 | Each of the six sites shall publish an agent manifest and network file that pass the challenge's checker, including one real model request on the final version. Fallback's manifest shall list the five company sites as peers, although its policy is open | Must | auto |
-| CR-02 | Fallback's network shall have two agents with different jobs, the lead and the challenger, and use at least one of the page's own actions. A challenge shall involve the agents of up to three sites: ours, the supplier's and its telecom's | Must | auto |
+| CR-02 | Fallback's network shall have at least two agents with different jobs, the lead and the challenger, and use at least one of the page's own actions. A challenge shall involve the agents of up to three sites: ours, the supplier's and its telecom's | Must | auto |
 | CR-03 | The live site shall behave as the video and description show | Must | manual |
 | CR-04 | The video shall be under 2 minutes, public on YouTube, show the site in a browser and be explained by the entrant in their own voice. It shall have no third-party trademarks or unlicensed music | Must | review |
 | CR-05 | The video shall follow the script in section 10.1, with the first verdict on screen within 30 seconds | Must | review |
@@ -515,7 +515,7 @@ Phases 0 to 6 are done, ahead of their dates. The rest is phase 9, which answers
 | 8 Jan | **Quality.** Section 9 and CR-01 pass again on the live sites | Take out any unfinished Should, then fix. No new features after this date |
 | 10 Jan | **Submission** saved as a draft, with the video uploaded | Use 11 January morning |
 
-**Order of the Shoulds:** the pasted list (FR-72), the question about independence (FR-76), a needed company that confirms the link (FR-77), the message about local models (FR-44), the guide for running a copy (QR-43), and small and large models (QR-05). We won't build what-ifs (FR-31, FR-32, FR-35) or plans (FR-08) for this entry. Nothing in the review asked for them, and what-ifs still have a known fault.
+**Order of the Shoulds:** a needed company that confirms the link (FR-77), and small and large models (QR-05). The pasted list (FR-72), the question about independence (FR-76) and the message about local models (FR-44) became Musts on 27 December, because each one answers a finding. The guide for running a copy (QR-43) is built. We won't build what-ifs (FR-31, FR-32, FR-35) or plans (FR-08) for this entry. Nothing in the review asked for them, and what-ifs still have a known fault.
 
 **What we cut, in this order.** A cut turns a Must into a Should, with the date and reason written here. All the Shoulds go before the first cut.
 
@@ -573,7 +573,7 @@ The cuts planned on 23 December (the second question, challenging other companie
 | The finding isn't on the main card, and the tick stays | FR-62 | C |
 | A challenge that is cut short ends with nothing | FR-69 | C |
 | AI-written replies look like a company's own words. The card doesn't say who pays | FR-75 | C |
-| The agents don't touch the main idea | FR-76 | C |
+| The agents don't touch the main idea | FR-76 | D |
 | With no supplier on board, a firm gets back what it typed, and loses it when the failure changes | FR-34, FR-70 to FR-74 | D |
 | The live tests are narrow, and nobody can score them again | QR-06, QR-08 | E |
 | No simpler design was compared | QR-07 | E |

@@ -4,7 +4,7 @@
 
 You pick what fails, your main supplier and your backup. Fallback asks each of them, and the companies behind them, the same question on their own websites. Plain code then works out whether the backup would hold.
 
-An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and two AI agents can challenge a verdict by asking the companies' own assistants. You can paste in a supplier of your own, enter what you already know about one, or type a worry in the chat and get a drill suggested. The five companies we built are made up.
+An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and AI agents can challenge a verdict by asking the companies' own assistants. You can also use it before any supplier joins: enter or paste the companies that each of yours needs, and it shows which failures would hit both, with a report and a message to send them. The five companies we built are made up.
 
 ## Try it
 
@@ -26,6 +26,16 @@ npm run record         # one real challenge, kept as the recording that visitors
 ```
 
 To test in the Chrome you already have, download only Firefox and set `BROWSER=chrome`. One test of the main drill always runs in Firefox too.
+
+## Use a model on your own computer
+
+The live site can't reach one, because browsers and our security policy only let it connect to `https` addresses. A copy on your computer can:
+
+1. Start your model server, and let it accept requests from `http://fallback.localhost:4173`. For Ollama, set `OLLAMA_ORIGINS` to that address first.
+2. Run `npm run dev`, then open that address and "Your AI key".
+3. Type any word as the key. Under the advanced settings, enter the server's address, such as `http://localhost:11434/v1`, and the model's name. Then choose "Save and start".
+
+Drills need no model at all.
 
 ## Run your own copy
 

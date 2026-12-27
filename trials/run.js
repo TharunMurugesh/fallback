@@ -69,6 +69,7 @@ async function playOnPage(browser, sites, index, { note, supplier, behind }) {
     await page.fill("#backup-address", sites.url(siteOf(index, supplier.id)));
     await runDrill(page);
     await page.locator("#start-challenge:enabled").waitFor();
+    await page.uncheck("#also-ask"); // The two other designs get only the note, so ours does too.
     await page.fill("#note", note);
     const start = Date.now();
     await approveEveryCard(page);

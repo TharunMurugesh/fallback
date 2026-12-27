@@ -181,6 +181,13 @@ body.tm-page {
   display: grid;
   gap: 8px;
 }
+/* The button that starts the drill must stay on a phone's first screen (FR-01). */
+@media (max-width: 480px) {
+  .intro .tm-lead {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+}
 /* Too narrow for one line. A break of its own doesn't depend on which font is showing. */
 @media (max-width: 374px) {
   .intro .tm-accent {
@@ -473,6 +480,13 @@ a.host {
 #assistant-status:empty {
   display: none;
 }
+.own-needs {
+  display: grid;
+  gap: 16px;
+}
+.own-needs[hidden] {
+  display: none;
+}
 .examples {
   display: flex;
   flex-wrap: wrap;
@@ -496,7 +510,7 @@ a.host {
 .ask-card {
   box-shadow: inset 0 0 0 2px var(--tm-highlight);
 }
-.needs {
+.need-list {
   display: grid;
   gap: 14px;
   margin: 0;
@@ -564,7 +578,9 @@ a.host {
 .closing {
   align-items: center;
 }
-.others summary {
+.others summary,
+.take-away summary,
+.paste summary {
   cursor: pointer;
 }
 .others[open] summary {
@@ -583,6 +599,84 @@ a.host {
   min-height: 24px;
   justify-self: center;
   font-size: 14px;
+}
+.take-away > details,
+.messages {
+  display: grid;
+  gap: 10px;
+}
+.report-text {
+  overflow: auto;
+  max-height: 420px;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--tm-r-control);
+  background: var(--tm-hover);
+  color: var(--tm-ink);
+  font: 400 14px / 1.55 var(--tm-sans);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.take-away details > .copy {
+  margin-top: 12px;
+}
+/* A browser wraps what follows the title in a box of its own, so a grid's gap doesn't reach it. */
+.paste > :not(:first-child) {
+  margin-top: 14px;
+}
+/* The label style hides a browser's own arrow, and without one these don't look like something to open. */
+summary.tm-label::before {
+  content: "\25b8";
+  display: inline-block;
+  width: 1.4em;
+}
+[open] > summary.tm-label::before {
+  content: "\25be";
+}
+.paste textarea {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+}
+.found {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.found-company {
+  display: grid;
+  gap: 8px;
+}
+#keeping strong {
+  color: var(--tm-ink);
+}
+/* Only the report goes on paper. */
+@media print {
+  body.tm-page {
+    display: block;
+    height: auto;
+  }
+  body.tm-page :not(:has(#report-text), #report-text, #report-text *) {
+    display: none;
+  }
+  .panel,
+  .take-away,
+  .report-text {
+    overflow: visible;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    color: #000;
+  }
 }
 .recording {
   width: min(720px, calc(100% - 32px));
@@ -738,6 +832,9 @@ a.host {
   padding: 0;
   list-style: none;
 }
+.steps h4 {
+  margin: 0;
+}
 .steps .tm-body {
   margin-top: 8px;
 }
@@ -746,6 +843,19 @@ a.host {
 }
 .assistant > .tm-body {
   max-width: 110ch;
+}
+.how-more {
+  margin-top: 8px;
+}
+.about-assistant,
+.technical {
+  display: grid;
+  gap: 12px;
+}
+.technical-title {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
 }
 .key {
   display: grid;

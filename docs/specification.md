@@ -336,7 +336,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 - Cloudflare joins repeated headers, so the narrower rules come last and first remove the broad one with `! Content-Security-Policy`.
 - The `Link` header is there for speed (QR-11). Each file the bridge page loads only names the next, so a browser would fetch them one by one. The list is in a header because the page itself belongs to the runtime and is never edited. A test fails when the list and the files differ. We never fetch anything from a company before its card is approved.
 - `style-src` needs `'unsafe-inline'` because the runtime adds its own styles.
-- `connect-src` and `frame-src` allow any `https` site on Fallback, because a user can paste any supplier. That also blocks a model on the visitor's own computer, and the page doesn't say so yet (FR-44). Suppliers' sites use `frame-src 'none'`.
+- `connect-src` and `frame-src` allow any `https` site on Fallback, because a user can paste any supplier. That also blocks a model on the visitor's own computer, and the page says so before it sends anything (FR-44). Suppliers' sites use `frame-src 'none'`.
 - Every site needs a `404.html`. Without one, Cloudflare returns the home page for a missing file, and a site without the format would look broken instead of getting the FR-53 message.
 
 ## 9. Security

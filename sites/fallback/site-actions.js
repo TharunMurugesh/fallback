@@ -2,6 +2,7 @@
 // work through the visitor's needs. None of it starts or changes a drill, because only the visitor can.
 
 import { followUp, reportFindings, splitNote } from "./challenge-desk.js";
+import { readPastedList, suggestCompanies } from "./list-desk.js";
 import { UNCHANGED } from "./proposal.js";
 import { readResult } from "./result-store.js";
 import { suggestDrill } from "./suggestions.js";
@@ -50,6 +51,7 @@ export function registerActions(actions) {
     execute: suggestDrill,
   });
   registerChallengeActions(actions);
+  registerListActions(actions);
 }
 
 /** Each reply says what to do next. Told once at the start, the free model skipped steps. */
@@ -99,4 +101,43 @@ function registerChallengeActions(actions) {
     },
     reportFindings,
   );
+}
+
+/** For our reader agent alone. The page checks every name against the text, and the visitor ticks what applies. */
+function registerListActions(actions) {
+  actions.register({
+    name: "read_pasted_list",
+    description: "Reads the list of companies that the visitor pasted.",
+    effect: "read",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    execute: readPastedList,
+  });
+  const text = (maxLength, description) => ({ type: "string", maxLength, description });
+  actions.register({
+    name: "suggest_companies",
+    description: "Suggests companies from the pasted list to the visitor. 10 at most in one call.",
+    effect: "read",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["companies"],
+      properties: {
+        companies: {
+          type: "array",
+          maxItems: 20,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["name", "used_for", "web_address"],
+            properties: {
+              name: text(100, "Copied word for word."),
+              used_for: text(100, "What it does, in 5 words or fewer."),
+              web_address: text(100, "Its main site, such as stripe.com. Empty if you aren't sure."),
+            },
+          },
+        },
+      },
+    },
+    execute: suggestCompanies,
+  });
 }
