@@ -22,6 +22,7 @@ import {
 const EXAMPLES = [
   "We send about 60,000 codes an hour",
   "Our busiest time is Saturday night",
+  "We must be switched on within an hour",
   "Codes must come from our own sender name",
 ];
 
@@ -481,9 +482,9 @@ export function replyList(replies, names) {
           : [
               el("p", { class: "tm-tag" }, "Said in chat, not counted"),
               el("p", { class: "tm-body" }, [
-                "Written by an AI model from ",
+                "Written by an AI model, not by a person there. It can know more than ",
                 published(host, names),
-                ". No person there wrote it.",
+                ".",
               ]),
             ]),
       ]),

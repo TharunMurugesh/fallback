@@ -239,6 +239,31 @@ describe("T9.17 stopped after any step, every need has a true status", () => {
   }
 });
 
+describe("T9.36 a fact that a company gives only when asked", () => {
+  const FACT = "a new one waits about two hours";
+
+  test("isn't on its page or in its facts, and its page says that there is more to ask", async () => {
+    const [facts, words] = await Promise.all(
+      ["facts.json", ""].map(async (file) => (await page.request.get(`${sites.url("backup-two")}/${file}`)).text()),
+    );
+    for (const text of [facts, words]) assert.ok(!text.includes(FACT) && !text.includes("on_request"));
+    assert.ok(words.includes("Not all our terms are on this page."));
+    const others = await (await page.request.get(`${sites.url("backup-one")}/`)).text();
+    assert.ok(!others.includes("Not all our terms"), "only a company that has such facts says so");
+  });
+
+  test("reaches a challenge, settles the need under the headline, and asks nobody else", async () => {
+    await runSecondBackup(page, sites);
+    await page.getByRole("button", { name: "We must be switched on within an hour" }).click();
+    const { cards, outcome } = await challenge(page, [true]);
+    assert.equal(cards.length, 1, "the telecom can't shorten the backup's own wait");
+    assert.ok(outcome.replies[0].reply.includes(FACT));
+    assert.deepEqual(statuses(outcome), ["no"]);
+    assert.equal(await headline(page), "Backup holds. Your need isn't covered");
+    assert.ok((await page.textContent("#verdict")).includes(FACT));
+  });
+});
+
 test("T9.18 each reply says that an AI model wrote it, with its facts, and the card says who pays", async () => {
   await runWithNote();
   await page.click("#start-challenge");
@@ -249,7 +274,10 @@ test("T9.18 each reply says that an AI model wrote it, with its facts, and the c
   const replies = page.locator(".doubt .reply");
   assert.equal(await replies.count(), 2);
   for (const [index, site] of ["backup-two", "telecom-u"].entries()) {
-    assert.match(await replies.nth(index).textContent(), /Written by an AI model from .*published facts/);
+    assert.match(
+      await replies.nth(index).textContent(),
+      /Written by an AI model, not by a person there.*published facts/,
+    );
     const link = await replies.nth(index).getByRole("link").getAttribute("href");
     assert.equal(link, `${sites.url(site)}/facts.json`);
     const { agent_facts } = await (await page.request.get(link)).json();

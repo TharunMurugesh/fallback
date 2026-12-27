@@ -45,6 +45,32 @@ for (const [set, least] of Object.entries({ practice: 12, "sealed-1": 30 })) {
   });
 }
 
+test("T9.36 each case about facts given on request has one, unpublished, and a key that fits its note", () => {
+  const { cases } = JSON.parse(read("on-request/cases.json"));
+  for (const { id, note, supplier, behind, key } of cases) {
+    const all = [supplier, ...behind];
+    assert.ok(
+      all.some(({ on_request = [] }) => on_request.length > 0),
+      id,
+    );
+    for (const { words, decided_by } of key.needs) {
+      assert.ok(
+        words.every((word) => note.includes(word)),
+        id,
+      );
+      assert.ok(
+        all.some((company) => company.id === decided_by),
+        id,
+      );
+    }
+    for (const { facts, on_request = [] } of all)
+      assert.ok(
+        on_request.every((fact) => !facts.includes(fact)),
+        id,
+      );
+  }
+});
+
 test("QR-06 the sealed cases have the kinds that the requirement asks for", () => {
   const { cases } = JSON.parse(read("sealed-1/cases.json"));
   const has = {

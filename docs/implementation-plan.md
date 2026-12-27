@@ -296,6 +296,7 @@ All five evaluations were read again on 27 December. Six findings had no place i
 4. A check for the parts of the runtime we rely on, and the steps for an update. **Done.**
 5. The address and time beside each reply in a challenge. **Done.**
 6. The practice cases on the second model (T9.32).
+7. A fact that a company gives only when asked, and a comparison of waiting times in code. **Done**, except for the run on the real model (T9.37).
 
 ### Step E: evidence (7 January)
 
@@ -337,6 +338,8 @@ All five evaluations were read again on 27 December. Six findings had no place i
 | T9.30 | auto | F. On a site with several assistants, the one marked for drills is asked, and the card names it before the user approves | FR-79 |
 | T9.31 | auto | F. A runtime that lacks a part our safety rules need keeps the assistant off, with a message, and drills still work | QR-45 |
 | T9.32 | manual | F. The practice cases on the second model, scored and published | QR-09 |
+| T9.36 | auto | F. A fact given on request is on neither the company's page nor its published facts, and a challenge gets it. A wait that is longer than the user has is a "no", whatever the model made of it | FR-80, FR-69 |
+| T9.37 | manual | F. On the real model, a challenge of the second backup with "We must be switched on within an hour" gets the fact. The three cases in `trials/on-request/` ran on all three designs, and the results are published | FR-80, QR-07 |
 | T9.28 | auto | D. The first screen says who it is for and what the companies sell. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
 | T9.33 | auto | D. Unless it is turned off, a challenge also asks whether the supplier can switch a customer on while the failed company is down. A "yes" that doesn't name that company isn't accepted | FR-76 |
 | T9.34 | auto | D. From a pasted list, only companies that the text names are suggested. Nothing is ticked or applied without a click, and no company is contacted | FR-72 |
@@ -344,7 +347,7 @@ All five evaluations were read again on 27 December. Six findings had no place i
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 
-**Gate, 7 January:** T9.1 to T9.35 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+**Gate, 7 January:** T9.1 to T9.37 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
 
 **What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
 

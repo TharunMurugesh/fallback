@@ -1,7 +1,7 @@
 // The recorded challenge (FR-66). It is one real run on the live sites, saved by
 // scripts/live.js and never edited. A company's facts can change after it was recorded, and it
 // would then show an answer the company no longer gives, so the build stops. A fact added at the end
-// changes no answer that was given, so that is allowed.
+// changes no answer that was given, so that is allowed, in either list.
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -18,10 +18,15 @@ const checksum = (facts) => createHash("sha256").update(JSON.stringify(facts)).d
 
 /** Whether the company still says all that it said then: the same facts, or the same with more at the end. */
 function stillSays(recorded, facts) {
-  const { agent_facts = [] } = facts;
-  return Array.from({ length: agent_facts.length + 1 }, (_, added) =>
-    checksum({ ...facts, agent_facts: agent_facts.slice(0, agent_facts.length - added) }),
-  ).includes(recorded);
+  const { on_request = [], ...others } = facts;
+  const { agent_facts = [] } = others;
+  const starts = (list) => Array.from({ length: list.length + 1 }, (_, count) => list.slice(0, count));
+  return starts(agent_facts).some((known) =>
+    starts(on_request).some((told) => {
+      const then = { ...others, agent_facts: known, ...(told.length > 0 && { on_request: told }) };
+      return checksum(then) === recorded;
+    }),
+  );
 }
 
 /**

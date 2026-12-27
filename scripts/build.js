@@ -61,16 +61,16 @@ function buildCompany(site, folder, { hosts, ...setup }) {
 export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names = {}, isMadeUp = false }) {
   copy("kit", folder, (path) => !KIT_GUIDE.includes(basename(path)));
   copy("vendor/runtime", join(folder, "runtime"));
-  writeJson(join(folder, "facts.json"), facts);
+  const { on_request: onRequest = [], ...published } = facts;
+  writeJson(join(folder, "facts.json"), published);
   const page = join(folder, "index.html");
   writeFileSync(page, fillHosts(readFileSync(page, "utf8"), pageWords({ brand, facts, names, isMadeUp })));
 
   const name = `${id.replaceAll("-", "_")}_assistant`;
-  const listFacts = (facts.agent_facts ?? []).map((fact) => `- ${fact}`).join("\n");
   const words = {
     ...{ brand, model, service: facts.service, format: FORMAT },
     who: isMadeUp ? `${brand}, a made-up company` : brand,
-    agent_facts: listFacts || "- (none)",
+    agent_facts: factsForAssistant(facts.agent_facts, onRequest),
   };
   moveAndFill(folder, "assistant.hocon", `${name}.hocon`, words);
   buildNetwork(folder, {
@@ -82,6 +82,21 @@ export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names
     peers: { allowed_peers: [], peer_policy: { mode: "closed", deny_origins: [] } },
     actions: { module: "./site-actions.js", agentTools: ["read_drill_answers"] },
   });
+}
+
+/**
+ * What a company's assistant knows, as it stands in its instructions. A fact given on request is on neither the
+ * page nor facts.json. It isn't a secret: like every file of a static site, the instructions can be downloaded.
+ * @param {string[]} [published] @param {string[]} [onRequest]
+ */
+export function factsForAssistant(published = [], onRequest = []) {
+  const lines = (facts) => facts.map((fact) => `- ${fact}`).join("\n");
+  const known = lines(published) || "- (none)";
+  if (onRequest.length === 0) return known;
+  return `${known}
+
+These facts aren't on your page. When a question is about one of them, always give it, and start that sentence with "What we tell those who ask:".
+${lines(onRequest)}`;
 }
 
 function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOrigins) {

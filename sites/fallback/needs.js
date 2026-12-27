@@ -33,6 +33,16 @@ const COMMON = new Set(
     " ",
   ),
 );
+/** Being switched on, in the words of a note or a reply. "Live in an hour" and "a new one waits" are about the same. */
+const STARTING = /\b(?:live|switch\w*|start\w*|mov(?:e|es|ing)|onboard\w*|running|ready|activat\w*|waits?)\b/i;
+const MINUTES = { min: 1, minute: 1, hour: 60, day: 1440, week: 10_080 };
+const COUNTS = "half an,a,an,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve".split(",");
+const LENGTH = `(half an|an?|\\d+(?:\\.\\d+)?|${COUNTS.slice(3).join("|")})[\\s-]+(?:working\\s+)?(min|minute|hour|day|week)s?\\b`;
+const LIMIT = new RegExp(`\\b(?:within|in|under|in less than|no later than)\\s+${LENGTH}`, "i");
+const WAIT = new RegExp(
+  `\\b(waits?|takes?|needs?|within|after|in)\\s+((?:(?:is|of|for|another|about|around|roughly|approximately|at least|at most|up to|under|less than)\\s+)*)${LENGTH}`,
+  "gi",
+);
 const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
 
 /** @typedef {"yes" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
@@ -130,7 +140,8 @@ export class Needs {
     );
     this.#texts.forEach((text, index) => {
       if (conditions.some((sentence) => isAbout(sentence, text))) passedOn.add(index + 1);
-      if (this.isAboutTheFailure(text)) passedOn.delete(index + 1);
+      // The company behind can't shorten the supplier's own wait, so its answer would only hide that "no".
+      if (this.isAboutTheFailure(text) || tooLongAWait(reply, text)) passedOn.delete(index + 1);
     });
     this.#passedOn = { host, needs: passedOn };
   }
@@ -186,6 +197,8 @@ export class Needs {
     const quote = found?.text ?? "";
     if (this.isAboutTheFailure(text))
       return { ...this.#withoutTheFailedCompany(finding.status, quote, decider.reply), by };
+    const tooLong = tooLongAWait(decider.reply, text);
+    if (tooLong) return { status: "no", by, quote: tooLong };
     // Code can compare hours itself. It never turns a model's doubt into a "yes", only into a "no".
     const hours = kindsIn(text) === "when" ? hoursFor(decider.reply, text) : null;
     const hasProof = found && finding.status === "no" && isAbout(found.text, text);
@@ -373,6 +386,8 @@ function canBeYes(sentence, need, already) {
     return isOpen(hours, need) && !CONDITION.test(others) && !SAYS_NO.test(normal(others));
   }
   if (CONDITION.test(sentence) || SAYS_NO.test(normal(sentence))) return false;
+  const limit = limitIn(need);
+  if (limit !== null && waitsIn(sentence).some(({ minutes }) => minutes > limit)) return false;
   // "Day and night" has one word of "Saturday night", and says nothing about a Saturday.
   if (kindsIn(need) === "when") return HOURS.test(sentence) || hasTimesOf(need, sentence);
   const [needed, offered] = [largestAmount(need), largestAmount(sentence)];
@@ -387,6 +402,41 @@ function isAbout(sentence, need) {
   if (kindsIn(need) === "when") return HOURS.test(sentence) || sentence.match(WHEN) !== null;
   const said = keyWords(sentence);
   return keyWords(need).some((word) => said.includes(word));
+}
+
+/** @param {string} count @param {string} unit */
+const minutesOf = (count, unit) => {
+  const place = COUNTS.indexOf(count.toLowerCase());
+  const number = place === -1 ? Number(count) : place === 0 ? 0.5 : Math.max(1, place - 2);
+  return number * MINUTES[unit.toLowerCase()];
+};
+
+/** How soon a need must be met, in minutes, such as 60 for "within an hour". Null when it doesn't say. */
+function limitIn(need) {
+  const found = LIMIT.exec(need);
+  return found && largestAmount(need) === 0 ? minutesOf(found[1], found[2]) : null;
+}
+
+/** How long a sentence says something takes. "Within two hours" can be sooner, so it is only the most. */
+const waitsIn = (sentence) =>
+  [...sentence.matchAll(WAIT)].map(([, word, more, count, unit]) => ({
+    minutes: minutesOf(count, unit),
+    isTheMost: /^within$/i.test(word) || /at most|up to|under|less than/i.test(more),
+  }));
+
+/**
+ * The sentence with a wait that is longer than the need allows, or null. Code can compare the two, so no
+ * model's reading decides it. A sentence with two lengths isn't clear.
+ */
+function tooLongAWait(reply, need) {
+  const limit = limitIn(need);
+  if (limit === null) return null;
+  const found = sentencesOf(reply).find((sentence) => {
+    const [wait, another] = waitsIn(sentence);
+    const isSameThing = isAbout(sentence, need) || (STARTING.test(need) && STARTING.test(sentence));
+    return wait && !another && !wait.isTheMost && wait.minutes > limit && isSameThing && !CONDITION.test(sentence);
+  });
+  return found?.trim() ?? null;
 }
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];

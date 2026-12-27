@@ -34,5 +34,8 @@
     "We can switch your traffic on at any hour, if our telecom's desk is open to change the route.",
     "We can send under your own sender name the same day, if our telecom has it registered.",
     "New customers are switched on in our console. Its sign-in runs on Cloud X, so while Cloud X is down we do it by phone, on working days from 09:00 to 18:00."
+  ],
+  "on_request": [
+    "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours."
   ]
 }

@@ -32,6 +32,8 @@ export function pageWords({ brand, facts, names, isMadeUp }) {
       ? '<p class="made-up">This company is made up. It belongs to the demo of Fallback, which finds out whether a backup supplier would fail too.</p>'
       : "",
     terms: termsSection(facts.agent_facts ?? []),
+    // Without this, nobody would know that asking gets them more than reading.
+    more: facts.on_request?.length > 0 ? "<p>Not all our terms are on this page. Ask us about yours.</p>" : "",
     answers: answers
       .map(([name, says]) => `<div><dt>${asHtml(name)}</dt><dd>${asHtml(says)}</dd></div>`)
       .join("\n          "),

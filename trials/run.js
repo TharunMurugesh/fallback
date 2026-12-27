@@ -50,7 +50,11 @@ function copiesFor(cases) {
                 any_of: [{ host: host(siteOf(index, one.id)), name: one.name }],
               })),
             }),
-            ...{ answers: { [CLOUD_X]: { answer: "works" } }, agent_facts: company.facts },
+            ...{
+              answers: { [CLOUD_X]: { answer: "works" } },
+              agent_facts: company.facts,
+              on_request: company.on_request ?? [],
+            },
           },
         });
     };

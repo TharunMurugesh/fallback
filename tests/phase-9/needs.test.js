@@ -183,6 +183,51 @@ describe("T9.15 code compares opening hours itself", () => {
   });
 });
 
+describe("T9.36 code compares a waiting time with the time the user has", () => {
+  const SOON = "We must be switched on within an hour";
+  const QUEUE =
+    "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours.";
+  const said = (reply, status = "nobody knows", note = SOON) => {
+    const needs = afterFirstReply({ note, parts: [note], reply });
+    needs.report([{ need: 1, status, quote: reply }]);
+    return needs.list[0];
+  };
+  test("a longer wait is a no, whatever the model made of it", () => {
+    for (const status of ["yes", "depends", "nobody knows"]) {
+      const { status: found, quote, by } = said(`We are open to all. ${QUEUE}`, status);
+      assert.deepEqual([found, quote, by], ["no", QUEUE, BACKUP], status);
+    }
+    assert.equal(said("Going live takes 90 minutes.", "yes", "We need to be live in 60 minutes").status, "no");
+    assert.equal(said("Moving your traffic takes half an hour.", "yes", "Move us within 20 minutes").status, "no");
+  });
+  test("the supplier's own no stands when another sentence depends on the company behind", () => {
+    const reply = `We can switch you on at any hour, if our telecom's desk is open. ${QUEUE}`;
+    const needs = afterFirstReply({ note: SOON, parts: [SOON], reply });
+    needs.passOn(TELECOM, [1], "Umberfell Telecom Business texts text delivery");
+    assert.deepEqual(needs.stillToAsk, [], "there is nothing left to ask the telecom");
+    needs.report([{ need: 1, status: "depends", quote: "if our telecom's desk is open" }]);
+    assert.deepEqual([needs.list[0].status, needs.list[0].by], ["no", BACKUP]);
+  });
+  test("a wait that is short enough can be a yes, and one that may be too long can't", () => {
+    assert.equal(said("Switching you on takes about 30 minutes.", "yes").status, "yes");
+    assert.equal(said("We switch you on within two hours.", "yes").status, "depends");
+    assert.equal(said("Switching you on takes up to 2 hours.", "yes").status, "depends");
+  });
+  test("a time about something else, or one with a condition, rules nothing out", () => {
+    for (const reply of [
+      "Registering a new sender name takes about a week.",
+      "During an outage we post updates every 30 minutes for two days.",
+      "If you sign today, switching you on takes two hours.",
+    ]) {
+      assert.equal(said(reply).status, "nobody knows", reply);
+    }
+    assert.equal(
+      said("You wait two hours to be switched on.", "nobody knows", "25,000 codes an hour").status,
+      "nobody knows",
+    );
+  });
+});
+
 describe("T9.15 'Yes' and 'no' need the company's own words", () => {
   const first = (finding, reply = BACKUP_SAYS) => {
     const needs = afterFirstReply({ reply });

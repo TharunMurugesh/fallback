@@ -76,6 +76,10 @@ export function makeSupplierSite({ brand, facts, out, today }) {
   if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'-]{0,59}$/u.test(brand)) {
     throw new Error("Use letters, digits, spaces and . , & ' - in the company's name, 60 at most");
   }
+  for (const list of ["agent_facts", "on_request"]) {
+    const isList = Array.isArray(facts[list] ?? []) && (facts[list] ?? []).every((fact) => typeof fact === "string");
+    if (!isList) throw new Error(`"${list}" must be a list of sentences, such as ["We speak Tamil."]`);
+  }
   const answers = tryFacts(facts, today);
   const problems = answers.filter((entry) => entry.problem);
   if (problems.length > 0) {
@@ -113,6 +117,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       "you say": says,
     }));
     console.table(rows);
+    if (facts.on_request?.length > 0) {
+      console.log(
+        "The facts in \"on_request\" aren't on your page, but they aren't secret. Anyone can download the file",
+      );
+      console.log("with your assistant's instructions. Leave out what you wouldn't tell every customer who asks.");
+    }
     console.log(`Built the site of ${brand} in ${out}. It is ready to upload as it is.`);
   } catch (error) {
     console.error(error.message);

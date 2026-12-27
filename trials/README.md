@@ -7,6 +7,8 @@ These cases measure whether Fallback's agents tell a visitor the truth about wha
 | `practice/` | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                        |
 | `sealed-1/` | 30 cases, written before the instructions changed. **Don't read them while you change the instructions** |
 
+`on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets. They haven't been run on the real model yet.
+
 Each case has a visitor's note, a backup supplier, one to three companies behind it with their published facts, and a key: for each need, "yes", "no", "depends" or "nobody knows", and the company whose words settle it.
 
 **How they were written.** `write-cases.js` draws companies, amounts, days and terms from a seed, and works out the key from the same numbers. Then a model that Fallback doesn't ship rewords every sentence. Code keeps a new sentence only if it has the same numbers, days, times and conditions, and still says no where the old one did. Nobody read the sealed set. Its checksum is in `SHA256`, and a test compares the two.
@@ -41,4 +43,4 @@ Each run is saved in full in the set's `runs/` folder. A new run of a design rep
 | One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                                                                                           |
 | The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                                                                                             |
 
-**What it already shows.** When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask. The sealed cases will show whether our agents are any more accurate.
+**What it already shows.** When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask, which is what `on-request/` is for. The sealed cases will show whether our agents are any more accurate.

@@ -92,6 +92,13 @@ describe("T5.7 the build", () => {
     editJson(facts("backup-two"), (all) => ({ ...all, agent_facts: all.agent_facts.toReversed() }));
     assert.throws(() => checkedRecording(path, root), /facts have changed/);
   });
+  test("goes on when a fact given on request was added, and stops when a published one changed too", (t) => {
+    const { root, path, facts } = copyOfRepo(t);
+    editJson(facts("telecom-u"), (all) => ({ ...all, on_request: ["We speak Tamil."] }));
+    assert.ok(checkedRecording(path, root));
+    editJson(facts("telecom-u"), (all) => ({ ...all, agent_facts: all.agent_facts.slice(1) }));
+    assert.throws(() => checkedRecording(path, root), /facts have changed/);
+  });
   test("goes on when only another company changed", (t) => {
     const { root, path, facts } = copyOfRepo(t);
     editJson(facts("telecom-t"), (all) => ({ ...all, agent_facts: ["Something new."] }));

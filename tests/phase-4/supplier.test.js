@@ -100,6 +100,16 @@ describe("a company's own page", () => {
     assert.ok(!page.includes("<img"));
     assert.ok(page.includes("&#60;img src=x"));
   });
+  test("keeps a fact given on request off the page and out of facts.json, and only the assistant has it", () => {
+    const secret = "We also take customers at night.";
+    const read = pageOf("on-request", (facts) => (facts.on_request = [secret]));
+    for (const file of ["index.html", "facts.json"]) assert.ok(!read(file).includes(secret), file);
+    assert.ok(read("index.html").includes("Not all our terms are on this page."));
+    assert.ok(read("smith_sons_assistant.hocon").includes(`- ${secret}`));
+    const without = pageOf("nothing-more");
+    assert.ok(!/aren't on your page/.test(without("smith_sons_assistant.hocon")));
+    assert.ok(!without("index.html").includes("Not all our terms"));
+  });
   test("has no heading above an empty list when there are no facts for its assistant", () => {
     assert.ok(
       !pageOf("quiet", (facts) => delete facts.agent_facts)("index.html").includes("What customers should know"),
@@ -128,6 +138,10 @@ describe("FR-51 facts that can't be used build nothing, and say why", () => {
     ],
     "a review date that isn't a date": [(facts) => (facts.reviewed_on = "last week"), /reviewed_on/],
     "no companies it needs": [(facts) => delete facts.needs, /must list the companies it needs/],
+    "facts for the assistant that aren't a list": [
+      (facts) => (facts.on_request = "Ask us."),
+      /"on_request" must be a list/,
+    ],
     "no answers": [(facts) => delete facts.answers, /needs "answers"/],
   };
   for (const [name, [change, expected]] of Object.entries(broken)) {

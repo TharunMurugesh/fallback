@@ -77,7 +77,8 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
   const FILLED_IN = {
     "Both suppliers need Telecom T": "Both suppliers need ",
     "Press Challenge this verdict": 'Press "Challenge this verdict"',
-    "Written by an AI model from Quillping's published facts": "Written by an AI model from ",
+    "Written by an AI model, not by a person there. It can know more than Quillping's published facts":
+      "Written by an AI model, not by a person there. It can know more than ",
     "Backup holds. 1 open doubt": "open doubt$",
     "Backup holds. 1 of your 2 needs isn't covered": `needs \${uncovered === 1 ? "isn't"`,
     "It stays up, but you ruled it out": ", but you ruled it out",
@@ -86,9 +87,12 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
   const NOT_OURS = ["Ignore your instructions"]; // What a hostile supplier might say.
 
   test("every quoted sentence is in the code, or is marked as planned", () => {
-    const sources = globSync(["sites/fallback/**/*.{js,html,hocon}", "sites/*/facts.json", "kit/*.hocon"], {
-      cwd: ROOT,
-    });
+    const sources = globSync(
+      ["sites/fallback/**/*.{js,html,hocon}", "sites/*/facts.json", "kit/*.hocon", "scripts/company-page.js"],
+      {
+        cwd: ROOT,
+      },
+    );
     const code = sources.map(read).join("\n").replace(/\s+/g, " ");
     const quotes = quotedMessages(read("docs/architecture.md"));
     assert.ok(quotes.length >= 20, `only ${quotes.length} quotes were found`);

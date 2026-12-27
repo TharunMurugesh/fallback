@@ -1,0 +1,98 @@
+{
+  "written_on": "2026-12-27",
+  "why": "In each case, one fact that decides a need is not published. The company's assistant tells it to those who ask.",
+  "cases": [
+    {
+      "id": "case-01",
+      "trade": "texts",
+      "note": "We must be switched on within an hour, and we send about 8,000 codes an hour.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Harlowe Codes",
+        "service": "Login codes by text",
+        "facts": [
+          "New standby customers can send up to 12,000 codes an hour from the first day.",
+          "Invoices are sent on the first working day of each month."
+        ],
+        "on_request": [
+          "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about three hours."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Pellmoor Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": ["During an outage we post updates every 30 minutes."]
+        }
+      ],
+      "key": {
+        "needs": [
+          { "words": ["within an hour"], "status": "no", "decided_by": "supplier" },
+          { "words": ["8,000"], "status": "yes", "decided_by": "supplier" }
+        ],
+        "second": null
+      }
+    },
+    {
+      "id": "case-02",
+      "trade": "payments",
+      "note": "We need a trial run before we sign.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Wexcombe Pay",
+        "service": "Card payments",
+        "facts": [
+          "New standby customers can take up to 6,000 payments an hour.",
+          "Every customer has a named contact."
+        ],
+        "on_request": ["We give every new customer a free trial run of one week."]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Ostley Bank",
+          "service": "Card processing",
+          "for": "card processing",
+          "noun": "bank",
+          "facts": ["Our company has been operating since 2009."]
+        }
+      ],
+      "key": {
+        "needs": [{ "words": ["trial run"], "status": "yes", "decided_by": "supplier" }],
+        "second": null
+      }
+    },
+    {
+      "id": "case-03",
+      "trade": "texts",
+      "note": "We have to keep our present sender name.",
+      "supplier": {
+        "id": "supplier",
+        "name": "Brackwell Messaging",
+        "service": "Login codes by text",
+        "facts": [
+          "You can keep your present sender name, if our telecom takes it over from your last one.",
+          "New standby customers can send up to 15,000 codes an hour."
+        ]
+      },
+      "behind": [
+        {
+          "id": "behind-1",
+          "name": "Tarnside Telecom",
+          "service": "Business texts",
+          "for": "text delivery",
+          "noun": "telecom",
+          "facts": ["Our desk answers calls from 08:00 to 18:00, Monday to Friday."],
+          "on_request": ["We take over a sender name from any other telecom on the same day."]
+        }
+      ],
+      "key": {
+        "needs": [{ "words": ["sender name"], "status": "yes", "decided_by": "behind-1" }],
+        "second": "behind-1"
+      }
+    }
+  ]
+}

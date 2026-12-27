@@ -24,6 +24,7 @@ Copy [facts.example.json](facts.example.json) to a new file, such as `my-facts.j
 | `answers`     | One entry for each company you have an answer about, by its web address                                                                                          |
 | `serves`      | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sides confirm it                  |
 | `agent_facts` | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
+| `on_request`  | Optional. Facts that only your assistant gives, to people who ask. They aren't on your page or in the published `facts.json`, but they aren't secret: see below  |
 
 Each answer is one of these:
 
@@ -38,7 +39,7 @@ Each answer is one of these:
 
 Any company you leave out gets "doesn't know". Nothing is ever guessed as "works".
 
-**Everything in this file is public.** Write what you would put in a contract.
+**Everything in this file is public.** Write what you would put in a contract. That goes for `on_request` too: anyone can download the file with your assistant's instructions, as with every file of a static site. Use it for terms you would tell any customer who asks, but wouldn't put on your front page.
 
 | Publish                                 | Leave out                                                                                  |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -87,4 +88,4 @@ Your site works as it is. To change its look, edit `brand.css` in the folder you
 - **Exact answers**, from `bridge/`. No AI model is involved, so the same question always gets the same answer.
 - **The open format.** Its [guide](https://fallback-drill.pages.dev/format/) covers every field, also for a site that you build without this kit.
 - **A public label.** Your `agent-manifest.json` says that you answer drills, in which format, and where your facts are. So a program can find you without asking us.
-- **An assistant** on your page, which knows only your facts. Visitors use their own key with it, unless you pay for a model.
+- **An assistant** on your page, which knows only your facts and what you added under `on_request`. Visitors use their own key with it, unless you pay for a model.

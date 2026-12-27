@@ -3,6 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { CostReader } from "../proxy/cost.js";
+import { factsForAssistant } from "../scripts/build.js";
 import { MODELS } from "../scripts/local-proxy.js";
 
 const MAX_OUTPUT = 800; // More than our own agents may use for one reply.
@@ -17,7 +18,7 @@ For each need, give a status:
 
 Answer with JSON only, and think in "why" before you choose the status: [{"need": "", "why": "", "quote": "", "status": ""}]`;
 
-/** One model reads the public facts of the supplier and of every company behind it. */
+/** One model reads the public facts of the supplier and of every company behind it. It never sees `on_request`. */
 export async function reader(ai, { note, supplier, behind }) {
   const all = [supplier, ...behind].map((company) => `${titleOf(company)}\n${bullets(company.facts)}`);
   const call = await ask(ai, [
@@ -64,14 +65,14 @@ const titleOf = ({ name, service, for: job }) =>
     : `${name}, the supplier. Its service: ${service}.`;
 
 /** The same instructions that a company's agent has on its own site. */
-function companyInstructions({ name, service, facts }) {
+function companyInstructions({ name, service, facts, on_request }) {
   const kit = readFileSync(new URL("../kit/assistant.hocon", import.meta.url), "utf8");
   const [, instructions] = kit.match(/"instructions": """\n([\s\S]*?)"""/) ?? [];
   if (!instructions) throw new Error("The kit's instructions weren't found");
   return instructions
     .replace("{{who}}", name)
     .replace("{{service}}", service)
-    .replace("{{agent_facts}}", bullets(facts));
+    .replace("{{agent_facts}}", factsForAssistant(facts, on_request));
 }
 
 async function ask(ai, messages) {
