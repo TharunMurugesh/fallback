@@ -117,14 +117,14 @@ const HEADLINES_ON_A_READING = {
 };
 const CONDITIONS_ON_A_READING = { holds: "Would hold", not_needed: "Wouldn't be needed" };
 
-const NO_DOUBTS = { open: [], ruledOut: [], questions: [] };
+const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [] };
 
 /**
  * Everything the page says about a verdict. The doubts come from challenges.js. They add to the
  * headline and to what to ask next, and never change `verdict` (FR-62).
  * @param {Finished} drill
- * @param {{ open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
- * @returns {{ verdict: string, isRuledOut: boolean, setting: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
+ * @param {{ needs: import("./needs.js").Need[], open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
+ * @returns {{ verdict: string, isRuledOut: boolean, isUnsettled: boolean, setting: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
  */
 export function explain(drill, doubts = NO_DOUBTS) {
   const finished = { ...drill, answers: knownAnswers(drill) };
@@ -144,15 +144,28 @@ export function explain(drill, doubts = NO_DOUBTS) {
     say,
   );
   const count = doubts.open.length;
-  const doubtCount = count === 0 ? "" : `${count} open doubt${count === 1 ? "" : "s"}`;
+  const uncovered = doubts.needs.filter(({ status }) => status !== "yes");
+  const doubtCount = [
+    needCount(uncovered.length, doubts.needs.length),
+    count && `${count} open doubt${count === 1 ? "" : "s"}`,
+  ]
+    .filter(Boolean)
+    .join(". ");
   return {
     verdict: result.verdict,
     isRuledOut,
+    isUnsettled: uncovered.length + count > 0,
     setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
     headline: withMore(headline, doubtCount),
     rests: restsOn(finished, say),
     doubtCount,
-    doubts: doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
+    doubts: [
+      ...uncovered.map((need) => {
+        const { said, quote } = aboutNeed(need, say.name);
+        return `"${need.text}": ${said}.${quote && ` "${quote}"`}`;
+      }),
+      ...doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
+    ],
     because: [
       ...doubts.ruledOut.map(
         (entry) => `You ruled out ${say.name(entry.supplier)} over this: "${firstQuestion(entry)}"`,
@@ -162,12 +175,49 @@ export function explain(drill, doubts = NO_DOUBTS) {
     notes: notes(finished, say),
     askNext: [
       ...new Set([
+        ...doubts.needs.map((need) => needToSettle(need, say)).filter(Boolean),
         ...doubts.questions.map((open) => toSettle(open, say)),
         ...result.ask_next.map(say.askNext),
         ...result.readings_used.map((host) => `Ask ${say.name(host)} to confirm what you entered.`),
       ]),
     ],
   };
+}
+
+function needCount(uncovered, all) {
+  if (all === 0) return "";
+  if (uncovered === 0) return all === 1 ? "They say yes to your need" : `They say yes to your ${all} needs`;
+  if (all === 1) return "Your need isn't covered";
+  return `${uncovered} of your ${all} needs ${uncovered === 1 ? "isn't" : "aren't"} covered`;
+}
+
+/**
+ * How far a need got, in words, with the company's own sentence where there is one.
+ * @param {import("./needs.js").Need} need
+ * @param {(host: string) => string} name
+ * @returns {{ label: string, said: string, quote: string }}
+ */
+export function aboutNeed({ status, by, quote }, name) {
+  const who = by === null ? "They" : name(by);
+  const [label, said] = pick(
+    {
+      yes: ["They say yes", `${who} says yes`],
+      no: ["They say no", `${who} says no`],
+      depends: ["It depends", quote ? `It depends on more than ${who} said` : `Only ${who} can settle this`],
+      "nobody knows": ["Nobody knows", `${who} doesn't know`],
+      "not asked": ["Not asked", "Nobody was asked about this"],
+      "no reply": ["No reply", `${who} didn't reply`],
+      "not worked out": ["Not worked out", `${who} replied, but the challenge ended before our agents had read it`],
+    },
+    status,
+  );
+  return { label, said, quote };
+}
+
+function needToSettle({ text, status, by }, say) {
+  if (status === "no") return ""; // They have said no, so there is nothing left to ask.
+  if (status === "yes") return `Get this in writing from ${say.name(by)}: "${text}"`;
+  return by === null ? `Ask about this yourself: "${text}"` : `Ask ${say.name(by)} yourself: "${text}"`;
 }
 
 /** Only a supplier that the verdict says stays up can be called up. A backup that fails can't. */

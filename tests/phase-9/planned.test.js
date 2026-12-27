@@ -2,16 +2,6 @@
 
 import { test } from "node:test";
 
-test.todo("T9.13 The needs are shown before anyone is asked");
-test.todo(
-  "T9.14 With two needed companies, the second question goes to the one the reply depends on, also when it is last on the list",
-);
-test.todo("T9.15 'Yes' and 'no' need the company's own words");
-test.todo(
-  "T9.16 A need that isn't covered stands under the headline at 360 x 740 without scrolling, and the tick is gone",
-);
-test.todo("T9.17 Stopped after each step in turn, a challenge still shows a true status for every need");
-test.todo("T9.18 Each reply says that an AI model wrote it and links to the company's facts");
 test.todo(
   "T9.21 The published scores come out again from the published runs, and the sealed cases still match the checksum from the day they were committed",
 );

@@ -21,7 +21,7 @@ npm run simulate       # every random study in full. About a minute
 npm run gate -- 2      # is Phase 2 finished?
 npm run supplier       # builds a supplier's site from its facts. Read kit/README.md
 node checker/check.mjs https://supplier.example   # says what is wrong with a supplier's answers
-npm run live           # five real challenges on the live site. Read scripts/live.js first
+npm run live           # two real challenges on the live site. Read scripts/live.js first
 npm run record         # one real challenge, kept as the recording that visitors can play
 ```
 

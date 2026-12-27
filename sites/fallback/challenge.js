@@ -1,9 +1,11 @@
 // @ts-check
-// Runs one challenge: our agents ask the supplier's own assistant, then the company behind it.
+// Runs one challenge: our agents ask the supplier's own assistant, then the company that its reply depends on.
 // It takes over the runtime's three prompts and never edits its files. Section 5 of docs/architecture.md.
 
+import { setDesk } from "./challenge-desk.js";
 import { originOf } from "./core/host.js";
 import { Guard } from "./guard.js";
+import { Needs } from "./needs.js";
 import { setActionWindowPrompt } from "./runtime/action-transport.js";
 
 const SLOTS = ["supplier", "company_behind"]; // The names in fallback_assistant.hocon.
@@ -11,6 +13,8 @@ const MESSAGE = "Challenge the result on the page.";
 const CHALLENGER = "challenger"; // Our own agent, in the same file.
 
 /** @typedef {{ host: string, name: string, network: string }} Company */
+/** @typedef {{ supplier: Company, behind: (Company & { for: string, canBeAsked: boolean })[] }} Companies */
+/** @typedef {import("./needs.js").Need} Need */
 /** @typedef {{ host: string, question: string, reply: string | null }} Reply */
 
 /**
@@ -20,6 +24,8 @@ const CHALLENGER = "challenger"; // Our own agent, in the same file.
  * @property {string} summary The lead's own words, or "" when it was stopped.
  * @property {Reply[]} replies One for each company asked, in order. `reply` is null when none came.
  * @property {{ host: string, question: string, by: "visitor" | "page", why: string }[]} notAsked
+ * @property {Need[]} needs How far each need of the visitor got. True after any step, also when it was stopped.
+ * @property {string[]} leftOut Parts of the note that nobody took for a need.
  * @property {import("./guard.js").StopReason | "error" | null} stopped
  * @property {{ status?: number, message: string } | null} error What the model's provider answered, for example.
  * @property {number} modelCalls
@@ -39,7 +45,8 @@ export class Challenger {
    * @param {any} engine The runtime's engine, with its network loaded.
    * @param {object} page
    * @param {(card: { host: string, question: string }) => Promise<boolean>} page.showCard Asks the visitor.
-   * @param {(replies: Reply[]) => void} [page.onProgress] Told when a company is asked, and when it replies.
+   * @param {(progress: { replies: Reply[], needs: Need[], leftOut: string[] }) => void} [page.onProgress]
+   *   Told after every step: the note is split, a company is asked, it replies, the findings are in.
    * @param {() => void} [page.onIdle] Told when another challenge can start.
    */
   constructor(engine, { showCard, onProgress = () => {}, onIdle = () => {} }) {
@@ -57,11 +64,12 @@ export class Challenger {
   }
 
   /**
-   * @param {{ supplier: Company, behind: Company | null }} companies
+   * @param {Companies} companies
+   * @param {string} note What the visitor wrote about how they use the supplier.
    * @param {string | null} [ticket] What the free model's proxy set aside for it.
    * @returns {Promise<Outcome>} It settles as soon as the challenge is stopped, and never rejects.
    */
-  run({ supplier, behind }, ticket = null) {
+  run({ supplier, behind }, note, ticket = null) {
     if (this.busy) throw new Error("A challenge is still running");
     this.busy = true;
     const engine = this.#engine;
@@ -80,6 +88,9 @@ export class Challenger {
     const run = {
       supplier,
       behind,
+      /** The company that the reply depends on, once our challenger has named it. */
+      followed: /** @type {Company | null} */ (null),
+      needs: new Needs(note),
       guard,
       replies: [],
       notAsked: [],
@@ -93,7 +104,8 @@ export class Challenger {
 
     const chat = engine.history;
     engine.history = [];
-    this.#fillSlots(supplier, behind);
+    this.#fillSlot("supplier", supplier);
+    setDesk(this.#deskFor(run));
     const listen = (event) => this.#onTrace(event.detail);
     engine.trace.addEventListener("event", listen);
     globalThis.fetch = guard.fetch;
@@ -111,6 +123,7 @@ export class Challenger {
         guard.finish();
         globalThis.fetch = realFetch;
         engine.trace.removeEventListener("event", listen);
+        setDesk(null);
         this.#emptySlots();
         engine.history = run.summary
           ? [...chat, { role: "user", content: MESSAGE }, { role: "assistant", content: run.summary }]
@@ -126,6 +139,8 @@ export class Challenger {
       summary: guard.stopped ? "" : run.summary,
       replies: structuredClone(run.replies),
       notAsked: structuredClone(run.notAsked),
+      needs: run.needs.list,
+      leftOut: [...run.needs.leftOut],
       stopped: guard.stopped ?? (run.error ? "error" : null),
       error: guard.stopped ? null : run.error,
       modelCalls: guard.modelCalls,
@@ -160,7 +175,8 @@ export class Challenger {
     }
     run.guard.approve(originOf(host));
     run.replies.push({ host, question, reply: null });
-    this.#onProgress(structuredClone(run.replies));
+    run.needs.asked(host, question);
+    this.#tell(run);
     return "allow";
   }
 
@@ -182,14 +198,70 @@ export class Challenger {
     const pinned = run.replies.find((reply) => reply.host === run.calls.get(event.parent));
     if (!pinned) return;
     pinned.reply = event.text.trim();
-    this.#onProgress(structuredClone(run.replies));
+    run.needs.replied(pinned.host, pinned.reply);
+    this.#tell(run);
   }
 
-  #fillSlots(supplier, behind) {
-    const { network } = this.#engine.top;
-    const address = (company) => `${originOf(company.host)}/${company.network}`;
-    network.setLink("supplier", address(supplier));
-    network.setLink("company_behind", behind ? address(behind) : null);
+  #tell({ replies, needs }) {
+    this.#onProgress({ replies: structuredClone(replies), needs: needs.list, leftOut: [...needs.leftOut] });
+  }
+
+  /**
+   * What our challenger can do while this challenge runs. Each answer names the next step, and none of
+   * them settles anything: needs.js decides what the findings are worth.
+   * @returns {import("./challenge-desk.js").Desk}
+   */
+  #deskFor(run) {
+    const { supplier, behind, needs, replies, guard } = run;
+    const refused = (next_step) => ({ next_step });
+    const numbered = () => needs.list.map(({ text }, index) => ({ need: index + 1, text }));
+    const replyOf = (host) => replies.find((entry) => entry.host === host)?.reply ?? null;
+    const REPORT = "Call website_report_findings now, with one finding for each need.";
+    return {
+      splitNote: ({ needs: parts }) => {
+        if (guard.stopped) return refused("The challenge was stopped. Stop.");
+        if (replies.length > 0) return refused("The supplier has already been asked. Go on with its reply.");
+        needs.split(parts);
+        this.#tell(run);
+        return {
+          needs: numbered(),
+          question_for_supplier: needs.question,
+          next_step: "Call supplier now. Its request is question_for_supplier, word for word.",
+        };
+      },
+      followUp: ({ company, needs: dependent }) => {
+        if (replyOf(supplier.host) === null) return refused("The supplier hasn't replied. Call supplier first.");
+        if (run.followed) return refused(REPORT);
+        const named = findCompany(behind, company);
+        if (!named) {
+          const names = behind.map(({ name }) => name).join(", ");
+          return refused(names ? `Choose one of these: ${names}.` : `No company is behind this one. ${REPORT}`);
+        }
+        needs.passOn(named.host, dependent);
+        this.#tell(run);
+        if (!named.canBeAsked) return refused(`This company can't be asked. ${REPORT}`);
+        run.followed = named;
+        this.#fillSlot("company_behind", named);
+        return {
+          ask_for: needs.stillToAsk,
+          next_step:
+            "Call company_behind now, with one question that has every item of ask_for, with its amounts, days and times. Don't name the supplier.",
+        };
+      },
+      reportFindings: ({ findings }) => {
+        needs.report(findings);
+        this.#tell(run);
+        return {
+          confirmed_by_the_page: Object.fromEntries(needs.list.map(({ status }, index) => [index + 1, status])),
+          next_step: "Now answer, and use only these statuses.",
+        };
+      },
+    };
+  }
+
+  /** The runtime reads a slot when the partner is called, so the second one can wait for the first reply. */
+  #fillSlot(slot, { host, network }) {
+    this.#engine.top.network.setLink(slot, `${originOf(host)}/${network}`);
   }
 
   /** The runtime would use a link saved in the browser, such as one from an older version of this page. */
@@ -203,13 +275,27 @@ export class Challenger {
 }
 
 /** Why the page won't even show a card, or "" when it will. */
-function refusal({ supplier, behind, replies }, host, question) {
+function refusal({ supplier, followed, replies }, host, question) {
   if (host === supplier.host) return "";
-  if (host !== behind?.host) return "it isn't a company in this drill";
+  if (host !== followed?.host) return "it isn't a company in this drill";
   // Asked at the same time, the second question couldn't follow from the first reply.
   if (!replies.some((entry) => entry.host === supplier.host && entry.reply)) return "the supplier hasn't replied yet";
   if (namesSupplier(question, supplier)) return "the question names your supplier";
   return "";
+}
+
+/** By name, and forgiving, because a model may shorten "Umberfell Telecom Ltd". */
+function findCompany(behind, name) {
+  const plain = (text) =>
+    String(text)
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const wanted = plain(name);
+  const alike = behind.filter((company) => [plain(company.name), plain(company.host)].includes(wanted));
+  if (alike.length > 0) return alike[0];
+  const partly = wanted ? behind.filter((company) => plain(company.name).includes(wanted)) : [];
+  return partly.length === 1 ? partly[0] : null;
 }
 
 /** We don't tell a company who relies on it (QR-33). */

@@ -1,10 +1,10 @@
 // Runs real challenges on the page, just as a visitor would, and prints what was said.
-//   npm run live                                 five challenges on the live site
+//   npm run live                                 two challenges on the live site
 //   npm run live -- --runs 3 --note "Our busiest time is Saturday night"
 //   npm run record                               one challenge, kept as the recording (FR-66)
 //
-// It uses the real model. A challenge takes 60 to 70 units, and a visitor gets 500 a day, so more than
-// five need a deploy with --trial.
+// It uses the real model. A challenge takes 125 to 145 units, and a visitor gets 500 a day, so more than
+// two need a deploy with --trial.
 
 import { deepStrictEqual } from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -72,7 +72,7 @@ function print({ note, seconds, units, headline: verdict, problem, kept }, run) 
 async function main() {
   const { values } = parseArgs({
     options: {
-      runs: { type: "string", default: "5" },
+      runs: { type: "string", default: "2" },
       note: { type: "string", default: NOTE },
       out: { type: "string" },
       record: { type: "boolean", default: false },

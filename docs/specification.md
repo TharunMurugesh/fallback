@@ -236,7 +236,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 |---|---|---|---|
 | **Default** | `@cf/google/gemma-4-26b-a4b-it`, on Cloudflare Workers AI, through our proxy | 0 for everyone. No key or sign-in | Apache-2.0 |
 | **Stand-in**, used by the proxy if the default fails | `@cf/zai-org/glm-4.7-flash`, same service | 0 | MIT |
-| **Visitor's own account, free** | `google/gemma-4-31b-it:free`, on OpenRouter | 0. 20 requests a minute and 50 a day, so about five challenges | Apache-2.0 |
+| **Visitor's own account, free** | `google/gemma-4-31b-it:free`, on OpenRouter | 0. 20 requests a minute and 50 a day, so about four challenges | Apache-2.0 |
 | **Visitor's own key, paid** | Any model on Otari or another OpenAI-compatible provider | The visitor's own credit | Varies |
 | **Fully local, for development** | Gemma 4 E4B, on Ollama | 0 | Apache-2.0 |
 
@@ -244,7 +244,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 - **Nobody pays.** Judges and visitors need nothing, and we need only the free Cloudflare account that hosts the sites.
 - **Both models are on the free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
 - **Both can call tools,** which the challenge needs. Whether they do it reliably through the runtime is **untested**.
-- **Capacity.** One challenge uses about 60 to 70 of the 10,000 daily units on Gemma, measured on 27 December. That is about 150 challenges a day for everyone. The allowance returns at 00:00 UTC, 05:30 in India.
+- **Capacity.** One challenge uses 125 to 145 of the 10,000 daily units on Gemma, measured on 27 December. That is about 70 challenges a day for everyone. The allowance returns at 00:00 UTC, 05:30 in India.
 
 **Will it last until judging ends on 19 January?** Probably, but nobody guarantees it. As of 23 December, Cloudflare's [notices](https://developers.cloudflare.com/changelog/product/workers-ai/) list neither model for retirement, and the last round of retirements, in November, recommended this Gemma as a replacement. That round gave only 15 days' notice, and it retired a model that July's notice had listed as free. So we have a stand-in, and read the notices on 2, 8 and 15 January.
 
@@ -268,7 +268,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 | Each agent's instructions | 5,000 characters or fewer. The challenge's build script warns above that |
 | Chat history sent to the challenger | None. It gets the result and the user's own notes only |
 | A company agent's reply | 120 words or fewer |
-| Calls in one challenge | About 9: lead, challenger twice, supplier's agent, challenger, telecom's agent, challenger, and the lead's summary, with one spare. The page stops it at 16 |
+| Calls in one challenge | About 11: the lead, the challenger's seven steps, the two companies' agents, and the lead's summary. The page stops it at 16 |
 
 ### Terms to respect
 
@@ -288,9 +288,9 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 | Where | One Cloudflare Worker on the free plan, on its own host. It reaches the model through a Cloudflare binding, so there is no key |
 | Manifest | On all six sites, `llm_router.base_url` is the proxy, `publisher_funded` is true, and `byok_router` is Otari. The runtime never sends a visitor's key to `base_url` |
 | Requests it accepts | Our six origins, the one model named in the network files, and a capped size. It drops any `Authorization` header and sets the output cap itself |
-| Limits | 500 units a day for each visitor, 5% of the plan's 10,000 (about five challenges), and the plan's daily units for everyone. A request can be 16 KB, and a reply 800 tokens |
+| Limits | 500 units a day for each visitor, 5% of the plan's 10,000 (two to three challenges), and the plan's daily units for everyone. A request can be 16 KB, and a reply 500 tokens |
 | Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps the units used by each visitor's scrambled address for one day, and no chat text |
-| Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 200 units aside for up to 16 calls and 10 minutes. With less left there is no ticket, and the challenge doesn't start. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
+| Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 240 units aside for up to 16 calls and 10 minutes. With less left there is no ticket, and the challenge doesn't start. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
 | When it runs out | Status 200 and a chat reply asking for the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
 | When the model fails | It tries the stand-in once, if nothing has been sent back yet |
 | Money at risk | None. There is no paid plan behind it |
@@ -304,7 +304,7 @@ If no live challenge can run, the page says when the allowance returns and how t
 | Agent | Site | Tools | Instructions in short |
 |---|---|---|---|
 | **Lead** | Fallback | `read_result`, `run_drill`, and the challenger (which can contact nobody outside a challenge) | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. Pass a worry to `run_drill` once, and answer with the sentence it returns |
-| **Challenger** | Fallback | `read_result`, and up to two partners: a supplier from this drill and one company it needs | Pick the one gap that decides the user's note, and say why in one line. Ask one question of up to 140 characters. If the reply depends on the company behind, ask that company one question too, without naming the supplier. Say what the replies mean together. The page shows each company's own words. **Planned:** cover every need in the note, with a status and a quotation for each ([D-7](architecture.md#d-7-how-a-challenge-covers-every-need)) |
+| **Challenger** | Fallback | `read_result`, `split_note`, `follow_up`, `report_findings`, and up to two partners: a supplier from this drill and one company it needs | Split the note into needs. Send the supplier the question that code wrote. If the reply depends on a company behind, name it with `follow_up` and ask it what is still missing, without naming the supplier. Report a status and the company's own words for each need. Then say in two or three sentences what to settle. Code sets every status ([D-7](architecture.md#d-7-how-a-challenge-covers-every-need)) |
 | **A company's agent** | Each company site | The facts in its instructions. On its own page also `read_drill_answers`, because the challenge's checker fails a site whose agent has no tool. Another site's challenge doesn't get it, which saves a model call | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
 
 - Networks are written in the Neuro SAN HOCON format the challenge uses, and published as JSON.

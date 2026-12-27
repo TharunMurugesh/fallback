@@ -18,7 +18,7 @@ const CONDITION =
   /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|subject to|on condition)\b/i;
 const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
 const NO_LIMIT = /\b(?:no limit|unlimited|without (?:a |any )?limit)\b/i;
-const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b/i;
+const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b|\b24\/7\b/i;
 /** Words that say nothing about what a need is about. */
 const COMMON = new Set(
   "about after also been before can cannot customer customers each every first from have into just more most must need needs only ours over send sends some standby such than that their them then there these they this those very want when which will with within would your".split(
@@ -89,6 +89,24 @@ export class Needs {
     this.#passedOn = { host, needs: new Set(Array.isArray(needs) ? needs.map(Number) : []) };
   }
 
+  /**
+   * What to ask the company behind, for each need passed on. Code does the subtraction: told to do it, the
+   * free model asked for the whole amount, and got a "no" to something that was possible.
+   * @returns {string[]}
+   */
+  get stillToAsk() {
+    const supplier = [...this.#companies].find(([host]) => host !== this.#passedOn?.host)?.[1];
+    const already = largestAmount(supplier?.reply ?? "");
+    return this.#texts
+      .filter((_, index) => this.#passedOn?.needs.has(index + 1))
+      .map((text) => {
+        const [needed] = amountsIn(text).sort((one, other) => other.value - one.value);
+        const missing = (needed?.value ?? 0) - already;
+        if (!needed || already === 0 || missing <= 0) return text;
+        return text.replace(needed.text, `${missing.toLocaleString("en-US")} more`);
+      });
+  }
+
   /** @param {unknown} findings The model's reading: for each need its number, a status and a quotation. */
   report(findings) {
     for (const finding of Array.isArray(findings) ? findings : []) {
@@ -112,7 +130,7 @@ export class Needs {
 
     const decider = behind ? this.#companies.get(behind) : supplier;
     const by = behind ?? first;
-    if (!decider || (behind && !asksAbout(decider.question, text))) return none("depends", by);
+    if (!decider || (behind && !hasTimesOf(text, decider.question))) return none("depends", by);
     if (decider.reply === null) return none("no reply", by);
 
     const finding = this.#findings.get(number);
@@ -266,6 +284,8 @@ function canBeYes(sentence, need, already) {
     return isOpen(hours, need) && !CONDITION.test(others) && !SAYS_NO.test(normal(others));
   }
   if (CONDITION.test(sentence) || SAYS_NO.test(normal(sentence))) return false;
+  // "Day and night" has one word of "Saturday night", and says nothing about a Saturday.
+  if (kindsIn(need) === "when") return HOURS.test(sentence) || hasTimesOf(need, sentence);
   const [needed, offered] = [largestAmount(need), largestAmount(sentence)];
   return needed === 0 || (offered > 0 && offered + already >= needed);
 }
@@ -330,22 +350,29 @@ const kindsIn = (text) => [...new Set(tokensOf(text).map(({ kind }) => kind))].j
 const keyWords = (text) =>
   (normal(text).match(/\p{L}{4,}/gu) ?? []).filter((word) => !COMMON.has(word)).map((word) => word.slice(0, 5));
 
-/** The largest amount in a text. A year isn't one, nor is a length of time, where less is usually better. */
-function largestAmount(text) {
+const largestAmount = (text) => Math.max(0, ...amountsIn(text).map(({ value }) => value));
+
+/**
+ * The amounts in a text. A year isn't one, nor is a length of time, where less is usually better.
+ * @returns {{ text: string, value: number }[]}
+ */
+function amountsIn(text) {
   const withoutTimes = text
     .replace(/\b(?:since|in|until|from) (?:19|20)\d{2}\b/gi, " ")
     .replace(WHEN, " ")
     .replace(/\d[\d,.]*\s*-?(?:seconds?|secs?|minutes?|mins?|hours?|days?|weeks?|months?|years?)\b/gi, " ");
   const size = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 };
-  const amounts = [...withoutTimes.matchAll(/(\d(?:[\d,.]*\d)?)\s?(k|m|thousand|million)?\b/gi)].map(
-    ([, digits, unit]) => Number(digits.replaceAll(",", "")) * (size[unit?.toLowerCase() ?? ""] ?? 1),
-  );
-  return Math.max(0, ...amounts.filter(Number.isFinite));
+  return [...withoutTimes.matchAll(/(\d(?:[\d,.]*\d)?)\s?(k|m|thousand|million)?\b/gi)]
+    .map(([found, digits, unit]) => ({
+      text: found.trim(),
+      value: Number(digits.replaceAll(",", "")) * (size[unit?.toLowerCase() ?? ""] ?? 1),
+    }))
+    .filter(({ value }) => Number.isFinite(value));
 }
 
-/** Whether a question that a model wrote still has the days and times of the need. */
-function asksAbout(question, need) {
-  const said = normal(question);
+/** Whether a text has every day and time of the need: a question that a model wrote, or a sentence of a reply. */
+function hasTimesOf(need, text) {
+  const said = normal(text);
   return (need.match(WHEN) ?? []).every((time) => {
     const word = time.toLowerCase().replace(/(?<=[a-z])s$/, "");
     return said.includes(word) || (/^(?:satur|sun)day$/.test(word) && said.includes("weekend"));

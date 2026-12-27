@@ -9,7 +9,7 @@ import { setupProblem } from "./core/judge.js";
 import { MAX_COMPANIES, SOURCES } from "./core/reading.js";
 
 const ITEM = "fallback-drill";
-const VERSION = 3;
+const VERSION = 4;
 const MAX_TEXT = 20_000;
 const MAX_ENTRIES = 20;
 const MISSING = [
@@ -117,6 +117,14 @@ function isReading(reading) {
   );
 }
 
+const STATUSES = ["yes", "no", "depends", "nobody knows", "not asked", "no reply", "not worked out"];
+const isNeed = (need) =>
+  isObject(need) &&
+  isText(need.text, MAX_NOTE) &&
+  STATUSES.includes(need.status) &&
+  (need.by === null || isCompany(need.by)) &&
+  isText(need.quote);
+
 function isEntry(entry) {
   return (
     isObject(entry) &&
@@ -128,6 +136,8 @@ function isEntry(entry) {
     isListOf((refused) => isAsked(refused) && isText(refused.why) && ["visitor", "page"].includes(refused.by))(
       entry.notAsked,
     ) &&
+    isListOf(isNeed)(entry.needs) &&
+    isListOf((text) => isText(text, MAX_NOTE))(entry.leftOut) &&
     [entry.handover, entry.opinion, entry.summary, entry.model, entry.date].every((text) => isText(text)) &&
     entry.replies.length + entry.notAsked.length + entry.opinion.length > 0 &&
     (entry.stopped === null || isText(entry.stopped, 40)) &&

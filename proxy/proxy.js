@@ -6,7 +6,7 @@ import { CostReader, mostItCanCost } from "./cost.js";
 
 // Our agents' largest request was 6 KB and their longest reply 300 tokens. The rest is room to grow.
 export const MAX_REQUEST_BYTES = 16 * 1024;
-export const MAX_OUTPUT_TOKENS = 800;
+export const MAX_OUTPUT_TOKENS = 500;
 /** Names the challenge that a call belongs to. Its units were set aside before it started. */
 export const TICKET_HEADER = "X-Fallback-Ticket";
 

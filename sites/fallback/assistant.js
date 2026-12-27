@@ -6,7 +6,17 @@ import { Challenger } from "./challenge.js";
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
 import { TICKET_HEADER } from "./guard.js";
 
-const EMPTY = { handover: "", replies: [], notAsked: [], opinion: "", summary: "", modelCalls: 0, model: "" };
+const EMPTY = {
+  handover: "",
+  replies: [],
+  notAsked: [],
+  needs: [],
+  leftOut: [],
+  opinion: "",
+  summary: "",
+  modelCalls: 0,
+  model: "",
+};
 // The runtime suggests a Google model that allows about 20 requests a day on a free key. A challenge needs 9.
 const GOOGLE = { name: "Google AI Studio", model: "models/gemini-3.5-flash-lite" };
 
@@ -51,7 +61,7 @@ export class Assistant {
       trace.addEventListener("event", ({ detail }) => this.#followChat(detail));
       this.#challenger = new Challenger(engine, {
         showCard: (card) => this.#showCard(card),
-        onProgress: (replies) => this.#challenges.progress({ replies }),
+        onProgress: (progress) => this.#challenges.progress(progress),
         onIdle: () => {
           this.#giveBack();
           this.#update();
@@ -95,7 +105,7 @@ export class Assistant {
     this.#challenges.begin(about);
     this.#update();
 
-    const outcome = await this.#run(companies);
+    const outcome = await this.#run(companies, note);
     const date = new Date().toISOString().slice(0, 10);
     const model = outcome.model || (outcome.modelCalls > 0 ? this.#ownModel() : "");
     this.#challenges.finish({ id: crypto.randomUUID(), ...about, note, date, ...outcome, model });
@@ -115,7 +125,7 @@ export class Assistant {
     this.#answerCard?.(approved);
   }
 
-  async #run(companies) {
+  async #run(companies, note) {
     const { signal } = this.#checking;
     try {
       if (!(await this.#setAside(signal))) return { ...EMPTY, stopped: "too few calls", error: null };
@@ -123,7 +133,7 @@ export class Assistant {
       if (!signal.aborted) console.error(error);
       return { ...EMPTY, stopped: signal.aborted ? "user" : "unreachable", error: null };
     }
-    return this.#challenger.run(companies, this.#ticket);
+    return this.#challenger.run(companies, note, this.#ticket);
   }
 
   /**
@@ -156,7 +166,8 @@ export class Assistant {
         this.#challenges.progress({ card: null });
         resolve(approved);
       };
-      this.#challenges.progress({ card });
+      // With the visitor's own key, the asked company's agent runs on it too (FR-75).
+      this.#challenges.progress({ card: { ...card, isFree: this.#engine.top.llm.publisherFunded } });
     });
   }
 

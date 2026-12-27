@@ -4,8 +4,10 @@
 
 import { suppliersToChallenge } from "./challenge-facts.js";
 import { hasQuestion } from "./challenges.js";
+import { COMPANIES } from "./companies.js";
+import { originOf } from "./core/host.js";
 import { el, goTo, isInAssistant } from "./dom.js";
-import { askYourself, modelName, whyItStopped } from "./words.js";
+import { aboutNeed, askYourself, modelName, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
   "We send about 60,000 codes an hour",
@@ -156,7 +158,7 @@ export class ChallengePanel {
     return [this.#problem(problem, names, finished)];
   }
 
-  #running({ card, replies }, names) {
+  #running({ card, replies, needs, leftOut }, names) {
     const stop = el(
       "button",
       {
@@ -168,6 +170,7 @@ export class ChallengePanel {
       "Stop the challenge",
     );
     return el("div", { class: "running" }, [
+      ...needList(needs, leftOut, names),
       ...(replies.length > 0 ? [replyList(replies, names)] : []),
       card
         ? this.#card(card, replies.length > 0, names)
@@ -177,7 +180,7 @@ export class ChallengePanel {
   }
 
   /** One company, one whole question. There is no "always" (FR-12). */
-  #card({ host, question }, isSecond, names) {
+  #card({ host, question, isFree }, isSecond, names) {
     const name = names(host);
     const answer = (approved) => () => this.#assistant.answerCard(approved);
     return el("section", { class: "tm-card tm-solid ask-card", id: "challenge-card", "aria-labelledby": "ask-title" }, [
@@ -194,6 +197,13 @@ export class ChallengePanel {
         isSecond
           ? "The first reply depends on this company. It gets only this question, and we don't tell it which supplier relies on it."
           : "It gets only this question, and can see that this site is asking. We don't tell it who you are or who your other supplier is.",
+      ),
+      el(
+        "p",
+        { class: "tm-body", id: "who-pays" },
+        isFree
+          ? "Its assistant runs on this site's free AI allowance. It costs you nothing."
+          : "Its assistant runs on your own AI key, so you pay for its answer.",
       ),
       el("div", { class: "actions" }, [
         el("button", { class: "tm-button", type: "button", id: "ask-yes", onclick: answer(true) }, `Ask ${name}`),
@@ -282,6 +292,7 @@ export class ChallengePanel {
         el("h3", { class: "tm-title", id: `doubt-${entry.id}`, tabindex: -1 }, title(entry, names)),
         ...(isCurrent ? [] : [el("p", { class: "tm-tag" }, "About an earlier verdict")]),
         ...(entry.note ? [el("p", { class: "tm-body" }, `You said: "${entry.note}"`)] : []),
+        ...(entry.note ? needList(entry.needs, entry.leftOut, names) : []),
         ...(entry.replies.length > 0 ? [replyList(entry.replies, names)] : []),
         ...entry.notAsked.map((refused) => notAsked(refused, names)),
         ...(stopped ? [el("p", { class: "tm-body stopped" }, stopped), ...(help ? [this.#help(help)] : [])] : []),
@@ -357,13 +368,13 @@ function introduction({ result, backup }, name) {
     ? "Staying up isn't the same as being able to take over."
     : "A drill only covers whether they stay up.";
   const whose = result.verdict === "holds" && name === backup ? "the backup's" : `${name}'s`;
-  return `${start} Two AI agents of ours look for the gap that matters most to you, then ask ${whose} own assistant about it, and the company behind it if the reply depends on one. Their replies never change the verdict.`;
+  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. Their replies never change the verdict.`;
 }
 
 /** What the agents are doing, worked out from what has come back. */
 function doing(replies, names) {
   const last = replies.at(-1);
-  if (!last) return "Our agents are looking for the gap that matters most to you";
+  if (!last) return "Our agents are reading what you need";
   if (last.reply === null) return `Waiting for ${names(last.host)}'s assistant`;
   return `Our agents are reading what ${names(last.host)} said`;
 }
@@ -373,6 +384,29 @@ function title({ status, supplier, replies, notAsked: refused }, names) {
   if (status === "ruled out") return `You ruled out ${names(supplier)}`;
   if (replies.some(({ reply }) => reply !== null)) return "Open doubt";
   return replies.length + refused.length > 0 ? "Still to ask" : "Nothing was asked";
+}
+
+/**
+ * Each need of the visitor and how far it got. A yes or no has the company's own sentence, which code found
+ * in its reply. Shown before anyone is asked too, so that a wrong split can be seen in time (FR-68).
+ */
+function needList(needs, leftOut, names) {
+  if (needs.length === 0) return [];
+  const item = (need) => {
+    const { label, said, quote } = aboutNeed(need, names);
+    return el("li", { class: "need", "data-status": need.status }, [
+      el("p", { class: "tm-lead" }, need.text),
+      el("p", { class: "tm-tag" }, label),
+      ...(need.by === null
+        ? []
+        : [el("p", { class: "tm-body" }, quote ? [`${said}: `, el("q", {}, quote)] : `${said}.`)]),
+    ]);
+  };
+  return [
+    el("h4", { class: "tm-label" }, needs.length === 1 ? "What you need" : "What you need, one by one"),
+    el("ul", { class: "needs" }, needs.map(item)),
+    ...(leftOut.length > 0 ? [el("p", { class: "tm-body" }, `Not taken for a need: "${leftOut.join('", "')}".`)] : []),
+  ];
 }
 
 /** What each company said, word for word, with its name and that it doesn't count (FR-62). */
@@ -390,9 +424,33 @@ export function replyList(replies, names) {
         reply === null
           ? el("p", { class: "tm-body no-reply" }, "No reply.")
           : el("blockquote", { class: "said", dir: "auto" }, reply),
-        ...(reply === null ? [] : [el("p", { class: "tm-tag" }, "Said in chat, not counted")]),
+        ...(reply === null
+          ? []
+          : [
+              el("p", { class: "tm-tag" }, "Said in chat, not counted"),
+              el("p", { class: "tm-body" }, [
+                "Written by an AI model from ",
+                published(host, names),
+                ". No person there wrote it.",
+              ]),
+            ]),
       ]),
     ),
+  );
+}
+
+/** Where to check a reply. Only our own samples are sure to have their facts at one address. */
+function published(host, names) {
+  const hasFacts = COMPANIES.some((company) => company.host === host);
+  return el(
+    "a",
+    {
+      class: "in-text",
+      href: `${originOf(host)}/${hasFacts ? "facts.json" : ""}`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+    },
+    [el("bdi", {}, names(host)), hasFacts ? "'s published facts" : "'s own site"],
   );
 }
 

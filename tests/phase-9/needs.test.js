@@ -180,6 +180,13 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
       "a condition still counts",
     );
   });
+  test("half of a day and time isn't enough for a yes", () => {
+    const isYes = (said) => first({ need: 2, status: "yes", quote: said }, said).status === "yes";
+    assert.ok(!isYes("Our support desk answers within 15 minutes, day and night."));
+    assert.ok(!isYes("We can switch you on every Saturday morning."));
+    assert.ok(isYes("We can switch you on during a Saturday night."));
+    assert.ok(isYes("Our desk is open 24/7."));
+  });
   test("no limit is enough for any amount", () => {
     const said = "There is no limit on codes.";
     assert.equal(first({ need: 1, status: "yes", quote: said }, said).status, "yes");
@@ -201,6 +208,16 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
     needs.report("nonsense");
     assert.deepEqual(statuses(needs), ["not worked out", "not worked out"]);
   });
+});
+
+test("code works out how much the company behind would have to add", () => {
+  const needs = afterFirstReply();
+  assert.deepEqual(needs.stillToAsk, []);
+  needs.passOn(TELECOM, [1, 2, 7]);
+  assert.deepEqual(needs.stillToAsk, ["15,000 more codes an hour", TIME]);
+  const vague = afterFirstReply({ reply: "We can add more if our telecom has room." });
+  vague.passOn(TELECOM, [1]);
+  assert.deepEqual(vague.stillToAsk, [AMOUNT], "with no amount to take away, the whole need");
 });
 
 describe("T9.15 a need that was passed on is settled only by the company behind", () => {

@@ -17,6 +17,8 @@ const NOTHING = {
   handover: "",
   replies: [],
   notAsked: [],
+  needs: [],
+  leftOut: [],
   opinion: "",
   summary: "",
   stopped: null,

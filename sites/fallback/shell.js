@@ -36,9 +36,10 @@ export class Shell {
       done: () => {
         if (running)
           return [running.card ? "Challenge: waiting for your approval" : "Challenge: agents at work", "active"];
-        const { verdict, isRuledOut, headline, doubtCount } = explain(finished, doubtsAbout(entries, finished.number));
+        const said = explain(finished, doubtsAbout(entries, finished.number));
+        const { verdict, isRuledOut, isUnsettled, headline, doubtCount } = said;
         const text = [splitHeadline(headline)[0], doubtCount].filter(Boolean).join(", ");
-        return [`Verdict: ${text}`, isRuledOut ? "" : MARK[verdict]];
+        return [`Verdict: ${text}`, isRuledOut || (isUnsettled && MARK[verdict] === "good") ? "" : MARK[verdict]];
       },
     }[phase]();
     chip.hash = phase === "done" && running ? "#challenge" : "#stage";

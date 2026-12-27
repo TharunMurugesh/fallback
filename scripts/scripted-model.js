@@ -67,22 +67,56 @@ function challengerStep(results) {
   const { result: page } = JSON.parse(results.website_read_result);
   const onlyAnswer = page.challenger_next_step.split("Answer only: ")[1];
   if (onlyAnswer) return { text: onlyAnswer };
-  if (!results.supplier) {
-    return {
-      tools: [["supplier", { request: "Can a standby customer send 60,000 codes an hour from the first hour?" }]],
-    };
+  if (!results.website_split_note) {
+    return { tools: [["website_split_note", { needs: page.user_note.split(/, | and /).filter(Boolean) }]] };
   }
-  if (/if our telecom/.test(results.supplier) && page.company_behind && !results.company_behind) {
-    const question = "If a supplier needs 50,000 more texts an hour today, can you give it?";
+  const { needs = [], question_for_supplier } = JSON.parse(results.website_split_note).result;
+  if (!results.supplier) return { tools: [["supplier", { request: question_for_supplier }]] };
+
+  /** The sentence that decides a need. One with a condition or a "no" comes first. */
+  const sentenceFor = ({ text }, reply) => {
+    const told = /(tur|sun|mon|fri)day|night|morning/.test(text) ? /desk|any hour|closed/ : /an hour|the hour|add more/;
+    const about = sentences(reply).filter((sentence) => told.test(sentence));
+    return about.find((sentence) => /if our|closed/.test(sentence)) ?? about.at(0) ?? "";
+  };
+  const isPassedOn = (need) => /if our/.test(sentenceFor(need, results.supplier));
+  const passedOn = needs.filter(isPassedOn);
+  const behind = page.companies_behind.find(({ name }) => /telecom/i.test(name)) ?? page.companies_behind[0];
+  if (passedOn.length > 0 && behind && !results.website_follow_up) {
+    const numbers = passedOn.map(({ need }) => need);
+    return { tools: [["website_follow_up", { company: behind.name, needs: numbers }]] };
+  }
+  if (/Call company_behind/.test(results.website_follow_up) && !results.company_behind) {
+    const times = passedOn.map(({ text }) => text).filter((text) => /day|night|morning/.test(text));
+    const question = `Can a customer add 50,000 more texts an hour today?${times.map((time) => ` And ${time}?`).join("")}`;
     return { tools: [["company_behind", { request: question }]] };
   }
-  return { text: `Gap: volume. ${results.supplier} ${results.company_behind ?? ""}`.trim() };
+  if (!results.website_report_findings) {
+    const findings = needs.map((need) => {
+      const quote = sentenceFor(need, (isPassedOn(need) && results.company_behind) || results.supplier);
+      if (!quote) return { need: need.need, status: "nobody knows", quote };
+      return {
+        need: need.need,
+        status: /if our/.test(quote) ? "depends" : /closed|20,000/.test(quote) ? "no" : "yes",
+        quote,
+      };
+    });
+    return { tools: [["website_report_findings", { findings }]] };
+  }
+  return { text: `Replies: ${results.supplier} ${results.company_behind ?? ""}`.trim() };
 }
 
-/** A company's agent knows only the facts in its instructions. This gives the one about volume. */
+const sentences = (text) => text.split(/(?<=[.!?])\s+/);
+
+/** A company's agent knows only the facts in its instructions. This gives those about volume and hours. */
 function companyReply(instructions, question) {
-  const facts = instructions.split("\n").filter((line) => /^- .*\d,000 .*an hour/.test(line));
-  return /an hour/.test(question) && facts.length > 0 ? facts[0].slice(2) : "I don't know";
+  const facts = instructions.split("\n").filter((line) => line.startsWith("- "));
+  const about = (asked, told) => (asked.test(question) ? facts.filter((line) => told.test(line)).slice(0, 1) : []);
+  const found = [
+    ...about(/an hour|most often|codes/, /\d,000 .*an hour/),
+    ...about(/(mon|tues|wednes|thurs|fri|satur|sun)day|weekend|night|morning/i, /any hour|desk/),
+  ].map((line) => line.slice(2));
+  return found.join(" ") || "I don't know";
 }
 
 const UNITS = 6.4; // What a live call cost on average.

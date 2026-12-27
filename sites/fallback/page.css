@@ -410,6 +410,10 @@ a.host {
 .verdict[data-ruled-out] .shape {
   color: var(--tm-ink);
 }
+.verdict[data-unsettled][data-verdict="holds"] .shape,
+.verdict[data-unsettled][data-verdict="not_needed"] .shape {
+  color: var(--tm-ink);
+}
 .stale {
   justify-self: start;
   white-space: normal;
@@ -491,6 +495,22 @@ a.host {
 }
 .ask-card {
   box-shadow: inset 0 0 0 2px var(--tm-highlight);
+}
+.needs {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.need {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: start;
+}
+.need > .tm-body {
+  grid-column: 1 / -1;
 }
 .replies {
   display: grid;

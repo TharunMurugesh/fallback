@@ -51,7 +51,7 @@ test("T2.2 the set covers every verdict row and rule in section 8 of the require
 test("T2.2 the set covers every area in section 16 of the architecture that is built", () => {
   const section = read("docs/architecture.md").split("## 16. Cases the tests must include")[1];
   const areas = [...section.matchAll(/^\| \**([A-Z][^|*]+?)\** \|/gm)].map((match) => match[1]);
-  const testedElsewhere = ["Area", "Two backups", "Coming back", "Next failures"];
+  const testedElsewhere = ["Area", "Two backups", "Coming back", "Next failures", "Needs of a challenge"];
   const notBuilt = areas.filter((area) => /^(What-ifs|Plans)|\(planned, step/.test(area));
   assert.ok(areas.length >= 15, "the areas weren't found in the architecture");
 

@@ -1,6 +1,7 @@
-// The two things Fallback's agents can do on this page: read the result, and suggest a drill. Neither one
-// starts or changes a drill, because only the visitor can.
+// What Fallback's agents can do on this page: read the result, suggest a drill, and, while a challenge runs,
+// work through the visitor's needs. None of it starts or changes a drill, because only the visitor can.
 
+import { followUp, reportFindings, splitNote } from "./challenge-desk.js";
 import { UNCHANGED } from "./proposal.js";
 import { readResult } from "./result-store.js";
 import { suggestDrill } from "./suggestions.js";
@@ -48,4 +49,54 @@ export function registerActions(actions) {
     },
     execute: suggestDrill,
   });
+  registerChallengeActions(actions);
+}
+
+/** Each reply says what to do next. Told once at the start, the free model skipped steps. */
+function registerChallengeActions(actions) {
+  const list = (items, description) => ({ type: "array", maxItems: 12, items, description });
+  const need = { type: "integer", minimum: 1, maximum: 99, description: "Its number." };
+  const action = (name, description, properties, execute) =>
+    actions.register({
+      name,
+      description,
+      effect: "read", // It only writes on the page's own list, for this one challenge.
+      inputSchema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties },
+      execute,
+    });
+  action(
+    "split_note",
+    "Lists the needs in user_note. Returns the supplier's question.",
+    { needs: list({ type: "string", maxLength: 200 }, "Each need, word for word.") },
+    splitNote,
+  );
+  action(
+    "follow_up",
+    "Names the company that the reply depends on.",
+    {
+      company: { type: "string", maxLength: 100, description: "From companies_behind." },
+      needs: list(need, "Needs that depend on it."),
+    },
+    followUp,
+  );
+  action(
+    "report_findings",
+    "Says what the replies mean for each need.",
+    {
+      findings: list(
+        {
+          type: "object",
+          additionalProperties: false,
+          required: ["need", "status", "quote"],
+          properties: {
+            need,
+            status: { type: "string", enum: ["yes", "no", "depends", "nobody knows"] },
+            quote: { type: "string", maxLength: 600, description: "Word for word." },
+          },
+        },
+        "One for each need.",
+      ),
+    },
+    reportFindings,
+  );
 }

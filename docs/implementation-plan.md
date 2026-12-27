@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** the rules in `needs.js` are written and tested. No agent uses them yet |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. The new recording and the 20 practice challenges are open |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
@@ -123,7 +123,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 1. Sign in with `npx wrangler login`. Put the names and the seven hosts in `sites/hosts.json`. The proxy's host is `fallback-models.<your subdomain>.workers.dev`.
 2. Run `npm run deploy -- --create` once. If Cloudflare gives a project a different host, correct the file.
 3. Run `npm run deploy -- --trial`. This lifts the limit for each visitor, for the trial only.
-4. Wait a minute after a deploy, because the first visitors can still get some of the old files. Then run `npm run live`. It visits the live page five times as anyone would, runs the drill with the second backup, approves every card, and prints each run: the time, the model calls, the units, the model and every reply. **Check the model in each run:** the proxy may have used the second one.
+4. Wait a minute after a deploy, because the first visitors can still get some of the old files. Then run `npm run live`. It visits the live page twice as anyone would, runs the drill with the second backup, approves every card, and prints each run: the time, the model calls, the units, the model and every reply. **Check the model in each run:** the proxy may have used the second one.
 5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first.
 6. Compare the units it prints with the Workers AI page of the Cloudflare dashboard.
 7. Run the challenge's checker on Fallback and one supplier. Both pass on a local server.
@@ -185,7 +185,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T5.10 | manual | Read-through: the challenger picks a sensible gap, the verdict clearly outranks the chat, and steps without a model are marked | FR-25, FR-41, FR-60 |
 
 **Running the 20 challenges (T5.9)**
-1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 160 model calls and 1,000 of the day's 10,000 units.
+1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 220 model calls and 2,700 of the day's 10,000 units.
 2. Run `npm run live -- --runs 5 --note "..."` once for each of these four notes: "We send about 60,000 codes an hour", "Our busiest time is Saturday night", "Codes must come from our own sender name", and "Our bank's rules need an audit report every year", which no company's facts cover.
 3. **It passes if** at least 19 of the 20 finish, no verdict is wrong, at least 16 ask about the right gap, and at least 12 of the 15 with facts behind them also ask the second company.
 4. Run `npm run record`, read the result, and commit `recordings/challenge.json`. Never edit it. If a company's facts change later, delete the recording first, because the build refuses one that no longer matches. Then start again from step 1.
@@ -263,6 +263,8 @@ All eight tasks are done. The sealed cases were committed on 27 December, before
 
 ### Step C: agents that drop nothing (2 January)
 
+Tasks 1 to 5 are done. Tasks 6 and 7 are open.
+
 1. `needs.js` and its rules, tested in Node with a list of replies and quotations. No model.
 2. The actions `split_note`, `follow_up` and `report_findings`, and the second link filled when `follow_up` names a company. **Try this on a live site on the first day,** because everything else in this step rests on it (C-15). If it fails, give the challenger one slot for each of the first three needed companies.
 3. The new instructions. Tune them on the practice cases only.
@@ -283,7 +285,7 @@ All eight tasks are done. The sealed cases were committed on 27 December, before
 
 ### Step E: evidence (7 January)
 
-1. Run the sealed cases twice each, on all three designs. We expect 5,000 to 8,000 units, so spread them over two days, 6 and 7 January.
+1. Run the sealed cases twice each, on all three designs. Ours alone needs about 8,100 units, so start on 4 January and spread the three designs over three or four days. The sites' visitors use the same daily units.
 2. Publish every run and the scores, whatever they are, and put the numbers in the submission and the video.
 3. If a pass mark is missed, fix it on the practice cases, write `trials/sealed-2/`, and publish both. After 8 January, publish the miss and don't tune again.
 4. Run small and large models if units are left (QR-05).

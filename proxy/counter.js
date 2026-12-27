@@ -4,8 +4,11 @@
 // Whatever could be used is taken first, and what wasn't is given back. So two calls at once can't both
 // spend the same units, and a challenge that has started can't run out (FR-67, QR-38).
 
-/** What one challenge can use. The live ones used about 60 units and 8 calls. */
-export const CHALLENGE = { units: 200, calls: 16, minutes: 10 };
+/**
+ * What one challenge can use. A real one with two companies takes 11 calls and about 120 units. The last
+ * calls are the largest, and each needs up to 110 free, because the most it can cost is held first.
+ */
+export const CHALLENGE = { units: 240, calls: 16, minutes: 10 };
 
 /**
  * @typedef {{ exec: (query: string, ...values: any[]) => { toArray: () => any[] } }} Sql

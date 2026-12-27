@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { mostItCanCost } from "../../proxy/cost.js";
 import { CHALLENGE, Counter } from "../../proxy/counter.js";
 import { handle, MAX_OUTPUT_TOKENS, MAX_REQUEST_BYTES, MODEL_HEADER, STOPPED_HEADER } from "../../proxy/proxy.js";
 import { MODELS, memorySql } from "../../scripts/local-proxy.js";
@@ -9,6 +10,8 @@ const MODEL = MODELS.default;
 const STAND_IN = MODELS.standIn;
 const COST = 10; // Units, as the made-up model reports them.
 const CHAT = { model: MODEL, messages: [{ role: "user", content: "Hello" }] };
+/** What the proxy sets aside before a call like CHAT. */
+const HELD = mostItCanCost([MODEL, STAND_IN], JSON.stringify({ messages: CHAT.messages }).length, MAX_OUTPUT_TOKENS);
 
 /** Failing models by name; every other one says "Hi". */
 function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026, 11, 27, 12) } = {}) {
@@ -114,8 +117,8 @@ test("T3.1 the browser's permission check allows our site, and doesn't allow a k
 });
 
 test("T3.2 each visitor has their own limit, and it runs out", async () => {
-  // Two calls of 10 units leave too little for the most that a third one could cost.
-  const { chat, calls } = setUp({ unitsPerVisitor: 42 });
+  // After two calls, one unit too few is left for the most that a third one could cost.
+  const { chat, calls } = setUp({ unitsPerVisitor: 2 * COST + HELD - 1 });
   const first = await chat();
   assert.equal(first.headers.get(MODEL_HEADER), MODEL);
   assert.match(await first.text(), /Hi/);
@@ -129,7 +132,7 @@ test("T3.2 each visitor has their own limit, and it runs out", async () => {
 });
 
 test("T3.2 calls made at the same time can't share the last units", async () => {
-  const { chat, calls } = setUp({ unitsPerVisitor: 90 }); // Each could cost 30.
+  const { chat, calls } = setUp({ unitsPerVisitor: 3 * HELD });
   await Promise.all(Array.from({ length: 10 }, () => chat()));
   assert.equal(calls.length, 3);
 });

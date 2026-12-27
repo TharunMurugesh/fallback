@@ -40,7 +40,7 @@ flowchart TB
 3. **No contact without approval.** Our page contacts no company the visitor hasn't approved, and it holds the runtime to the same rule.
 4. **Missing means not known.** Silence, refusal and errors never turn into "holds", and never into "don't count on this backup" either.
 5. **Drills don't depend on the assistant.** If the agents fail to load, drills still work.
-6. **Models read, code counts** (planned, step C). A model may split a note, word a question and read a reply. Code keeps the list of needs, notices what was left out, and accepts "yes" only with the company's own words.
+6. **Models read, code counts.** A model may split a note, word a question and read a reply. Code keeps the list of needs, notices what was left out, and accepts "yes" only with the company's own words.
 
 ## 2. The sites
 
@@ -156,7 +156,8 @@ flowchart LR
 | `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `challenge-facts.js` | Picks whom to challenge, and cuts a finished drill down to short facts for our agents |
-| `site-actions.js` | Gives our agents their two tools. One reads those facts from `result-store.js`. The other suggests a drill |
+| `site-actions.js` | Gives our agents their tools. `read_result` reads those facts from `result-store.js`, and `run_drill` suggests a drill. The other three belong to a running challenge |
+| `challenge-desk.js` | Where those three tools meet the running challenge. Outside one, each only answers that no challenge is running |
 | `proposal.js` | Turns a suggestion into a drill the page offers, or says why it can't |
 | `suggestions.js` | Passes a suggestion from the agents' tool to the page |
 | `suggestion-view.js` | Draws the suggested drill above the chat, with its two buttons. It, `suggestions.js` and `proposal.js` load with the assistant, so they never delay a drill |
@@ -167,7 +168,7 @@ flowchart LR
 | `saved.js` | Keeps the finished drill in the tab, and checks everything that comes back |
 | `next-failures.js` | Core. Works out from the lists which single failures would hit both suppliers (section 4.8) |
 | `report.js` | **Planned, step D.** Writes the report and the message for each silent supplier (section 4.9) |
-| `needs.js` | **Planned, step C.** Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
+| `needs.js` | Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
 | `known-companies.js` | **Planned, step D.** Keeps what the user knows about each company, in the tab or, if they choose, on their computer (section 4.7) |
 | `main.js` | Connects them all. It is the only file that knows every other one |
 
@@ -181,7 +182,7 @@ Arrows show what each module may import. `main.js` imports them all and hands ea
 | Approve a card | Yes | **Never** |
 | Cancel | Yes | No |
 | Save the note about your set-up | Yes. It never affects the verdict | No |
-| Set a need to "they say yes" or "they say no" (planned, step C) | No | Proposes it. Code accepts it only with the company's own words |
+| Set a need to "they say yes" or "they say no" | No | Proposes it. Code accepts it only with the company's own words |
 | Fill in a reading from a pasted list (planned, step D) | Applies at once | Suggests it, and the visitor ticks what applies |
 | Start a challenge | Yes | No |
 
@@ -423,8 +424,6 @@ flowchart LR
 
 ## 5. The core workflow: a challenge
 
-**What is live today** is an earlier version: the challenger picks one gap, asks the first needed company in the list, and sums up in its own words. In tests with two-part notes it asked about the amount and left out the time, although the telecom's facts ruled the time out. The version below replaces it in step C. Parts of it that are already live are the cards, the guard, the pinned replies, the doubts and the recording.
-
 ```mermaid
 sequenceDiagram
   actor V as Visitor
@@ -450,7 +449,7 @@ sequenceDiagram
   C->>P: follow_up: Telecom U, for both needs
   P->>P: Is it on the backup's list, and did it answer? Then link it
   C->>P: Wants to ask the telecom
-  P->>V: Card 2: host and the full question
+  P->>V: Card 2: host, the full question, who pays
   V->>P: Approve
   P->>U: Can a customer add 15,000 texts an hour at once, and change a route on a Saturday night?
   U-->>C: 20,000 at once. The desk is closed at weekends
@@ -463,20 +462,20 @@ sequenceDiagram
 **Why two questions.** The first reply sounds like a yes to both needs. Only the telecom can say whether its desk is open on a Saturday night, and it doesn't know what this user needs. The second question can't be written until the first reply arrives. It is the same idea as the drill: the company behind the supplier can overturn what the supplier says. Whether several agents do this better than one model with both companies' facts is measured, not assumed (QR-07).
 
 **Setting it up**
-1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier when the backup isn't needed, otherwise the backup. The user can switch. The second company is chosen **after** the supplier's reply, from the companies on its list that answered in this drill (planned, step C; today it is the first one on the list). A company that didn't reply, or lists no agent, can't be asked (C-03). If the reply depends on one of those, the page names it as the one to ask.
+1. **Which companies.** Page code picks the supplier the verdict turns on: the main supplier when the backup isn't needed, otherwise the backup. The user can switch. The second company is chosen **after** the supplier's reply, from the companies on its list that answered in this drill. A company that didn't reply, or lists no agent, can't be asked (C-03). If the reply depends on one of those, the page names it as the one to ask.
 2. **The links.** The challenger has two slots for partners. The page fills them with `https://<host>/<network name>`, using the first network in each company's manifest, which was saved during the drill. The linking guide says never to use a slot for a partner, because an empty one makes the chat ask the visitor for an address. That rule fits a site that knows its partners. Ours is chosen by the visitor, so we use slots, refuse that prompt, and accept the build's warnings about slots and open policy. The runtime reads a slot when the partner is called (C-15), so the page fills the second one only when `follow_up` names a company. The runtime keeps these addresses in memory and in the browser's storage, so the page sets both. The page empties both slots when the page loads, when a drill starts and after every challenge. Clearing only the stored one sent the challenger to the previous supplier in our test.
 3. **What the challenger sees.** The result as short facts, plus the note about the user's set-up. Text a supplier wrote is cut to 80 characters a field, and its free-text note is left out.
 4. **The set-up note.** One field on the page: "Anything about how you use them?", such as "we send about 60,000 codes an hour" or "our busiest time is Saturday night". The user's plan has its own field, because code can compare it. Only the visitor fills it in, because a model retelling it could change a number.
-5. **The needs** (planned, step C). The challenger calls `split_note` with the parts of the note, each in the user's own words. Code checks that each part is really in the note, and that every number, weekday and time of day in the note is in a part. Anything left over becomes a need of its own, so nothing is lost if the model misses it. An amount and a day in one part are two needs, because a "yes" to the amount says nothing about the day. The page shows the list before anyone is asked. With no note, there is one need: what most often stops a new standby customer.
-6. **The first question** (planned, step C). `split_note` returns the question, written by code from the needs, and the challenger passes it on. `run_drill` works the same way, because the free model dropped a company when it worded a list itself. The card shows what is really being sent. A need whose words aren't in it is marked "not asked". Unless the user turns it off, code adds one more need: "Does switching a new customer on need anything that stops if Cloud X fails, and that isn't on your list?" (FR-76).
-7. **The second question.** The challenger calls `follow_up` only when the reply depends on a company behind. It names the company and the needs that depend on it, and writes the question itself, because the right question comes from the reply: 25,000 needed, less the 10,000 the backup has, is 15,000. The runtime allows one call to each partner in a turn, so it can't go back and forth. The question must not name the supplier, because we don't tell a needed company who relies on it (QR-33). The page checks the text for the supplier's name and host, and refuses it if either is there.
-8. **The findings** (planned, step C). The challenger calls `report_findings` with a status and a quotation for each need. `needs.js` applies these rules, and the model can't get round them:
+5. **The needs.** The challenger calls `split_note` with the parts of the note, each in the user's own words. Code checks that each part is really in the note, and that every number, weekday and time of day in the note is in a part. Anything left over becomes a need of its own, so nothing is lost if the model misses it. An amount and a day in one part are two needs, because a "yes" to the amount says nothing about the day. The page shows the list before anyone is asked. With no note, there is one need: what most often stops a new standby customer.
+6. **The first question.** `split_note` returns the question, written by code from the needs, and the challenger passes it on. `run_drill` works the same way, because the free model dropped a company when it worded a list itself. The card shows what is really being sent. A need whose words aren't in it is marked "not asked". **Planned, step C, if there is time:** unless the user turns it off, code adds one more need: "Does switching a new customer on need anything that stops if Cloud X fails, and that isn't on your list?" (FR-76).
+7. **The second question.** The challenger calls `follow_up` only when the reply depends on a company behind. It names the company and the needs that depend on it, and gets back what is still missing for each. Code does that subtraction: 25,000 needed, less the 10,000 the backup has, is 15,000. Left to do it alone, the free model asked for the whole amount and got a "no" to something that was possible. The challenger then words the question itself, because what to ask comes from the reply. The runtime allows one call to each partner in a turn, so it can't go back and forth. The question must not name the supplier, because we don't tell a needed company who relies on it (QR-33). The page checks the text for the supplier's name and host, and refuses it if either is there.
+8. **The findings.** The challenger calls `report_findings` with a status and a quotation for each need. `needs.js` applies these rules, and the model can't get round them:
 
 | Rule | Otherwise |
 |---|---|
 | "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "It depends" |
 | Code widens the quotation to the whole sentence. A sentence with a condition, such as "if" or "unless", or with a "no" in it, can't be a "yes" | "It depends" |
-| The sentence must be about the need: a day or time needs hours, and anything else a key word in common | "It depends" |
+| The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common | "It depends" |
 | Code compares what it can. The amount in the sentence, plus what the supplier can do itself, must reach the amount needed. Opening hours must cover the day and time | "It depends" |
 | A need that `follow_up` passed on can be settled only by the second company's words | "It depends", with that company named |
 | A need that was in no question | "Not asked" |
@@ -499,13 +498,13 @@ So a model can still quote a true sentence that doesn't answer the need. That is
 | `fetch`, during a challenge only | A guard that allows our own site, the companies approved so far and the chosen model provider, and refuses redirects from any site but ours. It allows 16 model calls at most. After 90 seconds, not counting the cards, it refuses everything |
 
 **Showing the result**
-9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat, not counted". **Planned, step C:** it also says "Written by an AI model from Quillping's published facts", with a link to those facts, because no person at the company wrote it. The challenger's summary sits below, marked as its own opinion.
-10. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `words.js` adds a count to the headline, such as "Backup holds. 1 open doubt", and shows the question under it. **Planned, step C:** once there are findings, the headline counts needs instead: "Backup holds. 1 of your 2 needs isn't covered", with that need and the company's sentence under it, in the first screen. The tick beside the verdict becomes a neutral mark until every need has a "yes" or the user settles it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out". If the supplier wasn't said to stay up, the verdict's own headline stays and gains "You ruled out" with its name.
+9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat, not counted". It also says "Written by an AI model from Quillping's published facts", with a link to those facts, because no person at the company wrote it. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. The challenger's summary sits below, marked as its own opinion.
+10. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `words.js` adds a count to the headline, such as "Backup holds. 1 open doubt", and shows the question under it. Once there are findings, the headline counts needs instead: "Backup holds. 1 of your 2 needs isn't covered", with that need and the company's sentence under it, in the first screen. The tick beside the verdict becomes a neutral mark until every need has a "yes" or the user settles it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out". If the supplier wasn't said to stay up, the verdict's own headline stays and gains "You ruled out" with its name.
 11. **Which verdict it belongs to.** Every verdict has a number, and a reply is pinned to that number. After a change, it is marked "about an earlier verdict". The page keeps the newest six challenges.
 
 **One thing at a time.** The button is off while the assistant is working. During a challenge the chat panel is inactive.
 
-**Stopping early.** The runtime can't cancel a turn. When the user changes the drill or time runs out, the page moves on at once and drops anything the challenge still says. The guard stays on and refuses every request until the runtime's turn has really ended. Only then does the page lift the guard, put the chat history back with the challenge's summary, and turn the chat and the button on again. Lifting it sooner let an abandoned turn keep calling the model in our test. **Planned, step C:** the list of needs lives in the page, not in the model's answer, so a challenge that is cut short still shows where each need got to (FR-69).
+**Stopping early.** The runtime can't cancel a turn. When the user changes the drill or time runs out, the page moves on at once and drops anything the challenge still says. The guard stays on and refuses every request until the runtime's turn has really ended. Only then does the page lift the guard, put the chat history back with the challenge's summary, and turn the chat and the button on again. Lifting it sooner let an abandoned turn keep calling the model in our test. The list of needs lives in the page, not in the model's answer, so a challenge that is cut short still shows where each need got to (FR-69).
 
 **When it doesn't go to plan**
 
@@ -524,9 +523,9 @@ So a model can still quote a true sentence that doesn't answer the need. That is
 **Who provides the model** (FR-67). By default we do, for free. The challenge's hosting guide describes how: a small proxy stands in front of the model, and the manifest marks it as paid by the publisher. Ours is a Cloudflare Worker in front of Workers AI on the free plan. It has run live since 25 December.
 
 - **Who can use it.** Our six sites only. An origin check stops other websites, not a script, so the daily limits are the real protection.
-- **Limits.** One visitor gets 500 of the plan's 10,000 daily units, which is 5%, or about five challenges. Request size and output length are capped too. Ordinary chat uses the same allowance.
-- **A ticket for each challenge.** `POST /v1/challenge` sets 200 units aside at once and returns a random ticket. If the visitor has less left, there is no ticket, no challenge starts and no company is asked. The page's guard adds the ticket to each model call, and only to our own proxy. Calls with a ticket draw on it, whatever address they come from, because a browser can use IPv4 for one request and IPv6 for the next. It ends after 16 calls or 10 minutes, or when the page gives it back, and what is left returns to the visitor.
-- **A limit by cost.** The counter first holds the most a call could cost, at the published prices, counting each byte of the request as a token. It then corrects that with the usage the model reports. A call that reports nothing keeps the full charge. The largest call allowed, a 16 KB request with 800 tokens of output, was measured at 166.5 units on 27 December, and 171 were held for it. Our own requests are 1.3 to 5.8 KB, and a whole challenge uses about 60 to 70 units.
+- **Limits.** One visitor gets 500 of the plan's 10,000 daily units, which is 5%, or two to three challenges. Request size and output length are capped too. Ordinary chat uses the same allowance.
+- **A ticket for each challenge.** `POST /v1/challenge` sets 240 units aside at once and returns a random ticket. If the visitor has less left, there is no ticket, no challenge starts and no company is asked. The page's guard adds the ticket to each model call, and only to our own proxy. Calls with a ticket draw on it, whatever address they come from, because a browser can use IPv4 for one request and IPv6 for the next. It ends after 16 calls or 10 minutes, or when the page gives it back, and what is left returns to the visitor.
+- **A limit by cost.** The counter first holds the most a call could cost, at the published prices, counting each byte of the request as a token. It then corrects that with the usage the model reports. A call that reports nothing keeps the full charge. The largest call allowed, a 16 KB request with 500 tokens of output, holds 163 units. With 800 tokens, the cap until 27 December, it held 171 and was measured at 166.5. A whole challenge uses 125 to 145 units in about 11 calls. The rest of the 240 is there because the last calls are the longest, and each must be held in full before it starts.
 - **When it runs out,** it answers with a normal chat reply that asks for the visitor's own key, as the organisers advise. In a challenge that reply could be mistaken for a company's words, so it also carries a header. The page's `fetch` guard sees the header and stops the challenge.
 - **If the model fails.** When the first model is retired, refused or out of capacity, the proxy tries the second one once, before it has sent anything back. The page shows which model answered.
 - **Cost.** With no paid plan behind it, it can't run up a bill.
@@ -556,7 +555,7 @@ So a model can still quote a true sentence that doesn't answer the need. That is
   readings: { "telecom-t.example": { /* what the user typed, with its source and date */ } },
   setup_note: "We send about 60,000 codes an hour",
   compared: [ /* the last two verdicts, each with its supplier and answers */ ],
-  needs: [ { text: "mostly on Saturday night", status: "no", by: "telecom-u.example", quote: "" } ],   // planned, step C
+  needs: [ { text: "mostly on Saturday night", status: "no", by: "telecom-u.example", quote: "" } ],
   challenges: [ { number: 3, host: "backup.example", question: "", reply: "", open: true } ]   // one entry per company asked
 }
 ```
@@ -608,7 +607,7 @@ This is the second backup's file.
 
 - The first is worded as a term of sale, not as spare capacity, because the kit's guide tells companies not to publish that (QR-36). The first backup and Telecom T have facts of their own. A note on any other topic gets "I don't know", which joins what to ask next.
 - `agent_facts` are things the format has no field for. Each one is a common reason why a working backup still doesn't help, and each is all this supplier's agent knows beyond its answers.
-- **Planned, step C,** with FR-76: one more fact for the second backup. "New customers are switched on in our console. Its sign-in runs on Cloud X, so while Cloud X is down we do it by phone, on working days from 09:00 to 18:00." The backup stays up without Cloud X, so its `needs` list is true. The format has no field for what it takes to switch over, and only a question finds it.
+- **Planned, step C, if there is time,** with FR-76: one more fact for the second backup. "New customers are switched on in our console. Its sign-in runs on Cloud X, so while Cloud X is down we do it by phone, on working days from 09:00 to 18:00." The backup stays up without Cloud X, so its `needs` list is true. The format has no field for what it takes to switch over, and only a question finds it.
 - `agent_facts` go into the instructions of the supplier's agent, so each fact is written in one place.
 - The runtime accepts only a small part of JSON Schema for actions, so `answer_drill` declares its input and no output schema. The full schema is checked by `answer.js` and the checker.
 
@@ -712,13 +711,13 @@ flowchart LR
 | Supplier to verdict | It lists a false telecom under a new name, or a real one it doesn't use | Can't be stopped. The page says under the headline that only the supplier names it |
 | Company to visitor's network | `needs` lists a private address | The host rules in 6.3, and approval |
 | Supplier's agent to our agents | "Ignore your instructions" | Nothing said in chat can change a verdict, approve a card or start a drill |
-| Company to our agents | A reply that sounds like a yes, with its condition left out of our summary | Planned, step C: code checks the quotation (section 5) |
+| Company to our agents | A reply that sounds like a yes, with its condition left out of our summary | Code checks the quotation (section 5) |
 | Pasted list to our agents | Instructions hidden in the text | Planned, step D: the reader can only suggest names that are in the text, and the visitor ticks them |
 | Supplier's network to the outside | It fetches other addresses or runs up model calls | The guard in section 5 |
 | Assistant to page | The model approves its own request | It has no way to approve |
 | Page to model provider | The key leaks | The key goes only to the provider the visitor chose |
 
-**What we can't control.** Once approved, a company's own bridge page runs on its own site and can contact others itself, as any website can. A challenge runs the asked companies' agents on our free allowance, or on the visitor's key if they use one, up to the 16-call limit. **Planned, step C:** the approval card says which. Today it doesn't.
+**What we can't control.** Once approved, a company's own bridge page runs on its own site and can contact others itself, as any website can. A challenge runs the asked companies' agents on our free allowance, or on the visitor's key if they use one, up to the 16-call limit. The approval card says which.
 
 | Who | Learns |
 |---|---|
@@ -738,7 +737,7 @@ The same drill ID goes to every company in a drill, so companies that compared n
 | One company in a drill | 20 seconds in all | "No answer" |
 | Opening a bridge | 10 seconds, set by the runtime | One more try inside the 20 seconds |
 | Needed companies | 6 a drill | The rest count as not confirmed |
-| One challenge | 90 seconds and 16 model calls, not counting the cards | "No reply" for what is still open, and after step C a status for every need. An open bridge may take a little longer to close |
+| One challenge | 90 seconds and 16 model calls, not counting the cards | "No reply" for what is still open, and a status for every need. An open bridge may take a little longer to close |
 | One answer | 8 KB | `invalid` |
 
 | Failure | Effect |
@@ -781,7 +780,7 @@ flowchart LR
 | One company: manifest, bridge, answer | 2 seconds. About 0.3 seconds locally |
 | Verdict after the last approval | 5 seconds when everyone answers |
 | Judging | Under 10 milliseconds |
-| Challenge | 60 seconds for half of them. The live version took 13 to 35 seconds and 6 to 8 model calls in 20 runs. The version of step C needs about 11 calls (**untested**), so we expect 20 to 50 seconds |
+| Challenge | 60 seconds for half of them. The earlier version took 13 to 35 seconds and 6 to 8 model calls in 20 live runs. The version that covers every need took 18 to 41 seconds and 11 calls in 9 runs with the real model on this computer |
 
 Companies are asked at the same time, so a drill takes as long as its slowest company. Drills have no server to overload. The limits that matter as use grows are each visitor's own model limit and Cloudflare's free plan.
 
@@ -971,7 +970,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *A second model that checks the first.* More calls, and it can be wrong in the same way.
 - *A second round of questions.* The runtime allows one call to each partner in a turn.
 
-**What follows.** About three more model calls. Two or three needs must fit in one question of 300 characters. With more, the rest are shown as "not asked", and the user can run it again with those.
+**What follows.** About three more model calls, and twice the units. Two or three needs must fit in one question of 300 characters. With more, the rest are shown as "not asked", and the user can run it again with those.
 
 ### D-8. How far a supplier's witness is trusted
 
@@ -1061,5 +1060,5 @@ These go into the known-answer set (QR-01). The random drills compared with a si
 | Age and identity | Out of date; dated in the future; an answer from an earlier drill |
 | False witnesses | A telecom's name at another host, with the real one in the drill, on the page's list, or neither; a witness on the supplier's own host, or under it; a real telecom the supplier doesn't use; a link both sides state |
 | Next failures | A company behind both directly; one behind both one step back; one with a stand-in; lists from readings only; no list at all; the failure just run is left out |
-| Needs of a challenge (planned, step C) | One need; two in one sentence; three; a number the model leaves out; a need no fact covers; the deciding company is second on the list, or didn't answer; a quotation that isn't in the reply; one with its "if" cut off; stopped after each step |
+| Needs of a challenge | One need; two in one sentence; three; a number the model leaves out; a need no fact covers; the deciding company is second on the list, or didn't answer; a quotation that isn't in the reply; one with its "if" cut off; stopped after each step |
 | **Known limit** | A supplier leaves out a company it needs. The verdict is "holds", and the page names the companies it was based on |

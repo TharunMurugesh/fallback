@@ -72,12 +72,12 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
 
   assert.equal(cards[0].title, `May we ask ${NAMES["backup-two"]}'s assistant?`);
   assert.equal(cards[0].host, sites.host("backup-two"));
-  assert.equal(cards[0].question, "Can a standby customer send 60,000 codes an hour from the first hour?");
+  assert.equal(cards[0].question, "What most often stops a new standby customer from using your service?");
   assert.equal(cards[1].host, sites.host("telecom-u"));
   assert.deepEqual(replies(outcome), [FIRST_REPLY, SECOND_REPLY]);
   assert.equal(outcome.stopped, null);
   assert.equal(outcome.model, MODELS.default);
-  assert.ok(outcome.modelCalls <= 9, `${outcome.modelCalls} model calls`);
+  assert.ok(outcome.modelCalls <= 11, `${outcome.modelCalls} model calls`);
   assert.match(outcome.summary, /10,000.*20,000/);
 
   const asked = new Set(sites.requests.slice(from).map((request) => request.host.split(".")[0]));
@@ -85,15 +85,21 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
   assert.equal(await verdict(), "Backup holds");
 });
 
-test("T3.4 the user's note reaches our agents, and never a company's", async () => {
+test("T3.4 a company hears only the needs that the visitor saw on the card", async () => {
   await runDrill();
-  await page.fill("#note", "Our secret peak is Saturday");
+  await page.fill("#note", "We are Secret Bank Ltd. We send 60,000 codes an hour");
+  changeReply = (normal, input) =>
+    isFor(input, "supplier") && hasResult(input, "website_read_result") && !hasResult(input, "website_split_note")
+      ? { tools: [["website_split_note", { needs: ["We send 60,000 codes an hour"] }]] }
+      : normal;
   const from = model.calls.length;
-  await challenge([true, true]);
+  const { cards, outcome } = await challenge([true, true]);
   const calls = model.calls.slice(from).map(({ input }) => input);
-  const withNote = calls.filter((input) => JSON.stringify(input).includes("Our secret peak"));
-  assert.ok(withNote.length > 0);
-  assert.ok(withNote.every((input) => isFor(input, "supplier")));
+  const withName = calls.filter((input) => JSON.stringify(input).includes("Secret Bank"));
+  assert.ok(withName.length > 0);
+  assert.ok(withName.every((input) => isFor(input, "supplier")));
+  assert.ok(cards[0].question.includes("60,000 codes an hour"));
+  assert.deepEqual(outcome.leftOut, ["We are Secret Bank Ltd"]);
 });
 
 describe("T3.4 what the visitor refuses isn't asked", () => {
@@ -117,8 +123,10 @@ describe("T3.4 what the visitor refuses isn't asked", () => {
 describe("T3.4 the page overrules its own agents", () => {
   /** The challenger's reply at the step after `done`, replaced. */
   const at = (done, reply) => {
-    changeReply = (normal, input) =>
-      isFor(input, "supplier") && hasResult(input, done) && !hasResult(input, "company_behind") ? reply : normal;
+    changeReply = (normal, input) => {
+      const isDone = hasResult(input, "company_behind") || hasResult(input, "website_report_findings");
+      return isFor(input, "supplier") && hasResult(input, done) && !isDone ? reply : normal;
+    };
   };
 
   test("a second question that names the supplier gets no card", async () => {
@@ -129,7 +137,9 @@ describe("T3.4 the page overrules its own agents", () => {
       sites.host("backup-two"),
       "BACKUP-TWO",
     ]) {
-      at("supplier", { tools: [["company_behind", { request: `Can you add 50,000 texts for ${naming} today?` }]] });
+      at("website_follow_up", {
+        tools: [["company_behind", { request: `Can you add 50,000 texts for ${naming} today?` }]],
+      });
       const { outcome } = await challenge([true]);
       assert.equal(outcome.notAsked[0].why, "the question names your supplier", naming);
       assert.deepEqual(replies(outcome), [FIRST_REPLY]);
@@ -145,7 +155,8 @@ describe("T3.4 the page overrules its own agents", () => {
       return early;
     };
     const { outcome } = await challenge([true]);
-    assert.equal(outcome.notAsked[0].why, "the supplier hasn't replied yet");
+    assert.deepEqual(outcome.notAsked, [], "it has no address to ask yet");
+    assert.deepEqual(replies(outcome), [FIRST_REPLY]);
   });
   test("a model that misquotes a company can't change the pinned reply", async () => {
     await runDrill();

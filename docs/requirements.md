@@ -171,7 +171,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | C-12 | The runtime keeps a linked supplier's address in memory and in the browser's storage, and reuses it | The page must reset both before every challenge |
 | C-13 | The spec calls cross-site actions an extension. Its minimum way to link sites is loading a partner's network after approval | The challenger must use that minimum way, on the live sites |
 | C-14 | Once loaded, a partner's network can fetch any address with no consent card, and its model calls are paid by whoever pays for ours: the site's free allowance or the visitor's key | The page must limit what it can reach and how many model calls it makes |
-| C-15 | The runtime reads a partner's address when the partner is called, not when the message starts. Checked in its code on 27 December, **not yet tried live** | The page can choose the second company after the first reply (FR-61) |
+| C-15 | The runtime reads a partner's address when the partner is called, not when the message starts. Checked in its code on 27 December, and in a browser with the free model | The page can choose the second company after the first reply (FR-61) |
 | C-16 | A message allows 24 agent runs, and 12 steps for each agent unless its file says fewer. Ours says 6 | The challenger's file must allow the extra steps that FR-68 and FR-69 need |
 | C-17 | Pages are served over `https`, and our policy lets them connect only to `https` addresses | A model on the visitor's own computer can't be reached from the live site (FR-44) |
 
@@ -539,7 +539,7 @@ The cuts planned on 23 December (the second question, challenging other companie
 | Changing the agents breaks what works | QR-02 runs again after every change, and the recording is made again |
 | Judges mark down drills that use cross-site actions, which the spec calls an extension | The challenger uses the spec's basic way of linking sites (C-13), across three sites |
 | Real suppliers may never answer | Say so on the page (FR-74), with the numbers in section 3.2. One firm still gets the failures behind both suppliers from two lists (FR-71), and the public answer asks for little |
-| The free model allowance is drained by bots or a busy day | Daily limits by cost (QR-38): at most 500 of 10,000 units for each visitor, and the largest call was measured at 166.5. So 20 addresses could still use up a day. No paid plan behind it so no bill, then the visitor's own key or the recording (FR-67) |
+| The free model allowance is drained by bots or a busy day | Daily limits by cost (QR-38): at most 500 of 10,000 units for each visitor, and the largest call holds 163. A challenge uses 125 to 145, so a day has room for about 70. And 20 addresses could still use up a day. No paid plan behind it so no bill, then the visitor's own key or the recording (FR-67) |
 | The free model is retired or moved to a paid plan before judging ends | A second free model that the proxy switches to by itself, and a check of the provider's notices on 2, 8 and 15 January |
 | A reader takes "holds" as a guarantee | FR-22, FR-26, BR-1 |
 

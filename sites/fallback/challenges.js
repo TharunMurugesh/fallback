@@ -18,6 +18,8 @@ const WAYS_TO_CLOSE = ["settled", "ruled out"];
  * @property {string} note What the visitor had written when it started.
  * @property {Reply[]} replies Word for word, in the order asked.
  * @property {NotAsked[]} notAsked
+ * @property {import("./needs.js").Need[]} needs How far each need in the note got.
+ * @property {string[]} leftOut Parts of the note that nobody took for a need.
  * @property {string} handover What the lead asked the challenger for.
  * @property {string} opinion The challenger's own words.
  * @property {string} summary The lead's own words.
@@ -49,7 +51,7 @@ export class Challenges {
 
   /** @param {{ number: number, supplier: string }} about */
   begin({ number, supplier }) {
-    this.#set({ running: { number, supplier, card: null, replies: [] }, problem: null });
+    this.#set({ running: { number, supplier, card: null, replies: [], needs: [], leftOut: [] }, problem: null });
   }
 
   /** What has happened so far: a card to answer, or the replies already in. */
@@ -115,12 +117,27 @@ export const hasQuestion = (entry) => entry.replies.length + entry.notAsked.leng
 /** Whether a company said something in this challenge. Without a reply there is no doubt to count. */
 const hasReply = (entry) => entry.replies.some(({ reply }) => reply !== null);
 
+/** Whether the note gave this challenge needs to count. Without one, it is a single open question. */
+const hasNeeds = (entry) => entry.note !== "" && entry.needs.length > 0;
+
+/** The needs of every open challenge. Asked twice, the same need has its newest status. */
+function openNeeds(entries) {
+  const needs = new Map();
+  for (const need of entries.filter(hasNeeds).flatMap((entry) => entry.needs)) {
+    const key = need.text.toLowerCase();
+    if (!needs.has(key)) needs.set(key, need);
+  }
+  return [...needs.values()];
+}
+
 /** What the challenges of one verdict add to it. The questions of one challenge are one doubt. */
 export function doubtsAbout(entries, number) {
   const about = entries.filter((entry) => entry.number === number);
+  const open = about.filter((entry) => entry.status === "open" && hasReply(entry));
   return {
-    open: about.filter((entry) => entry.status === "open" && hasReply(entry)),
+    needs: openNeeds(open),
+    open: open.filter((entry) => !hasNeeds(entry)),
     ruledOut: about.filter((entry) => entry.status === "ruled out" && hasQuestion(entry)),
-    questions: about.flatMap(openQuestions),
+    questions: about.filter((entry) => !(hasNeeds(entry) && hasReply(entry))).flatMap(openQuestions),
   };
 }

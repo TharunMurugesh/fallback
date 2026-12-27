@@ -405,7 +405,7 @@ export class View {
 
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
-    const { verdict, isRuledOut, setting, headline, rests, doubts, because, notes, askNext } = said;
+    const { verdict, isRuledOut, isUnsettled, setting, headline, rests, doubts, because, notes, askNext } = said;
     // Our made-up suppliers say nothing about a drill with the visitor's own.
     const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
     const another = isOwn
@@ -426,13 +426,17 @@ export class View {
         id: "verdict",
         "data-verdict": verdict,
         "data-ruled-out": isRuledOut ? "true" : "",
+        "data-unsettled": isUnsettled ? "true" : "",
         "aria-labelledby": "verdict-title",
       },
       [
         ...(isCurrent
           ? []
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
-        el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(finished, setting)]),
+        el("p", { class: "verdict-about" }, [
+          shape(markOf({ verdict, isRuledOut, isUnsettled })),
+          about(finished, setting),
+        ]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
         ...underTheHeadline(condition, rests, doubts),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
@@ -523,9 +527,15 @@ export class View {
 function underTheHeadline(condition, rests, doubts) {
   return [
     ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
-    ...(rests ? [el("p", { class: "tm-body rests" }, rests)] : []),
     ...(doubts.length > 0 ? [listOf("open-doubts", doubts)] : []),
+    ...(rests ? [el("p", { class: "tm-body rests" }, rests)] : []),
   ];
+}
+
+/** A tick says that all is well, so good news doesn't get one while something is open (FR-62). */
+function markOf({ verdict, isRuledOut, isUnsettled }) {
+  if (isRuledOut) return "ruled_out";
+  return isUnsettled && (verdict === "holds" || verdict === "not_needed") ? "not_known" : verdict;
 }
 
 /** Both suppliers with the companies each one needs, and what each of those said (FR-24). */

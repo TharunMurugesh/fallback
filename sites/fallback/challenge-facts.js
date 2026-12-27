@@ -8,13 +8,14 @@ import { explain } from "./words.js";
 // Code knows whether a challenge is running, so the model is told what to do and never decides it. Given
 // true or false and a rule for each, the free model followed the wrong rule in 3 of 5 live runs.
 const NEXT_STEP = {
-  running: "A challenge is running. Call supplier now, with one question.",
+  running: "A challenge is running. Call website_split_note now.",
   idle: 'No challenge is running. Answer only: Press "Challenge this verdict" on the page.',
 };
 const MAX_SENTENCE = 300; // Our own sentences, but they hold names that suppliers chose.
 const MAX_SUPPLIER_TEXT = 80; // A company's own words could try to instruct our agents.
 
 /** @typedef {import("./challenge.js").Company} Company */
+/** @typedef {import("./challenge.js").Companies} Companies */
 
 /**
  * The suppliers a challenge can ask, the one the verdict turns on first. A supplier that didn't
@@ -26,20 +27,27 @@ export function suppliersToChallenge({ main, backup, answers, result, networks }
 }
 
 /**
- * The supplier to challenge, and one company it needs that also answered.
+ * The supplier to challenge, and every company it needs. Our challenger picks one of those from the reply.
  * @param {{ main: string, backup: string, answers: Record<string, any>, result: any, networks: Record<string, string>, names: Record<string, string> }} drill
  * @param {string} [chosen] The visitor's own choice. Anyone who can't be asked is ignored.
- * @returns {{ supplier: Company, behind: Company | null } | null} Null when nobody can be asked.
+ * @returns {Companies | null} Null when nobody can be asked.
  */
 export function whoToChallenge(drill, chosen) {
   const { main, backup, answers, networks, names } = drill;
-  const company = (host) => ({ host, name: names[host] ?? host, network: networks[host] });
+  const company = (host, name = names[host] ?? host) => ({ host, name, network: networks[host] ?? "" });
   const possible = suppliersToChallenge(drill);
   if (possible.length === 0) return null;
   const supplier = possible.includes(chosen) ? chosen : possible[0];
-  const needed = (answers[supplier].needs ?? []).flatMap((group) => group.any_of.map(({ host }) => companyId(host)));
-  const behind = needed.find((host) => host && host !== main && host !== backup && canBeAsked(host, drill));
-  return { supplier: company(supplier), behind: behind ? company(behind) : null };
+  const behind = new Map();
+  for (const { for: use, any_of } of answers[supplier].needs ?? []) {
+    for (const { host: listed, name } of any_of) {
+      const host = companyId(listed);
+      if (!host || host === main || host === backup || behind.has(host)) continue;
+      // One that didn't answer can't be asked, but the reply can still depend on it, and the page then says so.
+      behind.set(host, { ...company(host, names[host] ?? name), for: use, canBeAsked: canBeAsked(host, drill) });
+    }
+  }
+  return { supplier: company(supplier), behind: [...behind.values()] };
 }
 
 const canBeAsked = (host, { answers, networks }) => Boolean(networks[host]) && Boolean(answers[host]?.answer);
@@ -49,7 +57,7 @@ const canBeAsked = (host, { answers, networks }) => Boolean(networks[host]) && B
  * includes the page's own reasons, because an agent without them makes up its own. During one it leaves
  * out what the user entered: a company would hear of it if our agent put it in a question (FR-58).
  * @param {any} drill A finished drill, with the visitor's note as `userNote`.
- * @param {{ supplier: Company, behind: Company | null } | null} companies
+ * @param {Companies | null} companies
  * @param {boolean} isRunning
  * @param {any} [doubts] What earlier challenges of this verdict left open, from challenges.js.
  */
@@ -71,6 +79,19 @@ export function challengeFacts(drill, companies, isRunning, doubts) {
       plan: short(answer.applies_to?.plan),
     };
   };
+  // Every later call of a challenge carries this again, and pays for it, so it has only what the agents use.
+  if (isRunning && companies) {
+    return {
+      challenger_next_step: NEXT_STEP.running,
+      user_note: userNote,
+      supplier: { name: short(companies.supplier.name), service: describe(companies.supplier.host).service },
+      companies_behind: companies.behind.map(({ host, name, for: use }) => ({
+        name: short(name),
+        used_for: short(use),
+        service: describe(host).service,
+      })),
+    };
+  }
   return {
     challenger_next_step: isRunning ? NEXT_STEP.running : NEXT_STEP.idle,
     failure: short(question.failure_name),
@@ -86,9 +107,7 @@ export function challengeFacts(drill, companies, isRunning, doubts) {
     main_supplier: describe(main),
     backup: describe(backup),
     user_note: userNote,
-    supplier: companies && describe(companies.supplier.host),
-    company_behind: companies?.behind ? describe(companies.behind.host) : null,
-    ...(!isRunning && reasons(drill, doubts)),
+    ...reasons(drill, doubts),
   };
 }
 
