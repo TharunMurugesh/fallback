@@ -167,6 +167,8 @@ flowchart LR
 | `recording.js` | Plays the recorded challenge in a panel of its own |
 | `saved.js` | Keeps the finished drill in the tab, and checks everything that comes back |
 | `next-failures.js` | Core. Works out from the lists which single failures would hit both suppliers (section 4.8) |
+| `register.js` | Core. Reads the rows of a bank's register of information and compares two contracts (section 4.10) |
+| `register-view.js`, `register-sample.js` | The form for it, which loads when somebody asks for it, and a made-up register to try |
 | `report.js` | Writes the report and the message for each silent company (section 4.9) |
 | `report-view.js` | Draws both, with their buttons to copy and print |
 | `network.js` | Picks which of a site's assistants a challenge asks, and says so when there were several |
@@ -430,6 +432,18 @@ flowchart LR
 - **The message** names the failures and lengths, asks for one of the format's five answers and for the companies behind the service, and links to the guide and the kit. It doesn't name the firm's other supplier. The user sends it, not the page.
 - **What the agents do here:** they read pasted lists. They can't question a company that hasn't joined, and the page says that where the challenge would be (FR-74). An agent that speaks for a real company is out of scope.
 - **The report** (FR-34) is the record: settings, date and time, who was asked and who wasn't, whose word each line is, and what is the user's own reading.
+
+### 4.10 Two contracts in a bank's register
+
+A bank in the EU must already keep a list of the companies behind its critical suppliers. [Implementing Regulation (EU) 2024/2956](https://eur-lex.europa.eu/eli/reg_impl/2024/2956/oj/eng) sets the layout. So such a bank gets something today, before any supplier has joined.
+
+1. The user pastes rows of template B_05.02, which says who is behind each contract, and of B_05.01, which has the names and the ultimate owners. `register.js` reads both. It takes cells copied from a spreadsheet and CSV files, with the official column codes or with every column in the official order.
+2. The user picks two contracts. The page names each company that is in both, at any depth, and each owner that has a different company in each. The second is what the regulation calls closely connected providers, and no list of names would show it.
+3. A row that isn't clear is named with its line. A company whose place isn't clear still counts, because leaving it out could hide the one that both share.
+
+**It is no drill.** The register uses LEIs and other codes, and a drill asks web addresses, so nothing here reaches the judge. It can only give bad news (BR-19), and it is no proof that a bank meets a rule.
+
+**A register is confidential.** No model reads it, nothing is requested while it is open, and nothing is kept: T9.63 checks all three.
 
 ## 5. The core workflow: a challenge
 
@@ -819,6 +833,8 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-50 to FR-57, FR-59, FR-77, FR-78, FR-80 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
+| FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
+| FR-94 | `register.js`, `register-view.js`, section 4.10 |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
 | QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
 | QR-10 to QR-13 | Section 11, `view.js` |

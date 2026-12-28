@@ -754,6 +754,19 @@ summary.tm-label::before {
   align-items: end;
   gap: 12px;
 }
+.reading textarea {
+  overflow: auto;
+  font-family: var(--tm-mono);
+  font-size: 14px;
+}
+.register-result {
+  display: grid;
+  gap: 14px;
+}
+.register-result:empty,
+#register-status:empty {
+  display: none;
+}
 .own-companies {
   display: grid;
   gap: 18px;

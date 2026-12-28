@@ -370,6 +370,8 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.49 | auto | G. Two typed suppliers meet a real failure, never Cloud X. What both lists have is on the screen without scrolling, above "Not known" | FR-89 |
 | T9.50 | auto | G. Enter in either address box accepts it and starts nothing | FR-90 |
 | T9.51 | auto | G. The second backup's result doesn't say that only one supplier uses a company that both need. Sources open with one click | FR-91 |
+| T9.62 | auto | G. A made-up register in the official layout gives the shared companies and owners of two contracts. Seven ways to copy it give the same result, and every row that isn't clear is named with its line | FR-94 |
+| T9.63 | auto | G. On the page, the made-up register shows the shared cloud. Meanwhile nothing is requested or stored, and closing the form forgets it | FR-94 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

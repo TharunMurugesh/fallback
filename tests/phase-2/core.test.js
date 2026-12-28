@@ -129,6 +129,7 @@ test("T2.10 the core imports only itself and uses no clock, network, page or cha
     "next-failures.js",
     "plan.js",
     "reading.js",
+    "register.js",
     "witness.js",
   ];
   assert.deepEqual(files.sort(), expected);

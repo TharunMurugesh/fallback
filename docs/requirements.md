@@ -285,6 +285,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-89 | Two suppliers of the user's own shall never be tested against a made-up company, and no AI agent may suggest that. A company that would hit both of them by what the user entered shall be named above "Not known", and not as a verdict | Must | auto |
 | FR-90 | Enter in a box for a web address shall only accept that address, and never start a drill | Must | auto |
 | FR-91 | No two sentences of a result may read as opposites. An answer's source and date may be folded. A warning, a limit, a fault or a company's own note may not | Must | auto |
+| FR-94 | A bank shall be able to paste rows of its own register of information, in the layout of Regulation (EU) 2024/2956, and see which companies, and which owners, are behind two of its contracts. Code alone shall read it. Nothing may be sent, kept or shown to a model. A row that can't be read shall be named, and the page shall never call a result without a shared company good news | Must | auto |
 | FR-79 | If a company's site has several assistants, a challenge shall ask the one its public manifest marks for drills, and otherwise the first. The card shall say which one, before the user approves | Must | auto |
 | FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Must | auto |
 

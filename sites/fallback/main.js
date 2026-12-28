@@ -147,6 +147,11 @@ async function bringBack() {
   }
 }
 
+/** Few visitors have a register, so its form loads when somebody asks for it. */
+for (const button of document.querySelectorAll("[data-register]")) {
+  button.addEventListener("click", async () => (await import("./register-view.js")).openRegister());
+}
+
 function loadTheRest() {
   // Every card shows web addresses in this font. If it came with the card, a long one could wrap again
   // and push the buttons away.
