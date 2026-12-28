@@ -130,3 +130,9 @@ thead th {
     display: none;
   }
 }
+.own-code {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  min-width: 0;
+}

@@ -1,0 +1,7 @@
+{
+  "networks": [{ "name": "harrowgate_relay" }],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

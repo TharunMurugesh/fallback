@@ -57,6 +57,7 @@ export async function startSites({
   return {
     host,
     port,
+    root,
     requests,
     url: (site) => `http://${host(site)}`,
     async close() {

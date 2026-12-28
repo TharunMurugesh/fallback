@@ -68,7 +68,7 @@
             </ul>
           </div>
         </div>
-        <p class="tm-body">List companies that can stand in for each other in any order. The format says that the order means nothing, so nobody can read your first choice from it.</p>
+        <p class="tm-body">List companies that can stand in for each other in any order. The format says that the order means nothing, so nobody can read your first choice from it. "Won't say" can give something away too: said about one company, with "unknown" for all the others, it hints that you use that one.</p>
       </section>
 
       <section aria-labelledby="fields">
@@ -85,7 +85,7 @@
               <tr><th scope="row"><code>basis</code></th><td><strong class="when">Works, recovers, stops</strong>Its <code>type</code>: a <code>statement</code>, or a <code>test</code> with the day it was <code>tested_on</code>.</td></tr>
               <tr><th scope="row"><code>reviewed_on</code></th><td><strong class="when">Works, recovers, stops</strong>The day a person last checked this answer. It stops counting after 365 days. Never take it from a clock.</td></tr>
               <tr><th scope="row"><code>back_after_minutes</code></th><td><strong class="when">Recovers</strong>Counted from the start of the failure, not from its end.</td></tr>
-              <tr><th scope="row"><code>needs</code></th><td><strong class="when">Every supplier</strong>Who you can't run without, in one to six groups. Each group says what it is <code>for</code> and lists companies that can stand in for each other, as <code>any_of</code>: a <code>host</code> and a <code>name</code> each. With two or more, add <code>switch_minutes</code>.</td></tr>
+              <tr><th scope="row"><code>needs</code></th><td><strong class="when">Works, recovers, stops</strong>For every supplier: who you can't run without, in one to six groups. Each group says what it is <code>for</code> and lists companies that can stand in for each other, as <code>any_of</code>: a <code>host</code> and a <code>name</code> each. With two or more, add <code>switch_minutes</code>.</td></tr>
               <tr><th scope="row"><code>needs_left_out</code></th><td><strong class="when">Optional</strong><code>true</code> when you need companies that <code>needs</code> doesn't name: because you have more than six groups, or can't name one in public. The page says so, and never ends in good news on such a list. Bad news on it still counts.</td></tr>
               <tr><th scope="row"><code>hosting</code></th><td><strong class="when">Asked for</strong><code>own</code> for your own servers, or <code>listed</code> when the company you run on is in <code>needs</code>. Without it, every good result about you carries a warning.</td></tr>
               <tr><th scope="row"><code>serves</code></th><td><strong class="when">Optional</strong>Hosts of customers that agreed to be named, 50 at most. If one of them lists you in its <code>needs</code>, the page says that both sites confirm the link. It never changes a verdict.</td></tr>
@@ -99,13 +99,62 @@
       <section aria-labelledby="site">
         <h2 class="tm-title" id="site">Put it on your site</h2>
         <p class="tm-body"><strong>With our kit:</strong> write your facts in one file, run one command, and upload a folder. You change no code. The <a href="https://github.com/TharunMurugesh/fallback/tree/main/kit">kit's guide</a> takes you through it.</p>
-        <p class="tm-body"><strong>With your own code,</strong> your site needs three things:</p>
+        <p class="tm-body"><strong>With your own code,</strong> your site needs three things. <a href="#own-code">The files below</a> are a complete example.</p>
         <ol class="tm-body">
           <li><code>/agent-manifest.json</code> at the root of the site, over https and without a redirect. Send <code>Access-Control-Allow-Origin: *</code> with it. Its <code>actions.bridge</code> names a page on the same host.</li>
-          <li>That bridge page, made with the Open Agentic Web runtime that comes with the kit. Other sites must be allowed to open it in a frame.</li>
+          <li>That bridge page, made with the <a href="https://github.com/TharunMurugesh/fallback/tree/main/vendor/runtime">Open Agentic Web runtime</a>, with a second <code>agent-manifest.json</code> beside it. That one names your code. Other sites must be allowed to open it in a frame.</li>
           <li>One read-only action on it, <code>answer_drill</code>, open to every site. It gets <code>drill</code>, <code>failure</code> and <code>lasts_minutes</code>, and returns one answer.</li>
         </ol>
-        <p class="tm-body">A site has 20 seconds to answer, and an answer can be 8 KB at most.</p>
+        <p class="tm-body"><code>failure</code> is a host name in lower case, with no dot at the end. Compare the whole name: a subdomain is a different one. A site has 20 seconds to answer, and an answer can be 8 KB at most.</p>
+        <div class="own-code" id="own-code">
+          <h3 class="tm-title">A complete example, with your own code</h3>
+          <p class="tm-body">Copy the runtime's folder to <code>/runtime/</code>, and keep its licence. Then add these four files, and send the header above with the first one. A company that lists only one cloud is all this example can describe, so change the last file to what is true for you.</p>
+            <p class="tm-body"><code>agent-manifest.json</code></p>
+            <pre class="tm-panel tm-solid" data-file="agent-manifest.json"><code>{ "actions": { "version": 1, "bridge": "./bridge/action-bridge.html" } }</code></pre>
+            <p class="tm-body"><code>bridge/action-bridge.html</code></p>
+            <pre class="tm-panel tm-solid" data-file="bridge/action-bridge.html"><code>&lt;!doctype html&gt;
+&lt;title&gt;Drill answers&lt;/title&gt;
+&lt;script type="module" src="../runtime/action-bridge.js"&gt;&lt;/script&gt;</code></pre>
+            <p class="tm-body"><code>bridge/agent-manifest.json</code></p>
+            <pre class="tm-panel tm-solid" data-file="bridge/agent-manifest.json"><code>{
+  "networks": [{ "name": "drill_answers" }],
+  "actions": { "version": 1, "module": "./bridge-actions.js" }
+}</code></pre>
+            <p class="tm-body"><code>bridge/bridge-actions.js</code></p>
+            <pre class="tm-panel tm-solid" data-file="bridge/bridge-actions.js"><code>const ABOUT_US = {
+  applies_to: { service: "Delivery notices by email", plan: "All" },
+  basis: { type: "statement" },
+  reviewed_on: "2026-12-20", // The day a person checked this. Type it yourself.
+  hosting: "listed",
+  needs: [{ for: "hosting", any_of: [{ host: "cloud.example", name: "Our cloud" }] }],
+};
+
+export function registerActions(actions) {
+  actions.register({
+    name: "answer_drill",
+    description: "Says whether we keep working if another company fails for some time.",
+    effect: "read",          // It changes nothing.
+    availability: "bridge",  // Other sites may use it.
+    callerOrigins: ["*"],    // Any site. Without these three lines, nobody can see it.
+    inputSchema: {
+      type: "object",
+      required: ["drill", "failure", "lasts_minutes"],
+      properties: {
+        drill: { type: "string" },
+        failure: { type: "string" },
+        lasts_minutes: { type: "integer" },
+      },
+    },
+    execute({ drill, failure, lasts_minutes }) {
+      const reply = { format: "fallback-answer/1", question: { drill, failure, lasts_minutes } };
+      if (failure !== "cloud.example") return { ...reply, answer: "unknown" };
+      // We are back 20 minutes after our cloud is, so the length of the failure counts too.
+      return { ...reply, answer: "recovers", back_after_minutes: lasts_minutes + 20, ...ABOUT_US };
+    },
+  });
+}</code></pre>
+          <p class="tm-body">If a drill says that your site gave no answer, look at the second <code>agent-manifest.json</code> first. Without it, the bridge page never starts.</p>
+        </div>
       </section>
 
       <section aria-labelledby="check">

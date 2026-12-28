@@ -31,7 +31,7 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 | The duty is real | EU and Indian banks must weigh the risk of depending on the same few companies, and record who is behind their suppliers. [Each duty, beside what Fallback gives](requirements.md#33-what-a-bank-must-do-and-what-this-gives-it) | That a bank would choose this over its own spreadsheet. **No bank has tried it.** India's rules leave out text-message suppliers, our own example |
 | A main and a backup supplier do fail together | Okta's text messages to China, October 2026: "How it works" on the site tells the story, with its source | A shared cause. Okta gave a different one for each supplier, and Fallback would have said "not known" |
 | One firm can use it before any supplier joins | Choose "Use my own suppliers" and paste two lists, or open "How it works" and compare two contracts from a register | It finds companies that both name. Whether one of them would stop both is still a question to ask |
-| A supplier can join without us | [The kit](../kit/README.md), and [the open format](https://fallback-drill.pages.dev/format/) for a site built any other way | No real supplier has joined |
+| A supplier can join without us | [The kit](../kit/README.md), and [the open format](https://fallback-drill.pages.dev/format/) for a site built any other way. One was written from the guide alone, and it works ([T9.59](test-results.md)) | No real supplier has joined. An AI coding agent wrote that site, so we don't know how long a person needs |
 
 ## Quality of the Idea
 
