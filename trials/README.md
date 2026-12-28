@@ -37,6 +37,7 @@ node trials/run.js practice agents --at computer               # Gemma 4 12B in 
 node --env-file=.env trials/run.js practice agents --at google # the live site's model, on Google's free plan
 ```
 
+- To write a set without Cloudflare, add `--at-computer` to `write-cases.js`. Then `qwen3-vl:4b` rewords the cases, which isn't one of the models that run a challenge.
 - **`computer`** needs `ollama pull gemma4:12b-it-qat` and about 8 GB. It is smaller than the live model and makes more mistakes.
 - **`google`** needs a free key from [Google AI Studio](https://aistudio.google.com/apikey) as `GEMINI_API_KEY` in `.env`, which git ignores. Google may read what is sent, so only made-up cases go there. On 28 December it refused 27 of 33 tries because of "high demand", so a run can fail for that reason alone.
 - Both are slow, so the trial's own copy of the page gives a challenge 9 minutes instead of 90 seconds. Their times mean nothing for the live site.

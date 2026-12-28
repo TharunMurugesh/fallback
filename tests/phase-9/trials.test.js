@@ -104,7 +104,7 @@ test("QR-06 the key follows from the plain sentences, over many seeds", () => {
   assert.deepEqual(plainCases(12, 5), plainCases(12, 5));
 });
 
-test("T9.54 in a mixed set, the key follows from the sum of the two units, over many seeds", () => {
+test("QR-49 in a mixed set, the key follows from the sum of the two units, over many seeds", () => {
   const seconds = { second: 1, minute: 60, hour: 3600, day: 86_400 };
   const rate = (text) => {
     const [, amount, unit] = text.match(/([\d,]+) [a-z ]+? an? (second|minute|hour|day)/);
@@ -127,7 +127,7 @@ test("T9.54 in a mixed set, the key follows from the sum of the two units, over 
   assert.ok(seen.no > 100 && seen.yes > 50 && seen.words > 100, JSON.stringify(seen));
 });
 
-test("T9.54 where two answers are right, both count, and neither is a false yes", () => {
+test("QR-49 where two answers are right, both count, and neither is a false yes", () => {
   const need = { words: ["17"], status: "yes", or: "depends", decided_by: "supplier" };
   const said = (status) => markNeed(need, [{ text: "17 codes a second", status }]);
   assert.ok(said("yes").isRight && said("depends").isRight && said("says so").isRight);

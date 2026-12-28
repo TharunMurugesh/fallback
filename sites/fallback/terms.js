@@ -55,6 +55,7 @@ export const SAME = [
   ["sms", "text", "texts", "message", "messages", "code", "codes", "otp", "otps"],
   ["call", "calls", "voice", "phone"],
   ["parcel", "parcels", "package", "packages", "shipment", "shipments"],
+  ["payment", "payments", "transaction", "transactions"],
   ["invoice", "invoices", "invoiced", "bill", "billed", "billing"],
 ];
 

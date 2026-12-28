@@ -429,6 +429,32 @@ describe("a dependency that the model missed", () => {
   });
 });
 
+test("T9.66 'once' and 'as long as' hand a need over like 'if' does, and only the need that they are about", () => {
+  const job = "Umber Networks, business phone lines, for phone lines";
+  for (const word of ["if", "once", "as long as", "provided"]) {
+    const needs = afterFirstReply({
+      note: "We get 7 calls a minute. We switch on a Friday afternoon",
+      parts: ["7 calls a minute", "on a Friday afternoon"],
+      reply: `We can switch you on at any hour ${word} our phone network's desk is open. You can get up to 120 calls an hour.`,
+    });
+    needs.passOn(TELECOM, [], job);
+    assert.deepEqual(needs.stillToAsk, ["your opening hours, and whether they cover Friday afternoon"], word);
+  }
+});
+
+test("T9.39 an offer in another unit that is enough by the sum is never a 'no'", () => {
+  const statusFor = (reply) => {
+    const needs = afterFirstReply({ note: "We store 300 pallets a day", parts: ["300 pallets a day"], reply });
+    needs.report([{ need: 1, status: "no", quote: reply }]);
+    return needs.list[0];
+  };
+  const enough = statusFor("You can store up to 17 pallets an hour from the first day.");
+  assert.equal(enough.status, "depends");
+  assert.match(enough.note, /300 a day is about 12\.5 an hour on average/);
+  assert.equal(statusFor("You can store up to 5 pallets an hour from the first day.").status, "no");
+  assert.equal(statusFor("We can't store more than 17 pallets an hour, and none for new customers.").status, "no");
+});
+
 test("code works out how much the company behind would have to add", () => {
   const needs = afterFirstReply();
   assert.deepEqual(needs.stillToAsk, []);

@@ -72,7 +72,10 @@ export function googleModel({ key, fetch = globalThis.fetch, now = Date.now, wai
   };
 }
 
-/** Start Ollama first. It must hear a call at a time, or the computer runs out of memory. */
+/**
+ * Start Ollama first. It must hear a call at a time, or the computer runs out of memory. When the model writes a tool
+ * call that isn't JSON, Ollama answers 500. On the live site another model would take over, so here it gets one more try.
+ */
 export const computerModel = ({ fetch = globalThis.fetch } = {}) => ({
   name: `${COMPUTER.model}, on a computer`,
   counts: { calls: 0, busy: 0 },
@@ -80,7 +83,12 @@ export const computerModel = ({ fetch = globalThis.fetch } = {}) => ({
     if (model !== MODELS.default) throw new Error("The test model stands in for the live model only");
     this.counts.calls += 1;
     const headers = { "Content-Type": "application/json" };
-    const response = await fetch(COMPUTER.address, { method: "POST", headers, body: bodyFor(COMPUTER.model, input) });
+    const body = bodyFor(COMPUTER.model, input);
+    let response = await fetch(COMPUTER.address, { method: "POST", headers, body });
+    if (response.status === 500) {
+      this.counts.busy += 1;
+      response = await fetch(COMPUTER.address, { method: "POST", headers, body });
+    }
     if (!response.ok) throw new Error(`Ollama answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
     return response.body;
   },

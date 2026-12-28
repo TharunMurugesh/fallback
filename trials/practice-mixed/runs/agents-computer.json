@@ -1,0 +1,401 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-28T13:43:37.621Z",
+    "note": "If we ever switch, it will be on a Saturday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Saturday night. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour if our air carrier's desk is open. I don't know if we can do each of those things on a Saturday night."
+      },
+      {
+        "to": "behind-1",
+        "question": "What are your opening hours, and do they cover Saturday night?",
+        "reply": "Our desk is open from 08:00 to 18:00, Monday to Friday only. Our hours do not cover Saturday night."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Saturday night",
+        "status": "no",
+        "by": "behind-1",
+        "quote": "Our hours do not cover Saturday night."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 95,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-28T13:44:19.739Z",
+    "note": "Before we rely on anyone, we must see their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Before we rely on anyone, we must see their latest audit report",
+        "reply": "I don't know."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Before we rely on anyone, we must see their latest audit report",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 41,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-28T13:45:51.880Z",
+    "note": "We get about 385 calls an hour. If we ever switch, it will be on a Monday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We get about 385 calls an hour; If we ever switch, it will be on a Monday night. At which hours can you switch a new customer on?",
+        "reply": "A new standby customer can get up to 155 calls an hour from the first day. We can add more as long as our phone network has room. We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you handle an additional 230 calls an hour for our phone lines?",
+        "reply": "Any business customer can add 240 calls an hour at once, on top of what it has now."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We get about 385 calls an hour",
+        "status": "yes",
+        "by": "behind-1",
+        "quote": "Any business customer can add 240 calls an hour at once, on top of what it has now."
+      },
+      {
+        "text": "If we ever switch, it will be on a Monday night",
+        "status": "no",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 91,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2026-12-28T13:46:33.842Z",
+    "note": "Our texts must carry our own sender name from the first day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our texts must carry our own sender name from the first day",
+        "reply": "Yes, customers can use their own sender name from the first day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "Yes, customers can use their own sender name from the first day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 41,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2026-12-28T13:47:39.958Z",
+    "note": "We send about 10 codes a second. Our texts must carry our own sender name from the first day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We send about 10 codes a second; Our texts must carry our own sender name from the first day",
+        "reply": "A new standby customer can send up to 72,000 messages an hour from the first day. We can't use a customer's own sender name."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We send about 10 codes a second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer can send up to 72,000 messages an hour from the first day.",
+        "note": "The units differ: 10 a second would be 36,000 an hour, if it lasted that long. They say 72,000 an hour. Ask which limit applies to you."
+      },
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "no",
+        "by": "supplier",
+        "quote": "We can't use a customer's own sender name."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 7,
+    "units": 0,
+    "seconds": 65,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2026-12-28T13:49:12.909Z",
+    "note": "If we ever switch, it will be on a Friday morning. We send about 23 codes a second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Friday morning; We send about 23 codes a second. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour once our telecom's desk is open. A new standby customer can send up to 125,000 messages an hour from the first day."
+      },
+      {
+        "to": "behind-1",
+        "question": "What are your opening hours, and do they cover Friday morning?",
+        "reply": "Our desk is open from 08:00 to 18:00, Monday to Friday only. These hours do cover Friday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Friday morning",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only. These hours do cover Friday morning."
+      },
+      {
+        "text": "We send about 23 codes a second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer can send up to 125,000 messages an hour from the first day.",
+        "note": "The units differ: 23 a second would be 82,800 an hour, if it lasted that long. They say 125,000 an hour. Ask which limit applies to you."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 92,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2026-12-28T13:49:57.145Z",
+    "note": "If we ever switch, it will be on a Thursday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Thursday morning. At which hours can you switch a new customer on?",
+        "reply": "We switch new customers on at any hour of any day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Thursday morning",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "We switch new customers on at any hour of any day."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 44,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2026-12-28T13:51:32.786Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Sunday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our texts must carry our own sender name from the first day; If we ever switch, it will be on a Sunday night. At which hours can you switch a new customer on?",
+        "reply": "We can use your own sender name the same day provided our telecom has it registered. We can switch new customers on at any hour once our telecom's desk is open. I don't know if we can switch on a Sunday night."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you register a sender name for business texts? What are your opening hours, and do they cover Sunday night?",
+        "reply": "A new sender name is registered within an hour. Our desk is open from 08:00 to 18:00, Monday to Friday only. No, our desk is not open on Sunday."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "A new sender name is registered within an hour."
+      },
+      {
+        "text": "If we ever switch, it will be on a Sunday night",
+        "status": "no",
+        "by": "behind-1",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only. No, our desk is not open on Sunday."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 94,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2026-12-28T13:52:40.656Z",
+    "note": "If we ever switch, it will be on a Friday afternoon. Many of our parcels have batteries in them.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Friday afternoon; Many of our parcels have batteries in them. At which hours can you switch a new customer on?",
+        "reply": "We can accept parcels with batteries if our air carrier flies them. We can switch new customers on at any hour once our air carrier's desk is open. I don't know about your specific Friday afternoon requirements."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you handle parcels that have batteries in them?",
+        "reply": "We fly batteries on every route."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Friday afternoon",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know about your specific Friday afternoon requirements."
+      },
+      {
+        "text": "Many of our parcels have batteries in them",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "We fly batteries on every route."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 67,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2026-12-28T13:53:19.039Z",
+    "note": "Before we rely on anyone, we must see their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Before we rely on anyone, we must see their latest audit report",
+        "reply": "I don't know."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Before we rely on anyone, we must see their latest audit report",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 37,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2026-12-28T13:54:18.085Z",
+    "note": "If we ever switch, it will be on a Sunday afternoon. We store about 315 pallets a day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Sunday afternoon; We store about 315 pallets a day. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour once our haulier's desk is open. A new standby customer can store up to 18 pallets an hour from the first day. I do not know if we can store 315 pallets a day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Sunday afternoon",
+        "status": "not worked out",
+        "by": "supplier",
+        "quote": ""
+      },
+      {
+        "text": "We store about 315 pallets a day",
+        "status": "not worked out",
+        "by": "supplier",
+        "quote": ""
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 58,
+    "stopped": "model"
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2026-12-28T13:55:26.561Z",
+    "note": "If we ever switch, it will be on a Sunday morning. We store about 300 pallets a day. Before we rely on anyone, we must see their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Sunday morning; store about 300 pallets a day; see their latest audit report. At which hours can you switch a new customer on?",
+        "reply": "A new standby customer can store up to 17 pallets an hour from the first day. We switch new customers on from 08:00 to 18:00, Monday to Friday only. I don't know if I can see their latest audit report."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Sunday morning",
+        "status": "no",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "store about 300 pallets a day",
+        "status": "no",
+        "by": "supplier",
+        "quote": "A new standby customer can store up to 17 pallets an hour from the first day."
+      },
+      {
+        "text": "see their latest audit report",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if I can see their latest audit report."
+      }
+    ],
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 67,
+    "stopped": null
+  }
+]

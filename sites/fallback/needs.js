@@ -9,7 +9,6 @@
 import { isReadInFull, proofOf } from "./proof.js";
 import {
   amountsIn,
-  CONDITION,
   canBeYes,
   DOESNT_KNOW,
   differentUnits,
@@ -22,6 +21,7 @@ import {
   keyWords,
   kindsIn,
   LIMIT,
+  largestAmount,
   normal,
   offeredFor,
   openingHours,
@@ -135,10 +135,16 @@ export class Needs {
     const jobWords = keyWords(job);
     const reply = this.#firstReply;
     const conditions = sentencesOf(reply).filter(
-      (sentence) => CONDITION.test(sentence) && keyWords(sentence).some((word) => jobWords.includes(word)),
+      (sentence) => hangs(sentence) && keyWords(sentence).some((word) => jobWords.includes(word)),
     );
     this.#texts.forEach((text, index) => {
-      if (conditions.some((sentence) => isAbout(sentence, text, this.#names))) passedOn.add(index + 1);
+      // "We get 7 calls a minute" isn't left open by "your own number, once our phone network can move it".
+      const hasAnswer =
+        kindsIn(text) === "amount" &&
+        sentencesOf(reply).some((one) => !hangs(one) && largestAmount(one) > 0 && isAbout(one, text, this.#names));
+      const isLeftOpen = (sentence) =>
+        isAbout(sentence, text, this.#names) && (!hasAnswer || ON_AMOUNTS.test(sentence));
+      if (conditions.some(isLeftOpen)) passedOn.add(index + 1);
       // The company behind can't shorten the supplier's own wait, so its answer would only hide that "no".
       if (this.isAboutTheFailure(text) || tooLongAWait(reply, text) || this.#isCovered(text, reply))
         passedOn.delete(index + 1);
@@ -228,7 +234,11 @@ export class Needs {
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
     if (!found) return none("depends", by);
     const already = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
-    if (finding.status === "no" && isAbout(found.text, text, this.#names)) return { status: "no", by, quote };
+    const units = finding.status === "yes" || finding.status === "no" ? differentUnits(found.text, text) : null;
+    // The model once ruled out 300 a day because of "up to 17 an hour", which is 408 a day.
+    const isEnough = units !== null && units.offered >= units.converted && !SAYS_NO.test(normal(found.text));
+    if (finding.status === "no" && isAbout(found.text, text, this.#names) && !isEnough)
+      return { status: "no", by, quote };
     if (finding.status === "yes") {
       const worth = (sentence) => proofOf(sentence, text, decider.reply ?? "", already, this.#names);
       const status = worth(found.text);
@@ -237,7 +247,6 @@ export class Needs {
       if (isPlainYes && hours?.status === "yes") return { status: worth(hours.quote), by, quote: hours.quote };
       if (status === "says so") return { status, by, quote };
     }
-    const units = finding.status === "yes" ? differentUnits(found.text, text) : null;
     return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
   }
 
@@ -306,7 +315,9 @@ function splitNote(note, parts) {
   if (needs.length === 0) {
     const says = (clause) => note.slice(clause.start, clause.end);
     const useful = clauses.filter(
-      (one) => MUST.test(says(one)) || (keyWords(says(one)).length > 0 && !SAYS_WHO.test(says(one))),
+      (one) =>
+        !SETS_THE_SCENE.test(says(one)) &&
+        (MUST.test(says(one)) || (keyWords(says(one)).length > 0 && !SAYS_WHO.test(says(one)))),
     );
     (useful.length > 0 ? useful : clauses).forEach(add);
   }
@@ -339,6 +350,9 @@ function splitNote(note, parts) {
   const textOf = ({ start, end }) => note.slice(start, end);
   return { needs: needs.map(textOf), leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };
 }
+
+/** "We can add more if our telecom has room." */
+const ON_AMOUNTS = /\d|\b(?:more|add|extra|additional|higher|beyond|above|rest|room|capacity)\b/i;
 
 /** What must be so. These are few in any language, unlike the ways to describe oneself. */
 const MUST =
