@@ -38,6 +38,13 @@ const ON_COMPUTER = Object.fromEntries(
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 
 /**
+ * Other forms of a word in the key. One note says "Our insurance only covers suppliers that are insured for 5 million
+ * euros", and the key looks for "insurance". A design that took the second half as the need was marked as having
+ * dropped it. Found on 28 December, after both sealed sets had run, and corrected for every design alike.
+ */
+const OTHER_FORMS = { insurance: ["insured", "5 million"] };
+
+/**
  * What a run said about one need of the key. A run can cut a note differently, so several of its needs can
  * be about this one. The need is right only if all of them are, and one "yes" too many makes it a false one.
  * @param {KeyNeed} need
@@ -45,9 +52,11 @@ const FOLDER = fileURLToPath(new URL("./", import.meta.url));
  */
 export function markNeed(need, found) {
   const text = (value) => value.toLowerCase().replace(/\s+/g, " ");
-  const about = found.filter((one) => need.words.some((word) => text(one.text).includes(text(word))));
+  const has = (one, word) =>
+    [word, ...(OTHER_FORMS[text(word)] ?? [])].some((form) => text(one.text).includes(text(form)));
+  const about = found.filter((one) => need.words.some((word) => has(one, word)));
   // The key's words can be spread over several needs, such as "Thursday" and "morning". All must be there.
-  const isAccountedFor = need.words.every((word) => about.some((one) => text(one.text).includes(text(word))));
+  const isAccountedFor = need.words.every((word) => about.some((one) => has(one, word)));
   const said = about.map(({ status }) => asMarked(status));
   const right = [need.status, need.or];
   return {

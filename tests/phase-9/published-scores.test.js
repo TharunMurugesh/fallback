@@ -50,6 +50,11 @@ test("T9.21 the published scores come out again from the published runs", () => 
     standIn,
     ["agents-second", "reader-second"].map((design) => rowOf("practice", design)),
   );
+  const second = tableUnder("Second sealed set").map(([, ...cells]) => cells);
+  assert.deepEqual(
+    second,
+    Object.keys(DESIGNS).map((design) => rowOf("sealed-2", `${design}-computer`).slice(0, 4)),
+  );
   const mixed = tableUnder("Practice with mixed units").map(([, ...cells]) => cells);
   assert.deepEqual(mixed, [rowOf("practice-mixed", "agents-computer").slice(0, 4)]);
   const practice = tableUnder("Practice results").map(([, ...cells]) => cells);

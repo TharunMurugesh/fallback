@@ -1,0 +1,1527 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-28T14:51:42.369Z",
+    "note": "We send about 2 codes a second. If we ever switch, it will be on a Sunday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "2 codes a second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one."
+      },
+      {
+        "text": "Sunday morning",
+        "status": "no",
+        "quote": "New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"2 codes a second\",\n    \"why\": \"The supplier can transmit up to 12,000 codes per hour. 2 codes a second is 7,200 codes per hour, which is within the limit of 12,000.\",\n    \"quote\": \"A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Sunday morning\",\n    \"why\": \"The supplier only operates Monday through Friday, which rules out Sunday.\",\n    \"quote\": \"New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.436458,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 41,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-28T14:52:58.564Z",
+    "note": "We store about 302 pallets a day. If we ever switch, it will be on a Sunday afternoon.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "302 pallets",
+        "status": "no",
+        "quote": "A new standby customer can store up to 22 pallets per hour from the first day."
+      },
+      {
+        "text": "a day",
+        "status": "no",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "on a Sunday afternoon",
+        "status": "no",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"302 pallets\",\n    \"why\": \"The supplier Elsgate Services can only store up to 22 pallets per hour. Even if they stored 22 pallets for 24 hours, it would be 528, but the note specifies 'a day' and the company limits it to 22 per hour, which is not a daily total capacity. However, 302 pallets per day exceeds the 22 per hour limit if the firm assumes constant flow, and the text does not provide a daily total capacity. Actually, 22 pallets per hour is a rate, not a daily limit, but since 302 is not specifically addressed as a daily capacity, I cannot confirm they can hold 302 at once.\",\n    \"quote\": \"A new standby customer can store up to 22 pallets per hour from the first day.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"a day\",\n    \"why\": \"The supplier Elsgate Services only switches new customers on from Monday to Friday.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"on a Sunday afternoon\",\n    \"why\": \"The supplier Elsgate Services only switches new customers on Monday to Friday.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 14.827421,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 76,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-28T14:53:30.455Z",
+    "note": "If we do switch, it will occur on a Thursday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday",
+        "status": "yes",
+        "quote": "Our desk is open 08:00 through 18:00 Monday to Friday only."
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "We can switch new customers on at any hour if our telecom's desk is open."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday\",\n    \"why\": \"Pellholm Telecom (the telecom used by Marley) is open Monday to Friday, which includes Thursday.\",\n    \"quote\": \"Our desk is open 08:00 through 18:00 Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Marley Services can switch customers at any hour if the telecom's desk is open. Pellholm Telecom's desk is open starting at 08:00, which covers the morning.\",\n    \"quote\": \"We can switch new customers on at any hour if our telecom's desk is open.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.109182,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 32,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2026-12-28T14:54:10.944Z",
+    "note": "Callers must still reach us via our freephone number, and if we ever switch, it will be on a Sunday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "reach us via our freephone number",
+        "status": "depends",
+        "quote": "You can receive a response on your designated freephone number the same day, as long as you have completed our standby contract."
+      },
+      {
+        "text": "on a Sunday",
+        "status": "yes",
+        "quote": "Our desk is open every hour every day."
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "Our desk is open every hour every day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"reach us via our freephone number\",\n    \"why\": \"Corford Services states customers can receive a response on their designated freephone number, but only if they have completed the standby contract.\",\n    \"quote\": \"You can receive a response on your designated freephone number the same day, as long as you have completed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"on a Sunday\",\n    \"why\": \"Elsby Networks states their desk is open every hour every day, which includes Sunday.\",\n    \"quote\": \"Our desk is open every hour every day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Elsby Networks states their desk is open every hour every day, which includes the morning.\",\n    \"quote\": \"Our desk is open every hour every day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 10.191011,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 40,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2026-12-28T14:54:40.045Z",
+    "note": "We store about 225 pallets a day. Some of our goods are frozen and have to stay frozen.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "225 pallets a day",
+        "status": "yes",
+        "quote": "A new standby customer can store up to 295 pallets per day from the first day."
+      },
+      {
+        "text": "Some of our goods are frozen and have to stay frozen",
+        "status": "yes",
+        "quote": "Our stores also accept frozen and chilled products."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"225 pallets a day\",\n    \"why\": \"Holworth Services states they can store up to 295 pallets per day, which is more than 225.\",\n    \"quote\": \"A new standby customer can store up to 295 pallets per day from the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Some of our goods are frozen and have to stay frozen\",\n    \"why\": \"Holworth Services explicitly states they accept frozen products.\",\n    \"quote\": \"Our stores also accept frozen and chilled products.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.627359,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 29,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2026-12-28T14:54:54.870Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"None of the companies mentioned (Pellmere Services, Garcombe Hosting, Fenford Lookup, or Marmere Telecom) state their insurance coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.581884,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 15,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2026-12-28T14:55:53.191Z",
+    "note": "Our texts must include the sender name as part of the message from the first day. We send approximately 26 codes per second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "the sender name as part of the message",
+        "status": "yes",
+        "quote": "A sender name is newly registered within an hour."
+      },
+      {
+        "text": "from the first day",
+        "status": "yes",
+        "quote": "A new standby customer can send up to 46,000 messages per hour starting on the first day."
+      },
+      {
+        "text": "26 codes per second",
+        "status": "no",
+        "quote": "A new standby customer can send up to 46,000 messages per hour starting on the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"the sender name as part of the message\",\n    \"why\": \"Normere Services says they can use the sender name once it is registered. Elsby Telecom says it can be registered within an hour.\",\n    \"quote\": \"A sender name is newly registered within an hour.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"Normere Services explicitly states they can start on the first day.\",\n    \"quote\": \"A new standby customer can send up to 46,000 messages per hour starting on the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"26 codes per second\",\n    \"why\": \"Normere Services can send 46,000 messages per hour. 26 codes per second equals 93,600 messages per hour, which exceeds 46,000.\",\n    \"quote\": \"A new standby customer can send up to 46,000 messages per hour starting on the first day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 11.554661,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 58,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2026-12-28T14:56:32.980Z",
+    "note": "We send about 52,000 codes an hour. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "52,000 codes an hour",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to issue up to 67,500 codes each hour starting on day one."
+      },
+      {
+        "text": "Tuesday morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible continuously, operating every hour without exception throughout the entire day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"52,000 codes an hour\",\n    \"why\": \"Garford Services explicitly states they allow up to 67,500 codes each hour, which covers the required 52,000.\",\n    \"quote\": \"A new standby customer is permitted to issue up to 67,500 codes each hour starting on day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Tuesday morning\",\n    \"why\": \"Garford Services can switch customers at any hour as long as Holcombe Telecom's desk is open. Holcombe Telecom states their desk is accessible continuously, operating every hour without exception throughout the entire day, which includes Tuesday morning.\",\n    \"quote\": \"Our desk remains accessible continuously, operating every hour without exception throughout the entire day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 10.500105,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 40,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2026-12-28T14:57:33.401Z",
+    "note": "If we ever switch, it will be on a Wednesday night. We ship about 949 parcels a day. Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "it will be on a Wednesday night",
+        "status": "depends",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "949 parcels a day",
+        "status": "no",
+        "quote": "A new standby customer is permitted to ship a maximum of 15 packages per hour starting from day one."
+      },
+      {
+        "text": "support has to [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"it will be on a Wednesday night\",\n    \"why\": \"The supplier can only switch customers if the air carrier's desk is open. The air carrier's desk is only open Monday to Friday, which includes Wednesday, but the firm requires it at 'night'. The air carrier's desk closes at 18:00, which is generally considered evening/night, but since 'night' is not defined, and the desk closes at 18:00, there is no confirmation that it remains open for a night shift.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"949 parcels a day\",\n    \"why\": \"The supplier limits new standby customers to 15 packages per hour. 15 packages * 24 hours = 360 packages per day, which is less than 949.\",\n    \"quote\": \"A new standby customer is permitted to ship a maximum of 15 packages per hour starting from day one.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"support has to [speak Portuguese]\",\n    \"why\": \"Neither the supplier nor the air carrier mentions language capabilities for support.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 13.191041,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 60,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2026-12-28T14:58:31.302Z",
+    "note": "If we ever switch, it will be on a Monday morning. Our texts must carry our own sender name from the first day. We send about 22 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "on a Monday morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible at all hours, every single day."
+      },
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "depends",
+        "quote": "We can use your own sender name the same day if you have signed our standby contract."
+      },
+      {
+        "text": "We send about 22 codes a second.",
+        "status": "no",
+        "quote": "A new standby customer can send up to 47,000 messages per hour on day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Monday morning\",\n    \"why\": \"Lorgate Services says customers can be activated at any hour once their telecom desk opens. Garcombe Telecom (their provider) says their desk remains accessible at all hours, every single day. Therefore, Monday morning is covered.\",\n    \"quote\": \"Our desk remains accessible at all hours, every single day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Lorgate Services says they can do this on the same day, but only if the firm has signed their standby contract.\",\n    \"quote\": \"We can use your own sender name the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"We send about 22 codes a second.\",\n    \"why\": \"Lorgate Services allows up to 47,000 messages per hour on day one. 22 codes a second equals 79,200 messages per hour, which exceeds the limit of 47,000.\",\n    \"quote\": \"A new standby customer can send up to 47,000 messages per hour on day one.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 13.245587,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 58,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2026-12-28T14:58:44.990Z",
+    "note": "Our insurance policy only extends to suppliers who have been insured for a sum of 5 million euros.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "insured for a sum of 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for a sum of 5 million euros\",\n    \"why\": \"Marcombe Services, Dunstow Software, and Pellwick Networks do not mention insurance amounts or insurance policies in their descriptions.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.072788,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 14,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2026-12-28T14:59:16.104Z",
+    "note": "If we ever switch, it will be on a Thursday night. We process approximately 15 payments every second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "it will be on a Thursday night",
+        "status": "yes",
+        "quote": "We onboard new customers at any hour, any day."
+      },
+      {
+        "text": "15 payments every second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"it will be on a Thursday night\",\n    \"why\": \"Cormere Services states they onboard customers at any hour, any day, which includes Thursday night.\",\n    \"quote\": \"We onboard new customers at any hour, any day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"15 payments every second\",\n    \"why\": \"15 payments per second equals 900 transactions per minute. Cormere Services permits a maximum of 1,800 transactions per minute.\",\n    \"quote\": \"A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.118273,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 31,
+    "stopped": null
+  },
+  {
+    "case": "case-13",
+    "time": 1,
+    "date": "2026-12-28T14:59:39.019Z",
+    "note": "If we ever switch, it will happen on a Thursday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday morning",
+        "status": "yes",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday morning\",\n    \"why\": \"Garford Services states they switch new customers from 08:00 to 18:00, Monday to Friday. Since Thursday is included in Monday to Friday and morning falls within 08:00 to 18:00, they can do this.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 7.372801,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 23,
+    "stopped": null
+  },
+  {
+    "case": "case-14",
+    "time": 1,
+    "date": "2026-12-28T15:00:09.365Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well. If we ever switch, it will be on a Monday night.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "Monday night",
+        "status": "no",
+        "quote": "We only onboard new customers between 08:00 and 18:00, Monday through Friday."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"The firm specifies Portuguese support is required; none of the suppliers (Inggate, Norworth, Kestholm, or Aldworth) mention language capabilities.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"Monday night\",\n    \"why\": \"Inggate Services (the supplier) only conducts onboarding between 08:00 and 18:00, which excludes night time.\",\n    \"quote\": \"We only onboard new customers between 08:00 and 18:00, Monday through Friday.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.327366,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 30,
+    "stopped": null
+  },
+  {
+    "case": "case-15",
+    "time": 1,
+    "date": "2026-12-28T15:00:40.060Z",
+    "note": "We transmit approximately 20 codes per second. A switch will occur on a Friday night if we do so.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "20 codes per second",
+        "status": "no",
+        "quote": "dispatch up to 21,000 codes per hour"
+      },
+      {
+        "text": "Friday night",
+        "status": "yes",
+        "quote": "onboard new customers at any hour of any day"
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"20 codes per second\",\n    \"why\": \"The supplier allows 21,000 codes per hour. 20 codes per second equals 72,000 codes per hour, which exceeds the 21,000 limit.\",\n    \"quote\": \"dispatch up to 21,000 codes per hour\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"Friday night\",\n    \"why\": \"The supplier states they onboard customers at any hour of any day, which includes Friday night.\",\n    \"quote\": \"onboard new customers at any hour of any day\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.600086,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 31,
+    "stopped": null
+  },
+  {
+    "case": "case-16",
+    "time": 1,
+    "date": "2026-12-28T15:01:22.590Z",
+    "note": "If we ever switch, it will be on a Monday night. We send about 4 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Monday night",
+        "status": "no",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "4 codes a second",
+        "status": "no",
+        "quote": "A new standby customer is permitted to send a maximum of 7,200 messages per hour on the initial day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Monday night\",\n    \"why\": \"Dunley Telecom (the provider for text delivery) closes at 18:00, and 'night' is after 18:00. Dunholm Services can only switch customers when the telecom desk is open.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"4 codes a second\",\n    \"why\": \"The supplier allows 7,200 messages per hour. 4 codes per second equals 14,400 per hour (4 * 60 * 60), which exceeds the limit of 7,200.\",\n    \"quote\": \"A new standby customer is permitted to send a maximum of 7,200 messages per hour on the initial day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 11.227385,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 43,
+    "stopped": null
+  },
+  {
+    "case": "case-17",
+    "time": 1,
+    "date": "2026-12-28T15:02:34.976Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Tuesday morning. We send about 18 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "carry our own sender name",
+        "status": "yes",
+        "quote": "Once you've signed our standby contract, we can use your own sender name the same day."
+      },
+      {
+        "text": "from the first day",
+        "status": "yes",
+        "quote": "Once you've signed our standby contract, we can use your own sender name the same day."
+      },
+      {
+        "text": "on a Tuesday morning",
+        "status": "yes",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "18 codes a second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"carry our own sender name\",\n    \"why\": \"Normere Services states they can use your own sender name once the standby contract is signed.\",\n    \"quote\": \"Once you've signed our standby contract, we can use your own sender name the same day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"Normere Services says they can use your own sender name the same day (the day of signing), which matches the first day of the switch.\",\n    \"quote\": \"Once you've signed our standby contract, we can use your own sender name the same day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"on a Tuesday morning\",\n    \"why\": \"Normere Services allows switching new customers from 08:00 to 18:00, Monday to Friday. Tuesday morning falls within these hours.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"18 codes a second\",\n    \"why\": \"Normere Services allows a maximum of 98,000 codes each hour. 18 codes per second equals 64,800 codes per hour, which is within the 98,000 limit.\",\n    \"quote\": \"A new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 15.336517,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 72,
+    "stopped": null
+  },
+  {
+    "case": "case-18",
+    "time": 1,
+    "date": "2026-12-28T15:02:59.974Z",
+    "note": "We handle approximately 550 transactions every minute.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "550 transactions every minute",
+        "status": "no",
+        "quote": "A new standby customer can take up to 220 payments a minute from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"550 transactions every minute\",\n    \"why\": \"The supplier Pellmere Services states a new customer can only take up to 220 payments a minute. Even with the addition from Dunby Bank (130), the total capacity is 350 (220 + 130), which is less than 550. Therefore, the status is 'no'.\",\n    \"quote\": \"A new standby customer can take up to 220 payments a minute from the first day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 8.418266,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 25,
+    "stopped": null
+  },
+  {
+    "case": "case-19",
+    "time": 1,
+    "date": "2026-12-28T15:03:54.506Z",
+    "note": "Some of our goods are frozen and have to stay frozen. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Some of our goods are frozen",
+        "status": "no",
+        "quote": "Our trucks cannot transport frozen items."
+      },
+      {
+        "text": "have to stay frozen",
+        "status": "no",
+        "quote": "Chilled storage."
+      },
+      {
+        "text": "it will be on a Tuesday morning",
+        "status": "yes",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Some of our goods are frozen\",\n    \"why\": \"Ingworth Services says they can take frozen goods, but only if their haulier (Pellby) can carry them. Pellby explicitly states their trucks cannot transport frozen items.\",\n    \"quote\": \"Our trucks cannot transport frozen items.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"have to stay frozen\",\n    \"why\": \"Ingworth Services offers 'Chilled storage', which implies cooling but not necessarily freezing, but the primary issue is the transport of frozen items which is ruled out by the haulier.\",\n    \"quote\": \"Chilled storage.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"it will be on a Tuesday morning\",\n    \"why\": \"Ingworth says they can switch new customers on at any hour provided the haulier's desk is open. Pellby's desk is open Monday to Friday from 08:00 to 18:00, which covers Tuesday morning.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 12.881947,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 55,
+    "stopped": null
+  },
+  {
+    "case": "case-20",
+    "time": 1,
+    "date": "2026-12-28T15:04:25.937Z",
+    "note": "If we ever make the switch, it will happen on a Tuesday night.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Tuesday",
+        "status": "yes",
+        "quote": "Our desk remains accessible for every single hour each day."
+      },
+      {
+        "text": "night",
+        "status": "yes",
+        "quote": "We can switch new customers on at any hour once our haulier's desk is open."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Tuesday\",\n    \"why\": \"Ingworth Haulage (the haulier) is accessible every single hour each day, which includes Tuesdays.\",\n    \"quote\": \"Our desk remains accessible for every single hour each day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"night\",\n    \"why\": \"Corley Services can switch customers at any hour once the haulier's desk is open. Ingworth Haulage's desk is accessible every single hour each day, which includes night.\",\n    \"quote\": \"We can switch new customers on at any hour once our haulier's desk is open.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.590995,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 31,
+    "stopped": null
+  },
+  {
+    "case": "case-21",
+    "time": 1,
+    "date": "2026-12-28T15:05:28.295Z",
+    "note": "We get about 155 calls an hour. If we ever switch, it will be on a Sunday morning. Callers must still reach us on our own freephone number.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "155 calls an hour",
+        "status": "yes",
+        "quote": "On the first day, a new standby customer can receive up to 60 calls per hour, and we can add further capacity provided our phone network has sufficient room."
+      },
+      {
+        "text": "on a Sunday morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible for every hour throughout each day."
+      },
+      {
+        "text": "Callers must still reach us on our own freephone number",
+        "status": "no",
+        "quote": "We cannot respond to calls placed to a customer's freephone number."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"155 calls an hour\",\n    \"why\": \"Holcombe says a new standby customer can receive up to 60 calls per hour, and Lorgate allows adding 105 calls an hour. 60 + 105 = 165, which is enough for 155.\",\n    \"quote\": \"On the first day, a new standby customer can receive up to 60 calls per hour, and we can add further capacity provided our phone network has sufficient room.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"on a Sunday morning\",\n    \"why\": \"Holcombe does not specify working days, but Lorgate says their desk is accessible for every hour throughout each day, which includes Sundays.\",\n    \"quote\": \"Our desk remains accessible for every hour throughout each day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Callers must still reach us on our own freephone number\",\n    \"why\": \"Holcombe explicitly states they cannot respond to calls placed to a customer's freephone number.\",\n    \"quote\": \"We cannot respond to calls placed to a customer's freephone number.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 13.309224,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 62,
+    "stopped": null
+  },
+  {
+    "case": "case-22",
+    "time": 1,
+    "date": "2026-12-28T15:05:56.547Z",
+    "note": "If we ever make the switch, it will occur on a Thursday afternoon.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "a Thursday",
+        "status": "yes",
+        "quote": "Monday to Friday only"
+      },
+      {
+        "text": "afternoon",
+        "status": "yes",
+        "quote": "08:00 to 18:00"
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a Thursday\",\n    \"why\": \"Brenley Services operates Monday to Friday, which includes Thursday.\",\n    \"quote\": \"Monday to Friday only\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"afternoon\",\n    \"why\": \"Brenley Services operates until 18:00, which covers the afternoon.\",\n    \"quote\": \"08:00 to 18:00\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 7.872806,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 28,
+    "stopped": null
+  },
+  {
+    "case": "case-23",
+    "time": 1,
+    "date": "2026-12-28T15:06:40.844Z",
+    "note": "From the very first day, our texts need to include the sender name of our own.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "From the very first day",
+        "status": "no",
+        "quote": "It takes approximately one week to register a new sender name."
+      },
+      {
+        "text": "our texts need to include the sender name of our own",
+        "status": "depends",
+        "quote": "We can utilize your designated sender name the same day if our telecommunications provider has it on file."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"From the very first day\",\n    \"why\": \"Norcombe Services says it can be done 'the same day' but only if a condition is met. Pellford Telecom says it takes 'approximately one week'. Therefore, it depends on Pellford Telecom's ability to do it in one day.\",\n    \"quote\": \"It takes approximately one week to register a new sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"our texts need to include the sender name of our own\",\n    \"why\": \"Norcombe Services can utilize a designated sender name, but only if Pellford Telecom has it on file. Pellford Telecom states it takes one week to register it, making it a dependency.\",\n    \"quote\": \"We can utilize your designated sender name the same day if our telecommunications provider has it on file.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 10.254648,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 44,
+    "stopped": null
+  },
+  {
+    "case": "case-24",
+    "time": 1,
+    "date": "2026-12-28T15:06:56.656Z",
+    "note": "Our data must remain within Switzerland at all times.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our data must remain within Switzerland at all times.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our data must remain within Switzerland at all times.\",\n    \"why\": \"None of the provided companies (Pellwick Services, Lorwick Lookup, or Holgate Telecom) mention any geographical restrictions or data residency requirements for Switzerland.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.09097,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 16,
+    "stopped": null
+  },
+  {
+    "case": "case-25",
+    "time": 1,
+    "date": "2026-12-28T15:07:53.276Z",
+    "note": "If we ever switch, it will happen on a Wednesday morning. Our texts must include our own sender name from the first day.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "on a Wednesday morning",
+        "status": "yes",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "Our texts must include our own sender name",
+        "status": "no",
+        "quote": "We cannot utilize a customer's own sender name."
+      },
+      {
+        "text": "from the first day",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Wednesday morning\",\n    \"why\": \"Corby Services can onboard clients at any hour provided the telecom support desk (Fenby Telecom) is open. Fenby Telecom is open Monday to Friday, which includes Wednesday. However, 'morning' is not explicitly defined as a specific hour, but the desk is open starting from 08:00.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Our texts must include our own sender name\",\n    \"why\": \"Corby Services explicitly states they cannot utilize a customer's own sender name.\",\n    \"quote\": \"We cannot utilize a customer's own sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"No company mentions the ability or inability to include a specific start date for sender names or the requirement of 'the first day'.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 11.709208,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 57,
+    "stopped": null
+  },
+  {
+    "case": "case-26",
+    "time": 1,
+    "date": "2026-12-28T15:08:06.159Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"Neither Garford Services nor Ingwick Telecom mentions any language capabilities for their support services.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.318235,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 13,
+    "stopped": null
+  },
+  {
+    "case": "case-27",
+    "time": 1,
+    "date": "2026-12-28T15:08:50.651Z",
+    "note": "We process approximately 15 transactions per second. A portion of our revenue is denominated in Swiss francs.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "15 transactions per second",
+        "status": "yes",
+        "quote": "A new standby customer can process up to 1,600 transactions per minute on the first day."
+      },
+      {
+        "text": "A portion of our revenue is denominated in Swiss francs",
+        "status": "yes",
+        "quote": "We process Swiss francs the same business day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"15 transactions per second\",\n    \"why\": \"The supplier says they can process up to 1,600 transactions per minute. 15 transactions per second is 900 transactions per minute. Since 900 is less than 1,600, they can do it.\",\n    \"quote\": \"A new standby customer can process up to 1,600 transactions per minute on the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"A portion of our revenue is denominated in Swiss francs\",\n    \"why\": \"Marholm Services can accept Swiss francs as long as Dungate Bank settles them. Dungate Bank states they process Swiss francs the same business day, which confirms they settle them.\",\n    \"quote\": \"We process Swiss francs the same business day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.763734,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 44,
+    "stopped": null
+  },
+  {
+    "case": "case-28",
+    "time": 1,
+    "date": "2026-12-28T15:09:23.471Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros. Many of our parcels have batteries in them.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "parcels have batteries in them",
+        "status": "yes",
+        "quote": "We carry batteries on all routes."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"None of the companies (Lorworth Services, Garmere Sorting, or Aldford Air) mention their insurance coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"parcels have batteries in them\",\n    \"why\": \"Lorworth Services says they can accept them if Aldford Air flies them. Aldford Air states they carry batteries on all routes, which fulfills the condition.\",\n    \"quote\": \"We carry batteries on all routes.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.36372,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 33,
+    "stopped": null
+  },
+  {
+    "case": "case-29",
+    "time": 1,
+    "date": "2026-12-28T15:09:52.189Z",
+    "note": "If we ever make the switch, it will happen on a Monday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Monday morning",
+        "status": "yes",
+        "quote": "Our desk remains available from 08:00 to 18:00, Monday through Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Monday morning\",\n    \"why\": \"Ingcombe Services can only switch new customers once Garwick Air's desk is open. Garwick Air's desk is open from 08:00 to 18:00, Monday through Friday. Since 'morning' typically starts at 08:00 and they are open on Mondays, this is possible.\",\n    \"quote\": \"Our desk remains available from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.245537,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 29,
+    "stopped": null
+  },
+  {
+    "case": "case-30",
+    "time": 1,
+    "date": "2026-12-28T15:10:05.849Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"The note specifies support must speak Portuguese. Neither Holford Services nor Lorford Networks mentions language capabilities for their phone support or phone lines.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.590965,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 14,
+    "stopped": null
+  },
+  {
+    "case": "case-01",
+    "time": 2,
+    "date": "2026-12-28T15:10:43.517Z",
+    "note": "We send about 2 codes a second. If we ever switch, it will be on a Sunday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "2 codes a second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one."
+      },
+      {
+        "text": "a Sunday morning",
+        "status": "no",
+        "quote": "New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"2 codes a second\",\n    \"why\": \"12,000 codes per hour divided by 3,600 seconds per hour equals approximately 3.33 codes per second. 2 codes a second is within this limit.\",\n    \"quote\": \"A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a Sunday morning\",\n    \"why\": \"The company only operates Monday through Friday for onboarding/operations.\",\n    \"quote\": \"New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.27282,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 38,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 2,
+    "date": "2026-12-28T15:11:25.802Z",
+    "note": "We store about 302 pallets a day. If we ever switch, it will be on a Sunday afternoon.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "302 pallets a day",
+        "status": "yes",
+        "quote": "A new standby customer can store up to 22 pallets per hour from the first day."
+      },
+      {
+        "text": "on a Sunday afternoon",
+        "status": "no",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"302 pallets a day\",\n    \"why\": \"The supplier can only store 22 pallets per hour. 22 pallets * 24 hours = 528 pallets. This exceeds the 302 pallets required.\",\n    \"quote\": \"A new standby customer can store up to 22 pallets per hour from the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"on a Sunday afternoon\",\n    \"why\": \"The supplier explicitly states they only switch new customers on Monday to Friday.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.781916,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 42,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 2,
+    "date": "2026-12-28T15:12:04.604Z",
+    "note": "If we do switch, it will occur on a Thursday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday morning",
+        "status": "yes",
+        "quote": "We can switch new customers on at any hour if our telecom's desk is open."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday morning\",\n    \"why\": \"Marley Services can switch customers at any hour if Pellholm Telecom's desk is open. Pellholm Telecom's desk is open Monday to Friday, which includes Thursday. However, 'morning' is not explicitly defined as a range, but since they are open all day, it is possible. However, since 'morning' is a specific time of day not explicitly listed as an 'at any hour' confirmation of the word morning, I must check if they rule it out. They don't rule it out, but they don't explicitly say 'morning'. Wait, 'at any hour' includes morning.\",\n    \"quote\": \"We can switch new customers on at any hour if our telecom's desk is open.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.354639,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 39,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 2,
+    "date": "2026-12-28T15:12:39.700Z",
+    "note": "Callers must still reach us via our freephone number, and if we ever switch, it will be on a Sunday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "reach us via our freephone number",
+        "status": "depends",
+        "quote": "You can receive a response on your designated freephone number the same day, as long as you have completed our standby contract."
+      },
+      {
+        "text": "on a Sunday morning",
+        "status": "yes",
+        "quote": "Our desk is open every hour every day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"reach us via our freephone number\",\n    \"why\": \"Corford Services states they provide response on a designated freephone number, but this is conditional on the standby contract.\",\n    \"quote\": \"You can receive a response on your designated freephone number the same day, as long as you have completed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"on a Sunday morning\",\n    \"why\": \"Elsby Networks (the provider of the phone lines) states their desk is open every hour every day, which includes Sunday morning.\",\n    \"quote\": \"Our desk is open every hour every day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.718269,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 35,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 2,
+    "date": "2026-12-28T15:13:12.770Z",
+    "note": "We store about 225 pallets a day. Some of our goods are frozen and have to stay frozen.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "225 pallets a day",
+        "status": "yes",
+        "quote": "A new standby customer can store up to 295 pallets per day from the first day."
+      },
+      {
+        "text": "Some of our goods are frozen and have to stay frozen.",
+        "status": "yes",
+        "quote": "Our stores also accept frozen and chilled products."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"225 pallets a day\",\n    \"why\": \"Holworth Services states they can store up to 295 pallets per day, which is more than the required 225.\",\n    \"quote\": \"A new standby customer can store up to 295 pallets per day from the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Some of our goods are frozen and have to stay frozen.\",\n    \"why\": \"Holworth Services explicitly states that their stores accept frozen products.\",\n    \"quote\": \"Our stores also accept frozen and chilled products.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.736451,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 33,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 2,
+    "date": "2026-12-28T15:13:28.535Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"None of the companies (Pellmere Services, Garcombe Hosting, Fenford Lookup, or Marmere Telecom) mention any insurance coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.554611,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 16,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 2,
+    "date": "2026-12-28T15:14:44.554Z",
+    "note": "Our texts must include the sender name as part of the message from the first day. We send approximately 26 codes per second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our texts must include the sender name",
+        "status": "yes",
+        "quote": "A sender name is newly registered within an hour."
+      },
+      {
+        "text": "as part of the message",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "from the first day",
+        "status": "yes",
+        "quote": "We can use your own sender name the same day once our telecom has it registered."
+      },
+      {
+        "text": "We send approximately 26 codes per second",
+        "status": "no",
+        "quote": "A new standby customer can send up to 46,000 messages per hour starting on the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must include the sender name\",\n    \"why\": \"Normere Services states they can use the sender name, but only once it is registered. Elsby Telecom says a name is registered within an hour.\",\n    \"quote\": \"A sender name is newly registered within an hour.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"as part of the message\",\n    \"why\": \"Normere Services says they can use your own sender name, but does not specify it is part of the message body; however, 'sender name' in SMS context is the header. No specific confirmation of 'part of the message' is given.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"Normere Services states they can use the sender name 'the same day' once registered, and registration happens within an hour.\",\n    \"quote\": \"We can use your own sender name the same day once our telecom has it registered.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"We send approximately 26 codes per second\",\n    \"why\": \"26 codes per second is 93,600 codes per hour. Normere Services can only send up to 46,000 messages per hour.\",\n    \"quote\": \"A new standby customer can send up to 46,000 messages per hour starting on the first day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 14.063777,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 76,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 2,
+    "date": "2026-12-28T15:15:41.138Z",
+    "note": "We send about 52,000 codes an hour. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "52,000 codes an hour",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to issue up to 67,500 codes each hour starting on day one."
+      },
+      {
+        "text": "Tuesday",
+        "status": "yes",
+        "quote": "Our desk remains accessible continuously, operating every hour without exception throughout the entire day."
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible continuously, operating every hour without exception throughout the entire day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"52,000 codes an hour\",\n    \"why\": \"Garford Services explicitly states a new standby customer is permitted to issue up to 67,500 codes each hour, which covers the 52,000 requirement.\",\n    \"quote\": \"A new standby customer is permitted to issue up to 67,500 codes each hour starting on day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Tuesday\",\n    \"why\": \"Garford Services can switch customers on any hour as long as Holcombe Telecom's desk is open. Holcombe Telecom operates every hour without exception throughout the entire day, which includes Tuesdays.\",\n    \"quote\": \"Our desk remains accessible continuously, operating every hour without exception throughout the entire day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Garford Services can switch new customers on at any hour as long as Holcombe Telecom's desk is open. Holcombe Telecom operates every hour without exception throughout the entire day, which includes the morning.\",\n    \"quote\": \"Our desk remains accessible continuously, operating every hour without exception throughout the entire day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 12.900129,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 57,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 2,
+    "date": "2026-12-28T15:16:40.095Z",
+    "note": "If we ever switch, it will be on a Wednesday night. We ship about 949 parcels a day. Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "on a Wednesday night",
+        "status": "depends",
+        "quote": "We can switch new customers on at any hour if our air carrier's desk is open."
+      },
+      {
+        "text": "949 parcels a day",
+        "status": "no",
+        "quote": "A new standby customer is permitted to ship a maximum of 15 packages per hour starting from day one."
+      },
+      {
+        "text": "support has to as well [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Wednesday night\",\n    \"why\": \"Brenworth can only switch customers if Holholm's desk is open. Holholm is open Monday to Friday. However, Brenworth's own hours are not specified, only that they depend on Holholm. Since 'night' usually falls outside 08:00 to 18:00, and the specific night hour is not defined, it depends on the specific hour.\",\n    \"quote\": \"We can switch new customers on at any hour if our air carrier's desk is open.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"949 parcels a day\",\n    \"why\": \"Brenworth limits new standby customers to 15 packages per hour. 15 * 24 = 360 packages per day, which is less than 949.\",\n    \"quote\": \"A new standby customer is permitted to ship a maximum of 15 packages per hour starting from day one.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"support has to as well [speak Portuguese]\",\n    \"why\": \"Neither Brenworth nor Holholm mentions language capabilities.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.372851,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 59,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 2,
+    "date": "2026-12-28T15:17:32.637Z",
+    "note": "If we ever switch, it will be on a Monday morning. Our texts must carry our own sender name from the first day. We send about 22 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "on a Monday morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible at all hours, every single day."
+      },
+      {
+        "text": "carry our own sender name from the first day",
+        "status": "depends",
+        "quote": "We can use your own sender name the same day if you have signed our standby contract."
+      },
+      {
+        "text": "22 codes a second",
+        "status": "no",
+        "quote": "A new standby customer can send up to 47,000 messages per hour on day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Monday morning\",\n    \"why\": \"Lorgate's telecom desk (Garcombe) is open at all hours, every single day, which includes Monday morning.\",\n    \"quote\": \"Our desk remains accessible at all hours, every single day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"carry our own sender name from the first day\",\n    \"why\": \"Lorgate can do this if the standby contract is signed, but the firm's note does not state if they have signed it.\",\n    \"quote\": \"We can use your own sender name the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"22 codes a second\",\n    \"why\": \"22 codes per second equals 79,200 messages per hour. Lorgate only allows up to 47,000 messages per hour on day one.\",\n    \"quote\": \"A new standby customer can send up to 47,000 messages per hour on day one.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 12.236486,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 53,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 2,
+    "date": "2026-12-28T15:17:47.821Z",
+    "note": "Our insurance policy only extends to suppliers who have been insured for a sum of 5 million euros.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "have been insured for a sum of 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"have been insured for a sum of 5 million euros\",\n    \"why\": \"None of the companies (Marcombe Services, Dunstow Software, or Pellwick Networks) mention their insurance coverage amount.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.127334,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 15,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 2,
+    "date": "2026-12-28T15:18:27.242Z",
+    "note": "If we ever switch, it will be on a Thursday night. We process approximately 15 payments every second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday night",
+        "status": "yes",
+        "quote": "We onboard new customers at any hour, any day."
+      },
+      {
+        "text": "15 payments every second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday night\",\n    \"why\": \"Cormere Services states they onboard new customers at any hour, any day, which includes Thursday night.\",\n    \"quote\": \"We onboard new customers at any hour, any day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"15 payments every second\",\n    \"why\": \"Cormere Services allows a maximum of 1,800 transactions per minute. 15 payments per second equals 900 transactions per minute. Since 900 is less than 1,800, they can do it.\",\n    \"quote\": \"A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.609187,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 39,
+    "stopped": null
+  },
+  {
+    "case": "case-13",
+    "time": 2,
+    "date": "2026-12-28T15:18:53.536Z",
+    "note": "If we ever switch, it will happen on a Thursday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday",
+        "status": "yes",
+        "quote": "Monday to Friday only"
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "08:00 to 18:00"
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday\",\n    \"why\": \"Garford Services operates Monday to Friday, which includes Thursday.\",\n    \"quote\": \"Monday to Friday only\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Garford Services operates from 08:00 to 18:00, which covers the morning.\",\n    \"quote\": \"08:00 to 18:00\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 7.481893,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 26,
+    "stopped": null
+  },
+  {
+    "case": "case-14",
+    "time": 2,
+    "date": "2026-12-28T15:19:25.272Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well. If we ever switch, it will be on a Monday night.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "Monday night",
+        "status": "no",
+        "quote": "We only onboard new customers between 08:00 and 18:00, Monday through Friday."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"Inggate Services, Norworth Telecom, Kestholm Hosting, and Aldworth Lookup do not state that their support speaks Portuguese.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"Monday night\",\n    \"why\": \"Inggate Services only onboard new customers between 08:00 and 18:00, Monday through Friday. Night time is not included.\",\n    \"quote\": \"We only onboard new customers between 08:00 and 18:00, Monday through Friday.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.245547,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 32,
+    "stopped": null
+  },
+  {
+    "case": "case-15",
+    "time": 2,
+    "date": "2026-12-28T15:20:07.468Z",
+    "note": "We transmit approximately 20 codes per second. A switch will occur on a Friday night if we do so.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "20 codes per second",
+        "status": "no",
+        "quote": "A new standby customer is permitted to dispatch up to 21,000 codes per hour starting on day one."
+      },
+      {
+        "text": "Friday night",
+        "status": "yes",
+        "quote": "We onboard new customers at any hour of any day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"20 codes per second\",\n    \"why\": \"Dungate Services can dispatch up to 21,000 codes per hour. 20 codes per second equals 1,200 codes per minute, or 72,000 codes per hour. 72,000 is greater than 21,000.\",\n    \"quote\": \"A new standby customer is permitted to dispatch up to 21,000 codes per hour starting on day one.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"Friday night\",\n    \"why\": \"Dungate Services states they onboard new customers at any hour of any day, which includes Friday night.\",\n    \"quote\": \"We onboard new customers at any hour of any day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 9.581914,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 42,
+    "stopped": null
+  },
+  {
+    "case": "case-16",
+    "time": 2,
+    "date": "2026-12-28T15:20:59.914Z",
+    "note": "If we ever switch, it will be on a Monday night. We send about 4 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "on a Monday night",
+        "status": "no",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "4 codes a second",
+        "status": "no",
+        "quote": "A new standby customer is permitted to send a maximum of 7,200 messages per hour on the initial day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Monday night\",\n    \"why\": \"Dunholm Services can only switch customers when Dunley Telecom's desk is open. Dunley Telecom's desk is only open until 18:00, while 'night' implies after standard business hours. Thus, they cannot switch at night.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"4 codes a second\",\n    \"why\": \"Dunholm Services limits a new customer to 7,200 messages per hour. 4 codes per second equals 14,400 codes per hour, which exceeds the limit of 7,200.\",\n    \"quote\": \"A new standby customer is permitted to send a maximum of 7,200 messages per hour on the initial day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 11.336477,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 52,
+    "stopped": null
+  },
+  {
+    "case": "case-17",
+    "time": 2,
+    "date": "2026-12-28T15:22:23.289Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Tuesday morning. We send about 18 codes a second.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name",
+        "status": "yes",
+        "quote": "Once you've signed our standby contract, we can use your own sender name the same day."
+      },
+      {
+        "text": "from the first day",
+        "status": "yes",
+        "quote": "Once you've signed our standby contract, we can use your own sender name the same day."
+      },
+      {
+        "text": "it will be on a Tuesday morning",
+        "status": "yes",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "We send about 18 codes a second",
+        "status": "yes",
+        "quote": "A new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name\",\n    \"why\": \"Normere Services explicitly states they can use the own sender name once the standby contract is signed.\",\n    \"quote\": \"Once you've signed our standby contract, we can use your own sender name the same day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"Normere Services confirms they can use the sender name the same day the contract is signed, which aligns with the initial day of the switch.\",\n    \"quote\": \"Once you've signed our standby contract, we can use your own sender name the same day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"it will be on a Tuesday morning\",\n    \"why\": \"Normere Services operates from 08:00 to 18:00, Monday to Friday. Tuesday morning falls within these hours.\",\n    \"quote\": \"We switch new customers on from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"We send about 18 codes a second\",\n    \"why\": \"Normere Services allows a maximum of 98,000 codes each hour. 18 codes per second equals 64,800 codes per hour, which is under the 98,000 limit.\",\n    \"quote\": \"A new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 15.527428,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 83,
+    "stopped": null
+  },
+  {
+    "case": "case-18",
+    "time": 2,
+    "date": "2026-12-28T15:22:52.812Z",
+    "note": "We handle approximately 550 transactions every minute.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "550 transactions every minute",
+        "status": "no",
+        "quote": "A new standby customer can take up to 220 payments a minute from the first day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"550 transactions every minute\",\n    \"why\": \"Pellmere Services can only take 220 payments a minute from the first day. They can add more, but only once their bank (Dunby Bank) has room. Dunby Bank allows adding 130 payments per minute at once. 220 + 130 = 350, which is less than 550.\",\n    \"quote\": \"A new standby customer can take up to 220 payments a minute from the first day.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 8.554631,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 30,
+    "stopped": null
+  },
+  {
+    "case": "case-19",
+    "time": 2,
+    "date": "2026-12-28T15:24:08.245Z",
+    "note": "Some of our goods are frozen and have to stay frozen. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Some of our goods are frozen",
+        "status": "no",
+        "quote": "Our trucks cannot transport frozen items."
+      },
+      {
+        "text": "have to stay frozen",
+        "status": "no",
+        "quote": "Our trucks cannot transport frozen items."
+      },
+      {
+        "text": "it will be on a Tuesday",
+        "status": "yes",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Some of our goods are frozen\",\n    \"why\": \"Ingworth Services says they can take frozen goods only if their haulier (Pellby Haulage) can carry them. Pellby Haulage explicitly states their trucks cannot transport frozen items.\",\n    \"quote\": \"Our trucks cannot transport frozen items.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"have to stay frozen\",\n    \"why\": \"Ingworth Services provides chilled storage but relies on Pellby Haulage for transport, which cannot handle frozen items.\",\n    \"quote\": \"Our trucks cannot transport frozen items.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"it will be on a Tuesday\",\n    \"why\": \"Ingworth Services can switch new customers on any hour provided Pellby Haulage's desk is open. Pellby Haulage is open Monday to Friday.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Ingworth Services can switch new customers on any hour provided Pellby Haulage's desk is open. Pellby Haulage's desk is open from 08:00 to 18:00.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 15.036514,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 75,
+    "stopped": null
+  },
+  {
+    "case": "case-20",
+    "time": 2,
+    "date": "2026-12-28T15:24:36.694Z",
+    "note": "If we ever make the switch, it will happen on a Tuesday night.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Tuesday",
+        "status": "yes",
+        "quote": "Our desk remains accessible for every single hour each day."
+      },
+      {
+        "text": "night",
+        "status": "yes",
+        "quote": "Our desk remains accessible for every single hour each day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Tuesday\",\n    \"why\": \"Ingworth Haulage's desk is accessible for every single hour each day, which includes Tuesday.\",\n    \"quote\": \"Our desk remains accessible for every single hour each day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"night\",\n    \"why\": \"Corley Services can switch new customers on at any hour as long as the haulier's desk is open; Ingworth Haulage states their desk is accessible for every single hour each day.\",\n    \"quote\": \"Our desk remains accessible for every single hour each day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.372811,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 28,
+    "stopped": null
+  },
+  {
+    "case": "case-21",
+    "time": 2,
+    "date": "2026-12-28T15:25:36.230Z",
+    "note": "We get about 155 calls an hour. If we ever switch, it will be on a Sunday morning. Callers must still reach us on our own freephone number.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "155 calls an hour",
+        "status": "yes",
+        "quote": "On the first day, a new standby customer can receive up to 60 calls per hour, and we can add further capacity provided our phone network has sufficient room."
+      },
+      {
+        "text": "on a Sunday morning",
+        "status": "yes",
+        "quote": "Our desk remains accessible for every hour throughout each day."
+      },
+      {
+        "text": "reach us on our own freephone number",
+        "status": "no",
+        "quote": "We cannot respond to calls placed to a customer's freephone number."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"155 calls an hour\",\n    \"why\": \"Holcombe says they can provide up to 60 calls per hour on the first day, and Lorgate allows adding 105 calls an hour on top of what it has now. 60 + 105 = 165, which meets the 155 requirement.\",\n    \"quote\": \"On the first day, a new standby customer can receive up to 60 calls per hour, and we can add further capacity provided our phone network has sufficient room.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"on a Sunday morning\",\n    \"why\": \"Lorgate Networks, which Holcombe uses for the phone network, states the desk is accessible every hour throughout each day.\",\n    \"quote\": \"Our desk remains accessible for every hour throughout each day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"reach us on our own freephone number\",\n    \"why\": \"Holcombe Services explicitly states they cannot respond to calls placed to a customer's freephone number.\",\n    \"quote\": \"We cannot respond to calls placed to a customer's freephone number.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 13.36377,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 60,
+    "stopped": null
+  },
+  {
+    "case": "case-22",
+    "time": 2,
+    "date": "2026-12-28T15:26:05.860Z",
+    "note": "If we ever make the switch, it will occur on a Thursday afternoon.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday",
+        "status": "yes",
+        "quote": "Monday to Friday only"
+      },
+      {
+        "text": "afternoon",
+        "status": "yes",
+        "quote": "08:00 to 18:00"
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Thursday\",\n    \"why\": \"The supplier Brenley Services operates Monday to Friday, which includes Thursday.\",\n    \"quote\": \"Monday to Friday only\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"afternoon\",\n    \"why\": \"The supplier Brenley Services operates from 08:00 to 18:00, which covers the afternoon.\",\n    \"quote\": \"08:00 to 18:00\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.145536,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 30,
+    "stopped": null
+  },
+  {
+    "case": "case-23",
+    "time": 2,
+    "date": "2026-12-28T15:26:49.269Z",
+    "note": "From the very first day, our texts need to include the sender name of our own.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "From the very first day",
+        "status": "no",
+        "quote": "It takes approximately one week to register a new sender name."
+      },
+      {
+        "text": "our texts need to include the sender name of our own.",
+        "status": "depends",
+        "quote": "We can utilize your designated sender name the same day if our telecommunications provider has it on file."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"From the very first day\",\n    \"why\": \"Norcombe Services says they can do it 'the same day', but Pellford Telecom (the delivery service) states it takes 'approximately one week to register a new sender name'. Since the delivery service takes a week, it cannot be done on the very first day.\",\n    \"quote\": \"It takes approximately one week to register a new sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"our texts need to include the sender name of our own.\",\n    \"why\": \"Norcombe Services states they can use the designated sender name, but it depends on whether the telecommunications provider (Pellford Telecom) has it on file.\",\n    \"quote\": \"We can utilize your designated sender name the same day if our telecommunications provider has it on file.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 10.200102,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 43,
+    "stopped": null
+  },
+  {
+    "case": "case-24",
+    "time": 2,
+    "date": "2026-12-28T15:27:04.930Z",
+    "note": "Our data must remain within Switzerland at all times.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our data must remain within Switzerland at all times.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our data must remain within Switzerland at all times.\",\n    \"why\": \"None of the provided company descriptions (Pellwick Services, Lorwick Lookup, or Holgate Telecom) mention geographic data residency or Swiss data storage.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 6.063697,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 16,
+    "stopped": null
+  },
+  {
+    "case": "case-25",
+    "time": 2,
+    "date": "2026-12-28T15:27:47.277Z",
+    "note": "If we ever switch, it will happen on a Wednesday morning. Our texts must include our own sender name from the first day.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "it will happen on a Wednesday morning",
+        "status": "yes",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "Our texts must include our own sender name from the first day",
+        "status": "no",
+        "quote": "We cannot utilize a customer's own sender name."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"it will happen on a Wednesday morning\",\n    \"why\": \"Corby Services can onboard clients 'at any hour' provided the telecom support desk is open. Fenby Telecom's desk is open 'Monday to Friday'. Since Wednesday is a weekday and morning is within 08:00 to 18:00, they can do it.\",\n    \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Our texts must include our own sender name from the first day\",\n    \"why\": \"Corby Services explicitly states they cannot utilize a customer's own sender name.\",\n    \"quote\": \"We cannot utilize a customer's own sender name.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 10.072828,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 42,
+    "stopped": null
+  },
+  {
+    "case": "case-26",
+    "time": 2,
+    "date": "2026-12-28T15:28:00.619Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"The note requires Portuguese speaking support. Neither Garford Services nor Ingwick Telecom mentions language capabilities or support languages.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.4546,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 13,
+    "stopped": null
+  },
+  {
+    "case": "case-27",
+    "time": 2,
+    "date": "2026-12-28T15:28:34.123Z",
+    "note": "We process approximately 15 transactions per second. A portion of our revenue is denominated in Swiss francs.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "15 transactions per second",
+        "status": "yes",
+        "quote": "A new standby customer can process up to 1,600 transactions per minute on the first day."
+      },
+      {
+        "text": "Swiss francs",
+        "status": "yes",
+        "quote": "We process Swiss francs the same business day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"15 transactions per second\",\n    \"why\": \"1,600 transactions per minute is approximately 26.67 transactions per second, which is greater than 15.\",\n    \"quote\": \"A new standby customer can process up to 1,600 transactions per minute on the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Swiss francs\",\n    \"why\": \"Marholm Services can accept Swiss francs as long as Dungate Bank settles them; Dungate Bank confirms they process Swiss francs.\",\n    \"quote\": \"We process Swiss francs the same business day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.590995,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 34,
+    "stopped": null
+  },
+  {
+    "case": "case-28",
+    "time": 2,
+    "date": "2026-12-28T15:29:06.386Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros. Many of our parcels have batteries in them.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "batteries",
+        "status": "yes",
+        "quote": "We carry batteries on all routes."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"5 million euros\",\n    \"why\": \"The note requires a supplier insured for 5 million euros. None of the companies (Lorworth Services, Garmere Sorting, or Aldford Air) mention their insurance amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"batteries\",\n    \"why\": \"Lorworth Services says they can accept batteries if Aldford Air flies them. Aldford Air says they carry batteries on all routes. Therefore, Lorworth can do this.\",\n    \"quote\": \"We carry batteries on all routes.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.527358,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 32,
+    "stopped": null
+  },
+  {
+    "case": "case-29",
+    "time": 2,
+    "date": "2026-12-28T15:29:36.707Z",
+    "note": "If we ever make the switch, it will happen on a Monday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "a Monday",
+        "status": "yes",
+        "quote": "Monday through Friday only"
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "Our desk remains available from 08:00 to 18:00"
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a Monday\",\n    \"why\": \"Garwick Air is open Monday through Friday, which includes Monday.\",\n    \"quote\": \"Monday through Friday only\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"Ingcombe Services can switch customers at any hour once the air carrier's desk is open, and Garwick Air is open starting at 08:00.\",\n    \"quote\": \"Our desk remains available from 08:00 to 18:00\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 8.572813,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 30,
+    "stopped": null
+  },
+  {
+    "case": "case-30",
+    "time": 2,
+    "date": "2026-12-28T15:29:49.754Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"The note specifies support must speak Portuguese. Neither Holford Services nor Lorford Networks mentions language capabilities.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 5.400054,
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 1,
+    "seconds": 13,
+    "stopped": null
+  }
+]

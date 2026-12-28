@@ -95,3 +95,12 @@ test("QR-08 the published practice runs cover every case, with each question and
     }
   }
 });
+
+test("QR-08 a need counts as asked when it names the thing in the key by its other form", () => {
+  const need = { words: ["insurance"], status: "nobody knows", decided_by: null };
+  const taken = markNeed(need, [{ text: "suppliers that are insured for 5 million euros", status: "nobody knows" }]);
+  assert.deepEqual([taken.isAccountedFor, taken.isRight], [true, true]);
+  const other = markNeed(need, [{ text: "minimum liability coverage of 5 million euros", status: "nobody knows" }]);
+  assert.equal(other.isAccountedFor, true);
+  assert.equal(markNeed(need, [{ text: "support in Hindi", status: "nobody knows" }]).isAccountedFor, false);
+});

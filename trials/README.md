@@ -52,14 +52,32 @@ Each run is saved in full in the set's `runs/` folder. A new run of a design rep
 | Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
 | --------------------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
 | Fallback's agents                       | 90 of 104    | 0           | 60 of 60 | 13               | 72           |
-| One model reads all the facts           | 89 of 104    | 2           | 60 of 60 | 5                | 9            |
-| The note goes straight to every company | 74 of 104    | 1           | 59 of 60 | 7                | 16           |
+| One model reads all the facts           | 95 of 104    | 2           | 60 of 60 | 5                | 9            |
+| The note goes straight to every company | 80 of 104    | 1           | 59 of 60 | 7                | 16           |
 
-- **Our agents are no more accurate than one model that reads everything.** One need of difference is chance: between our own two runs of the same cases, 4 of 52 needs changed. The one model costs about an eighth as much.
-- **No false "yes" in 60 runs, and that comes from code.** The other designs mark their own needs. Put our page's check behind them (`--checked`), and they have none either, with 87 and 72 right.
+- **Corrected on the evening of 28 December.** We first published 89 and 74 for the two simpler designs. The key looked for the word "insurance", so a design that took the need as "insured for 5 million euros" was marked as having dropped it. The scorer now knows both forms, for every design alike. Ours had used the first word each time, so its score didn't change.
+- **Our agents are no more accurate than one model that reads everything.** Over both runs, ours did better on 5 of the 52 needs and the one model on 7, which is too close to call. The one model costs about an eighth as much.
+- **No false "yes" in 60 runs, and that comes from code.** The other designs mark their own needs. Put our page's check behind them (`--checked`), and they have none either, with 93 and 78 right.
 - **"Read it yourself" counts as "yes" here.** Our agents were right about 40 needs that a company does meet. For only 7 of them did the page say "yes". For the other 33 it showed the sentence and left it to the visitor.
 - **One pass mark was missed.** Three of the four that we set on 27 December were met: no false "yes", at least 80% right (87%), and the right second company in at least 80% (22 of 24). The fourth asks for every need to be accounted for. In 3 runs, the model left out "support in Portuguese". The page does show such a part under "Not taken for a need", but nobody was asked about it.
 - **What this doesn't show.** Every fact in these cases is public, which suits the design that reads. The notes are short and in English, and one generator wrote them.
+
+## Second sealed set, on a smaller model, 28 December 2026
+
+The 30 cases in `sealed-2/`, twice each, on **Gemma 4 12B on our own computer, not on the live site's model**. They were written after the rules were final, with amounts in other units of time and other words for "if". Nobody has read them.
+
+| Design                                  | Right status | False "yes" | Finished | Seconds (median) |
+| --------------------------------------- | ------------ | ----------- | -------- | ---------------- |
+| Fallback's agents                       | 77 of 104    | 0           | 59 of 60 | 71               |
+| One model reads all the facts           | 91 of 104    | 2           | 60 of 60 | 35               |
+| The note goes straight to every company | 70 of 104    | 3           | 60 of 60 | 50               |
+
+- **On this model, one that reads everything is better than our agents.** It did better on 17 of the 52 needs, and ours on 6. That is more than chance would easily give. With our page's check behind it, it still gets 84, with no false "yes".
+- **Two of four pass marks were missed.** 74% of needs were right, and the mark is 80%. One run stopped, so its 3 needs have no answer. The other two were met: no false "yes" in 60 runs, and the right second company in 30 of 32.
+- **No need was left out in the 59 runs that finished.** That was the fault of the first sealed trial, and it is fixed on these cases. The one model still dropped 6.
+- **Where ours lost points:** in 19 of the 27 misses, it said "depends" or "nobody knows" about a need that a company does settle. It is too careful, not too hopeful. Four of the rest are a "no" where "yes" was right, or a "no" beside a "nobody knows". One is "depends" where nobody knows, and the last three are the stopped run.
+- **"Read it yourself" again counts as "yes".** Of the 42 needs rightly found to be met, 11 said "yes" and 31 showed the sentence.
+- **What this doesn't show:** how good the live site is, because its model is larger. Only 5 of the 30 cases have an amount that is enough in another unit, so it is a small test of that. And the fault in the key, described above, was found while counting these results. We looked at counts and yes-or-no checks, not at the cases. Without the correction, the scores are 73, 85 and 64.
 
 ## Practice results, 27 and 28 December 2026
 
@@ -119,4 +137,4 @@ The 3 cases in `on-request/`, twice each, 8 needs in all. Run them with `node tr
 
 ## What this already shows
 
-When every fact is public, one model that reads them all is as good, and much faster and cheaper. **We don't claim that several agents are more accurate.** What they do is ask. A company answers from its own site, after the visitor's approval, and can say what it hasn't published. In `on-request/` that made the difference, though sending the note to everyone did as well there. Against that design, the sealed cases do favour ours: 90 needs right, not 74.
+When every fact is public, one model that reads them all is at least as good, and much faster and cheaper. On a smaller model it is better. **We don't claim that several agents are more accurate.** What they do is ask. A company answers from its own site, after the visitor's approval, and can say what it hasn't published. In `on-request/` that made the difference, though sending the note to everyone did as well there. Against that design, ours got more needs right in both sealed sets, 90 to 80 and 77 to 70, but the second gap is small enough to be chance.
