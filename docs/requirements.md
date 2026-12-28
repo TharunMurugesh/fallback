@@ -407,6 +407,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-43 | The README shall say what to change before someone puts their own copy online. A deploy shall refuse to run with our host names on another account | Should | manual |
 | QR-44 | The documents shall describe the version that is live. Anything not built yet is marked "Planned". A test shall fail if the architecture quotes a message to the visitor that isn't in the code | Must | auto |
 | QR-45 | The parts of the challenge's runtime that our safety rules need shall be listed in one place and checked before the assistant starts. If a new version lacks one, the assistant stays off, the page says so, and drills still work. The steps for an update shall be written down | Must | auto |
+| QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
 
 ## 10. Challenge requirements
 

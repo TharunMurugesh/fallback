@@ -298,6 +298,17 @@ All five evaluations were read again on 27 December. Six findings had no place i
 6. The practice cases on the second model (T9.32).
 7. A fact that a company gives only when asked, and a comparison of waiting times in code. **Done**, except for the run on the real model (T9.37).
 
+### Step G: true answers (1 January)
+
+The evaluation of 28 December found ways to a false "yes", questions to companies that had nothing to add, and failures of our own that the page blamed on suppliers. These come before step E, because the sealed cases are a fair test only once.
+
+1. Play the saved runs again without a model, so that no new rule breaks an old answer.
+2. Amounts with their unit of time, conditions and synonyms, in a module of their own (`terms.js`).
+3. A second company is asked only when the supplier's reply hands the need to it.
+4. Drills that don't depend on the assistant, and a page that names the visitor's own connection.
+5. A proxy that tries the free model again, and no promised time.
+6. A test model, so that trials don't use the visitors' units.
+
 ### Step E: evidence (7 January)
 
 1. Run the sealed cases twice each, on all three designs. Ours alone needs about 8,100 units, so start on 4 January and spread the three designs over three or four days. The sites' visitors use the same daily units.
@@ -344,10 +355,11 @@ All five evaluations were read again on 27 December. Six findings had no place i
 | T9.33 | auto | D. Unless it is turned off, a challenge also asks whether the supplier can switch a customer on while the failed company is down. A "yes" that doesn't name that company isn't accepted | FR-76 |
 | T9.34 | auto | D. From a pasted list, only companies that the text names are suggested. Nothing is ticked or applied without a click, and no company is contacted | FR-72 |
 | T9.35 | auto | D. The address of a model on the visitor's own computer gets its message before anything is sent. A local copy reaches one | FR-44 |
+| T9.42 | auto | G. The published practice and on-request runs, played again through today's rules without a model, are as right as they were | QR-53 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 
-**Gate, 7 January:** T9.1 to T9.37 pass, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+**Gate, 7 January:** every test of this phase passes, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
 
 **What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
 
