@@ -12,7 +12,7 @@ import { checksum, keepsTheMeaning, plainCases } from "../../trials/write-cases.
 const read = (path) => readFileSync(new URL(`../../trials/${path}`, import.meta.url), "utf8");
 const count = (cases, is) => cases.filter(is).length;
 
-for (const [set, least] of Object.entries({ practice: 12, "sealed-1": 30 })) {
+for (const [set, least] of Object.entries({ practice: 12, "practice-mixed": 12, "sealed-1": 30, "sealed-2": 30 })) {
   describe(`QR-06 the ${set} cases`, () => {
     const { cases } = JSON.parse(read(`${set}/cases.json`));
 
@@ -73,17 +73,18 @@ test("T9.36 each case about facts given on request has one, unpublished, and a k
   }
 });
 
-test("QR-06 the sealed cases have the kinds that the requirement asks for", () => {
-  const { cases } = JSON.parse(read("sealed-1/cases.json"));
-  const has = {
-    "two or more needs": count(cases, ({ key }) => key.needs.length >= 2),
-    "several companies behind": count(cases, ({ behind }) => behind.length >= 2),
-    "nobody can answer": count(cases, ({ key }) => key.needs.every(({ status }) => status === "nobody knows")),
-    "another trade than texts": count(cases, ({ trade }) => trade !== "texts"),
-  };
-  assert.ok(has["two or more needs"] >= 12 && has["several companies behind"] >= 5, JSON.stringify(has));
-  assert.ok(has["nobody can answer"] >= 4 && has["another trade than texts"] >= 5, JSON.stringify(has));
-});
+for (const set of ["sealed-1", "sealed-2"])
+  test(`QR-06 the ${set} cases have the kinds that the requirement asks for`, () => {
+    const { cases } = JSON.parse(read(`${set}/cases.json`));
+    const has = {
+      "two or more needs": count(cases, ({ key }) => key.needs.length >= 2),
+      "several companies behind": count(cases, ({ behind }) => behind.length >= 2),
+      "nobody can answer": count(cases, ({ key }) => key.needs.every(({ status }) => status === "nobody knows")),
+      "another trade than texts": count(cases, ({ trade }) => trade !== "texts"),
+    };
+    assert.ok(has["two or more needs"] >= 12 && has["several companies behind"] >= 5, JSON.stringify(has));
+    assert.ok(has["nobody can answer"] >= 4 && has["another trade than texts"] >= 5, JSON.stringify(has));
+  });
 
 test("QR-06 the key follows from the plain sentences, over many seeds", () => {
   const number = (text) => Number(text.replaceAll(",", ""));
