@@ -154,6 +154,17 @@ Read in the rules themselves on 28 December 2026. **Fallback doesn't make a bank
 | India: keep an inventory that includes the "key entities involved in their supply chains" ([RBI directions of 2023](https://rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12486), paragraph 8) | It compares two lists that the bank types or pastes | It doesn't keep the inventory. The rules set no format, so there is nothing to paste as it is |
 | India: assess the "impact of concentration risk" (paragraph 17), and consider alternative providers (paragraph 18) | As in the first two rows | As in the first two rows |
 
+**Four checks, without a bank** (28 December 2026)
+
+| Check | Result |
+|---|---|
+| **Data.** Can it read what a bank already holds? | Yes, for a made-up register in the EU's layout. It shows the shared companies and owners, and nothing is sent (T9.62, T9.63). We haven't seen a real bank's register |
+| **Real lists.** Does it find something that nobody typed? | Yes, in three pairs of three: a shared cloud company each time (T9.26) |
+| **A real event.** What would it have said before Okta's outage in October 2026? | "Not known", with a question for each supplier. It wouldn't have named the phone network, because neither supplier's list does |
+| **Duty.** Which duties does it help with? | Parts of those in the table above. It covers none of them in full |
+
+So a bank has the duty, and an EU bank has the lists. **Whether one would choose this over its own spreadsheet is still open,** and only a bank can answer that.
+
 **The Indian rules leave out our own example.** They don't count bulk text-message suppliers, or telecoms that provide leased lines, as IT outsourcing (Appendix III). So for an Indian bank the example shows the method, and the duty applies to its other IT suppliers, such as a cloud or a data centre.
 
 ## 4. Goals and measures
@@ -449,6 +460,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-46 | After Cloudflare says that the plan's units are gone, the proxy shall let a request try again within 15 minutes. Only Cloudflare's own errors about units shall switch the free model off | Must | auto |
 | QR-47 | No text shall promise a time at which the free AI is back. It was wrong on 28 December | Must | auto |
 | QR-48 | After the answer format failed to load, the next drill shall load it again | Must | auto |
+| QR-51 | Three pairs of real suppliers' public lists shall be recorded, with companies found and missed, and without names | Must | manual |
 | QR-52 | The trials shall also run on a model that doesn't use the visitors' units. No deployed file may use it. Its key shall be in no file that git tracks and in no output. A call that fails because the model is busy is tried again, and never counts as an answer | Must | auto |
 | QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
 | QR-54 | Evidence and comparisons shall carry a date and a source, and say what they don't show. The documents shall match the live site | Must | auto |

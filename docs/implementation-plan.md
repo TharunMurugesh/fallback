@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 is open. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53 and T9.58, T9.62 and T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
@@ -343,7 +343,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.23 | auto | D. From two typed lists, the page names every failure that hits both, contacts nobody, and never says that a supplier stays up | FR-71 |
 | T9.24 | auto | D. Nothing is kept on the computer until the user chooses it. Kept work comes back in a new tab with its date, and one action removes all of it | FR-73, QR-34 |
 | T9.25 | auto | D. When nobody answers, the page says so, says what can still be done, and why no company can be challenged | FR-74 |
-| T9.26 | manual | D. Three pairs of real suppliers' public lists: each ends in a shared company or a question that nobody typed in. Actions counted, and what didn't fit recorded | FR-58, FR-71 |
+| T9.26 | manual | D. Three pairs of real suppliers' public lists: each ends in a shared company or a question that nobody typed in. Actions counted, and what didn't fit recorded | FR-58, FR-71, QR-51 |
 | T9.27 | auto | D. The report holds the settings, date, who was and wasn't asked, whose word each line is, and a message for each silent supplier that names no other supplier | FR-34 |
 | T9.29 | auto | F. A challenge ends in words that code wrote from its statuses. A false claim by our own agents reaches neither the page nor the chat. Each reply shows where and when it was asked | FR-69, FR-62 |
 | T9.30 | auto | F. On a site with several assistants, the one marked for drills is asked, and the card names it before the user approves | FR-79 |
