@@ -65,6 +65,8 @@ describe("T9.53 the real case on 'How it works'", () => {
     assert.match(text, /Fallback would have said "not known"/);
     assert.match(text, /incident I-11899 of 28 October 2026\. Read on 28 December 2026/);
     assert.equal(await page.getAttribute("#real-case a", "href"), "https://status.okta.com/");
+    const proof = page.getByRole("link", { name: "the proof for each claim, and what isn't proven yet" });
+    assert.match(await proof.getAttribute("href"), /\/fallback\/blob\/main\/docs\/proof\.md$/);
   });
 });
 
