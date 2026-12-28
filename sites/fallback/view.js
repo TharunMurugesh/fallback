@@ -31,6 +31,8 @@ import {
 export class View {
   #drill;
   #suppliers;
+  /** What can fail, for our made-up suppliers and for two of the visitor's own. */
+  #failures;
   /** The names of our own made-up companies. Anyone else is one the visitor added. */
   #samples;
   #owns;
@@ -50,6 +52,7 @@ export class View {
    * @param {import("./drill.js").Drill} drill
    * @param {object} options
    * @param {{ host: string, name: string }[]} options.failures
+   * @param {{ host: string, name: string }[]} options.realFailures What can fail when both suppliers are the visitor's.
    * @param {{ host: string, name: string }[]} options.suppliers
    * @param {HTMLElement} options.panel The challenge panel, which goes under the verdict.
    * @param {(number: number) => object} options.doubtsAbout What challenges left open about one verdict.
@@ -58,7 +61,11 @@ export class View {
    * @param {{ isOn: () => boolean, choose: (isOn: boolean) => void }} options.keeping
    * @param {() => void} options.startAgain
    */
-  constructor(page, drill, { failures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain }) {
+  constructor(
+    page,
+    drill,
+    { failures, realFailures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain },
+  ) {
     this.#drill = drill;
     this.#panel = panel;
     this.#doubtsAbout = doubtsAbout;
@@ -66,6 +73,7 @@ export class View {
     this.#readList = readList;
     this.#keeping = keeping;
     this.#suppliers = suppliers;
+    this.#failures = { madeUp: failures, real: realFailures };
     this.#samples = new Map([...failures, ...suppliers].map(({ host, name }) => [host, name]));
     this.#setup = page.querySelector("#setup");
     this.#stage = page.querySelector("#stage");
@@ -120,12 +128,14 @@ export class View {
         else this.#drill.change({ failure: select.value, failure_name: select.selectedOptions[0].textContent });
       });
     }
+    const moveOn = () => (Object.values(this.#owns).find((own) => own.isOpen) ?? form.querySelector("#run")).focus();
     const supplier = (name) =>
       new OwnCompany(form.elements[name], {
         choice: "Another supplier",
         use: "Use this supplier",
         hint: "Paste the address of any company's website. Nobody is contacted until you approve it.",
         onChoose: ({ host }) => this.#drill.change({ [name]: host }),
+        moveOn,
       });
     this.#owns = {
       failure: new OwnCompany(form.elements.failure, {
@@ -134,6 +144,7 @@ export class View {
         hint: "It is never contacted. Suppliers are asked about it by this address.",
         hasName: true,
         onChoose: ({ host, name }) => this.#drill.change({ failure: host, failure_name: name }),
+        moveOn,
       }),
       main: supplier("main"),
       backup: supplier("backup"),
@@ -148,6 +159,7 @@ export class View {
       );
       form.querySelector(`[data-setting="${name}"]`).append(...buttons);
     }
+    form.querySelector("#use-own").addEventListener("click", () => this.#useOwnSuppliers());
     form.querySelector("#change").addEventListener("click", () => {
       this.#openFields(!form.hasAttribute("data-open"));
     });
@@ -159,6 +171,20 @@ export class View {
       if (owns.some((own) => own.isOpen)) this.#openFields(true);
       if (owns.every((own) => own.commit())) this.#drill.start();
     });
+  }
+
+  /** Asks for the addresses of the visitor's own suppliers (FR-88). */
+  #useOwnSuppliers() {
+    this.#openFields(true);
+    this.#owns.main.open();
+    this.#owns.backup.open();
+    this.#showProblem(this.#drill.state);
+    this.#owns.main.focus();
+  }
+
+  /** Whether neither supplier is one of our made-up ones. */
+  #areBothOwn({ main, backup }) {
+    return ![main, backup].some((host) => this.#samples.has(host));
   }
 
   /** On a phone the fields are folded away until they are needed. */
@@ -189,6 +215,9 @@ export class View {
     const { setup } = state;
     const form = this.#setup;
     const name = (field) => this.#nameOf(setup[field], setup);
+    const areBothOwn = this.#areBothOwn(setup);
+    form.querySelector("#use-own").hidden = areBothOwn;
+    this.#owns.failure.offer(areBothOwn ? this.#failures.real : this.#failures.madeUp);
     for (const [field, own] of Object.entries(this.#owns)) own.show(setup[field], name(field));
     for (const field of Object.keys(LENGTHS)) {
       for (const button of form.querySelectorAll(`[data-setting="${field}"] button`)) {
@@ -201,6 +230,7 @@ export class View {
     form.querySelector("#made-up").hidden = !isAllMadeUp;
     this.#showProblem(state);
     form.querySelector("#fields").disabled = this.#drill.isBusy;
+    form.querySelector("#use-own").disabled = this.#drill.isBusy;
     this.#showKeeping(state);
     if (this.#drill.isBusy) this.#openFields(false);
   }
@@ -376,6 +406,7 @@ export class View {
     const { finished } = state;
     const verdicts = this.#verdicts(state);
     return [
+      ...this.#hitsBoth(finished),
       ...(nobodyJoined(finished)
         ? // No challenge can start, so what still helps comes first.
           [
@@ -433,14 +464,54 @@ export class View {
     ]);
   }
 
+  /**
+   * "Not known" is all that a drill can say about suppliers that don't answer. What their lists share is worth
+   * more, so it comes first (FR-89). It is still no verdict.
+   */
+  #hitsBoth(finished) {
+    const shared = sharedOnLists(finished);
+    if (shared.length === 0) return [];
+    return [
+      el("section", { class: "tm-panel tm-glass", id: "hits-both", "aria-labelledby": "hits-both-title" }, [
+        el(
+          "h2",
+          { class: "tm-title", id: "hits-both-title", tabindex: -1 },
+          shared.length === 1 ? "Both of your suppliers need this company" : "Both of your suppliers need these",
+        ),
+        el(
+          "p",
+          { class: "tm-body" },
+          "Worked out from the lists you entered, without contacting anyone. It isn't a verdict: they may have a way around it.",
+        ),
+        el("ul", { class: "rows" }, this.#failureRows(finished, shared)),
+      ]),
+    ];
+  }
+
   /** Other failures that the lists say would hit a supplier, each one a click away (FR-36). */
   #nextFailures(finished) {
-    const next = finished.result.next_failures;
+    const first = sharedOnLists(finished);
+    const next = finished.result.next_failures.filter((entry) => !first.includes(entry));
     if (next.length === 0) return []; // Never "nothing else can hit you": a list can't say that (BR-19).
+    const isFromLists = Object.keys(onlyLists(finished)).length > 0;
+    return [
+      el("section", { class: "tm-panel tm-glass", "aria-labelledby": "next-title" }, [
+        el("h2", { class: "tm-title", id: "next-title" }, "Failures to check next"),
+        el(
+          "p",
+          { class: "tm-body" },
+          `Worked out from ${isFromLists ? "the lists you entered" : "the companies' own lists"}, without contacting anyone. A failure that isn't listed here can still hit you.`,
+        ),
+        el("ul", { class: "rows", id: "next-failures" }, this.#failureRows(finished, next)),
+      ]),
+    ];
+  }
+
+  #failureRows(finished, failures) {
     const lists = onlyLists(finished);
     const known = { ...knownAnswers(finished), ...lists };
     const nameOf = (host) => finished.names[host] ?? host;
-    const row = (entry) => {
+    return failures.map((entry) => {
       const { effect, why } = nextFailureText(entry, nameOf, (host) => known[host]?.from === "user");
       const name = nameOf(entry.failure);
       const run = () => this.#drill.runNext(entry.failure);
@@ -461,18 +532,7 @@ export class View {
               "Run this drill",
             ),
       ]);
-    };
-    return [
-      el("section", { class: "tm-panel tm-glass", "aria-labelledby": "next-title" }, [
-        el("h2", { class: "tm-title", id: "next-title" }, "Failures to check next"),
-        el(
-          "p",
-          { class: "tm-body" },
-          `Worked out from ${Object.keys(lists).length > 0 ? "the lists you entered" : "the companies' own lists"}, without contacting anyone. A failure that isn't listed here can still hit you.`,
-        ),
-        el("ul", { class: "rows", id: "next-failures" }, next.map(row)),
-      ]),
-    ];
+    });
   }
 
   #enterReading(finished, host, isOnlyList = false) {
@@ -554,6 +614,20 @@ export class View {
               ),
             ]
           : []),
+        ...(isOwn
+          ? []
+          : [
+              el(
+                "button",
+                {
+                  class: "tm-button tm-button-quiet",
+                  type: "button",
+                  id: "own-next",
+                  onclick: () => this.#useOwnSuppliers(),
+                },
+                "Use my own suppliers",
+              ),
+            ]),
         el(
           "p",
           { class: "tm-body limits" },
@@ -608,6 +682,12 @@ export class View {
   #goToStage() {
     goTo(this.#stage.querySelector("h2"), this.#stage, this.#stage.querySelector("#card .actions") ?? undefined);
   }
+}
+
+/** The failures that would hit both suppliers by what the visitor entered, when that is all there is to say. */
+function sharedOnLists({ readings, result }) {
+  if (result.verdict !== "not_known" || Object.keys(readings).length === 0) return [];
+  return result.next_failures.filter(({ hits }) => hits === "both");
 }
 
 /** A verdict that was kept is worked out again, but the answers under it are as old as the drill. */
@@ -701,17 +781,30 @@ function whoSaidWhat(finished, titleId, enterReading) {
       ...(applies_to ? [["Covers", el("bdi", {}, `${applies_to.service}, plan: ${applies_to.plan}`)]] : []),
       ...(basis ? [["Based on", basis.type === "test" ? `A test on ${basis.tested_on}` : "Its own statement"]] : []),
       ...(reviewed_on ? [["Last reviewed", el("span", { class: "tm-num" }, reviewed_on)]] : []),
-      ...(note ? [["Its note", el("bdi", { dir: "auto" }, note)]] : []),
-      // Why a site has no answers at all only helps the person who builds it. The checker tells them.
-      ...(detail && answer.missing !== "no format" ? [["What was wrong", el("bdi", {}, detail)]] : []),
     ];
-    return el("li", {}, [
-      companyRow(names[host] ?? host, answerInShort(answer, question, host)),
+    // Why a site has no answers at all only helps the person who builds it. The checker tells them.
+    const isBroken = detail && answer.missing !== "no format";
+    // Folded, because every company has these. A company's note or a fault can be a warning, so it never is (FR-91).
+    const open = [
+      ...(note ? [["Its note", el("bdi", { dir: "auto" }, note)]] : []),
+      ...(isBroken ? [["What was wrong", el("bdi", {}, detail)]] : []),
+    ];
+    const factsOf = (all) =>
       el(
         "dl",
         { class: "facts tm-body" },
-        facts.map(([term, value]) => fact(term, value)),
-      ),
+        all.map(([term, value]) => fact(term, value)),
+      );
+    return el("li", {}, [
+      companyRow(names[host] ?? host, answerInShort(answer, question, host)),
+      ...(open.length > 0 ? [factsOf(open)] : []),
+      el("details", { class: "source" }, [
+        el("summary", { class: "tm-label" }, [
+          "Source and date",
+          el("span", { class: "tm-sr" }, ` of the answer from ${names[host] ?? host}`),
+        ]),
+        factsOf(facts),
+      ]),
       ...own(host),
     ]);
   };

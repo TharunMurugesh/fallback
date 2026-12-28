@@ -46,6 +46,14 @@ const STARTS = {
   "openai.com": ["openai"],
 };
 
+/** What can fail for suppliers of the visitor's own. The made-up companies only fit the made-up suppliers (FR-89). */
+export const REAL_FAILURES = [
+  { host: "aws.amazon.com", name: "Amazon Web Services" },
+  { host: "microsoft.com", name: "Microsoft Azure" },
+  { host: "google.com", name: "Google Cloud" },
+  { host: "cloudflare.com", name: "Cloudflare" },
+];
+
 const inOrder = (name) =>
   name
     .normalize("NFKC")

@@ -33,6 +33,7 @@ export class Drill {
   #knownNames;
   #onChange;
   #firstSetup;
+  #realFailures;
   /** Goes up with every start and cancel. A reply from an earlier run is dropped (FR-28). */
   #run = 0;
   /** Every verdict gets its own, so a doubt can't move to another one. */
@@ -42,15 +43,17 @@ export class Drill {
   #state;
 
   /**
-   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: import("./network.js").Network) => void) => Promise<object>, setup: Setup, names: Record<string, string>, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
-   *   `names` are the companies we know. A supplier can name others, but can't rename these.
+   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: import("./network.js").Network) => void) => Promise<object>, setup: Setup, names: Record<string, string>, realFailures?: { host: string, name: string }[], today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
+   *   `names` are the companies we know. A supplier can name others, but can't rename these. `realFailures` are
+   *   what can fail when both suppliers are the visitor's own. The first is where such a drill starts (FR-89).
    */
-  constructor({ ask, setup, names, today, now = () => new Date(), newId, onChange = () => {} }) {
+  constructor({ ask, setup, names, realFailures = [], today, now = () => new Date(), newId, onChange = () => {} }) {
     this.#ask = ask;
     this.#today = today;
     this.#now = now;
     this.#newId = newId;
     this.#knownNames = names;
+    this.#realFailures = realFailures;
     this.#onChange = onChange;
     this.#firstSetup = this.#withOurName(setup);
     this.#state = {
@@ -90,7 +93,24 @@ export class Drill {
   /** Changes the set-up. Nobody is asked until `start`. Refused while a run is in progress. */
   change(part) {
     if (this.isBusy) return;
-    this.#set({ setup: this.#withOurName({ ...this.#state.setup, ...part }) });
+    this.#set({ setup: this.#withOurName(this.#withAFittingFailure({ ...this.#state.setup, ...part }, part)) });
+  }
+
+  /** How many of the two suppliers are ours, made up for the demo. */
+  #madeUp({ main, backup }) {
+    return [main, backup].filter((host) => Object.hasOwn(this.#knownNames, host)).length;
+  }
+
+  /** A made-up cloud can't fail for two real suppliers, or a real one for two made-up ones. A failure that the
+   * visitor chose in the same step stays. One supplier of each kind is somebody trying the kit, so that stays too. */
+  #withAFittingFailure(setup, part) {
+    if (part.failure || !(part.main || part.backup) || this.#realFailures.length === 0) return setup;
+    const [first] = this.#realFailures;
+    const isReal = this.#realFailures.some(({ host }) => host === setup.failure);
+    const { failure, failure_name } = this.#firstSetup;
+    if (this.#madeUp(setup) === 0 && Object.hasOwn(this.#knownNames, setup.failure))
+      return { ...setup, failure: first.host, failure_name: first.name };
+    return this.#madeUp(setup) === 2 && isReal ? { ...setup, failure, failure_name } : setup;
   }
 
   /**
@@ -102,8 +122,9 @@ export class Drill {
    */
   propose(part, asked) {
     if (this.isBusy) return "busy";
-    const setup = this.#withOurName({ ...this.#state.setup, ...part });
-    const problem = this.#problemWith(setup);
+    const setup = this.#withOurName(this.#withAFittingFailure({ ...this.#state.setup, ...part }, part));
+    const isMadeUpFailure = this.#realFailures.length > 0 && Object.hasOwn(this.#knownNames, setup.failure);
+    const problem = this.#madeUp(setup) === 0 && isMadeUpFailure ? "the failure is made up" : this.#problemWith(setup);
     if (!problem) this.#set({ proposal: { setup, asked } });
     return problem;
   }

@@ -117,7 +117,12 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
   test("both suppliers can be the visitor's own, and a sign-in brings them back", async (t) => {
     const page = await visit(t);
     await paste(page, "main", sites.url("handmade"));
+    await page.press("#main-address", "Enter");
     await paste(page, "backup", sites.url("theirs"));
+    await page.press("#backup-address", "Enter");
+    await page.selectOption("[name=failure]", { label: "Another company…" }); // Both have an answer about this one.
+    await page.fill("#failure-name", "Cloud X");
+    await page.fill("#failure-address", CLOUD_X);
     await runDrill(page);
     const { finished } = await saved(page);
     assert.deepEqual([finished.main, finished.backup], [sites.host("handmade"), sites.host("theirs")]);

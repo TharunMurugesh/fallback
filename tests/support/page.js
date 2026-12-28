@@ -23,6 +23,12 @@ export async function runDrill(page, start = "#run") {
   await approveCards(page);
 }
 
+/** Shows where each answer came from and when, which is folded until somebody wants it. */
+export const openSources = (page) =>
+  page.locator("#evidence .source").evaluateAll((all) => {
+    for (const details of all) details.open = true;
+  });
+
 export async function approveCards(page) {
   while (!(await page.locator("#verdict").count())) {
     await page.click("#ask");

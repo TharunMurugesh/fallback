@@ -3,6 +3,7 @@
 
 import { ask, recheck } from "./ask.js";
 import { Assistant } from "./assistant.js";
+import { REAL_FAILURES } from "./big-providers.js";
 import { challengeFacts, whoToChallenge } from "./challenge-facts.js";
 import { ChallengePanel } from "./challenge-view.js";
 import { Challenges, doubtsAbout } from "./challenges.js";
@@ -32,12 +33,14 @@ const drill = new Drill({
   ask,
   setup: firstDrill({ CLOUD_X, COMPANIES }),
   names,
+  realFailures: REAL_FAILURES,
   today: () => new Date().toISOString().slice(0, 10),
   newId: () => crypto.randomUUID(),
   onChange: showDrill,
 });
 const view = new View(document, drill, {
   failures: FAILURES,
+  realFailures: REAL_FAILURES,
   suppliers: SUPPLIERS,
   panel: panel.element,
   doubtsAbout: (number) => doubtsAbout(challenges.state.entries, number),

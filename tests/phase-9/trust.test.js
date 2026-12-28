@@ -10,7 +10,7 @@ import { readAddress } from "../../sites/fallback/core/host.js";
 import { judge } from "../../sites/fallback/core/judge.js";
 import { nextFailures } from "../../sites/fallback/core/next-failures.js";
 import { nextToAsk } from "../../sites/fallback/core/plan.js";
-import { approveCards, openPage, runDrill } from "../support/page.js";
+import { approveCards, openPage, openSources, runDrill } from "../support/page.js";
 import { editJson, launchBrowser, startSites } from "../support/sites.js";
 
 let sites;
@@ -80,7 +80,10 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
     });
     t.after(() => names.close());
     for (const [on, whoseWord] of [
-      [sites, "Only the backup says it uses them."],
+      [
+        sites,
+        `${NAMES["backup-two"]} says it uses ${NAMES["telecom-u"]}, and ${NAMES["telecom-u"]} hasn't confirmed that.`,
+      ],
       [names, "Both sites say so. We can't tell who runs them, so check that this address is really theirs."],
     ]) {
       const page = await visit(t, on);
@@ -180,6 +183,7 @@ test("T9.9 a company that wasn't asked says so, and every answer shows when it w
   await page.locator("#card input").uncheck(); // The telecom.
   await page.click("#ask");
   await page.locator("#evidence").waitFor();
+  await openSources(page);
   const rows = await page.locator("#evidence > li").allInnerTexts();
   assert.equal(rows.length, 3);
   for (const row of rows.slice(0, 2)) assert.match(row, /Asked at[\s\S]*Asked on\s+27 Dec 2026, 14:05/);
@@ -191,6 +195,7 @@ test("T9.9 a company that wasn't asked says so, and every answer shows when it w
   await page.clock.setFixedTime(new Date("2026-12-27T18:00:00"));
   await page.reload();
   await page.locator("#evidence").waitFor();
+  await openSources(page);
   assert.match(await page.locator("#evidence > li").first().innerText(), /27 Dec 2026, 14:05/);
 });
 

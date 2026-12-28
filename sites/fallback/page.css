@@ -574,6 +574,7 @@ a.host {
 }
 .others summary,
 .take-away summary,
+.source summary,
 .paste summary {
   cursor: pointer;
 }

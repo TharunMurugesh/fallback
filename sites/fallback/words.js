@@ -342,9 +342,11 @@ function restsOn({ question, main, backup, result }, say) {
   const start = `Rests on ${list(others.map((company) => `${say.name(company)} (${company})`))}.`;
   if (one_sided.length === 0)
     return `${start} Both sites say so. We can't tell who runs them, so check that this address is really theirs.`;
-  const whom = one_sided.length === others.length ? "them" : list(one_sided.map(say.name));
-  if (say.isRead(supplier)) return `${start} Only you say that it uses ${whom}.`;
-  return `${start} Only the ${verdict === "holds" ? "backup" : "main supplier"} says it uses ${whom}.`;
+  // Never "only the backup uses it": both suppliers can need it, and a line below says so (FR-91).
+  const whom = list(one_sided.map(say.name));
+  if (say.isRead(supplier)) return `${start} You say that it uses ${whom}, and nobody has confirmed that.`;
+  const who = say.name(supplier);
+  return `${start} ${who} says it uses ${whom}, and ${whom} ${one_sided.length === 1 ? "hasn't" : "haven't"} confirmed that.`;
 }
 
 /** What the verdict rests on, what it leaves out, and any warning. */
@@ -547,6 +549,8 @@ const SETUP_PROBLEMS = {
   "choose two different suppliers": "The main supplier and the backup are the same. Choose two different companies.",
   "the failure is one of the suppliers":
     "The company that fails is also one of your suppliers, so it would be down anyway. Choose something that both could depend on.",
+  "the failure is made up":
+    'That company is made up, and your suppliers are real. On the Drill tab, choose a real company under "What fails".',
 };
 
 const STOPS = {

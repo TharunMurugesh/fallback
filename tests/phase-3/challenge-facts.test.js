@@ -38,7 +38,7 @@ test("T3.4 the page tells the challenger what to do, so the model never has to w
 test("T3.4 the assistant gets the page's own reasons, so it doesn't have to guess them", () => {
   const facts = challengeFacts(drill, null, false);
   const { rests, because, askNext } = explain(drill);
-  assert.match(rests, /Only the backup says/);
+  assert.match(rests, /hasn't confirmed that/);
   assert.deepEqual(facts.why, [rests, ...because]);
   assert.deepEqual(facts.what_to_ask_next, askNext);
   assert.equal(challengeFacts(drill, companies, true).why, undefined, "a challenge looks for gaps of its own");

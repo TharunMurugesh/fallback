@@ -28,8 +28,9 @@ export class OwnCompany {
    * @param {boolean} [options.hasName] Whether to ask for a name too. A company that is asked is only
    *   ever shown by its address, because anyone could type a trusted name beside a strange address.
    * @param {(company: { host: string, name: string }) => void} options.onChoose
+   * @param {() => void} options.moveOn Puts the focus on what comes next, because this box has gone.
    */
-  constructor(select, { choice, use, hint, hasName = false, onChoose }) {
+  constructor(select, { choice, use, hint, hasName = false, onChoose, moveOn }) {
     this.#select = select;
     this.#choose = onChoose;
     const id = `${select.name}-address`;
@@ -54,12 +55,21 @@ export class OwnCompany {
         "aria-describedby": `${id}-error`,
       });
     }
-    this.#box = el("div", { class: "own", hidden: "hidden" }, [
+    const accept = () => {
+      if (this.commit()) moveOn();
+    };
+    // Enter would send the form, and so start the drill before the other address is typed (FR-90).
+    const onkeydown = (event) => {
+      if (event.key !== "Enter" || event.isComposing || event.target.tagName !== "INPUT") return;
+      event.preventDefault();
+      accept();
+    };
+    this.#box = el("div", { class: "own", hidden: "hidden", onkeydown }, [
       ...(this.#name ? [el("label", { class: "tm-field" }, ["Its name", this.#name])] : []),
       el("label", { class: "tm-field" }, ["Its web address", this.#address]),
       this.#error,
       el("p", { class: "tm-body", id: `${id}-hint` }, hint),
-      el("button", { class: "tm-button tm-button-quiet", type: "button", onclick: () => this.commit() }, use),
+      el("button", { class: "tm-button tm-button-quiet", type: "button", onclick: accept }, use),
     ]);
     select.append(el("option", { value: ANOTHER }, `${choice}…`));
     select.closest("label").after(this.#box);
@@ -68,6 +78,27 @@ export class OwnCompany {
   /** Whether something is being typed that the drill doesn't know about yet. */
   get isOpen() {
     return this.#select.value === ANOTHER;
+  }
+
+  /** Asks for an address, as if the visitor had picked the extra choice. */
+  open() {
+    if (!this.isOpen) this.#select.value = ANOTHER;
+    this.toggle();
+  }
+
+  focus() {
+    (this.#name ?? this.#address).focus();
+  }
+
+  /** Replaces the companies that we offer. Those that the visitor added stay. */
+  offer(companies) {
+    const chosen = this.#select.value;
+    for (const option of [...this.#select.options]) {
+      const isOffered = companies.some(({ host }) => host === option.value);
+      if (option.value !== ANOTHER && (!option.dataset.own || isOffered)) option.remove();
+    }
+    this.#select.prepend(...companies.map(({ host, name }) => el("option", { value: host }, name)));
+    this.#select.value = chosen; // Or nothing, when it has gone. Then `show` picks the drill's own.
   }
 
   /** The choice in the list has changed. */

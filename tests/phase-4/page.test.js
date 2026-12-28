@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { headersFor, parseHeaders } from "../../scripts/headers.js";
 import { NAMES } from "../../scripts/hosts.js";
-import { assertCardInView } from "../support/page.js";
+import { assertCardInView, openSources } from "../support/page.js";
 import { editFile, launchBrowser, startSites } from "../support/sites.js";
 
 const PHONE = { width: 360, height: 740 };
@@ -261,6 +261,7 @@ test("T4.6 the result names its failure, reason, limits, sources and what to ask
   }
   assert.equal(await page.locator('#verdict use[href="#shape-dont_count"]').count(), 1);
 
+  await openSources(page);
   const evidence = await page.locator("#evidence > li").allInnerTexts();
   assert.equal(evidence.length, 3);
   for (const [index, site] of ["main-supplier", "backup-one", "telecom-t"].entries()) {

@@ -215,7 +215,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-24 | If a supplier's answer doesn't add up, the site shall name the company that disagrees and give its answer as it gave it, such as "down for 4 h 10 min". It shall not say "stops" for a company that gave a time. If both suppliers need the same company, the site shall say so | Must | manual |
 | FR-25 | If the assistant's words conflict with the verdict, the user shall be able to see that the verdict is the result that counts | Must | manual |
 | FR-26 | Every result shall say that it is based on suppliers' statements and is not a test | Must | review |
-| FR-27 | Every "holds" and "not needed" shall name the companies it is based on with their web addresses, and say that the list came from the supplier. Unless the needed company confirms the link itself (FR-77), a line right under the headline shall say so: "Rests on Telecom U (telecom-u.example). Only the backup says it uses them" | Must | auto |
+| FR-27 | Every "holds" and "not needed" shall name the companies it is based on with their web addresses, and say that the list came from the supplier. Unless the needed company confirms the link itself (FR-77), a line right under the headline shall say so: "Rests on Telecom U (telecom-u.example). Quillping says it uses Telecom U, and Telecom U hasn't confirmed that" | Must | auto |
 | FR-28 | The site shall show no verdict until every approved company has answered or run out of time | Must | auto |
 | FR-29 | When the verdict is "not known" only because some needed companies gave no usable answer, the site shall say what the result would be if they stay up, and name them: "Not known. Holds if Cloud Y stays up" | Must | auto |
 
@@ -281,6 +281,10 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-85 | A need shall count as answered when the reply uses another common word for the same thing, from a short published list, or when both refuse the same thing. A shared unit of time or a company's own name shall prove nothing | Must | auto |
 | FR-86 | A drill shall give the same result whatever the assistant is doing. When this page has no connection, it shall say so, blame no company and give no verdict | Must | auto |
 | FR-87 | When two sites confirm each other, the page shall say that both sites say so, and that it can't tell who runs them. A supplier can put up both | Must | auto |
+| FR-88 | The first view and the demo's verdict shall both offer "Use my own suppliers", which asks for both addresses at once | Must | auto |
+| FR-89 | Two suppliers of the user's own shall never be tested against a made-up company, and no AI agent may suggest that. A company that would hit both of them by what the user entered shall be named above "Not known", and not as a verdict | Must | auto |
+| FR-90 | Enter in a box for a web address shall only accept that address, and never start a drill | Must | auto |
+| FR-91 | No two sentences of a result may read as opposites. An answer's source and date may be folded. A warning, a limit, a fault or a company's own note may not | Must | auto |
 | FR-79 | If a company's site has several assistants, a challenge shall ask the one its public manifest marks for drills, and otherwise the first. The card shall say which one, before the user approves | Must | auto |
 | FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Must | auto |
 

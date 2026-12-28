@@ -339,10 +339,10 @@ describe("step D on the page", { concurrency: 3 }, () => {
     const contacted = contactedBy(page);
     await typeList(page, "alpha", ["Pay Co", "Host Co"]);
     await typeList(page, "beta", ["Pay Co"]);
-    const [first] = await page.locator("#next-failures > li").allInnerTexts();
+    const [first] = await page.locator("#hits-both li").allInnerTexts();
     assert.match(first, /^Pay Co\s+Would hit both suppliers/);
     assert.match(first, /This rests on what you entered\. Ask .* what happens to them if it fails/);
-    assert.match(await page.innerText("#next-failures ~ *, #stage"), /Worked out from the lists you entered/);
+    assert.match(await page.innerText("#hits-both"), /Worked out from the lists you entered/);
     contacted.delete("fallback");
     assert.deepEqual([...contacted], []);
     assert.equal(await headline(page), "Not known");
@@ -351,7 +351,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
       /Pay Co \(pay-co\.example\)/,
     );
 
-    await page.locator("#next-failures button").first().click();
+    await page.locator("#hits-both button").first().click();
     await page.locator("#card").waitFor();
     await approveCards(page);
     assert.match(
@@ -390,7 +390,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await second.goto(sites.url("fallback"));
     await second.locator("#verdict").waitFor();
     assert.match(await second.innerText("#verdict .from-before"), /^From \d{4}-\d\d-\d\d\. Run it again/);
-    assert.match(await second.innerText("#next-failures"), /Pay Co\s+Would hit both suppliers/);
+    assert.match(await second.innerText("#hits-both"), /Pay Co\s+Would hit both suppliers/);
     assert.equal(await second.isChecked("[name=keep]"), true);
     await second.click("#start-again");
     assert.equal(await onComputer(), null);
