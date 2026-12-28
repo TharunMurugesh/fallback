@@ -37,7 +37,10 @@ export function pageWords({ brand, facts, names, isMadeUp }) {
     answers: answers
       .map(([name, says]) => `<div><dt>${asHtml(name)}</dt><dd>${asHtml(says)}</dd></div>`)
       .join("\n          "),
-    needs: needs.length > 0 ? `We can't run without ${asHtml(list(needs))}.` : "",
+    needs:
+      needs.length > 0
+        ? `We can't run without ${asHtml(list(needs))}.${facts.needs_left_out ? " This list isn't complete: we need others too." : ""}`
+        : "",
     source: `${facts.basis.type === "test" ? `We tested this on ${day(facts.basis.tested_on)}.` : "This is our statement. We haven't tested it."} Last checked on ${day(facts.reviewed_on)}.`,
   };
 }

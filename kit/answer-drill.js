@@ -22,6 +22,7 @@ export function answerDrill(facts, { drill, failure, lasts_minutes }) {
     reviewed_on: facts.reviewed_on,
     ...(facts.hosting && { hosting: facts.hosting }),
     ...(facts.needs && { needs: facts.needs }),
+    ...(facts.needs_left_out && { needs_left_out: facts.needs_left_out }),
     ...(facts.serves && { serves: facts.serves }),
   };
 }

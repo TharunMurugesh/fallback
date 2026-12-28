@@ -137,6 +137,7 @@ export function reportText(drill, { doubts, entries, madeOn }) {
             ]
           : []),
         ...(needs.length > 0 ? [`Can't run without: ${list(needs)}${reading ? ", by our own reading" : ""}`] : []),
+        ...(known[host]?.needs_left_out ? ["It says it needs others too, and doesn't name them"] : []),
       ]),
     ];
   };

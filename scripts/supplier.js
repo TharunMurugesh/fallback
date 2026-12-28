@@ -117,6 +117,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       "you say": says,
     }));
     console.table(rows);
+    if (facts.needs_left_out) {
+      console.log(
+        "You say that your list isn't complete, so no drill can end in a good result about you as a supplier.",
+      );
+    }
     if (facts.on_request?.length > 0) {
       console.log(
         "The facts in \"on_request\" aren't on your page, but they aren't secret. Anyone can download the file",

@@ -79,6 +79,8 @@ function assessSupplier(id, drill) {
 
   const tooLate = groupsLaterThan(drill.accept);
   if (tooLate.length > 0) return disagreement("doesn't add up", tooLate, drill);
+  // What it left out may be what fails, so only bad news can come from such a list (BR-20).
+  if (supplier.leavesOut) return { status: "unclear", reason: "leaves out companies it needs" };
   if (fates.some((fate) => fate.isOpen)) {
     return { status: "unclear", reason: "a needed company is not confirmed" };
   }
@@ -330,6 +332,9 @@ function findWarnings({ verdict, main, backup }, deciding, drill) {
   for (const id of isGoodNews ? deciding : []) {
     if (!drill.companies.get(id).hosting) warnings.push({ code: "doesn't say where it runs", company: id }); // BR-16
   }
+  for (const id of isGoodNews ? witnesses(deciding, drill) : []) {
+    if (drill.companies.get(id)?.leavesOut) warnings.push({ code: "leaves out companies it needs", company: id }); // BR-20
+  }
   warnings.push(...findDoubted(drill));
   for (const company of drill.companies.values()) {
     if (company.wasUnticked) warnings.push({ code: "you chose not to ask", company: company.id }); // BR-14
@@ -387,6 +392,7 @@ function readDrill(input) {
           groups: problem || !answer.needs ? null : answer.needs.map((group) => readGroup(group, id, doubtAbout)),
           serves: problem || !Array.isArray(answer.serves) ? [] : answer.serves.map(companyId),
           hosting: problem ? null : answer.hosting,
+          leavesOut: !problem && answer.needs_left_out === true,
           isReading: answer?.from === "user",
         },
       ];

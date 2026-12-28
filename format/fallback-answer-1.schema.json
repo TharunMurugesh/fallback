@@ -50,6 +50,10 @@
       "maxItems": 6,
       "items": { "$ref": "#/$defs/group" }
     },
+    "needs_left_out": {
+      "description": "True when the service can't run without companies that needs doesn't name. A drill then never ends in good news about this supplier.",
+      "type": "boolean"
+    },
     "serves": {
       "description": "Customers that agreed to be named, so that a customer's drill can say that both sides confirm the link. Never changes a verdict.",
       "type": "array",

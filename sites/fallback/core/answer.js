@@ -30,6 +30,7 @@ import { companyId } from "./host.js";
  * @property {number} [back_after_minutes]
  * @property {string} [hosting]
  * @property {Group[]} [needs]
+ * @property {boolean} [needs_left_out] True when the supplier needs companies that `needs` doesn't name.
  * @property {string} [reviewed_on]
  * @property {string[]} [serves] Hosts of customers that agreed to be named. Never changes a verdict.
  * @property {"user"} [from] Set on the user's own reading.
@@ -64,6 +65,7 @@ export function answerProblem(answer, question, host) {
   if (answer.answer === "recovers" && !isWholeNumber(answer.back_after_minutes, 1)) return "invalid";
   if (answer.hosting != null && !["own", "listed"].includes(answer.hosting)) return "invalid";
   if (answer.needs != null && needsProblem(answer.needs, host)) return "invalid";
+  if (answer.needs_left_out != null && typeof answer.needs_left_out !== "boolean") return "invalid";
 
   const age = daysBetween(answer.reviewed_on, question.today);
   if (Number.isNaN(age) || age < -CLOCK_SLACK_DAYS) return "invalid date";

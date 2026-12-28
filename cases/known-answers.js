@@ -619,6 +619,53 @@ export const CASES = [
     warns: ["doesn't say where it runs"],
   },
 
+  // A list that says it isn't complete
+  {
+    area: "Incomplete lists",
+    rules: ["Row 6", "BR-20"],
+    name: "the backup leaves out a company it needs, and everyone it lists works",
+    drill: drill({ backup: changed(works(only("t")), { needs_left_out: true }), t: works() }),
+    verdict: "not_known",
+    condition: null,
+  },
+  {
+    area: "Incomplete lists",
+    rules: ["Row 5", "BR-20"],
+    name: "bad news on such a list still counts",
+    drill: drill({ backup: changed(works(only("t")), { needs_left_out: true }), t: stops() }),
+    verdict: "dont_count",
+  },
+  {
+    area: "Incomplete lists",
+    rules: ["Row 4", "BR-20"],
+    name: "the main supplier leaves one out, so the backup may still be needed",
+    drill: drill({ main: changed(works(only("t")), { needs_left_out: true }), backup: stops(only("t")), t: works() }),
+    verdict: "dont_count",
+  },
+  {
+    area: "Incomplete lists",
+    rules: ["Row 2", "BR-6", "BR-20"],
+    name: "a telecom behind the backup leaves one out: the same verdict, with a warning",
+    drill: drill({ backup: works(only("t")), t: changed(works(only("u")), { needs_left_out: true }) }),
+    verdict: "holds",
+    warns: ["leaves out companies it needs"],
+  },
+  {
+    area: "Incomplete lists",
+    rules: ["Row 2", "BR-20"],
+    name: "false means the same as leaving the field out",
+    drill: drill({ backup: changed(works(only("t")), { needs_left_out: false }), t: works() }),
+    verdict: "holds",
+    warns: [],
+  },
+  {
+    area: "Incomplete lists",
+    rules: ["Row 6", "BR-1"],
+    name: "text instead of true or false makes the answer unusable",
+    drill: drill({ backup: changed(works(only("t")), { needs_left_out: "yes" }), t: works() }),
+    verdict: "not_known",
+  },
+
   // The user's own readings
   {
     area: "Own readings",

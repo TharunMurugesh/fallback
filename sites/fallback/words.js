@@ -441,6 +441,8 @@ function sentences({ question, answers, names }) {
       case "doesn't say where it runs":
         if (isRead(company)) return `Check whether ${name(company)} runs on its own servers. You didn't enter that.`;
         return `${name(company)} doesn't say whether it runs on its own servers.`;
+      case "leaves out companies it needs":
+        return `${name(company)} says it needs more companies than it lists. One of them could fail too.`;
       case "you chose not to ask":
         return `You chose not to ask ${name(company)}, so it counts as not confirmed.`;
       default:
@@ -465,6 +467,7 @@ const SUPPLIER_PROBLEMS = {
   "out of date": (name) => `${name} last reviewed its answer over a year ago.`,
   "failed company says it is up": (name) => `${name} is the company that fails, so it can't also keep working.`,
   "names no company it needs": (name) => `${name} doesn't say which companies it needs.`,
+  "leaves out companies it needs": (name) => `${name} says it needs more companies than it lists.`,
 };
 
 const askDirectly = (name, failure) => `Ask ${name} directly what happens to its service if ${failure}.`;
@@ -483,6 +486,8 @@ const NEXT_STEPS = {
   "failed company says it is up": askForAFix,
   "out of date": (name) => `Ask ${name} to review its answer. It is over a year old.`,
   "names no company it needs": (name) => `Ask ${name} which companies it can't run without.`,
+  "leaves out companies it needs": (name, failure) =>
+    `Ask ${name} which companies its list leaves out, and whether it stays up if ${failure}.`,
   contradicted: askHowItCopes,
   "doesn't add up": askHowItCopes,
   "says it is up before something it needs": askHowItCopes,

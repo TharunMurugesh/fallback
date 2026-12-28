@@ -13,18 +13,19 @@ cd fallback
 
 Copy [facts.example.json](facts.example.json) to a new file, such as `my-facts.json`, and change every line in it.
 
-| Field         | What to write                                                                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `service`     | What you sell, in a few words                                                                                                                                    |
-| `plan`        | The plan these answers cover. `"All"` covers every plan                                                                                                          |
-| `hosting`     | `"own"` if it runs on your own servers. `"listed"` if the company it runs on is in `needs`                                                                       |
-| `basis`       | `{ "type": "statement" }`, or `{ "type": "test", "tested_on": "2026-11-20" }` if you tried it for real                                                           |
-| `reviewed_on` | The day a person last checked these answers. After a year they stop counting                                                                                     |
-| `needs`       | Every outside company your service can't run without. Companies that can stand in for each other go in one `any_of`, with `switch_minutes` for how long it takes |
-| `answers`     | One entry for each company you have an answer about, by its web address                                                                                          |
-| `serves`      | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sites confirm it                  |
-| `agent_facts` | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
-| `on_request`  | Optional. Facts that only your assistant gives, to people who ask. They aren't on your page or in the published `facts.json`, but they aren't secret: see below  |
+| Field            | What to write                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `service`        | What you sell, in a few words                                                                                                                                    |
+| `plan`           | The plan these answers cover. `"All"` covers every plan                                                                                                          |
+| `hosting`        | `"own"` if it runs on your own servers. `"listed"` if the company it runs on is in `needs`                                                                       |
+| `basis`          | `{ "type": "statement" }`, or `{ "type": "test", "tested_on": "2026-11-20" }` if you tried it for real                                                           |
+| `reviewed_on`    | The day a person last checked these answers. After a year they stop counting                                                                                     |
+| `needs`          | Every outside company your service can't run without. Companies that can stand in for each other go in one `any_of`, with `switch_minutes` for how long it takes |
+| `needs_left_out` | Optional. `true` when `needs` doesn't name every company you can't run without: see below                                                                        |
+| `answers`        | One entry for each company you have an answer about, by its web address                                                                                          |
+| `serves`         | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sites confirm it                  |
+| `agent_facts`    | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
+| `on_request`     | Optional. Facts that only your assistant gives, to people who ask. They aren't on your page or in the published `facts.json`, but they aren't secret: see below  |
 
 Each answer is one of these:
 
@@ -39,12 +40,15 @@ Each answer is one of these:
 
 Any company you leave out gets "doesn't know". Nothing is ever guessed as "works".
 
+**A list has six groups at most.** If you need more, or can't name one of them in public, list the most important ones and add `"needs_left_out": true`. You still take part, and the page says that your list isn't complete. No drill then ends in good news about you as a supplier, because a company you left out could be the one that fails. Bad news on the list still counts.
+
 **Everything in this file is public.** Write what you would put in a contract. That goes for `on_request` too: anyone can download the file with your assistant's instructions, as with every file of a static site. Use it for terms you would tell any customer who asks, but wouldn't put on your front page.
 
 | Publish                                 | Leave out                                                                                  |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | What stops when that company fails      | Which company you normally use, when several can stand in for each other                   |
-| For how long                            | Locations, software versions and contact names                                             |
+| For how long                            | A company that a contract or your lawyers don't let you name. Use `needs_left_out` instead |
+| Whose word it is: yours, or a test's    | Locations, software versions and contact names                                             |
 | The few companies you can't run without | Spare capacity, maintenance times, customer names, and anything else an attacker could use |
 
 The same goes for `agent_facts`: "New customers can send 10,000 codes an hour" is a term of sale, and fine. "We have 40% spare capacity" isn't.

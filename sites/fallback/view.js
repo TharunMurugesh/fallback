@@ -734,6 +734,9 @@ function whoNeedsWhom(finished) {
       groups.length > 0
         ? el("ul", { class: "needs" }, groups.map(group))
         : el("p", { class: "tm-body" }, "We don't know which companies it needs."),
+      ...(answers[id]?.needs_left_out
+        ? [el("p", { class: "tm-body" }, "It says it needs others too, and doesn't name them here.")]
+        : []),
     ]);
   };
   const shared = result.shared.map((id) => (id === question.failure ? question.failure_name : (names[id] ?? id)));

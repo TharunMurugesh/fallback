@@ -89,6 +89,7 @@ function warningsAbout(host, question, answer) {
   return [
     ...(failsToo && isContradicted.includes(reasons.main.reason) ? ["contradicts its own list"] : []),
     ...(!answer.needs && SAYS_WHAT_HAPPENS.includes(answer.answer) ? ["lists no company"] : []),
+    ...(answer.needs_left_out ? ["leaves out companies it needs"] : []),
     ...(answer.hosting ? [] : ["doesn't say where it runs"]),
   ];
 }

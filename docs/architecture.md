@@ -666,6 +666,7 @@ This is what a supplier's `answer_drill` returns: one JSON object.
 | `back_after_minutes` | recovers | Counted from the start of the failure |
 | `hosting` | works, stops, recovers | `own` for its own servers, or `listed` when the company it runs on is in `needs`. If a supplier leaves it out, the answer still counts, with a warning (BR-16) |
 | `needs` | works, stops, recovers | Outside companies the service can't run without. Required for a supplier, optional for a company only needed by others |
+| `needs_left_out` | optional | `true` when the supplier needs companies that `needs` doesn't name. Its list can then only give bad news (BR-20) |
 | `serves` | optional | Hosts of customers that agreed to be named, 50 at most. Only used to say "both say so" (FR-77). Never changes a verdict |
 
 `needs` is a list of one to six groups. Each group says what it is for, which one to six companies can provide it (`any_of`), and how long switching between them takes (`switch_minutes`, required when there is more than one).
@@ -834,6 +835,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
+| FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
 | FR-94 | `register.js`, `register-view.js`, section 4.10 |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
 | QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
@@ -1096,6 +1098,7 @@ These go into the known-answer set (QR-01). The random drills compared with a si
 | Two backups | The second backup reuses the answers already given; each backup fails in at least one failure |
 | Conditions | A silent cloud: "holds if" names it; two silent companies, only one of which matters; a silent company beside one that contradicts: no condition; an alike name: no condition |
 | Where it runs | `own`; `listed`; left out: same verdict, with the warning |
+| Incomplete lists | The backup leaves one out: not known; bad news on the list still counts; the main supplier leaves one out; a telecom does: a warning; `false`; text instead of true or false |
 | Coming back | Sign in to a provider after a drill: the same verdict, note, readings and open doubts return. The same while a card waits: the last finished drill returns |
 | Plans (if FR-08 is built) | A different plan; the same plan in other capitals; an answer for all plans; no plan given |
 | Own readings | A reading replaces silence; a real answer arrives later and wins; a reading that is out of date or invalid; a "holds" that rests on one |

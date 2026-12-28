@@ -47,7 +47,10 @@ const BY_FIELD = {
   host: "Use the company's public host name alone, such as telecom.example. No https://, path, port or IP address.",
   name: "Give the company's name as people know it.",
   for: 'Say what you need it for, such as "text delivery".',
-  needs: "List one to six groups of companies you can't run without. Never list yourself.",
+  needs:
+    "List one to six groups of companies you can't run without. Never list yourself. If you need more, list the six that matter most and add needs_left_out: true.",
+  needs_left_out:
+    "Write true, without quotes, when you need companies that your list doesn't name. Otherwise leave it out.",
 };
 
 /**

@@ -30,6 +30,8 @@ const WARNINGS = {
     "You list this company as one you can't run without, and say you stay up when it fails. A drill won't believe that. Add the company that takes over to the same any_of, or change the answer.",
   "lists no company":
     "You don't say which companies you need. That is fine for a company that only others need. As someone's supplier, your answer would count as not known.",
+  "leaves out companies it needs":
+    "You say that your list isn't complete. That is honest, but no drill can end in a good result about you as a supplier. Name the others when you can.",
   "doesn't say where it runs":
     'You don\'t say where you run, so every good result about you carries a warning. Add hosting: "own" or "listed".',
 };
