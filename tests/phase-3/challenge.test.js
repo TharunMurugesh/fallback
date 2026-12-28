@@ -77,7 +77,7 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
   assert.deepEqual(replies(outcome), [FIRST_REPLY, SECOND_REPLY]);
   assert.equal(outcome.stopped, null);
   assert.equal(outcome.model, MODELS.default);
-  assert.ok(outcome.modelCalls <= 11, `${outcome.modelCalls} model calls`);
+  assert.ok(outcome.modelCalls <= 9, `${outcome.modelCalls} model calls`);
 
   const asked = new Set(sites.requests.slice(from).map((request) => request.host.split(".")[0]));
   assert.deepEqual([...asked].sort(), ["backup-two", "proxy", "telecom-u"]);

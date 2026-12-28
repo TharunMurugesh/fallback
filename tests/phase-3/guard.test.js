@@ -92,3 +92,16 @@ test("T3.3 the proxy's own message stops the challenge and is never passed on", 
     assert.deepEqual(stops, [reason]);
   }
 });
+
+test("T3.3 once the findings are in, the page answers the last model calls itself", async () => {
+  const { guard, sent } = setUp();
+  await guard.fetch(MODEL);
+  guard.conclude();
+  const answer = await (await guard.fetch(MODEL, { method: "POST" })).text();
+  assert.match(answer, /"content":"Done\."/);
+  assert.match(answer, /"finish_reason":"stop"[\s\S]*data: \[DONE\]/);
+  assert.deepEqual([sent.length, guard.modelCalls], [1, 1], "nothing was sent, and it isn't counted");
+  await assert.rejects(guard.fetch("https://backup.example/agent-manifest.json"), /didn't approve/);
+  guard.stop("user");
+  await assert.rejects(guard.fetch(MODEL), /was stopped/, "a stop still ends everything");
+});

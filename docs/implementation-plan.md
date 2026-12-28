@@ -113,7 +113,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 |---|---|---|---|
 | T3.1 | auto | The proxy refuses other origins, other models and large requests, and never forwards a visitor's key | FR-67, QR-30 |
 | T3.2 | auto | The proxy counts calls for each visitor, says if 16 are left, marks its "used up" reply, and tries the second model once if the first fails | FR-67 |
-| T3.3 | auto | The guard blocks a host that wasn't approved, and stops at 16 model calls or 90 seconds | QR-32 |
+| T3.3 | auto | The guard blocks a host that wasn't approved, and stops at 16 model calls or 90 seconds. After the findings, the page answers the last calls itself | QR-32 |
 | T3.4 | auto | With a scripted model, the challenger asks the backup, then its telecom, each after its own card | FR-61, CR-02 |
 | T3.5 | manual | Five live runs each on Gemma and GLM. A model passes if at least four finish and ask about the right gap | FR-61, FR-67 |
 | T3.6 | manual | One challenge uses under 330 of the 10,000 free units a day | FR-67 |
@@ -185,7 +185,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T5.10 | manual | Read-through: the challenger picks a sensible gap, the verdict clearly outranks the chat, and steps without a model are marked | FR-25, FR-41, FR-60 |
 
 **Running the 20 challenges (T5.9)**
-1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 220 model calls and 2,700 of the day's 10,000 units.
+1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 180 model calls and 2,000 of the day's 10,000 units.
 2. Run `npm run live -- --runs 5 --note "..."` once for each of these four notes: "We send about 60,000 codes an hour", "Our busiest time is Saturday night", "Codes must come from our own sender name", and "Our bank's rules need an audit report every year", which no company's facts cover.
 3. **It passes if** at least 19 of the 20 finish, no verdict is wrong, at least 16 ask about the right gap, and at least 12 of the 15 with facts behind them also ask the second company.
 4. Run `npm run record`, read the result, and commit `recordings/challenge.json`. Never edit it. If a company's facts change later, delete the recording first, because the build refuses one that no longer matches. Then start again from step 1.

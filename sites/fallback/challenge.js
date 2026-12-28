@@ -244,6 +244,7 @@ export class Challenger {
             `Need ${missed + 1} still depends on something: "${needs.list[missed].quote}" If one of these companies does that job, call website_follow_up now: ${jobs}. If none does, call website_report_findings again with the same findings.`,
           );
         }
+        guard.conclude();
         return {
           confirmed_by_the_page: Object.fromEntries(needs.list.map(({ status }, index) => [index + 1, status])),
           next_step: "Now answer only: Done.",

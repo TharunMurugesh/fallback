@@ -13,6 +13,8 @@ export class Guard {
   /** @type {StopReason | null} */
   stopped = null;
   modelCalls = 0;
+  /** The findings are in, so all that is left for our agents to say is "Done", which nobody sees. */
+  #isConcluded = false;
   /** Which model answered, if our proxy says so. */
   model = "";
   #approved = new Set();
@@ -39,6 +41,14 @@ export class Guard {
   /** Lets the challenge reach one more company. @param {string} origin */
   approve(origin) {
     this.#approved.add(origin);
+  }
+
+  /**
+   * From now on the page answers our agents' model calls itself, with "Done." Two of a challenge's eleven calls
+   * were only that, and they had the longest history to pay for.
+   */
+  conclude() {
+    this.#isConcluded = true;
   }
 
   /** The time a visitor spends reading a card isn't the agents' time. */
@@ -78,6 +88,7 @@ export class Guard {
     if (!isModelCall && !isOwn && !this.#approved.has(url.origin)) {
       throw new Error(`Blocked: the visitor didn't approve ${url.origin}`);
     }
+    if (isModelCall && this.#isConcluded) return saysDone();
     if (isModelCall && this.modelCalls >= MAX_MODEL_CALLS) {
       this.stop("calls");
       throw new Error("Blocked: too many model calls in one challenge");
@@ -105,6 +116,14 @@ export class Guard {
     this.stop(reason === "allowance" ? "allowance" : "model");
     throw new Error("The free model isn't available");
   }
+}
+
+/** A model's streamed answer with one word in it, in the format of every provider that the page can use. */
+function saysDone() {
+  const piece = (delta, finish_reason) =>
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
+  const text = `${piece({ role: "assistant", content: "Done." }, null)}${piece({}, "stop")}data: [DONE]\n\n`;
+  return new Response(text, { headers: { "Content-Type": "text/event-stream" } });
 }
 
 function withTicket(headers, ticket) {
