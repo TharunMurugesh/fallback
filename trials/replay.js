@@ -28,12 +28,13 @@ export function replay({ supplier, behind }, run) {
   /** @type {Call[]} */
   const [first, second] = run.calls;
   if (first) hear(first);
-  const isSecondRefused = false;
+  let isSecondRefused = false;
   if (second) {
     const company = behind.find(({ id }) => id === second.to);
     const itsNeeds = run.needs.flatMap(({ by }, index) => (by === second.to ? [index + 1] : []));
-    needs.passOn(second.to, itsNeeds, [company.name, company.service, company.for].filter(Boolean).join(" "));
-    hear(second);
+    const job = [company.name, company.service, company.for].filter(Boolean).join(" ");
+    isSecondRefused = !needs.passOn(second.to, itsNeeds, job);
+    if (!isSecondRefused) hear(second);
   }
   needs.report(run.needs.map(({ status, quote }, index) => ({ need: index + 1, status, quote })));
   return { needs: needs.list, isSecondRefused };

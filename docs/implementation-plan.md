@@ -359,6 +359,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.38 | auto | G. 25 a second isn't covered by 60,000 an hour, and the page shows the sum. Numbers such as "1,50,000", "1.5 lakh" and "25 000" are read, and unclear ones are never a "yes" | FR-81 |
 | T9.39 | auto | G. Each kind of condition and doubt stops a "yes". Without that rule, the test fails | FR-82 |
 | T9.41 | auto | G. "5,000 texts" answers "2,000 sms". Newsletters an hour don't answer payments an hour, and neither does a company's name | FR-85 |
+| T9.40 | auto | G. After "stored in Frankfurt" nobody else is asked, and that answer stands. After "approved by our telecom" the telecom is. Its "I don't know" never replaces what the supplier said | FR-83, FR-84 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

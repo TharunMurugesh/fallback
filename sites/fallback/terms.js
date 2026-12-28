@@ -38,6 +38,18 @@ const WAIT = new RegExp(
 );
 const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
 
+const OWN =
+  "own|teams?|desk|support|staff|sales|services?|night|day|stock|stores?|warehouse|office|contract|terms|policy|plans?|standby|limits?|facts|side|dashboard|portal|api|app|website|site|page|form|account|platform|systems?|servers?|network|software|customers?|clients?";
+const PARTNER = `our (?!(?:${OWN})\\b)\\p{L}+`;
+const TO_A_PARTNER = new RegExp(
+  `\\b(?:if|unless|until|when|whenever|once|after|as long as|as soon as|depend(?:s|ing)? on|up to|by|through|via|with|from|needs?|provided|only)\\b[^.;]{0,60}\\b${PARTNER}`,
+  "iu",
+);
+const PARTNER_DECIDES = new RegExp(
+  `\\b${PARTNER}(?:'s \\p{L}+)? (?:decides?|approves?|sets?|controls?|handles?|requires?|must|has to|have to|needs? to)\\b`,
+  "iu",
+);
+
 /** Words that customers and suppliers use for one thing. A word in the same row counts as a word in common. */
 const SAME = [
   ["sms", "text", "texts", "message", "messages", "code", "codes", "otp", "otps"],
@@ -111,6 +123,18 @@ export function findSentence(reply, quotation) {
 
 /** A line break alone doesn't end a sentence, or "If our telecom has room:" would lose its list. */
 export const sentencesOf = (reply) => reply.split(/(?<=[.!?][*"”]*)\s+/).filter((sentence) => sentence.trim() !== "");
+
+/**
+ * Whether a sentence leaves something to another company: "if our telecom has room", "approved by our bank", or a
+ * condition with a word from what that company is or does. "Through our dashboard" is the supplier's own.
+ * @param {string} sentence @param {string} job The company's name, its service and what the supplier uses it for.
+ */
+export function handsOver(sentence, job) {
+  if (DOESNT_KNOW.test(normal(sentence))) return false;
+  if (TO_A_PARTNER.test(sentence) || PARTNER_DECIDES.test(sentence)) return true;
+  const jobWords = keyWords(job);
+  return hangs(sentence) && keyWords(sentence).some((word) => jobWords.includes(word));
+}
 
 /** Whether what a sentence says hangs on something else, or isn't certain. Such a sentence is never a "yes". */
 export const hangs = (sentence) => CONDITION.test(sentence) || WAITS_ON.test(sentence);

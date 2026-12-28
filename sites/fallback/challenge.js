@@ -215,7 +215,8 @@ export class Challenger {
           const names = behind.map(({ name }) => name).join(", ");
           return refused(names ? `Choose one of these: ${names}.` : `No company is behind this one. ${REPORT}`);
         }
-        needs.passOn(named.host, dependent, [named.name, named.service, named.for].filter(Boolean).join(" "));
+        if (!needs.passOn(named.host, dependent, jobOf(named)))
+          return refused(`The supplier's reply leaves nothing to this company, so it isn't asked. ${REPORT}`);
         this.#tell(run);
         // Only the supplier knows how it takes customers on. A second card for that would waste an approval.
         if (needs.stillToAsk.length === 0) return refused(`Nothing is left to ask this company. ${REPORT}`);
@@ -234,7 +235,7 @@ export class Challenger {
         const missed = needs.list.findIndex(
           ({ text, status, quote }) => status === "depends" && quote !== "" && !needs.isAboutTheFailure(text),
         );
-        const canBeAsked = behind.filter((company) => company.canBeAsked);
+        const canBeAsked = behind.filter((company) => company.canBeAsked && needs.handsOver(jobOf(company)));
         // Once only, so a model that sees nothing to ask can still finish.
         if (missed !== -1 && !run.followed && !run.wasSentBack && canBeAsked.length > 0 && !guard.stopped) {
           run.wasSentBack = true;
@@ -265,6 +266,9 @@ export class Challenger {
     }
   }
 }
+
+/** What a company is and does, in the words that a supplier would use for it. */
+const jobOf = (/** @type {any} */ { name, service, for: job }) => [name, service, job].filter(Boolean).join(" ");
 
 /** What the chat remembers of a challenge, so that the visitor can ask about it. */
 function closingWords({ supplier, behind, needs, replies }, note) {

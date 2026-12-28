@@ -13,6 +13,7 @@ import {
   DOESNT_KNOW,
   differentUnits,
   findSentence,
+  handsOver,
   hangs,
   hasTimesOf,
   hoursFor,
@@ -48,7 +49,7 @@ export class Needs {
   #texts = [];
   /** @type {Map<string, { question: string, reply: string | null }>} */
   #companies = new Map();
-  /** @type {{ host: string, needs: Set<number> } | null} */
+  /** `sentences` are the supplier's own, on what this company decides. @type {{ host: string, needs: Set<number>, sentences: string[] } | null} */
   #passedOn = null;
   /** @type {Map<number, { status: string, quote: string }>} */
   #findings = new Map();
@@ -124,20 +125,40 @@ export class Needs {
    * @param {string} host
    * @param {unknown} needs The model's list, counted from 1.
    * @param {string} [job] The company's name, its service and what the supplier uses it for.
+   * @returns {boolean} False when the reply leaves nothing to that company. Then the supplier's words stand: a
+   *   model once asked a second company anyway, and its "I don't know" replaced a clear answer (FR-83).
    */
   passOn(host, needs, job = "") {
+    if (!this.handsOver(job)) return false;
     const passedOn = new Set(Array.isArray(needs) ? needs.map(Number) : []);
     const jobWords = keyWords(job);
-    const reply = [...this.#companies.values()][0]?.reply ?? "";
+    const reply = this.#firstReply;
     const conditions = sentencesOf(reply).filter(
       (sentence) => CONDITION.test(sentence) && keyWords(sentence).some((word) => jobWords.includes(word)),
     );
     this.#texts.forEach((text, index) => {
       if (conditions.some((sentence) => isAbout(sentence, text, this.#names))) passedOn.add(index + 1);
       // The company behind can't shorten the supplier's own wait, so its answer would only hide that "no".
-      if (this.isAboutTheFailure(text) || tooLongAWait(reply, text)) passedOn.delete(index + 1);
+      if (this.isAboutTheFailure(text) || tooLongAWait(reply, text) || this.#isCovered(text, reply))
+        passedOn.delete(index + 1);
     });
-    this.#passedOn = { host, needs: passedOn };
+    this.#passedOn = { host, needs: passedOn, sentences: sentencesOf(reply).filter((one) => handsOver(one, job)) };
+    return true;
+  }
+
+  /** Whether the supplier's reply leaves anything to a company with this job. */
+  handsOver(job) {
+    return sentencesOf(this.#firstReply).some((sentence) => handsOver(sentence, job));
+  }
+
+  get #firstReply() {
+    return [...this.#companies.values()][0]?.reply ?? "";
+  }
+
+  /** Whether the supplier alone offers enough. Then there is nothing to ask for. */
+  #isCovered(text, reply) {
+    const isEnough = (one) => isAbout(one, text, this.#names) && canBeYes(one, text, 0);
+    return kindsIn(text) === "amount" && sentencesOf(reply).some(isEnough);
   }
 
   /**
@@ -183,9 +204,14 @@ export class Needs {
     const decider = behind ? this.#companies.get(behind) : supplier;
     const by = behind ?? first;
     if (!decider || (behind && !hasTimesOf(text, decider.question))) return none("depends", by);
-    if (decider.reply === null) return none("no reply", by);
 
     const finding = this.#findings.get(number);
+    // The company behind had nothing to add, so what the supplier said stands (FR-84).
+    if (behind && (decider.reply === null || finding?.status === "nobody knows")) {
+      const own = this.#ownWordsOn(text, supplier.reply);
+      if (own) return { status: "depends", by: first, quote: own };
+    }
+    if (decider.reply === null) return none("no reply", by);
     if (!finding) return none("not worked out", by);
     const found = findSentence(decider.reply, finding.quote);
     const quote = found?.text ?? "";
@@ -209,6 +235,13 @@ export class Needs {
     if (isProved) return { status: /** @type {Status} */ (finding.status), by, quote };
     const units = finding.status === "yes" ? differentUnits(found.text, text) : null;
     return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
+  }
+
+  /** The supplier's sentence on a need that it left to another company. */
+  #ownWordsOn(text, reply) {
+    const known = sentencesOf(reply).filter((sentence) => !DOESNT_KNOW.test(normal(sentence)));
+    const about = known.find((sentence) => isAbout(sentence, text, this.#names));
+    return (about ?? this.#passedOn?.sentences[0] ?? "").trim();
   }
 
   /**

@@ -396,12 +396,17 @@ describe("T9.15 a need that was passed on is settled only by the company behind"
     needs.report([{ need: 2, status: "no", quote: "Our desk is closed at weekends." }]);
     assert.equal(needs.list[1].status, "depends");
   });
-  test("when that company isn't asked, it depends on it. When it is silent, there is no reply", () => {
+  test("when that company isn't asked, it depends on it. When it is silent, the supplier's words stand", () => {
     const needs = afterFirstReply();
     needs.passOn(TELECOM, [1]);
     needs.report([{ need: 1, status: "yes", quote: "We can add more if our telecom has room." }]);
     assert.deepEqual([needs.list[0].status, needs.list[0].by], ["depends", TELECOM]);
-    assert.deepEqual(statuses(afterBothReplies({ passedOn: [1], reply: null })), ["no reply", "not worked out"]);
+    const silent = afterBothReplies({ passedOn: [1], reply: null });
+    assert.deepEqual(statuses(silent), ["depends", "not worked out"]);
+    assert.deepEqual(
+      [silent.list[0].by, silent.list[0].quote],
+      [BACKUP, "New standby customers can send up to 10,000 codes an hour."],
+    );
   });
 });
 
@@ -414,4 +419,53 @@ test("whatever step comes last, every need has a true status", () => {
   const needs = afterFirstReply();
   needs.report([{ need: 1, status: "nobody knows", quote: "" }]);
   assert.deepEqual(statuses(needs), ["nobody knows", "not worked out"]);
+});
+
+describe("T9.40 a second company is asked only when the supplier's reply leaves it something", () => {
+  const JOB = "Umberfell Telecom Business texts text delivery";
+  const isAsked = (reply, job = JOB, note = "Our customers' data has to stay in India") =>
+    afterFirstReply({ note, parts: [note], reply }).passOn(TELECOM, [1], job);
+
+  for (const reply of [
+    "We can add more if our telecom has room.",
+    "Message templates are approved by our telecom, not by us.",
+    "Which card types we can take is up to our bank.",
+    "We can arrange a pickup whenever our courier's depot is open.",
+    "Our telecom decides that.",
+    "That depends on the telecom network.",
+  ]) {
+    test(`it is after "${reply}"`, () => assert.equal(isAsked(reply), true));
+  }
+  for (const reply of [
+    "All customer data is stored in Frankfurt, Germany.",
+    "I don't know.",
+    "I don't know whether our telecom can.",
+    "You can follow every message through our dashboard.",
+    "A new customer is live within 90 minutes, provided the contract is already signed.",
+    "Setting you up depends on our own team.",
+  ]) {
+    test(`it isn't after "${reply}"`, () => assert.equal(isAsked(reply), false));
+  }
+  test("when it isn't, the supplier's own answer stands", () => {
+    const note = "Our customers' data has to stay in India";
+    const reply = "All customer data is stored in Frankfurt, Germany.";
+    const needs = afterFirstReply({ note, parts: [note], reply });
+    assert.equal(needs.passOn(TELECOM, [1], JOB), false);
+    needs.report([{ need: 1, status: "no", quote: reply }]);
+    assert.deepEqual([needs.list[0].status, needs.list[0].by], ["no", BACKUP]);
+  });
+  test("an amount that the supplier covers by itself isn't passed on with the rest", () => {
+    const note = "We take about 3,000 card payments an hour, and most customers pay with RuPay cards";
+    const reply =
+      "New customers can take up to 5,000 payments an hour. Which card types we can take is up to our bank.";
+    const needs = afterFirstReply({ note, parts: note.split(", and "), reply });
+    needs.passOn("bank.example", [1, 2], "Stanmarsh Bank, for processing cards");
+    assert.deepEqual(needs.stillToAsk, ["most customers pay with RuPay cards"]);
+  });
+  test("a company behind that doesn't know never replaces what the supplier said", () => {
+    const needs = afterBothReplies({ passedOn: [1], reply: "I don't know." });
+    needs.report([{ need: 1, status: "nobody knows", quote: "I don't know." }]);
+    assert.deepEqual([needs.list[0].status, needs.list[0].by], ["depends", BACKUP]);
+    assert.match(needs.list[0].quote, /up to 10,000 codes an hour/);
+  });
 });
