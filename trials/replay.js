@@ -36,7 +36,9 @@ export function replay({ supplier, behind }, run) {
     isSecondRefused = !needs.passOn(second.to, itsNeeds, job);
     if (!isSecondRefused) hear(second);
   }
-  needs.report(run.needs.map(({ status, quote }, index) => ({ need: index + 1, status, quote })));
+  // "says so" is what code made of a model's "yes".
+  const read = (status) => (status === "says so" ? "yes" : status);
+  needs.report(run.needs.map(({ status, quote }, index) => ({ need: index + 1, status: read(status), quote })));
   return { needs: needs.list, isSecondRefused };
 }
 

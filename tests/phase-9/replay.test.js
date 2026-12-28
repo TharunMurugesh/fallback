@@ -14,7 +14,10 @@ describe("T9.42 no rule turns a right answer of a published run into a wrong one
       const { rightBefore, rightNow, falseYes, lost, refused } = compare(set, runs);
       assert.deepEqual(lost, []);
       assert.deepEqual(refused, [], "a second company that was needed is still asked");
-      assert.deepEqual([rightBefore, rightNow, falseYes], [right, right, 0]);
+      assert.deepEqual([rightBefore, falseYes], [right, 0]);
+      // One need more is right in the replay: a "yes" that code turned into "depends" is played as "depends", and
+      // opening hours may turn that into a "no".
+      assert.ok(rightNow >= right, `${rightNow} of ${right}`);
     });
   }
 });
