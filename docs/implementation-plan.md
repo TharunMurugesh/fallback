@@ -374,7 +374,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.63 | auto | G. On the page, the made-up register shows the shared cloud. Meanwhile nothing is requested or stored, and closing the form forgets it | FR-94 |
 | T9.52 | auto | G. In 4,000 random worlds the mark never gives good news and never hides bad news. A supplier with nine groups builds its site from the kit. On the page, the backup that holds becomes "not known", with the reason and what to ask | FR-92 |
 | T9.53 | auto | G. The real case names its source and date, and says that it doesn't show a shared cause | FR-93 |
-| T9.61 | auto | G. Every row of evidence has a source to open. The comparisons are dated and name the closest tool, network and entry. No document promises a time for the free AI, or a date after the sites may close | QR-54 |
+| T9.61 | auto | G. Every row of evidence has a source to open. The comparisons are dated and name the closest tool, network and entry. No document promises a time for the free AI, or a date after the sites may close. The README names the maintainer, the date and the cost. The proof page covers all four criteria, and every link in both leads somewhere | QR-54, QR-55 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

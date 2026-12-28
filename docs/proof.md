@@ -1,0 +1,48 @@
+# The proof, on one page
+
+Each claim we make for a judging criterion, where to check it, and what it doesn't show. Written on 28 December 2026.
+
+The fastest check is the site itself: open [fallback-drill.pages.dev](https://fallback-drill.pages.dev), start the drill and approve both cards. No account or key is needed.
+
+## Technological Implementation
+
+| Claim | Check it | What it doesn't show |
+| --- | --- | --- |
+| The verdict comes from fixed rules, never from a model | [The rules](../sites/fallback/core/) have no network, clock or model. `npm test` runs them on cases with known answers, and against a second, simpler version on over 200,000 random drills | The answers can still be untrue. A supplier that hides a company gets a better verdict than it should |
+| Six separate sites work together through the challenge's own tools | A drill asks each company on its own address, after you approve it. All six pass the challenge's `check_site.mjs` ([results, T7.6](test-results.md)) | That check looks at one site at a time. It can't see which sites ask each other, but the drill's "Who said what" can |
+| A challenge follows a doubt to the company behind a supplier | Watch the recorded challenge on the site, or start one with the free model | The free model has a daily limit that everyone shares, so it can be used up |
+| We measured the agents, and published every run | [The trials](../trials/README.md), with two simpler designs beside ours | When every fact is public, one model that reads them all did nearly as well and cost far less. **The sealed trial hasn't run yet**, so we don't claim that our agents are more accurate |
+
+**About "yes" in a challenge:** code accepts it only with the company's own words, and compares amounts and times where it can. It can't understand every sentence, so a wrong "yes" is still possible. A challenge never changes the verdict above it.
+
+## Design
+
+| Claim | Check it | What it doesn't show |
+| --- | --- | --- |
+| The first result takes three clicks | "Start the drill" and two approvals | We measured clicks, not how well newcomers understand it. Nobody outside the project has tested it |
+| Every answer shows who said it, on what basis and when | "Who said what" under any result | Whether the company was right |
+| It works by keyboard, on a phone, and in light and dark | [Results](test-results.md) T4.10, T5.10 and T7.5. An automatic accessibility check runs in `npm test` | We haven't tried it with people who use a screen reader every day |
+| "Not known" is a useful result | It names the one company to ask, and gives you the message to send | That the company will reply |
+
+## Potential Impact
+
+| Claim | Check it | What it doesn't show |
+| --- | --- | --- |
+| The duty is real | EU and Indian banks must weigh the risk of depending on the same few companies, and record who is behind their suppliers. [Each duty, beside what Fallback gives](requirements.md#33-what-a-bank-must-do-and-what-this-gives-it) | That a bank would choose this over its own spreadsheet. **No bank has tried it.** India's rules leave out text-message suppliers, our own example |
+| A main and a backup supplier do fail together | Okta's text messages to China, October 2026: "How it works" on the site tells the story, with its source | A shared cause. Okta gave a different one for each supplier, and Fallback would have said "not known" |
+| One firm can use it before any supplier joins | Choose "Use my own suppliers" and paste two lists, or open "How it works" and compare two contracts from a register | It finds companies that both name. Whether one of them would stop both is still a question to ask |
+| A supplier can join without us | [The kit](../kit/README.md), and [the open format](https://fallback-drill.pages.dev/format/) for a site built any other way | No real supplier has joined |
+
+## Quality of the Idea
+
+| Claim | Check it | What it doesn't show |
+| --- | --- | --- |
+| The company behind a supplier can overturn the supplier's own claim | The first drill: the backup says it works, and its telecom says it won't | How often that happens with real companies |
+| Refusing is an answer | A company can say "won't say", and the result is then "not known", never "holds" | |
+| It's different from what exists | [A dated comparison](requirements.md#31-the-closest-work-and-what-is-different) with the closest products and entries, and what each does better | We may have missed one. We read their pages, and didn't use every product |
+
+## What isn't proven yet
+
+- **Accuracy of the agents** on cases nobody has seen, and against simpler designs. The cases are [sealed](../trials/README.md) and wait for one fair run.
+- **Use by a real company.** All five companies in the demo are made up.
+- **Life after the contest.** [One person looks after it](../README.md#who-looks-after-it), until at least 20 January 2027.

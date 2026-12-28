@@ -55,6 +55,7 @@ There will be no field studies or interviews. The case rests on public documents
 | A cloud failure stopped a text-message supplier (28 Dec). On 20 October 2025, Twilio reported "outages across multiple product lines due to an ongoing AWS incident". Its text messages were among them | [Twilio's status page](https://status.twilio.com/incidents/2mjg0mr2pf29) | The first link in our example is real. It isn't a telecom, and we have no public case of a cloud stopping one |
 | 57% of the firms asked said that their last major outage cost more than $100,000, and one in five more than $1 million (28 Dec). Outside providers account for about two thirds of the outages that were reported in public over nine years | [Uptime Institute, May 2026](https://uptimeinstitute.com/about-ui/press-releases/uptime-announces-annual-outage-analysis-report-2026) | What an outage can cost. The survey is of data centre operators, and what gets reported in public leans towards large providers. It doesn't count failed backups |
 | An EU bank must already hold the lists that we compare (28 Dec). For critical services, its register names "all the subcontractors providing ICT services whose disruption would impair the security or the continuity of the service provision" | [Regulation (EU) 2024/2956](https://eur-lex.europa.eu/eli/reg_impl/2024/2956/oj/eng), template B_05.02 | A bank can use FR-94 today, before any supplier joins |
+| Indian banks must "create an inventory of services provided by the service providers (including key entities involved in their supply chains)", and assess concentration risk (28 Dec) | [Reserve Bank of India, 2023](https://rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12486), paragraphs 8 and 17 | The duty isn't only European. The rules don't cover text-message suppliers: see section 3.3 |
 | An engineering team's build system stopped in an Amazon outage because of a base image it hadn't noticed: "Regrettably, we hadn't noticed it either" | [incident.io, October 2025](https://incident.io/blog/service-disruption-october-20th-2025) | Hidden dependencies catch capable teams. This was a build tool, not a backup supplier |
 | When a backup shares a company with the main supplier, "you can switch to a different backup, or ask the backup to change its own provider" | [Risk Ledger](https://riskledger.com/resources/fourth-party-vendor-risk-management) (sells a product in this area) | What a user does with a bad verdict: compare another backup (FR-33) |
 
@@ -140,6 +141,20 @@ Three things follow:
 | **Private answer** | The same format, given only to signed-in customers under an NDA | Known customers | Not built. It needs the supplier's own server and login |
 
 Limiting a shared action to named sites (`callerOrigins`) is **not** a private level. The facts of a static site are public files, whoever is allowed to ask.
+
+### 3.3 What a bank must do, and what this gives it
+
+Read in the rules themselves on 28 December 2026. **Fallback doesn't make a bank compliant, and no bank has tried it.** The last column names every gap we see.
+
+| Duty | What Fallback gives | What it doesn't do |
+|---|---|---|
+| EU: consider whether a contract leaves you with several contracts with the same or "closely connected" providers ([DORA, Article 29](https://www.digital-operational-resilience-act.com/Article_29.html)) | The companies that both suppliers need. From a register, also an owner that both share, if the register names it (FR-94) | It doesn't look up who owns whom, and it compares two contracts at a time, not all of them |
+| EU: identify alternatives for critical services, and plan for a provider's failure ([DORA, Article 28(8)](https://www.digital-operational-resilience-act.com/Article_28.html)) | Whether one named alternative would hold in one named failure, and whose word that is | No plan for the move, no cost, and no test of real systems |
+| EU: keep a register of the subcontractors behind critical services ([Regulation (EU) 2024/2956](https://eur-lex.europa.eu/eli/reg_impl/2024/2956/oj/eng)) | It reads rows copied from one | It doesn't make, check or file one |
+| India: keep an inventory that includes the "key entities involved in their supply chains" ([RBI directions of 2023](https://rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12486), paragraph 8) | It compares two lists that the bank types or pastes | It doesn't keep the inventory. The rules set no format, so there is nothing to paste as it is |
+| India: assess the "impact of concentration risk" (paragraph 17), and consider alternative providers (paragraph 18) | As in the first two rows | As in the first two rows |
+
+**The Indian rules leave out our own example.** They don't count bulk text-message suppliers, or telecoms that provide leased lines, as IT outsourcing (Appendix III). So for an Indian bank the example shows the method, and the duty applies to its other IT suppliers, such as a cloud or a data centre.
 
 ## 4. Goals and measures
 
@@ -437,6 +452,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-52 | The trials shall also run on a model that doesn't use the visitors' units. No deployed file may use it. Its key shall be in no file that git tracks and in no output. A call that fails because the model is busy is tried again, and never counts as an answer | Must | auto |
 | QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
 | QR-54 | Evidence and comparisons shall carry a date and a source, and say what they don't show. The documents shall match the live site | Must | auto |
+| QR-55 | The README shall say who maintains this and until when, and what wider use would cost. One page shall list the proof for each judging criterion, and what it doesn't show | Must | auto |
 
 ## 10. Challenge requirements
 

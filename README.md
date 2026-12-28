@@ -2,11 +2,33 @@
 
 **Will your backup fail too? Find out before the outage.**
 
-You pick what fails, your main supplier and your backup. Fallback asks each of them, and the companies behind them, the same question on their own websites. Plain code then works out whether the backup would hold.
+Companies pay for a backup supplier in case the main one fails, but they don't know which failures would take down both at once. Fallback asks both suppliers, **and the companies behind them,** the same question on their own websites: "If this fails, do you still work?" Fixed rules then say whether the backup would hold.
 
-An entry for the Open Agentic Web Challenge. **Try it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).** **In progress:** drills work, with two backups side by side, and AI agents can challenge a verdict by asking the companies' own assistants. You can also use it before any supplier joins: enter or paste the companies that each of yours needs, and it shows which failures would hit both, with a report and a message to send them. The five companies we built are made up.
+### [Try it: fallback-drill.pages.dev](https://fallback-drill.pages.dev)
 
-## Try it
+Three clicks to the first result. No account, no AI key.
+
+![The backup says it keeps working. The telecom it needs says, on its own site, that it will be down for 4 h 10 min. Fallback says: Don't count on this backup.](docs/images/first-verdict.png)
+
+**What is different:** the company behind a supplier can overturn that supplier's own claim. Above, the backup says it stays up. Its telecom says it will be down.
+
+| You want to | Do this |
+| --- | --- |
+| See the proof for each judging criterion | Read [the proof, on one page](docs/proof.md) |
+| Check your own two suppliers | Choose "Use my own suppliers". None of them has to join first |
+| Compare two contracts in a bank's register | Open "How it works", then "Compare two contracts". Nothing you paste leaves the page |
+| Let your company answer drills | Follow the [kit](kit/README.md), or the [open format](https://fallback-drill.pages.dev/format/) |
+
+An entry for the Open Agentic Web Challenge. The five companies in the demo are made up. A drill compares what companies say: it isn't a test of their systems, and no real bank has tried it yet.
+
+## Who looks after it
+
+- **Tharun Murugesh** maintains it. The sites stay up and free until at least 20 January 2027. After that there is no promised support.
+- **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
+- **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
+- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 123 of Cloudflare's units when we measured it on 27 December 2026. The free plan has 10,000 units a day, so about 80 challenges for everyone together. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0014, on top of $5 a month.
+
+## Run it on your computer
 
 You need Node.js 26.
 
@@ -16,7 +38,7 @@ npx playwright install chromium firefox
 npm run dev            # all six sites, with a scripted model. Open http://fallback.localhost:4173
 npm test               # known answers, over 200,000 random drills and browser tests. About two minutes
 npm run deploy         # puts everything online. Read "Run your own copy" first
-npm run check          # formatting, lint and types
+npm run check          # formatting, lint, and types where a file asks for them (@ts-check)
 npm run simulate       # every random study in full. About a minute
 npm run gate -- 2      # is Phase 2 finished?
 npm run supplier       # builds a supplier's site from its facts. Read kit/README.md
@@ -60,7 +82,10 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `checker/`             | Tests a supplier's answers from outside       |
 | `cases/`               | Drills with known answers, and the simulator  |
 | `trials/`              | Cases for testing the agents, some sealed     |
+| `recordings/`          | The challenge that visitors can play          |
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-Start with the [problem](docs/problem-statement.md), then the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).
+**Types:** 37 of our 91 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+
+Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

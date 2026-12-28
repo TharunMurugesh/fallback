@@ -2,6 +2,8 @@
 
 A drill asks one question: "If this company fails for this long, do you still work?" This kit lets your site answer it. You write down what you know in one file, `facts.json`. You don't change any code.
 
+**Why be the first?** We can't promise you customers: no real supplier has joined yet. You gain most as a smaller supplier that wants to be someone's backup. A firm that compares two of them sees one that answers, with its telecom's word behind it, and one that says nothing. The same answers also work for every customer who asks, and you may say "won't say" to any question.
+
 You need [Node.js 26](https://nodejs.org), somewhere to put static files, and a copy of this repository:
 
 ```sh

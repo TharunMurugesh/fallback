@@ -1,7 +1,8 @@
 // What we say about the world: the real case on the page, and dated, sourced claims in the documents.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import { posix } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { openPage } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
@@ -14,6 +15,35 @@ const tableAfter = (text, title) => {
   const end = lines.findIndex((line, index) => index > start && !line.startsWith("|"));
   return lines.slice(start + 2, end);
 };
+
+/** Our own code: everything but tests, vendored files and what a tool leaves behind. */
+const sourceFiles = () =>
+  globSync("{cases,checker,kit,proxy,scripts,sites,trials}/**/*.{js,mjs}", {
+    cwd: new URL("../../", import.meta.url),
+  }).filter((file) => !/node_modules|\\.wrangler/.test(file));
+
+/** GitHub's anchor for a heading: lower case, no punctuation, a hyphen for each space. */
+const anchorOf = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, "")
+    .trim()
+    .replaceAll(" ", "-");
+
+/** The links of a document to files and headings in this repo that don't exist. */
+function brokenLinks(file) {
+  const text = read(file);
+  return [...text.matchAll(/\]\((?!https?:|mailto:)([^)\s]*)\)/g)]
+    .map(([, link]) => link)
+    .filter((link) => {
+      const [path, anchor] = link.split("#");
+      const target = path ? posix.join(posix.dirname(file), path) : file;
+      if (!existsSync(new URL(`../../${target}`, import.meta.url))) return true;
+      if (!anchor) return false;
+      return ![...read(target).matchAll(/^#+ (.+)$/gm)].some(([, heading]) => anchorOf(heading) === anchor);
+    })
+    .map((link) => `${file}: ${link}`);
+}
 
 describe("T9.53 the real case on 'How it works'", () => {
   let browser;
@@ -66,5 +96,53 @@ describe("T9.61 claims in the documents", () => {
     for (const file of ["requirements", "architecture", "specification", "test-guide"]) {
       assert.doesNotMatch(read(`docs/${file}.md`), /says when the allowance returns|until 31 January/, file);
     }
+  });
+});
+
+describe("T9.61 the README and the proof page", () => {
+  const readme = read("README.md");
+  const proof = read("docs/proof.md");
+
+  test("the README says who maintains it, until when, and what wider use costs", () => {
+    const part = readme.slice(readme.indexOf("## Who looks after it"), readme.indexOf("## Run it on your computer"));
+    assert.match(part, /\*\*Tharun Murugesh\*\* maintains it/);
+    assert.match(part, /until at least 20 January 2027/);
+    assert.match(part, /about \$0\.0014/);
+    assert.match(part, /Apache 2\.0/);
+  });
+
+  test("the first screen of the README has the problem, a picture and the link, and says the companies are made up", () => {
+    const top = readme.slice(0, readme.indexOf("## Who looks after it"));
+    for (const part of [
+      "fail too",
+      "docs/images/first-verdict.png",
+      "https://fallback-drill.pages.dev",
+      "are made up",
+    ]) {
+      assert.ok(top.includes(part), part);
+    }
+    assert.doesNotMatch(readme, /in progress/i);
+  });
+
+  test("the proof page covers each criterion, and says what each claim doesn't show", () => {
+    for (const criterion of ["Technological Implementation", "Design", "Potential Impact", "Quality of the Idea"]) {
+      const rows = tableAfter(proof, `## ${criterion}`);
+      assert.ok(rows.length >= 3, criterion);
+    }
+    assert.match(proof, /What it doesn't show/);
+  });
+
+  test("the number of type-checked files is right", () => {
+    const [, checked, all] = readme.match(/(\d+) of our (\d+) source files are type-checked/) ?? [];
+    const files = sourceFiles();
+    assert.equal(Number(all), files.length);
+    assert.equal(Number(checked), files.filter((file) => read(file).includes("@ts-check")).length);
+  });
+
+  test("every link inside the repo leads somewhere, also to its heading", () => {
+    const broken = ["README.md", "docs/proof.md", "docs/requirements.md", "kit/README.md", "trials/README.md"].flatMap(
+      (file) => brokenLinks(file),
+    );
+    assert.deepEqual(broken, []);
   });
 });
