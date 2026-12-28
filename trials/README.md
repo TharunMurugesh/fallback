@@ -25,6 +25,17 @@ node trials/run.js practice agents --second   # on the model that takes over whe
 node trials/score.js practice --show    # the scores, worked out from the saved runs alone
 ```
 
+These don't use the units that visitors share. They are for building, not for the published scores:
+
+```bash
+node trials/run.js practice agents --at computer               # Gemma 4 12B in Ollama, on this computer
+node --env-file=.env trials/run.js practice agents --at google # the live site's model, on Google's free plan
+```
+
+- **`computer`** needs `ollama pull gemma4:12b-it-qat` and about 8 GB. It is smaller than the live model and makes more mistakes.
+- **`google`** needs a free key from [Google AI Studio](https://aistudio.google.com/apikey) as `GEMINI_API_KEY` in `.env`, which git ignores. Google may read what is sent, so only made-up cases go there. On 28 December it refused 27 of 33 tries because of "high demand", so a run can fail for that reason alone.
+- Both are slow, so the trial's own copy of the page gives a challenge 9 minutes instead of 90 seconds. Their times mean nothing for the live site.
+
 Each run is saved in full in the set's `runs/` folder. A new run of a design replaces its last one. All three designs use the same model, the same meaning of each status and the same scorer. A need counts as right only when every part of it is.
 
 ## Practice results, 27 December 2026

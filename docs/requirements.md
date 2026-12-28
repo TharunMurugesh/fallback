@@ -417,6 +417,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-46 | After Cloudflare says that the plan's units are gone, the proxy shall let a request try again within 15 minutes. Only Cloudflare's own errors about units shall switch the free model off | Must | auto |
 | QR-47 | No text shall promise a time at which the free AI is back. It was wrong on 28 December | Must | auto |
 | QR-48 | After the answer format failed to load, the next drill shall load it again | Must | auto |
+| QR-52 | The trials shall also run on a model that doesn't use the visitors' units. No deployed file may use it. Its key shall be in no file that git tracks and in no output. A call that fails because the model is busy is tried again, and never counts as an answer | Must | auto |
 | QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
 
 ## 10. Challenge requirements

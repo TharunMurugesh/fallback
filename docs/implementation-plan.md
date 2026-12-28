@@ -365,6 +365,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.45 | auto | G. With a simulated late return, the free model works again within 15 minutes. An error that only mentions the allowance doesn't switch it off | QR-46 |
 | T9.46 | auto | G. Neither the proxy nor the page names a time | QR-47 |
 | T9.47 | auto | G. When both sites state the link, the line under the headline says that we can't tell who runs them | FR-87 |
+| T9.58 | auto | G. The free test model's limits are kept, a busy answer is tried again, the key is in no error, and no deployed file uses a test model | QR-52 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

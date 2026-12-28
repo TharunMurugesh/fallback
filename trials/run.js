@@ -5,6 +5,8 @@
 //   node trials/run.js practice straight           the note, sent straight to every company
 //     --only case-05,case-10    some of the cases     --times 2    each case twice
 //     --second                 the model that takes over when the first one fails, saved in a file of its own
+//     --at google              the same model on Google's free plan, without the visitors' units, in a file of its own
+//     --at computer            a smaller model in Ollama on this computer, in a file of its own
 //     --scripted                no real model: only shows that this script works, and saves nothing
 //
 // Our agents run on the built sites on this computer, behind the same proxy, with the companies of each case
@@ -20,13 +22,16 @@ import { unitsUsed } from "../scripts/live.js";
 import { MODELS } from "../scripts/local-proxy.js";
 import { scriptedModel } from "../scripts/scripted-model.js";
 import { approveEveryCard, newest, openPage, runDrill } from "../tests/support/page.js";
-import { launchBrowser, startSites } from "../tests/support/sites.js";
+import { editFile, launchBrowser, startSites } from "../tests/support/sites.js";
 import { reader, straight } from "./designs.js";
 import { DESIGNS, readCases } from "./score.js";
+import { computerModel, googleModel } from "./test-model.js";
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 const AT_ONCE = 4; // The free model takes a limited number of calls at once.
 const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't count.
+/** The test models are slow and take one call at a time, so there a challenge gets longer. A ticket is good for 10 minutes. */
+const SLOW = { atOnce: 1, limit: 540_000, longest: 600_000 };
 const CLOUD_X = "cloud-x.example";
 
 /** A site's name on this computer can't have digits: the second case's supplier is at "b-supplier". */
@@ -65,11 +70,11 @@ function copiesFor(cases) {
 }
 
 /** One visitor: a drill with the case's supplier as the backup, its note, and every card approved. */
-async function playOnPage(browser, sites, index, { note, supplier, behind }) {
+async function playOnPage(browser, sites, index, { note, supplier, behind }, longest) {
   const page = await openPage(browser, sites.url("fallback"));
   const units = unitsUsed(page);
   try {
-    page.setDefaultTimeout(LONGEST);
+    page.setDefaultTimeout(longest);
     await page.selectOption("[name=backup]", { label: "Another supplier…" });
     await page.fill("#backup-address", sites.url(siteOf(index, supplier.id)));
     await runDrill(page);
@@ -104,16 +109,19 @@ async function playSimply(design, ai, trial) {
 }
 
 /** @returns {Promise<object[]>} In the order of the cases. A run that broke is saved too, with the reason. */
-export async function playCases(cases, design, ai, times = 1) {
+export async function playCases(cases, design, ai, times = 1, isSlow = false) {
   const isOurs = design === "agents";
-  const sites = isOurs ? await startSites({ ai, copies: copiesFor(cases), unitsPerVisitor: 1_000_000 }) : null;
+  const changes = isSlow ? { fallback: allowMoreTime } : {};
+  const sites = isOurs ? await startSites({ ai, copies: copiesFor(cases), changes, unitsPerVisitor: 1_000_000 }) : null;
   const browser = isOurs ? await launchBrowser() : null;
   const jobs = Array.from({ length: times }, (_, time) => cases.map((trial, index) => ({ trial, index, time }))).flat();
   const runs = [];
   const work = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
       const { trial, index, time } = job;
-      const played = isOurs ? playOnPage(browser, sites, index, trial) : playSimply(design, ai, trial);
+      const played = isOurs
+        ? playOnPage(browser, sites, index, trial, isSlow ? SLOW.longest : LONGEST)
+        : playSimply(design, ai, trial);
       const run = await played.catch((error) => ({
         ...{ calls: [], needs: [], units: 0, seconds: 0 },
         stopped: `failed: ${String(error).split("\n")[0]}`,
@@ -122,12 +130,25 @@ export async function playCases(cases, design, ai, times = 1) {
     }
   };
   try {
-    await Promise.all(Array.from({ length: AT_ONCE }, work));
+    await Promise.all(Array.from({ length: isSlow ? SLOW.atOnce : AT_ONCE }, work));
   } finally {
     await browser?.close();
     await sites?.close();
   }
   return runs.sort((a, b) => a.time - b.time || a.case.localeCompare(b.case));
+}
+
+/** Only in the trial's own copy of the site: the challenge's limit, and the runtime's limit for one message. */
+function allowMoreTime(folder) {
+  for (const [file, limit] of Object.entries({
+    "guard.js": "TIME_LIMIT_MS = ",
+    "runtime/engine.js": "Date.now() + ",
+  })) {
+    editFile(join(folder, file), (text) => {
+      if (text.split(`${limit}90_000`).length !== 2) throw new Error(`The time limit wasn't found in ${file}`);
+      return text.replace(`${limit}90_000`, `${limit}${SLOW.limit}`);
+    });
+  }
 }
 
 /** Sends every call to one model, whichever was asked for, as the proxy does when the first one fails. */
@@ -141,24 +162,35 @@ async function main() {
       times: { type: "string", default: "1" },
       scripted: { type: "boolean", default: false },
       second: { type: "boolean", default: false },
+      at: { type: "string" },
     },
   });
   const [set, design] = positionals;
   if (!set || !Object.hasOwn(DESIGNS, design)) throw new Error(`Use: node trials/run.js <set> ${Object.keys(DESIGNS)}`);
   const only = values.only?.split(",");
   const cases = readCases(set).filter(({ id }) => !only || only.includes(id));
-  const cloud = values.scripted
-    ? { env: { AI: scriptedModel() }, dispose: async () => {} }
+  const testModels = {
+    google: () => googleModel({ key: process.env.GEMINI_API_KEY }),
+    computer: () => computerModel(),
+  };
+  if (values.at && !Object.hasOwn(testModels, values.at)) throw new Error("Use --at google or --at computer");
+  if (values.at && values.second) throw new Error("A test model stands in for the first model only");
+  const testModel = values.at ? testModels[values.at]() : null;
+  const local = testModel ?? (values.scripted ? scriptedModel() : null);
+  const cloud = local
+    ? { env: { AI: local }, dispose: async () => {} }
     : await getPlatformProxy({ configPath: join(FOLDER, "../proxy/wrangler.jsonc"), persist: false });
   try {
     const ai = values.second ? always(MODELS.standIn, cloud.env.AI) : cloud.env.AI;
-    const runs = await playCases(cases, design, ai, Number(values.times));
+    const runs = await playCases(cases, design, ai, Number(values.times), Boolean(testModel));
     const stopped = runs.filter((run) => run.stopped).length;
     const units = runs.reduce((total, run) => total + run.units, 0);
     console.log(`${design}: ${runs.length} runs, ${stopped} stopped, ${units.toFixed(0)} units`);
+    if (testModel) console.log(`${testModel.counts.calls} calls, and it was busy ${testModel.counts.busy} times`);
     if (values.scripted) return;
+    const kind = values.at ? `-${values.at}` : values.second ? "-second" : "";
     // A part of the cases is for trying something out, so it never replaces a whole set's runs.
-    const path = join(FOLDER, set, "runs", `${design}${values.second ? "-second" : ""}${only ? "-part" : ""}.json`);
+    const path = join(FOLDER, set, "runs", `${design}${kind}${only ? "-part" : ""}.json`);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(runs, null, 2)}\n`);
   } finally {
