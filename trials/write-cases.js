@@ -21,7 +21,7 @@ import { BESIDE_THE_POINT, IFS, MIXED, NOBODY_KNOWS, TRADES } from "./trades.js"
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 const REWORDER = "@cf/openai/gpt-oss-20b"; // Neither of the models that run a challenge.
-const AT_COMPUTER = { address: "http://localhost:11434/api/chat", model: "qwen3-vl:4b" };
+const AT_COMPUTER = { address: "http://localhost:11434/api/generate", model: "qwen3-vl:4b" };
 const TRIES = 3;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PARTS = ["morning", "afternoon", "night"];
@@ -251,7 +251,7 @@ export function keepsTheMeaning(before, after, words = [], longest = 2 * before.
   );
 }
 
-async function reworded(ai, one, count) {
+async function reworded(one, count, askForNewWords) {
   const texts = [
     {
       text: one.note,
@@ -269,7 +269,7 @@ async function reworded(ai, one, count) {
   ];
   let left = texts;
   for (let attempt = 0; attempt < TRIES && left.length > 0; attempt++) {
-    const answers = await askForNewWords(ai, left);
+    const answers = await askForNewWords(left);
     left = left.filter(({ text, words, longest, save }, at) => {
       const isGood =
         typeof answers[at] === "string" && keepsTheMeaning(text, answers[at], words, longest) && answers[at] !== text;
@@ -288,7 +288,7 @@ function wordsToKeep(fact, { trade, behind }) {
   );
 }
 
-async function askForNewWords(ai, left) {
+async function askCloudflare(ai, left) {
   const list = left.map(
     ({ text, words }, at) => `${at + 1}. ${text}${words.length > 0 ? ` [keep these words: ${words.join("; ")}]` : ""}`,
   );
@@ -347,18 +347,29 @@ async function main([name, countText, seedText, ...options]) {
   console.log(name, { cases: cases.length, sentences: words });
 }
 
-/** One case at a time, in the shape that `askForNewWords` expects from Cloudflare. */
+/** One text at a time. A model this small loses count in a list. */
 async function rewordHere(cases) {
   const words = { reworded: 0, kept: 0 };
-  const run = async (_, { messages, max_tokens, temperature }) => {
-    const options = { temperature, num_predict: max_tokens };
-    const body = JSON.stringify({ model: AT_COMPUTER.model, messages, options, think: false, stream: false });
-    const response = await fetch(AT_COMPUTER.address, { method: "POST", body });
-    if (!response.ok) throw new Error(`Ollama answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
-    return { response: (await response.json()).message.content };
+  const askAll = async (left) => {
+    const answers = [];
+    for (const { text } of left) answers.push(await askTheSmallModel(text));
+    return answers;
   };
-  for (const one of cases) await reworded({ run }, one, words);
+  for (const one of cases) await reworded(one, words, askAll);
   return words;
+}
+
+/** This model reasons at length even when told not to. An empty thought in front of its answer stops that. */
+async function askTheSmallModel(text) {
+  const system =
+    'You reword one sentence, or a few, the way another person in business would say it. Use different words and another order where you can. Keep every number, unit of time, weekday, time of day and name of a thing exactly. Keep every condition, such as "if", "once", "provided" or "as long as". Keep "not", "only" and "can\'t". Don\'t add or drop a fact. Answer with the new text only.';
+  const turn = (role, content) => `<|im_start|>${role}\n${content}<|im_end|>\n`;
+  const prompt = `${turn("system", system)}${turn("user", text)}<|im_start|>assistant\n<think>\n\n</think>\n\n`;
+  const options = { temperature: 0.9, num_predict: 200, stop: ["<|im_end|>"] };
+  const body = JSON.stringify({ model: AT_COMPUTER.model, prompt, raw: true, options, stream: false });
+  const response = await fetch(AT_COMPUTER.address, { method: "POST", body });
+  if (!response.ok) throw new Error(`Ollama answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  return (await response.json()).response;
 }
 
 async function rewordAll(cases) {
@@ -369,7 +380,9 @@ async function rewordAll(cases) {
   const words = { reworded: 0, kept: 0 };
   try {
     for (let at = 0; at < cases.length; at += 6) {
-      await Promise.all(cases.slice(at, at + 6).map((one) => reworded(env.AI, one, words)));
+      await Promise.all(
+        cases.slice(at, at + 6).map((one) => reworded(one, words, (left) => askCloudflare(env.AI, left))),
+      );
     }
   } finally {
     await dispose();
