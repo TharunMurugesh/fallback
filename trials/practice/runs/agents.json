@@ -2,7 +2,7 @@
   {
     "case": "case-01",
     "time": 1,
-    "date": "2026-12-27T11:00:40.699Z",
+    "date": "2026-12-28T12:59:38.074Z",
     "note": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
     "calls": [
       {
@@ -12,7 +12,7 @@
       },
       {
         "to": "behind-1",
-        "question": "Can you provide Business texts where our texts must carry our own sender name from the first day?",
+        "question": "Can you provide business texts so that our texts carry our own sender name from the first day?",
         "reply": "A new sender name is registered within one hour."
       }
     ],
@@ -20,7 +20,7 @@
     "needs": [
       {
         "text": "Our texts must carry our own sender name from the first day",
-        "status": "yes",
+        "status": "says so",
         "by": "behind-1",
         "quote": "A new sender name is registered within one hour."
       },
@@ -32,26 +32,21 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 123.4999857135117,
-    "seconds": 24,
+    "model_calls": 9,
+    "units": 107.40908775106072,
+    "seconds": 29,
     "stopped": null
   },
   {
     "case": "case-02",
     "time": 1,
-    "date": "2026-12-27T11:00:34.204Z",
+    "date": "2026-12-28T12:59:52.166Z",
     "note": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
     "calls": [
       {
         "to": "supplier",
         "question": "For a new standby customer: can you do each of these? Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning. At which hours can you switch a new customer on?",
         "reply": "We activate new customers at any hour of any day."
-      },
-      {
-        "to": "behind-2",
-        "question": "Can you provide your audit report for review before we depend on your card settlement service?",
-        "reply": "I don't know."
       }
     ],
     "not_asked": [],
@@ -59,8 +54,8 @@
       {
         "text": "Prior to depending on any party, we must review their audit report",
         "status": "nobody knows",
-        "by": "behind-2",
-        "quote": "I don't know."
+        "by": "supplier",
+        "quote": ""
       },
       {
         "text": "if a transition occurs, it will take place on Thursday morning",
@@ -70,15 +65,15 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 120.73635030165315,
-    "seconds": 17,
+    "model_calls": 7,
+    "units": 73.89998850226402,
+    "seconds": 43,
     "stopped": null
   },
   {
     "case": "case-03",
     "time": 1,
-    "date": "2026-12-27T11:00:49.882Z",
+    "date": "2026-12-28T12:59:25.209Z",
     "note": "Ensure our texts display the sender name from day one.",
     "calls": [
       {
@@ -88,7 +83,7 @@
       },
       {
         "to": "behind-2",
-        "question": "Can you ensure our texts display the sender name from day one?",
+        "question": "Can you ensure our texts display the sender name from day one via your business texts service?",
         "reply": "A new sender name is registered within one hour."
       }
     ],
@@ -96,21 +91,21 @@
     "needs": [
       {
         "text": "Ensure our texts display the sender name from day one",
-        "status": "yes",
+        "status": "says so",
         "by": "behind-2",
         "quote": "A new sender name is registered within one hour."
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 125.73636034876108,
-    "seconds": 33,
+    "model_calls": 9,
+    "units": 99.61817929521203,
+    "seconds": 17,
     "stopped": null
   },
   {
     "case": "case-04",
     "time": 1,
-    "date": "2026-12-27T11:00:51.402Z",
+    "date": "2026-12-28T12:59:21.299Z",
     "note": "Prior to entrusting any party, we require their most recent audit report.",
     "calls": [
       {
@@ -129,15 +124,15 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 8,
-    "units": 86.24545181915164,
-    "seconds": 34,
+    "model_calls": 6,
+    "units": 52.84544515237212,
+    "seconds": 13,
     "stopped": null
   },
   {
     "case": "case-05",
     "time": 1,
-    "date": "2026-12-27T11:00:56.805Z",
+    "date": "2026-12-28T12:59:43.005Z",
     "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
     "calls": [
       {
@@ -147,35 +142,35 @@
       },
       {
         "to": "behind-1",
-        "question": "Regarding Business texts: Can our texts carry our own sender name from the first day? Also, what are your opening hours, and do they cover Thursday night?",
-        "reply": "A new sender name is registered within one hour. Our desk is open from 08:00 to 18:00, Monday to Friday only. This means we are open on Thursday, but only until 18:00."
+        "question": "Regarding business texts, can we carry our own sender name from the first day? Also, what are your opening hours, and do they cover Thursday night?",
+        "reply": "A new sender name is registered within one hour. Our desk is open from 08:00 to 18:00, Monday to Friday only. This means we are open on Thursday night."
       }
     ],
     "not_asked": [],
     "needs": [
       {
         "text": "Our texts must carry our own sender name from the first day",
-        "status": "yes",
+        "status": "says so",
         "by": "behind-1",
         "quote": "A new sender name is registered within one hour."
       },
       {
         "text": "If we ever switch, it will be on a Thursday night",
-        "status": "no",
+        "status": "depends",
         "by": "behind-1",
-        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only. This means we are open on Thursday, but only until 18:00."
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only. This means we are open on Thursday night."
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 112.28179268911481,
-    "seconds": 22,
+    "model_calls": 9,
+    "units": 92.89089247211814,
+    "seconds": 21,
     "stopped": null
   },
   {
     "case": "case-06",
     "time": 1,
-    "date": "2026-12-27T11:00:56.076Z",
+    "date": "2026-12-28T12:59:51.656Z",
     "note": "Certain inventory items must be kept at frozen temperatures at all times.",
     "calls": [
       {
@@ -193,21 +188,21 @@
     "needs": [
       {
         "text": "Certain inventory items must be kept at frozen temperatures at all times",
-        "status": "yes",
+        "status": "says so",
         "by": "behind-1",
         "quote": "All our fleet is capable of transporting frozen goods."
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 106.29997875541449,
-    "seconds": 15,
+    "model_calls": 9,
+    "units": 90.96362365037203,
+    "seconds": 25,
     "stopped": null
   },
   {
     "case": "case-07",
     "time": 1,
-    "date": "2026-12-27T11:01:11.495Z",
+    "date": "2026-12-28T13:00:25.500Z",
     "note": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
     "calls": [
       {
@@ -237,15 +232,15 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 112.1181567646563,
-    "seconds": 21,
+    "model_calls": 9,
+    "units": 102.68181075528264,
+    "seconds": 46,
     "stopped": null
   },
   {
     "case": "case-08",
     "time": 1,
-    "date": "2026-12-27T11:01:01.990Z",
+    "date": "2026-12-28T13:00:08.382Z",
     "note": "All our data must remain within Switzerland.",
     "calls": [
       {
@@ -264,21 +259,21 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 8,
-    "units": 85.5727247595787,
-    "seconds": 10,
+    "model_calls": 6,
+    "units": 56.936357602477074,
+    "seconds": 24,
     "stopped": null
   },
   {
     "case": "case-09",
     "time": 1,
-    "date": "2026-12-27T11:01:13.107Z",
+    "date": "2026-12-28T13:00:12.677Z",
     "note": "If we ever switch, it will be on a Tuesday morning.",
     "calls": [
       {
         "to": "supplier",
-        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be a Tuesday morning. At which hours can you switch a new customer on?",
-        "reply": "We can switch new customers on at any hour if our telecom's desk is open."
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Tuesday morning. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour if our telecom's desk is open. Our operations have been underway since 2009."
       },
       {
         "to": "behind-2",
@@ -296,64 +291,59 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 113.57271023467183,
-    "seconds": 16,
+    "model_calls": 9,
+    "units": 80.56361377984285,
+    "seconds": 20,
     "stopped": null
   },
   {
     "case": "case-10",
     "time": 1,
-    "date": "2026-12-27T11:01:21.083Z",
+    "date": "2026-12-28T13:01:23.776Z",
     "note": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
     "calls": [
       {
         "to": "supplier",
         "question": "For a new standby customer: can you do each of these? If we ever switch, it will occur on a Thursday morning; Our night team speaks only Portuguese, so support must also communicate in Portuguese; Part of our sales are conducted in Swiss francs. At which hours can you switch a new customer on?",
-        "reply": "We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. I don't know about your specific switch timing or Portuguese language support."
-      },
-      {
-        "to": "behind-1",
-        "question": "What are your opening hours, and do they cover Thursday morning? Can you process sales in Swiss francs?",
-        "reply": "The desk operates from 08:00 to 18:00, Monday through Friday only. Therefore, we are open on Thursday morning. We process Swiss francs on the same day they are received."
+        "reply": "We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. I don't know about support in Portuguese."
       }
     ],
     "not_asked": [],
     "needs": [
       {
         "text": "If we ever switch, it will occur on a Thursday morning",
-        "status": "yes",
-        "by": "behind-1",
-        "quote": "The desk operates from 08:00 to 18:00, Monday through Friday only. Therefore, we are open on Thursday morning."
+        "status": "not worked out",
+        "by": "supplier",
+        "quote": ""
       },
       {
         "text": "Our night team speaks only Portuguese, so support must also communicate in Portuguese",
-        "status": "nobody knows",
+        "status": "not worked out",
         "by": "supplier",
-        "quote": "I don't know about your specific switch timing or Portuguese language support."
+        "quote": ""
       },
       {
         "text": "Part of our sales are conducted in Swiss francs",
-        "status": "yes",
-        "by": "behind-1",
-        "quote": "We process Swiss francs on the same day they are received."
+        "status": "not worked out",
+        "by": "supplier",
+        "quote": ""
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 124.39997788891196,
-    "seconds": 24,
-    "stopped": null
+    "model_calls": 6,
+    "units": 47.45453939959407,
+    "seconds": 90,
+    "stopped": "time"
   },
   {
     "case": "case-11",
     "time": 1,
-    "date": "2026-12-27T11:01:23.555Z",
+    "date": "2026-12-28T13:01:40.124Z",
     "note": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
     "calls": [
       {
         "to": "supplier",
-        "question": "For a new standby customer: can you do each of these? If we switch; it will occur on a Sunday afternoon; processing approximately 460 payments per minute. At which hours can you switch a new customer on?",
+        "question": "For a new standby customer: can you do each of these? on a Sunday afternoon; processing approximately 460 payments per minute. At which hours can you switch a new customer on?",
         "reply": "We can switch new customers on at any hour if our bank's desk is open. A new standby customer may handle up to 600 payments per minute from day one."
       },
       {
@@ -365,13 +355,7 @@
     "not_asked": [],
     "needs": [
       {
-        "text": "If we switch",
-        "status": "depends",
-        "by": "behind-3",
-        "quote": "Our desk operates from 08:00 to 18:00, Monday to Friday only. Therefore, we do not cover Sunday afternoon."
-      },
-      {
-        "text": "it will occur on a Sunday afternoon",
+        "text": "on a Sunday afternoon",
         "status": "no",
         "by": "behind-3",
         "quote": "Our desk operates from 08:00 to 18:00, Monday to Friday only. Therefore, we do not cover Sunday afternoon."
@@ -384,42 +368,36 @@
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 11,
-    "units": 128.2818045169115,
-    "seconds": 21,
+    "model_calls": 9,
+    "units": 84.96361423656344,
+    "seconds": 91,
     "stopped": null
   },
   {
     "case": "case-12",
     "time": 1,
-    "date": "2026-12-27T11:01:25.010Z",
+    "date": "2026-12-28T13:00:24.061Z",
     "note": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
     "calls": [
       {
         "to": "supplier",
-        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Saturday morning; callers must still reach us on our own freephone number. At which hours can you switch a new customer on?",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number. At which hours can you switch a new customer on?",
         "reply": "We can onboard new customers at any hour on any day. Customers retain their own freephone number from day one."
       }
     ],
     "not_asked": [],
     "needs": [
       {
-        "text": "If we ever switch, it will be on a Saturday morning",
-        "status": "yes",
+        "text": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number",
+        "status": "says so",
         "by": "supplier",
-        "quote": "We can onboard new customers at any hour on any day."
-      },
-      {
-        "text": "callers must still reach us on our own freephone number",
-        "status": "yes",
-        "by": "supplier",
-        "quote": "Customers retain their own freephone number from day one."
+        "quote": "We can onboard new customers at any hour on any day. Customers retain their own freephone number from day one."
       }
     ],
     "model": "@cf/google/gemma-4-26b-a4b-it",
-    "model_calls": 8,
-    "units": 71.86361705884337,
-    "seconds": 13,
+    "model_calls": 6,
+    "units": 61.63635905832052,
+    "seconds": 10,
     "stopped": null
   }
 ]

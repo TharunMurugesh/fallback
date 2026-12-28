@@ -24,6 +24,7 @@ node trials/run.js practice agents      # Fallback's own agents, on the real pag
 node trials/run.js practice reader      # one model that reads all the companies' facts
 node trials/run.js practice straight    # the note, sent as it is to every company's agent
 node trials/run.js practice agents --second   # on the model that takes over when the first one fails
+node trials/run.js practice agents --times 2 --rest   # what is missing, for example after the day's units ran out
 node trials/score.js practice --show    # the scores, worked out from the saved runs alone
 ```
 

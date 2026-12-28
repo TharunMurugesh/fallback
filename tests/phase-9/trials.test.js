@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { MAX_NOTE } from "../../sites/fallback/challenges.js";
+import { isRefused, playCases } from "../../trials/run.js";
 import { checksum, keepsTheMeaning, plainCases } from "../../trials/write-cases.js";
 
 const read = (path) => readFileSync(new URL(`../../trials/${path}`, import.meta.url), "utf8");
@@ -113,4 +114,29 @@ test("QR-06 a new wording is dropped when it changes a number, a day, a conditio
   ]) {
     assert.ok(!keepsTheMeaning(before, after), after);
   }
+});
+
+test("QR-06 a trial that ran out of free units goes on where it stopped, and never plays a finished run again", async () => {
+  const { cases } = JSON.parse(read("practice/cases.json"));
+  const three = cases.slice(0, 3);
+  let left = 2;
+  let asked = 0;
+  const ai = {
+    run: async () => {
+      asked += 1;
+      if (left === 0) throw new Error("4006: you have used up your daily free allocation of 10,000 neurons");
+      left -= 1;
+      const content = JSON.stringify([{ need: "x", status: "yes", quote: "x" }]);
+      return new Blob([`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`]).stream();
+    },
+  };
+  const first = await playCases(three, "reader", ai, 1);
+  assert.equal(count(first, isRefused), 1);
+  assert.ok(isRefused({ stopped: "allowance" }) && !isRefused({ stopped: "time" }) && !isRefused({ stopped: null }));
+  const kept = first.filter((run) => !isRefused(run));
+  left = 9;
+  asked = 0;
+  const all = await playCases(three, "reader", ai, 1, false, kept);
+  assert.deepEqual([asked, all.length, count(all, isRefused)], [3 - kept.length, 3, 0]);
+  for (const run of kept) assert.ok(all.includes(run));
 });

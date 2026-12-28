@@ -41,14 +41,14 @@ export function replay({ supplier, behind }, run) {
 }
 
 /** What changed in one set: how many needs were right and are now, and each one that isn't as it was. */
-export function compare(set) {
+export function compare(set, runs = "agents") {
   const caseOf = new Map(readCases(set).map((trial) => [trial.id, trial]));
   const sums = { runs: 0, needs: 0, rightBefore: 0, rightNow: 0, falseYes: 0 };
   /** @type {string[]} */
   const lost = [];
   /** @type {string[]} */
   const refused = [];
-  for (const run of readRuns(set, "agents") ?? []) {
+  for (const run of readRuns(set, runs) ?? []) {
     const trial = caseOf.get(run.case);
     const { needs, isSecondRefused } = replay(trial, run);
     sums.runs += 1;

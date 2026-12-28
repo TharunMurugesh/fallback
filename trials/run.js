@@ -4,6 +4,7 @@
 //   node trials/run.js practice reader             one model that reads all the facts
 //   node trials/run.js practice straight           the note, sent straight to every company
 //     --only case-05,case-10    some of the cases     --times 2    each case twice
+//     --rest                   only what is missing from the saved runs, or was refused because the units were gone
 //     --second                 the model that takes over when the first one fails, saved in a file of its own
 //     --at google              the same model on Google's free plan, without the visitors' units, in a file of its own
 //     --at computer            a smaller model in Ollama on this computer, in a file of its own
@@ -12,7 +13,7 @@
 // Our agents run on the built sites on this computer, behind the same proxy, with the companies of each case
 // built from the kit. It uses the day's free units: about 135 for a run of ours. It prints no case.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -28,7 +29,7 @@ import { DESIGNS, readCases } from "./score.js";
 import { computerModel, googleModel } from "./test-model.js";
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
-const AT_ONCE = 4; // The free model takes a limited number of calls at once.
+const AT_ONCE = 2; // With four, the free model was so slow on 28 December that a challenge ran out of time.
 const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't count.
 /** The test models are slow and take one call at a time, so there a challenge gets longer. A ticket is good for 10 minutes. */
 const SLOW = { atOnce: 1, limit: 540_000, longest: 600_000 };
@@ -108,14 +109,21 @@ async function playSimply(design, ai, trial) {
   return { ...run, model: MODELS.default, model_calls: run.calls.length + 1, seconds, stopped };
 }
 
+/** Whether the plan's free units were gone. Then no model took part, so it says nothing about a design. */
+export const isRefused = ({ stopped }) =>
+  stopped === "allowance" || /\b(?:3036|4006): |daily free allocation|free AI/i.test(stopped ?? "");
+
 /** @returns {Promise<object[]>} In the order of the cases. A run that broke is saved too, with the reason. */
-export async function playCases(cases, design, ai, times = 1, isSlow = false) {
+export async function playCases(cases, design, ai, times = 1, isSlow = false, kept = []) {
   const isOurs = design === "agents";
   const changes = isSlow ? { fallback: allowMoreTime } : {};
   const sites = isOurs ? await startSites({ ai, copies: copiesFor(cases), changes, unitsPerVisitor: 1_000_000 }) : null;
   const browser = isOurs ? await launchBrowser() : null;
-  const jobs = Array.from({ length: times }, (_, time) => cases.map((trial, index) => ({ trial, index, time }))).flat();
-  const runs = [];
+  const isKept = ({ trial, time }) => kept.some((run) => run.case === trial.id && run.time === time + 1);
+  const jobs = Array.from({ length: times }, (_, time) => cases.map((trial, index) => ({ trial, index, time })))
+    .flat()
+    .filter((job) => !isKept(job));
+  const runs = [...kept];
   const work = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
       const { trial, index, time } = job;
@@ -126,6 +134,7 @@ export async function playCases(cases, design, ai, times = 1, isSlow = false) {
         ...{ calls: [], needs: [], units: 0, seconds: 0 },
         stopped: `failed: ${String(error).split("\n")[0]}`,
       }));
+      if (isRefused(run)) jobs.length = 0; // The next one would be refused too.
       runs.push({ case: trial.id, time: time + 1, date: new Date().toISOString(), note: trial.note, ...run });
     }
   };
@@ -162,6 +171,7 @@ async function main() {
       times: { type: "string", default: "1" },
       scripted: { type: "boolean", default: false },
       second: { type: "boolean", default: false },
+      rest: { type: "boolean", default: false },
       at: { type: "string" },
     },
   });
@@ -176,21 +186,24 @@ async function main() {
   if (values.at && !Object.hasOwn(testModels, values.at)) throw new Error("Use --at google or --at computer");
   if (values.at && values.second) throw new Error("A test model stands in for the first model only");
   const testModel = values.at ? testModels[values.at]() : null;
+  const kind = values.at ? `-${values.at}` : values.second ? "-second" : "";
+  // A part of the cases is for trying something out, so it never replaces a whole set's runs.
+  const path = join(FOLDER, set, "runs", `${design}${kind}${only ? "-part" : ""}.json`);
+  const saved = values.rest && existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
+  const kept = saved.filter((run) => !isRefused(run));
   const local = testModel ?? (values.scripted ? scriptedModel() : null);
   const cloud = local
     ? { env: { AI: local }, dispose: async () => {} }
     : await getPlatformProxy({ configPath: join(FOLDER, "../proxy/wrangler.jsonc"), persist: false });
   try {
     const ai = values.second ? always(MODELS.standIn, cloud.env.AI) : cloud.env.AI;
-    const runs = await playCases(cases, design, ai, Number(values.times), Boolean(testModel));
+    const runs = await playCases(cases, design, ai, Number(values.times), Boolean(testModel), kept);
     const stopped = runs.filter((run) => run.stopped).length;
     const units = runs.reduce((total, run) => total + run.units, 0);
     console.log(`${design}: ${runs.length} runs, ${stopped} stopped, ${units.toFixed(0)} units`);
+    if (runs.some(isRefused)) console.log("The free units ran out. Play what is left with --rest");
     if (testModel) console.log(`${testModel.counts.calls} calls, and it was busy ${testModel.counts.busy} times`);
     if (values.scripted) return;
-    const kind = values.at ? `-${values.at}` : values.second ? "-second" : "";
-    // A part of the cases is for trying something out, so it never replaces a whole set's runs.
-    const path = join(FOLDER, set, "runs", `${design}${kind}${only ? "-part" : ""}.json`);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(runs, null, 2)}\n`);
   } finally {
