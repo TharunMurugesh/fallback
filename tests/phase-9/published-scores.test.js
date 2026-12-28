@@ -45,6 +45,11 @@ test("T9.21 the published scores come out again from the published runs", () => 
     const again = Object.keys(DESIGNS).map((design) => rowOf(set, design));
     assert.deepEqual(published, again, set);
   }
+  const standIn = tableUnder("The stand-in model").map(([, ...cells]) => cells);
+  assert.deepEqual(
+    standIn,
+    ["agents-second", "reader-second"].map((design) => rowOf("practice", design)),
+  );
   const practice = tableUnder("Practice results").map(([, ...cells]) => cells);
   const designs = ["agents", "agents-27-december", "reader", "straight"];
   assert.deepEqual(

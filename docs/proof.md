@@ -44,5 +44,6 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 ## What isn't proven yet
 
 - **A gain in accuracy from several agents.** The [sealed trial](../trials/README.md) found none against one model that reads everything. One of its four pass marks was missed too: in 3 of 60 runs, a need was left out of the question. The page shows such a part, but nobody was asked about it.
+- **Good answers when Gemma fails.** The model that takes over gave no false "yes" on 12 practice cases, but got only 7 of 20 needs right. It says "it depends" too often. Drills use no model, so this doesn't touch them.
 - **Use by a real company.** All five companies in the demo are made up.
 - **Life after the contest.** [One person looks after it](../README.md#who-looks-after-it), until at least 20 January 2027.

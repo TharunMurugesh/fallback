@@ -109,7 +109,10 @@ describe("T9.61 the README and the proof page", () => {
     const part = readme.slice(readme.indexOf("## Who looks after it"), readme.indexOf("## Run it on your computer"));
     assert.match(part, /\*\*Tharun Murugesh\*\* maintains it/);
     assert.match(part, /until at least 20 January 2027/);
-    assert.match(part, /about \$0\.0014/);
+    // The price has to follow from the units and Cloudflare's price beside it.
+    const units = Number(part.match(/took (\d+) of Cloudflare's units/)?.[1]);
+    const price = Number(part.match(/of \$([\d.]+) for 1,000 units/)?.[1]);
+    assert.ok(part.includes(`about $${((units * price) / 1000).toFixed(4)}`), `${units} units at ${price}`);
     assert.match(part, /Apache 2\.0/);
   });
 

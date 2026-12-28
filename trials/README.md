@@ -79,6 +79,17 @@ Each run is saved in full in the set's `runs/` folder. A new run of a design rep
 | One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                                                                                                                                |
 | The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                                                                                                                                  |
 
+## The stand-in model, 28 December 2026
+
+When Gemma fails, GLM 4.7 Flash takes over. These are the 12 practice cases on it alone.
+
+| Design                        | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
+| ----------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
+| Fallback's agents             | 7 of 20      | 0           | 12 of 12 | 19               | 78           |
+| One model reads all the facts | 13 of 20     | 0           | 11 of 12 | 5                | 16           |
+
+**It is safe but not useful enough.** It never gave a false "yes", and it says "it depends" where a company did give a clear answer. In 3 of 8 runs it didn't ask the company behind the supplier. So a challenge on the stand-in model tells a visitor much less than one on Gemma. The third design isn't in the table, because the day's free units ran out during its run.
+
 ## Facts given only on request, 27 December 2026
 
 The 3 cases in `on-request/`, twice each, 8 needs in all. Run them with `node trials/run.js on-request agents --times 2`.

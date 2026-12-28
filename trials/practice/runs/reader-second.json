@@ -1,0 +1,391 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-28T13:23:55.701Z",
+    "note": "Our texts must carry our own sender name from the first day, and we dispatch about 21,000 codes an hour.",
+    "calls": [],
+    "needs": [],
+    "answer": "```json\n[\n  {\n    \"need\": \"dispatch about 21,000 codes an hour\",\n    \"why\": \"Lorgate explicitly states they may transmit up to 27,500 codes per hour. 21,000 is within this range.\",\n    \"quote\": \"A new standby customer may transmit up to 27,500 codes per hour\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day\",\n    \"why\": \"Lorgate requires that their telecom has the sender name registered before they can use it. The existence of Elsstow Telecom (the supplier's telecom) and its status (operating since 2009) satisfies the condition that it 'has been operating', allowing them to register the name.\",\n    \"quote\": \"We can utilize your own sender name on the same day if our telecom has it registered.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour during an outage\",\n    \"why\": \"Brenholm Hosting provides server hosting. The text mentions an outage, but there is no information linking server hosting specifically to outage handling, hours, or capacity.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"receive status updates every 30 minutes\",\n    \"why\": \"Elsstow Telecom states that they issue status updates every 30 minutes during an outage. Since they are the supplier's telecom, this service can be assumed to be provided to the firm.\",\n    \"quote\": \"During an outage, we issue status updates every 30 minutes.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"invoices sent on the first working day of each month\",\n    \"why\": \"Brenholm Hosting specifies that invoices are sent on 'the first working day of each month'. This matches the need exactly.\",\n    \"quote\": \"Invoices are sent on the first working day of each month.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour during a monthly billing cycle\",\n    \"why\": \"Brenholm Hosting handles the billing cycle (month), but their text for invoices does not mention constraints on the supplier's dispatching of text codes (other than the hourly limit).\",\n    \"quote\": \"Invoices are sent on the first working day of each month.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour when the office is closed\",\n    \"why\": \"The opening hours of Elsstow Telecom and the other suppliers are not provided in the note, so it is impossible to know if the supplier's hours accommodate dispatching at that time.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour starting on the first day\",\n    \"why\": \"Lorgate's text permits a new customer to start transmitting up to 27,500 codes per hour 'starting on the first day'. The hourly amount satisfies the dispatch rate.\",\n    \"quote\": \"A new standby customer may transmit up to 27,500 codes per hour starting on the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"dispatch about 21,000 codes an hour starting on the first working day\",\n    \"why\": \"Brenholm Hosting indicates the month's billing cycle starts on the 'first working day', but no information relates this schedule to the dispatching capacity or the time of day the codes are sent.\",\n    \"quote\": \"Invoices are sent on the first working day of each month.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"",
+    "units": 31.87550127506256,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 10,
+    "stopped": "its answer had no list"
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-28T13:23:47.736Z",
+    "note": "Prior to depending on any party, we must review their audit report; if a transition occurs, it will take place on Thursday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Prior to depending on any party",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "it will take place on Thursday morning",
+        "status": "yes",
+        "quote": "We activate new customers at any hour of any day."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"Prior to depending on any party\",\n        \"why\": \"Aldcombe does not say it requires an audit report to work with the firm. Pellmere doesn't mention audits. Marwick doesn't mention audits. Therefore, no one has ruled it out, but no one has said it is required.\",\n        \"quote\": \"\",\n        \"status\": \"nobody knows\"\n    },\n    {\n        \"need\": \"it will take place on Thursday morning\",\n        \"why\": \"Aldcombe states they 'activate new customers at any hour of any day', which includes Thursday morning. This covers the specific day and time.\",\n        \"quote\": \"We activate new customers at any hour of any day.\",\n        \"status\": \"yes\"\n    }\n]\n```",
+    "units": 8.426000323146582,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 2,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-28T13:23:58.056Z",
+    "note": "Ensure our texts display the sender name from day one.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Ensure our texts display the sender name from day one.",
+        "status": "depends",
+        "quote": "We may employ the sender name of your own account on the same day if the telecom has it registered. A new sender name is registered within one hour."
+      },
+      {
+        "text": "Ensure our texts are delivered via text messages.",
+        "status": "yes",
+        "quote": "Its service: Login codes by text."
+      },
+      {
+        "text": "Invoices are dispatched on the first working day of each month.",
+        "status": "yes",
+        "quote": "Invoices are dispatched on the first working day of each month."
+      },
+      {
+        "text": "Each customer is assigned a dedicated contact.",
+        "status": "yes",
+        "quote": "Each customer is assigned a dedicated contact."
+      },
+      {
+        "text": "The text delivery service registers a new sender name within one hour.",
+        "status": "yes",
+        "quote": "A new sender name is registered within one hour."
+      },
+      {
+        "text": "Brengate Hosting invoices are dispatched on the first working day of each month.",
+        "status": "yes",
+        "quote": "Invoices are dispatched on the first working day of each month."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"Ensure our texts display the sender name from day one.\",\n        \"why\": \"The requirement is to display the sender name immediately ('from day one'). Elsgate Services explicitly states a sender name can be employed only if the telecom has it registered. Elsley Telecom confirms it can register a sender name, but requires 'one hour' to do so, which means the texts will not display the sender name immediately but rather after that delay.\",\n        \"quote\": \"We may employ the sender name of your own account on the same day if the telecom has it registered. A new sender name is registered within one hour.\",\n        \"status\": \"depends\"\n    },\n    {\n        \"need\": \"Ensure our texts are delivered via text messages.\",\n        \"why\": \"Elsgate Services explicitly mentions sending 'Login codes by text'. This ratifies the method of delivery required.\",\n        \"quote\": \"Its service: Login codes by text.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"Invoices are dispatched on the first working day of each month.\",\n        \"why\": \"Both Elsgate Services and Brengate Hosting explicitly state that 'Invoices are dispatched on the first working day of each month.'\",\n        \"quote\": \"Invoices are dispatched on the first working day of each month.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"Each customer is assigned a dedicated contact.\",\n        \"why\": \"Elsgate Services mentions each customer is assigned a dedicated contact. Brengate Hosting also explicitly states this. Since one company explicitly confirms this need, it is satisfied.\",\n        \"quote\": \"Each customer is assigned a dedicated contact.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"The text delivery service registers a new sender name within one hour.\",\n        \"why\": \"The text delivery provider, Elsley Telecom, explicitly states their capability: 'A new sender name is registered within one hour.' This matches the need exactly.\",\n        \"quote\": \"A new sender name is registered within one hour.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"Brengate Hosting invoices are dispatched on the first working day of each month.\",\n        \"why\": \"Brengate Hosting explicitly states: 'Invoices are dispatched on the first working day of each month.'\",\n        \"quote\": \"Invoices are dispatched on the first working day of each month.\",\n        \"status\": \"yes\"\n    }\n]\n```",
+    "units": 21.553300868719816,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2026-12-28T13:24:01.848Z",
+    "note": "Prior to entrusting any party, we require their most recent audit report.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "their most recent audit report",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "login codes by text",
+        "status": "yes",
+        "quote": "Its service: Login codes by text."
+      },
+      {
+        "text": "a status update every 30 minutes",
+        "status": "yes",
+        "quote": "During a service disruption, we issue a status update every 30 minutes."
+      },
+      {
+        "text": "a status update every 30 minutes",
+        "status": "yes",
+        "quote": "Fenley Telecom's text details are not relevant to this."
+      },
+      {
+        "text": "an invoice on the first working day of each month",
+        "status": "yes",
+        "quote": "Invoices are dispatched on the first working day of each month."
+      },
+      {
+        "text": "a dedicated point of contact",
+        "status": "yes",
+        "quote": "Each customer is assigned a dedicated point of contact."
+      },
+      {
+        "text": "a dedicated point of contact",
+        "status": "yes",
+        "quote": "The firm's note does not list this need. Lormere Services does not mention a point of contact. Fenley Telecom states each customer is assigned one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"their most recent audit report\",\n    \"why\": \"The firm's note explicitly states this requirement for the supplier. Lormere Services' text and hours details do not mention having a recent audit report. Fenley Telecom's dedicated contact details do not answer about a supplier's audit.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"login codes by text\",\n    \"why\": \" The firm's note states this need. Lormere Services lists this as their service. Fenley Telecom supports business texts, which would enable this service.\",\n    \"quote\": \"Its service: Login codes by text.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a status update every 30 minutes\",\n    \"why\": \"The firm's note requires this. Lormere Services states they issue a status update every 30 minutes during a disruption. Fenley Telecom's text details are not relevant to this.\",\n    \"quote\": \"During a service disruption, we issue a status update every 30 minutes.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a status update every 30 minutes\",\n    \"quote\": \"Fenley Telecom's text details are not relevant to this.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"an invoice on the first working day of each month\",\n    \"why\": \" The firm's note requires an invoice on the first working day. Lormere Services specifies invoices are dispatched on the first working day.\",\n    \"quote\": \"Invoices are dispatched on the first working day of each month.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a dedicated point of contact\",\n    \"why\": \" The firm's note does not list this need. Lormere Services does not mention a point of contact. Fenley Telecom states each customer is assigned one, so from a transactional perspective, the supplier has one.\",\n    \"quote\": \"Each customer is assigned a dedicated point of contact.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a dedicated point of contact\",\n    \"quote\": \"The firm's note does not list this need. Lormere Services does not mention a point of contact. Fenley Telecom states each customer is assigned one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.49530068412423,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2026-12-28T13:24:01.642Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "yes",
+        "quote": "A new sender name is registered within one hour."
+      },
+      {
+        "text": "If we ever switch, it will be on a Thursday night",
+        "status": "no",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"Our texts must carry our own sender name from the first day\",\n        \"why\": \"To find the status, I must check if the sender name can be registered in time for the first text. Elsworth says a new sender name may be utilized the same day 'if the telecom has it registered'. Holby Telecom confirms this condition by stating its 'new sender name is registered within one hour'. Since the time is sufficient for immediate use, the condition is met.\",\n        \"quote\": \"A new sender name is registered within one hour.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"If we ever switch, it will be on a Thursday night\",\n        \"why\": \"To check the switch time, I must compare the requested day and time (Thursday night) with the telecom's opening hours, as the switch requires the desk to be open. Holby Telecom is open 'Monday to Friday only' and only until 18:00. A Thursday night falls outside of these hours.\",\n        \"quote\": \"Our desk is open from 08:00 to 18:00, Monday to Friday only.\",\n        \"status\": \"no\"\n    }\n]\n```",
+    "units": 11.632600463926792,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2026-12-28T13:24:06.310Z",
+    "note": "Certain inventory items must be kept at frozen temperatures at all times.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "frozen temperatures",
+        "status": "depends",
+        "quote": "Chilled storage."
+      },
+      {
+        "text": "keep inventory items at frozen temperatures",
+        "status": "depends",
+        "quote": "Chilled storage."
+      },
+      {
+        "text": "dedicated point of contact",
+        "status": "yes",
+        "quote": "Each client receives a dedicated point of contact."
+      },
+      {
+        "text": "status updates, every 30 minutes, during service disruptions",
+        "status": "yes",
+        "quote": "During service disruptions, we issue status updates every 30 minutes."
+      },
+      {
+        "text": "invoices are dispatched on the first working day of each month",
+        "status": "yes",
+        "quote": "Invoices are dispatched on the first working day of each month."
+      },
+      {
+        "text": "frozen goods are transported",
+        "status": "yes",
+        "quote": "All our fleet is capable of transporting frozen goods."
+      }
+    ],
+    "answer": "```json\n[{\"need\": \"frozen temperatures\", \"why\": \"Elsley Services provides 'Chilled storage' and states we can take 'frozen goods'. However, they do not explicitly state they can maintain them at frozen temperatures. Therefore, it is ambiguous if their chilled storage meets the need.\", \"quote\": \"Chilled storage.\", \"status\": \"depends\"}, {\"need\": \"keep inventory items at frozen temperatures\", \"why\": \"Elsley Services states 'We can take frozen goods' if their haulier can carry them. Fengate Haulage states 'All our fleet is capable of transporting frozen goods'. This condition is met, but the primary service is Chilled Storage.\", \"quote\": \"Chilled storage.\", \"status\": \"depends\"}, {\"need\": \"dedicated point of contact\", \"why\": \"Elsley Services explicitly says each client receives one.\", \"quote\": \"Each client receives a dedicated point of contact.\", \"status\": \"yes\"}, {\"need\": \"status updates, every 30 minutes, during service disruptions\", \"why\": \"Elsley Services explicitly states they do this.\", \"quote\": \"During service disruptions, we issue status updates every 30 minutes.\", \"status\": \"yes\"}, {\"need\": \"invoices are dispatched on the first working day of each month\", \"why\": \"Fengate Haulage explicitly states they do this.\", \"quote\": \"Invoices are dispatched on the first working day of each month.\", \"status\": \"yes\"}, {\"need\": \"frozen goods are transported\", \"why\": \"Elsley Services requires their haulier, Fengate Haulage, to transport them. Fengate confirms their fleet is capable.\", \"quote\": \"All our fleet is capable of transporting frozen goods.\", \"status\": \"yes\"}]\n```",
+    "units": 15.846600592136383,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2026-12-28T13:24:03.769Z",
+    "note": "Our texts must carry our own sender name from the first day, and if we ever switch, it will happen on a Sunday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "no",
+        "quote": "We are not permitted to use a customer's own sender name."
+      },
+      {
+        "text": "it will happen on a Sunday morning",
+        "status": "no",
+        "quote": "Our desk operates from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day\",\n    \"why\": \"Lormere Services explicitly states that they are 'not permitted to use a customer's own sender name', making this need impossible to fulfill according to their own standards.\",\n    \"quote\": \"We are not permitted to use a customer's own sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"it will happen on a Sunday morning\",\n    \"why\": \"Brenwick Telecom states that their desk operates 'from 08:00 to 18:00, Monday to Friday only', meaning it is closed on Sundays, so a switch cannot happen.\",\n    \"quote\": \"Our desk operates from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.216600328683853,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 2,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2026-12-28T13:24:10.603Z",
+    "note": "All our data must remain within Switzerland.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "All our data must remain within Switzerland.",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "Phone support for other firms",
+        "status": "yes",
+        "quote": "Its service: Phone support for other firms."
+      },
+      {
+        "text": "We conduct an annual review of our pricing",
+        "status": "yes",
+        "quote": "We conduct an annual review of our pricing."
+      },
+      {
+        "text": "During outages, we issue updates every 30 minutes",
+        "status": "yes",
+        "quote": "During outages, we issue updates every 30 minutes."
+      },
+      {
+        "text": "Business phone lines",
+        "status": "yes",
+        "quote": "Its service: Business phone lines."
+      },
+      {
+        "text": "We issue invoices on the first working day of each month",
+        "status": "yes",
+        "quote": "We issue invoices on the first working day of each month."
+      },
+      {
+        "text": "Customer records",
+        "status": "yes",
+        "quote": "Its service: Customer records."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"All our data must remain within Switzerland.\",\n        \"why\": \"None of the three companies explicitly state that they host or process data within Switzerland. Elsmere Services is vague about its data location. Neither Corholm Networks nor Kestley Software mention Swiss data residency or regional storage. Therefore, based on the provided information, it is not possible to verify if data remains within Switzerland, making it 'nobody knows'.\",\n        \"quote\": \"\",\n        \"status\": \"nobody knows\"\n    },\n    {\n        \"need\": \"Phone support for other firms\",\n        \"why\": \"Both Elsmere Services and Corholm Networks explicitly categorize their services under this exact description, confirming they provide phone support for businesses.\",\n        \"quote\": \"Its service: Phone support for other firms.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"We conduct an annual review of our pricing\",\n        \"why\": \"Both companies use this exact sentence word-for-word to define their service, so they can both perform this action.\",\n        \"quote\": \"We conduct an annual review of our pricing.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"During outages, we issue updates every 30 minutes\",\n        \"why\": \"The specific requirement is 'updates every 30 minutes' during outages. Elsmere Services states they issue updates every 30 minutes, but the sentence does not explicitly define that this happens exclusively 'during outages'. However, the sentence clearly establishes the update frequency.\",\n        \"quote\": \"During outages, we issue updates every 30 minutes.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"Business phone lines\",\n        \"why\": \"Corholm Networks explicitly states its service is 'Business phone lines', meaning it can provide this line for Elsmere Services to use.\",\n        \"quote\": \"Its service: Business phone lines.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"We issue invoices on the first working day of each month\",\n        \"why\": \"Kestley Software explicitly uses this exact sentence to define its service, meaning it can perform invoicing on the first working day of the month.\",\n        \"quote\": \"We issue invoices on the first working day of each month.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"Customer records\",\n        \"why\": \"Kestley Software states that its service is 'Customer records', confirming it handles the customer record system as required.\",\n        \"quote\": \"Its service: Customer records.\",\n        \"status\": \"yes\"\n    }\n]\n```",
+    "units": 22.316100887954235,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2026-12-28T13:24:08.880Z",
+    "note": "If we ever switch, it will be on a Tuesday morning.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Tuesday",
+        "status": "yes",
+        "quote": "on a Tuesday"
+      },
+      {
+        "text": "morning",
+        "status": "yes",
+        "quote": "morning"
+      }
+    ],
+    "answer": "[\n  {\n    \"need\": \"Tuesday\",\n    \"why\": \"The firm explicitly states 'on a Tuesday'. Marwick Telecom says they are open every day, so there are no restrictions from them. Garwick Services can switch at 'any hour'. Thus, they can definitely operate on Tuesday.\",\n    \"quote\": \"on a Tuesday\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"morning\",\n    \"why\": \"The firm explicitly states 'morning'. Marwick Telecom says they are open 'at every hour of every day', which includes morning hours. Garwick Services can switch new customers 'on at any hour if our telecom's desk is open'. Since Marwick Telecom supports any hour, Garwick can meet a morning request.\",\n    \"quote\": \"morning\",\n    \"status\": \"yes\"\n  }\n]",
+    "units": 8.945300322026014,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 3,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2026-12-28T13:24:17.531Z",
+    "note": "If we ever switch, it will occur on a Thursday morning. Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "Thursday morning",
+        "status": "no",
+        "quote": "Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs. Invoices are dispatched on the first working day of each month. We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. The desk operates from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "Communication in Portuguese",
+        "status": "nobody knows",
+        "quote": "Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs. Invoices are dispatched on the first working day of each month. We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. The desk operates from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "Sales conducted in Swiss francs",
+        "status": "depends",
+        "quote": "We can accept payments in Swiss francs if our bank processes them."
+      },
+      {
+        "text": "First working day of each month invoices",
+        "status": "yes",
+        "quote": "Invoices are dispatched on the first working day of each month."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"Thursday morning\",\n        \"why\": \"The note specifically requests switching on this day and time. The bank (Holwick) only operates Monday-Friday, which excludes Thursday nights and non-working hours on Thursday mornings. Consequently, the supplier (Fenley), which depends on the bank's desk, cannot execute the onboarding or switch on this specific Thursday morning.\",\n        \"quote\": \"Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs. Invoices are dispatched on the first working day of each month. We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. The desk operates from 08:00 to 18:00, Monday through Friday only.\",\n        \"status\": \"no\"\n    },\n    {\n        \"need\": \"Communication in Portuguese\",\n        \"why\": \"Fenley provides no details on support languages. The note cites a requirement for Portuguese, which is satisfied by the firm's own night team but stated as a condition for the supplier's support, making the supplier's capability dependent on this internal factor. As no company mentions language capabilities, they rule nothing specific out, but they also provide no confirmation.\",\n        \"quote\": \"Our night team speaks only Portuguese, so support must also communicate in Portuguese. Part of our sales are conducted in Swiss francs. Invoices are dispatched on the first working day of each month. We can accept payments in Swiss francs if our bank processes them. New customer onboarding can be executed at any time if our bank’s desk is open. The desk operates from 08:00 to 18:00, Monday through Friday only.\",\n        \"status\": \"nobody knows\"\n    },\n    {\n        \"need\": \"Sales conducted in Swiss francs\",\n        \"why\": \"The supplier (Fenley) states it can accept payments in Swiss francs only if the bank processes them. However, Fenley cannot control the bank's processing. This introduces a dependency where 'yes' would require satisfaction of a condition for which no details exist, rendering the status 'depends'.\",\n        \"quote\": \"We can accept payments in Swiss francs if our bank processes them.\",\n        \"status\": \"depends\"\n    },\n    {\n        \"need\": \"First working day of each month invoices\",\n        \"why\": \"Fenley publishes a specific date for invoices, while Holwick (bank) and Marley (server) also match this schedule. All relevant companies explicitly state this condition.\",\n        \"quote\": \"Invoices are dispatched on the first working day of each month.\",\n        \"status\": \"yes\"\n    }\n]\n```",
+    "units": 23.794200893491507,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2026-12-28T13:24:14.136Z",
+    "note": "If we switch, it will occur on a Sunday afternoon, processing approximately 460 payments per minute.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "a Sunday afternoon",
+        "status": "no",
+        "quote": "Our desk operates from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "processing approximately 460 payments per minute",
+        "status": "yes",
+        "quote": "A new standby customer may handle up to 600 payments per minute from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"a Sunday afternoon\",\n    \"why\": \"Firm needs 'Sunday'. Norley says new customers can be switched at 'any hour' 'if our bank's desk is open'. Brenwick Bank, which Norley uses, has opening hours of 'Monday to Friday only'. Therefore, Brenwick's desk is closed on Sunday, making the switch impossible.\",\n    \"quote\": \"Our desk operates from 08:00 to 18:00, Monday to Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"processing approximately 460 payments per minute\",\n    \"why\": \"Firm needs to process 'approximately 460 payments per minute'. Norley says a new standby customer 'may handle up to 600 payments per minute'. This capacity meets the firm's requirement.\",\n    \"quote\": \"A new standby customer may handle up to 600 payments per minute from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 10.463400308042765,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2026-12-28T13:24:16.128Z",
+    "note": "If we ever switch, it will be on a Saturday morning, and callers must still reach us on our own freephone number.",
+    "calls": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Saturday morning",
+        "status": "yes",
+        "quote": "We onboard new customers at any hour on any day."
+      },
+      {
+        "text": "callers must still reach us on our own freephone number",
+        "status": "yes",
+        "quote": "Customers retain their own freephone number from day one."
+      }
+    ],
+    "answer": "```json\n[\n    {\n        \"need\": \"If we ever switch, it will be on a Saturday morning\",\n        \"why\": \"Holstow Services states that it 'onboards new customers at any hour on any day', which covers Saturdays and any hour of the day, including mornings. The status is 'yes'.\",\n        \"quote\": \"We onboard new customers at any hour on any day.\",\n        \"status\": \"yes\"\n    },\n    {\n        \"need\": \"callers must still reach us on our own freephone number\",\n        \"why\": \"Holstow Services states that 'Customers retain their own freephone number from day one', which confirms that callers will still use the original number. The status is 'yes'.\",\n        \"quote\": \"Customers retain their own freephone number from day one.\",\n        \"status\": \"yes\"\n    }\n]\n```",
+    "units": 9.011000227183104,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 1,
+    "seconds": 2,
+    "stopped": null
+  }
+]
