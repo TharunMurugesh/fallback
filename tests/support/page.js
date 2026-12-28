@@ -90,11 +90,9 @@ export async function approveEveryCard(page) {
   await page.click("#start-challenge");
   for (;;) {
     await page.locator("#ask-yes, #challenge-form").first().waitFor();
-    const card = await page
-      .locator("#challenge-card")
-      .elementHandle({ timeout: 100 })
-      .catch(() => null);
-    if (!card) return;
+    // The form is hidden for as long as a challenge runs. A time limit on the card would end this early on a slow computer.
+    if (await page.locator("#challenge-form").isVisible()) return;
+    const card = await page.locator("#challenge-card").elementHandle();
     await page.click("#ask-yes");
     await card.waitForElementState("hidden");
   }
