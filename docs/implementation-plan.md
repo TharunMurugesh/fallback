@@ -356,6 +356,9 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.34 | auto | D. From a pasted list, only companies that the text names are suggested. Nothing is ticked or applied without a click, and no company is contacted | FR-72 |
 | T9.35 | auto | D. The address of a model on the visitor's own computer gets its message before anything is sent. A local copy reaches one | FR-44 |
 | T9.42 | auto | G. The published practice and on-request runs, played again through today's rules without a model, are as right as they were | QR-53 |
+| T9.38 | auto | G. 25 a second isn't covered by 60,000 an hour, and the page shows the sum. Numbers such as "1,50,000", "1.5 lakh" and "25 000" are read, and unclear ones are never a "yes" | FR-81 |
+| T9.39 | auto | G. Each kind of condition and doubt stops a "yes". Without that rule, the test fails | FR-82 |
+| T9.41 | auto | G. "5,000 texts" answers "2,000 sms". Newsletters an hour don't answer payments an hour, and neither does a company's name | FR-85 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

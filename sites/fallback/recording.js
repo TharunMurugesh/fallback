@@ -112,10 +112,10 @@ export function stepsOf(challenge, names) {
       ...spoken(`${names(host)}'s assistant`, reply ?? "No reply.", true),
     ]),
     ...needs.map((need) => {
-      const { said, quote } = aboutNeed(need, names);
+      const { said, quote, note } = aboutNeed(need, names);
       return {
         who: `What our challenger found on "${need.text}"`,
-        text: quote ? `${said}: "${quote}"` : `${said}.`,
+        text: `${quote ? `${said}: "${quote}"` : `${said}.`}${note && ` ${note}`}`,
         isCompany: false,
       };
     }),

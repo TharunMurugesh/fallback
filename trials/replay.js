@@ -17,8 +17,9 @@ import { markNeed, readCases, readRuns } from "./score.js";
  * @param {any} run One of its saved runs, by Fallback's agents.
  * @returns {{ needs: import("../sites/fallback/needs.js").Need[], isSecondRefused: boolean }}
  */
-export function replay({ behind }, run) {
-  const needs = new Needs(run.note);
+export function replay({ supplier, behind }, run) {
+  const names = [supplier, ...behind].map(({ name }) => name);
+  const needs = new Needs(run.note, "", names);
   needs.split(run.needs.map(({ text }) => text));
   const hear = ({ to, question, reply }) => {
     needs.asked(to, question);

@@ -164,8 +164,8 @@ export function explain(drill, doubts = NO_DOUBTS) {
     doubtCount,
     doubts: [
       ...uncovered.map((need) => {
-        const { said, quote } = aboutNeed(need, say.name);
-        return `"${need.text}": ${said}.${quote && ` "${quote}"`}`;
+        const { said, quote, note } = aboutNeed(need, say.name);
+        return `"${need.text}": ${said}.${quote && ` "${quote}"`}${note && ` ${note}`}`;
       }),
       ...doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
     ],
@@ -198,9 +198,9 @@ function needCount(uncovered, all) {
  * How far a need got, in words, with the company's own sentence where there is one.
  * @param {import("./needs.js").Need} need
  * @param {(host: string) => string} name
- * @returns {{ label: string, said: string, quote: string }}
+ * @returns {{ label: string, said: string, quote: string, note: string }}
  */
-export function aboutNeed({ status, by, quote }, name) {
+export function aboutNeed({ status, by, quote, note = "" }, name) {
   const who = by === null ? "They" : name(by);
   const [label, said] = pick(
     {
@@ -214,7 +214,7 @@ export function aboutNeed({ status, by, quote }, name) {
     },
     status,
   );
-  return { label, said, quote };
+  return { label, said, quote, note };
 }
 
 /**
@@ -587,6 +587,21 @@ export function askYourself(name) {
 /** "@cf/google/gemma-4-26b-a4b-it" -> "gemma-4-26b-a4b-it". */
 export function modelName(id) {
   return id.split("/").at(-1);
+}
+
+/**
+ * Why an amount wasn't compared (FR-81). A short peak isn't an hour of traffic, so this shows the sum and leaves
+ * the answer open.
+ * @param {{ needed: number, per: string, converted: number, offered: number, offeredPer: string }} units
+ */
+export function unitsDiffer({ needed, per, converted, offered, offeredPer }) {
+  const rate = (value, unit) =>
+    `${Number(value.toPrecision(3)).toLocaleString("en-US")} ${unit === "hour" ? "an" : "a"} ${unit}`;
+  const sum =
+    converted > needed
+      ? `${rate(needed, per)} would be ${rate(converted, offeredPer)}, if it lasted that long`
+      : `${rate(needed, per)} is about ${rate(converted, offeredPer)} on average, and more at a busy moment`;
+  return `The units differ: ${sum}. They say ${rate(offered, offeredPer)}. Ask which limit applies to you.`;
 }
 
 /** What our agents ask when the visitor wrote no note. */

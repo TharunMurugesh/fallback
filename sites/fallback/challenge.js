@@ -85,7 +85,11 @@ export class Challenger {
       /** The company that the reply depends on, once our challenger has named it. */
       followed: /** @type {Company | null} */ (null),
       wasSentBack: false, // It reported that something depends on a company it didn't ask.
-      needs: new Needs(note, failure),
+      needs: new Needs(
+        note,
+        failure,
+        [supplier, ...behind].map(({ name }) => name),
+      ),
       guard,
       replies: [],
       notAsked: [],

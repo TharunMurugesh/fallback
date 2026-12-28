@@ -442,13 +442,14 @@ function needList(all, leftOut, names) {
   const needs = all.filter(isNeed);
   if (needs.length === 0) return [];
   const item = (need) => {
-    const { label, said, quote } = aboutNeed(need, names);
+    const { label, said, quote, note } = aboutNeed(need, names);
     return el("li", { class: "need", "data-status": need.status }, [
       el("p", { class: "tm-lead" }, need.text),
       el("p", { class: "tm-tag" }, label),
       ...(need.by === null
         ? []
         : [el("p", { class: "tm-body" }, quote ? [`${said}: `, el("q", {}, quote)] : `${said}.`)]),
+      ...(note ? [el("p", { class: "tm-body" }, note)] : []),
     ]);
   };
   return [

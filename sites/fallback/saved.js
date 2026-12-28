@@ -142,7 +142,8 @@ const isNeed = (need) =>
   isText(need.text, MAX_NOTE) &&
   STATUSES.includes(need.status) &&
   (need.by === null || isCompany(need.by)) &&
-  isText(need.quote);
+  isText(need.quote) &&
+  isText(need.note ?? "");
 
 function isEntry(entry) {
   return (

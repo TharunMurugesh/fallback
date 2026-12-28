@@ -11,15 +11,17 @@ import {
   CONDITION,
   canBeYes,
   DOESNT_KNOW,
+  differentUnits,
   findSentence,
+  hangs,
   hasTimesOf,
   hoursFor,
   isAbout,
   keyWords,
   kindsIn,
   LIMIT,
-  largestAmount,
   normal,
+  offeredFor,
   openingHours,
   SAYS_NO,
   sentencesOf,
@@ -27,7 +29,7 @@ import {
   tokensOf,
   tooLongAWait,
 } from "./terms.js";
-import { WITHOUT_A_NOTE } from "./words.js";
+import { unitsDiffer, WITHOUT_A_NOTE } from "./words.js";
 
 export const MAX_QUESTION = 300;
 /** A time is asked about in plain words too. On its own, a day got "I don't know" from a company that has hours. */
@@ -35,7 +37,7 @@ const ASK_HOURS = " At which hours can you switch a new customer on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** @typedef {"yes" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
-/** @typedef {{ text: string, status: Status, by: string | null, quote: string }} Need */
+/** `note` says why code couldn't compare two amounts. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
 export class Needs {
@@ -52,15 +54,18 @@ export class Needs {
   #findings = new Map();
 
   #failure;
+  #names;
 
   /**
    * @param {string} note What the visitor wrote. Until a model splits it, code does.
    * @param {string} [failure] The name of the company that fails. The drill asked whether the supplier stays up
    *   without it. This asks whether it can also take on a new customer then (FR-76).
+   * @param {string[]} [names] The companies' own names, which prove nothing about a need.
    */
-  constructor(note, failure = "") {
+  constructor(note, failure = "", names = []) {
     this.#note = note.trim();
     this.#failure = failure;
+    this.#names = names;
     this.split([]);
   }
 
@@ -128,7 +133,7 @@ export class Needs {
       (sentence) => CONDITION.test(sentence) && keyWords(sentence).some((word) => jobWords.includes(word)),
     );
     this.#texts.forEach((text, index) => {
-      if (conditions.some((sentence) => isAbout(sentence, text))) passedOn.add(index + 1);
+      if (conditions.some((sentence) => isAbout(sentence, text, this.#names))) passedOn.add(index + 1);
       // The company behind can't shorten the supplier's own wait, so its answer would only hide that "no".
       if (this.isAboutTheFailure(text) || tooLongAWait(reply, text)) passedOn.delete(index + 1);
     });
@@ -142,11 +147,11 @@ export class Needs {
    */
   get stillToAsk() {
     const supplier = [...this.#companies].find(([host]) => host !== this.#passedOn?.host)?.[1];
-    const already = largestAmount(supplier?.reply ?? "");
     return this.#texts
       .filter((_, index) => this.#passedOn?.needs.has(index + 1))
       .map((text) => {
         if (kindsIn(text) === "when") return `your opening hours, and whether they cover ${timesIn(text)}`;
+        const already = offeredFor(supplier?.reply ?? "", text, this.#names);
         const [needed] = amountsIn(text).sort((one, other) => other.value - one.value);
         const missing = (needed?.value ?? 0) - already;
         if (!needed || already === 0 || missing <= 0) return text;
@@ -190,18 +195,20 @@ export class Needs {
     if (tooLong) return { status: "no", by, quote: tooLong };
     // Code can compare hours itself. It never turns a model's doubt into a "yes", only into a "no".
     const hours = kindsIn(text) === "when" ? hoursFor(decider.reply, text) : null;
-    const hasProof = found && finding.status === "no" && isAbout(found.text, text);
+    const hasProof = found && finding.status === "no" && isAbout(found.text, text, this.#names);
     if (hours?.status === "no" && finding.status !== "yes" && !hasProof)
       return { status: "no", by, quote: hours.quote };
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
     if (!found) return none("depends", by);
-    const already = behind ? largestAmount(supplier.reply) : 0;
+    const already = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
     const isProved =
-      isAbout(found.text, text) &&
+      isAbout(found.text, text, this.#names) &&
       (finding.status === "no" || (finding.status === "yes" && canBeYes(found.text, text, already)));
-    const isPlainYes = finding.status === "yes" && !CONDITION.test(found.text) && !SAYS_NO.test(normal(found.text));
+    const isPlainYes = finding.status === "yes" && !hangs(found.text) && !SAYS_NO.test(normal(found.text));
     if (!isProved && isPlainYes && hours?.status === "yes") return { status: "yes", by, quote: hours.quote };
-    return { status: isProved ? /** @type {Status} */ (finding.status) : "depends", by, quote };
+    if (isProved) return { status: /** @type {Status} */ (finding.status), by, quote };
+    const units = finding.status === "yes" ? differentUnits(found.text, text) : null;
+    return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
   }
 
   /**
@@ -217,7 +224,12 @@ export class Needs {
       if (missed) return { status: "depends", quote: missed.trim() };
       return { status: status === "nobody knows" ? status : "depends", quote };
     }
-    const isLimited = CONDITION.test(quote) || openingHours(quote) !== null;
+    // "When Cloud X is down, we still switch you on" sets no condition.
+    const rest = normal(quote).replace(
+      new RegExp(`\\b(?:when|whenever|once|after) (?=${escaped(normal(this.#failure))})`, "g"),
+      "",
+    );
+    const isLimited = hangs(rest) || openingHours(quote) !== null;
     const isYes = status === "yes" && !isLimited && !SAYS_NO.test(normal(quote));
     return { status: isYes || status === "no" ? status : "depends", quote };
   }
@@ -293,6 +305,8 @@ function clausesOf(note) {
   return spans;
 }
 
+const escaped = (text) => text.replace(/[$()*+./?[\\\]^{|}]/g, "\\$&");
+
 /** Where the note says this, whatever the capitals and spaces. */
 function find(note, part) {
   const words = part
@@ -300,7 +314,7 @@ function find(note, part) {
     .replace(/[.,;!?]+$/, "")
     .split(/\s+/);
   if (words[0] === "") return null;
-  const pattern = words.map((word) => word.replace(/[$()*+./?[\\\]^{|}]/g, "\\$&")).join("\\s+");
+  const pattern = words.map((word) => escaped(word)).join("\\s+");
   const match = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(note);
   return match && { start: match.index, end: match.index + match[0].length };
 }

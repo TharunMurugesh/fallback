@@ -9,7 +9,10 @@ const WHEN =
 const AMOUNT =
   /\d(?:[\d,.]*\d)?|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand|million)\b/gi;
 export const CONDITION =
-  /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|subject to|on condition)\b/i;
+  /\b(?:if|unless|until|provided|providing|only|except|assuming|depend(?:s|ing|ent)?|as long as|so long as|subject to|on condition)\b/i;
+/** These stop a "yes" too, but not a "no": "When many firms call at once, a new one waits two hours" still rules it out. */
+const WAITS_ON =
+  /\b(?:(?<!\bat )once(?! (?:an?|per|every|each)\b)|after|when|whenever|pending|as soon as|up to (?:our|the|your)|usually|normally|typically|might|could|planned|planning|plan to|aim to|hope to|expect to|where possible|not yet)\b/i;
 export const DOESNT_KNOW =
   /\b(?:(?:do|did|does) ?n[o']t (?:know|say|have)|not (?:sure|aware|known)|no (?:information|facts?|idea)|unknown|unsure)\b/;
 export const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
@@ -19,7 +22,7 @@ const A_DESK = /\b(?:open|opening|desk|staffed|available|hours|operat\w*|switch\
 const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b|\b24\/7\b/i;
 /** Words that say nothing about what a need is about. */
 const COMMON = new Set(
-  "about after also been before can cannot customer customers each every first from have into just more most must need needs only ours over send sends some standby such than that their them then there these they this those very want when which will with within would your".split(
+  "hour hours hourly minute minutes second seconds daily week weeks weekly month months monthly about after also been before can cannot customer customers each every first from have into just more most must need needs only ours over send sends some standby such than that their them then there these they this those very want when which will with within would your".split(
     " ",
   ),
 );
@@ -34,6 +37,32 @@ const WAIT = new RegExp(
   "gi",
 );
 const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
+
+/** Words that customers and suppliers use for one thing. A word in the same row counts as a word in common. */
+const SAME = [
+  ["sms", "text", "texts", "message", "messages", "code", "codes", "otp", "otps"],
+  ["call", "calls", "voice", "phone"],
+  ["parcel", "parcels", "package", "packages", "shipment", "shipments"],
+  ["invoice", "invoices", "invoiced", "bill", "billed", "billing"],
+];
+
+const SECONDS = { second: 1, minute: 60, hour: 3600, day: 86_400, week: 604_800, month: 2_592_000 };
+const UNIT = "(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?)";
+const PER = new RegExp(
+  `\\b(?:an?|per|each|every|the)[\\s-]+${UNIT}\\b|/\\s?(?:${UNIT}|([smhd]))\\b|\\b(hourly|daily|weekly|monthly|tps|rps)\\b`,
+  "gi",
+);
+const EVERY_FEW = new RegExp(`\\b(?:every|per|each)\\s+\\d+\\s+${UNIT}\\b`, "i");
+const SHORT = { s: "second", sec: "second", tps: "second", rps: "second", m: "minute", min: "minute" };
+Object.assign(SHORT, {
+  h: "hour",
+  hr: "hour",
+  hourly: "hour",
+  d: "day",
+  daily: "day",
+  weekly: "week",
+  monthly: "month",
+});
 
 export const normal = (text) =>
   text
@@ -83,32 +112,108 @@ export function findSentence(reply, quotation) {
 /** A line break alone doesn't end a sentence, or "If our telecom has room:" would lose its list. */
 export const sentencesOf = (reply) => reply.split(/(?<=[.!?][*"”]*)\s+/).filter((sentence) => sentence.trim() !== "");
 
-/** Whether a sentence can prove a "yes": no condition, no "no", and no amount that is too small. */
+/** Whether what a sentence says hangs on something else, or isn't certain. Such a sentence is never a "yes". */
+export const hangs = (sentence) => CONDITION.test(sentence) || WAITS_ON.test(sentence);
+
+/**
+ * The unit of time that amounts in a text are for, such as "hour" for "8,000 an hour". "" when it names none,
+ * and null when it names several, or one that isn't understood, such as "every 10 minutes".
+ * @returns {string | null}
+ */
+function periodOf(text) {
+  if (EVERY_FEW.test(text)) return null;
+  const units = [...text.matchAll(PER)].map((match) => {
+    const word = /** @type {string} */ (match.slice(1).find(Boolean)).toLowerCase();
+    const single = word.length > 1 ? word.replace(/s$/, "") : word;
+    return SHORT[word] ?? SHORT[single] ?? single;
+  });
+  if (new Set(units).size > 1) return null;
+  if (units.length === 1 || new Set(units).size === 1) return units[0];
+  return largestAmount(text) > 0 && new RegExp(`\\b${UNIT}\\b`, "i").test(text) ? null : "";
+}
+
+/** Whether amounts in a sentence can be compared with the need. One without a unit answers the question's. */
+function isSamePeriod(sentence, need) {
+  const [offered, needed] = [periodOf(sentence), periodOf(need)];
+  return offered !== null && needed !== null && (offered === "" || offered === needed);
+}
+
+/** How much a reply offers of what is needed, in the need's own unit. 0 when it doesn't say. */
+export function offeredFor(reply, need, names = []) {
+  const about = sentencesOf(reply).filter((sentence) => isAbout(sentence, need, names) && isSamePeriod(sentence, need));
+  return Math.max(0, ...about.map(largestAmount));
+}
+
+/**
+ * Both amounts, when need and offer are for different units of time, and what the need would be in the other's.
+ * @returns {{ needed: number, per: string, converted: number, offered: number, offeredPer: string } | null}
+ */
+export function differentUnits(sentence, need) {
+  const [per, offeredPer] = [periodOf(need), periodOf(sentence)];
+  const [needed, offered] = [largestAmount(need), largestAmount(sentence)];
+  if (!per || !offeredPer || per === offeredPer || !needed || !offered) return null;
+  return { needed, per, converted: (needed * SECONDS[offeredPer]) / SECONDS[per], offered, offeredPer };
+}
+
+/** Whether a sentence can prove a "yes": no condition, no "no", and no amount that is too small or unclear. */
 export function canBeYes(sentence, need, already) {
-  if (NO_LIMIT.test(sentence)) return !CONDITION.test(sentence);
+  if (hasUnclearAmount(need) || hasUnclearAmount(sentence)) return false;
+  if (NO_LIMIT.test(sentence) && largestAmount(sentence) === 0) return !hangs(sentence);
   const hours = openingHours(sentence);
   if (hours && kindsIn(need) === "when") {
     // "Monday to Friday only" is a yes for a Friday, and without its "only" still no yes for a Saturday.
     const others = sentence.replace(/\bonly\b/gi, "");
-    return isOpen(hours, need) && !CONDITION.test(others) && !SAYS_NO.test(normal(others));
+    return isOpen(hours, need) && !hangs(others) && !SAYS_NO.test(normal(others));
   }
-  if (CONDITION.test(sentence) || SAYS_NO.test(normal(sentence))) return false;
+  if (hangs(sentence)) return false;
+  // "No promotional route" is met only by a sentence that refuses it too.
+  const isRefusal = /\b(?:no|without) (?!more|less|later|fewer|earlier)/.test(normal(need));
+  if ((isRefusal || SAYS_NO.test(normal(sentence))) && !refusesTheSame(sentence, need)) return false;
   const limit = limitIn(need);
   if (limit !== null && waitsIn(sentence).some(({ minutes }) => minutes > limit)) return false;
   // "Day and night" has one word of "Saturday night", and says nothing about a Saturday.
   if (kindsIn(need) === "when") return HOURS.test(sentence) || hasTimesOf(need, sentence);
-  const [needed, offered] = [largestAmount(need), largestAmount(sentence)];
-  return needed === 0 || (offered > 0 && offered + already >= needed);
+  const needed = largestAmount(need);
+  if (needed === 0) return true;
+  // With "200 a day for new customers, 5,000 for others", nobody but the reader knows which one counts.
+  const offers = amountsIn(sentence).map(({ value }) => value);
+  return offers.length > 0 && isSamePeriod(sentence, need) && offers.every((offer) => offer + already >= needed);
+}
+
+/** "Never the promotional route" is a yes to "no promotional route". Every "no" in it must refuse that same thing. */
+function refusesTheSame(sentence, need) {
+  const refused = (text) =>
+    [...normal(text).matchAll(/(?:\b(?:no|never|not|without|cannot)|n't)\b((?:\s+[\p{L}'-]+){1,4})/gu)].map(
+      ([, words]) => keyWords(words),
+    );
+  const [wanted, said] = [refused(need).flat(), refused(sentence)];
+  return said.length > 0 && said.every(([first]) => wanted.includes(first));
+}
+
+/** "25.000" is 25 in one country and 25,000 in another, and "twenty thousand" isn't read. */
+function hasUnclearAmount(text) {
+  const words =
+    /\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|lakhs?|crores?|dozens?)\b/i;
+  const numbers = text.replace(NUMBER, " ");
+  return /\d\.\d{3}(?!\d)/.test(text) || words.test(numbers.replace(new RegExp(`[\\w-]+[\\s-]+${UNIT}\\b`, "gi"), " "));
 }
 
 /**
  * Whether a sentence is about the need at all. A true sentence about something else, such as "In business
  * since 2009", would otherwise prove anything. A day or time needs hours, and the rest a word in common.
+ * A company's name is no such word: "Grimsel Codes meets every need" says nothing about codes.
+ * @param {string} sentence @param {string} need @param {string[]} [names]
  */
-export function isAbout(sentence, need) {
+export function isAbout(sentence, need, names = []) {
   if (kindsIn(need) === "when") return HOURS.test(sentence) || sentence.match(WHEN) !== null;
-  const said = keyWords(sentence);
-  return keyWords(need).some((word) => said.includes(word));
+  const text = names.reduce((left, name) => left.replaceAll(normal(name), " "), normal(sentence));
+  const [wanted, said] = [keyWords(need), keyWords(text)];
+  // "25 a second" alone names nothing, so an amount for some unit of time is all that can answer it.
+  if (wanted.length === 0 && largestAmount(need) > 0) return largestAmount(text) > 0 && Boolean(periodOf(text));
+  const rows = SAME.filter((row) => wordsOf(need).some((word) => row.includes(word)));
+  return (
+    wanted.some((word) => said.includes(word)) || wordsOf(text).some((word) => rows.some((row) => row.includes(word)))
+  );
 }
 
 /** @param {string} count @param {string} unit */
@@ -160,7 +265,7 @@ export function hoursFor(reply, need) {
   if (desks.length !== 1 || CONDITION.test(plain(desks[0]))) return null;
   if (sentences.some((sentence) => HOURS.test(sentence))) return null;
   const hours = openingHours(desks[0]);
-  if (hours && isOpen(hours, need)) return { status: "yes", quote: desks[0].trim() };
+  if (hours && isOpen(hours, need) && !hangs(plain(desks[0]))) return { status: "yes", quote: desks[0].trim() };
   return hours && isClosed(hours, need) ? { status: "no", quote: desks[0].trim() } : null;
 }
 
@@ -226,9 +331,13 @@ export const timesIn = (text) => (text.match(WHEN) ?? []).join(" ");
 
 export const kindsIn = (text) => [...new Set(tokensOf(text).map(({ kind }) => kind))].join();
 
+const wordsOf = (text) => normal(text).match(/\p{L}{3,}/gu) ?? [];
+
 /** The first five letters are enough to match "sender" with "senders", and "register" with "registered". */
 export const keyWords = (text) =>
   (normal(text).match(/\p{L}{4,}/gu) ?? []).filter((word) => !COMMON.has(word)).map((word) => word.slice(0, 5));
+
+const NUMBER = /(\d(?:[\d,.]*\d)?)\s?(k|m|thousand|million|lakhs?|crores?)?\b/gi;
 
 export const largestAmount = (text) => Math.max(0, ...amountsIn(text).map(({ value }) => value));
 
@@ -238,11 +347,12 @@ export const largestAmount = (text) => Math.max(0, ...amountsIn(text).map(({ val
  */
 export function amountsIn(text) {
   const withoutTimes = text
+    .replace(/(?<=(?<![\d,.])\d{1,3}(?:[\s]\d{3})*)\s(?=\d{3}(?![\d,]))/g, "") // "25 000" is one number.
     .replace(/\b(?:since|in|until|from) (?:19|20)\d{2}\b/gi, " ")
     .replace(WHEN, " ")
     .replace(/\d[\d,.]*\s*-?(?:seconds?|secs?|minutes?|mins?|hours?|days?|weeks?|months?|years?)\b/gi, " ");
-  const size = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 };
-  return [...withoutTimes.matchAll(/(\d(?:[\d,.]*\d)?)\s?(k|m|thousand|million)?\b/gi)]
+  const size = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, lakh: 1e5, lakhs: 1e5, crore: 1e7, crores: 1e7 };
+  return [...withoutTimes.matchAll(NUMBER)]
     .map(([found, digits, unit]) => ({
       text: found.trim(),
       value: Number(digits.replaceAll(",", "")) * (size[unit?.toLowerCase() ?? ""] ?? 1),

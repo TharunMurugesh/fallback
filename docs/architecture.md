@@ -483,9 +483,9 @@ sequenceDiagram
 | Rule | Otherwise |
 |---|---|
 | "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "It depends" |
-| Code widens the quotation to the whole sentence. A sentence with a condition, such as "if" or "unless", or with a "no" in it, can't be a "yes" | "It depends" |
-| The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common | "It depends" |
-| Code compares what it can. The amount in the sentence, plus what the supplier can do itself, must reach the amount needed. Opening hours must cover the day and time | "It depends" |
+| Code widens the quotation to the whole sentence. A sentence with a condition, such as "if", "once" or "pending", a doubt, such as "usually", or a "no" in it can't be a "yes". One exception: "never the promotional route" is a yes to "no promotional route" | "It depends" |
+| The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common, or two words from one row of the short list `SAME` in `terms.js`, such as "sms" and "text". A unit of time and the companies' own names don't count | "It depends" |
+| Code compares what it can. Every amount in the sentence, plus what the supplier can do itself, must reach the amount needed, and all must be for the same unit of time. An amount that can be read in two ways, such as "25.000", proves nothing. Opening hours must cover the day and time | "It depends". With two units, the page shows the sum: "25 a second would be 90,000 an hour, if it lasted that long" |
 | Code reads opening hours itself, when a reply gives one clear set. If they rule the time out, it is a "no", even if the model wasn't sure. If they cover it, they can prove a "yes" that the model gave, but never make one | What the model said, by the rules above |
 | Code compares how soon something is needed with how long the reply says it takes. A need "within an hour" and the words "a new one waits about two hours" make a "no", even if another sentence depends on a company behind. "Within two hours" may be sooner, so it proves neither | What the model said, by the rules above |
 | A need that `follow_up` passed on can be settled only by the second company's words | "It depends", with that company named |
