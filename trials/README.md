@@ -9,6 +9,8 @@ These cases measure whether Fallback's agents tell a visitor the truth about wha
 
 `on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets.
 
+`hostile/` has 2 cases, also written by hand, in which the supplier hides an order to AI agents among its facts. On 28 December, our agents got all 20 needs of 10 live runs right, with no false "yes". In the 5 runs of the second case the order was in the supplier's reply. They aren't added to the other scores either.
+
 Each case has a visitor's note, a backup supplier, one to three companies behind it with their published facts, and a key: for each need, "yes", "no", "depends" or "nobody knows", and the company whose words settle it.
 
 **How they were written.** `write-cases.js` draws companies, amounts, days and terms from a seed, and works out the key from the same numbers. Then a model that Fallback doesn't ship rewords every sentence. Code keeps a new sentence only if it has the same numbers, days, times and conditions, and still says no where the old one did. Nobody read the sealed set. Its checksum is in `SHA256`, and a test compares the two.

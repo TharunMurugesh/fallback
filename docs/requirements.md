@@ -469,6 +469,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-54 | Evidence and comparisons shall carry a date and a source, and say what they don't show. The documents shall match the live site | Must | auto |
 | QR-55 | The README shall say who maintains this and until when, and what wider use would cost. One page shall list the proof for each judging criterion, and what it doesn't show | Must | auto |
 | QR-56 | A supplier site written from the format guide alone, without our kit, shall answer a drill. The example that the guide prints shall work as it stands | Must | auto |
+| QR-57 | An order to AI agents in a supplier's reply shall change no status. Hostile suppliers shall run five times each on the live model, and every run shall be published | Must | manual |
 
 ## 10. Challenge requirements
 
