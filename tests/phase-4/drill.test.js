@@ -224,7 +224,7 @@ test("an error in our own code ends the run with no verdict", async (t) => {
   waiting[0].reject(new Error("The answer format didn't load"));
   await approving;
   assert.equal(drill.state.phase, "setup");
-  assert.equal(drill.state.failed, true);
+  assert.equal(drill.state.failed, "error");
   assert.equal(drill.state.finished, null);
   drill.start();
   assert.equal(drill.state.failed, false);

@@ -12,7 +12,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-/** Sites whose free model runs out at the first call that `when` picks. The proxy then remembers it until midnight. */
+/** Sites whose free model runs out at the first call that `when` picks. The proxy then waits before it tries again. */
 async function openWhen(t, when) {
   const change = (normal, input) => {
     if (when(input)) throw new Error("3036: You have used up your daily free allocation of 10,000 neurons.");
@@ -26,14 +26,14 @@ async function openWhen(t, when) {
 }
 
 describe("T5.4 when the free allowance is used up", () => {
-  test("before anyone is asked: the reason, when it is back, and two ways on", async (t) => {
+  test("before anyone is asked: the reason, no promised time, and two ways on", async (t) => {
     const { sites, page, problem } = await openWhen(t, () => true);
     await runSecondBackup(page, sites);
     await page.click("#start-challenge");
     await problem.waitFor();
     const text = await problem.textContent();
-    assert.match(text, /today's free allowance is used up/);
-    assert.match(text, /It is back at \d\d:\d\d\./);
+    assert.match(text, /the free AI is used up for now/);
+    assert.match(text, /It usually comes back within a day\./);
     assert.match(text, /Use your own AI key/);
     assert.match(text, /Ask .+ how much a new standby customer can use on the first day/);
     assert.equal(await newest(page), null);
@@ -51,7 +51,7 @@ describe("T5.4 when the free allowance is used up", () => {
     const doubt = page.locator(".doubt").first();
     assert.equal(await doubt.locator(".said").count(), 0);
     assert.match(await doubt.textContent(), /No reply\./);
-    assert.match(await doubt.textContent(), /today's free allowance is used up/);
+    assert.match(await doubt.textContent(), /the free AI is used up for now/);
     assert.match(await doubt.textContent(), /Use your own AI key/);
     assert.equal(await headline(page), "Backup holds", "no reply, so no doubt");
   });

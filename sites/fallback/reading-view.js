@@ -23,7 +23,7 @@ const MAX_MINUTES = 525_600; // A year.
  * @param {(reading: import("./core/reading.js").Reading) => void} options.save
  * @param {() => void} options.remove
  * @param {boolean} options.isOnlyList Whether the visitor came to list companies, and not to say what happens.
- * @param {(text: string, onPart: (part: number, parts: number) => void) => Promise<{ companies: object[], problem: string }>} options.readList
+ * @param {(text: string, onPart: (part: number, parts: number) => void, signal: AbortSignal) => Promise<{ companies: object[], problem: string }>} options.readList
  */
 export function openReadingForm(finished, host, { save, remove, isOnlyList, readList }) {
   const { question, names, readings } = finished;
@@ -117,7 +117,11 @@ export function openReadingForm(finished, host, { save, remove, isOnlyList, read
     }
   });
   // Off the page only after the focus is back where it was.
-  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  const leave = () => {
+    needs.stop();
+    dialog.remove();
+  };
+  dialog.addEventListener("close", leave, { once: true });
   document.body.append(dialog);
   dialog.showModal();
 }
@@ -282,7 +286,7 @@ function needsFields(finished, host, earlier, readList) {
     }
     return [...chosen.values()];
   };
-  return { element, read };
+  return { element, read, stop: pasted.stop };
 }
 
 /** The company that fails, then everyone this drill has heard of, so the same company gets the same address. */
@@ -303,6 +307,7 @@ function pastedList(finished, host, known, readList) {
   const input = el("textarea", { class: "tm-input", id: "pasted", spellcheck: "false" });
   const status = el("p", { class: "tm-body", id: "pasted-status", role: "status" });
   const found = el("ul", { class: "found", id: "found" });
+  const closed = new AbortController(); // Closing the form also stops the agent that reads for it.
   let rows = [];
   const show = (companies) => {
     rows = companies.map((company) => {
@@ -348,9 +353,10 @@ function pastedList(finished, host, known, readList) {
     }
     const text = input.value;
     button.disabled = true;
-    const { companies, problem: stopped } = await readList(text, (part, parts) => {
+    const tellPart = (part, parts) => {
       status.textContent = `Our reader agent is going through it${parts > 1 ? `, part ${part} of ${parts}` : ""}.`;
-    });
+    };
+    const { companies, problem: stopped } = await readList(text, tellPart, closed.signal);
     button.disabled = false;
     const usable = acceptedCompanies(text, companies, known, host);
     show(usable);
@@ -381,7 +387,7 @@ function pastedList(finished, host, known, readList) {
         if (typed === host) throw new Mistake("A company can't need itself. Type the address of another one.", address);
         return { host: typed, name: company.name, ...(company.for && { for: company.for }) };
       });
-  return { element, read };
+  return { element, read, stop: () => closed.abort() };
 }
 
 function readDate(input, { today }) {

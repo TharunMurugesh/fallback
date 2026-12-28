@@ -5,7 +5,7 @@
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
 import { watchModelAddress } from "./local-model.js";
 import { partsOf, withoutLongCells } from "./pasted-list.js";
-import { allowanceReturns, conclusion, whyItStopped } from "./words.js";
+import { conclusion, whyItStopped } from "./words.js";
 
 const EMPTY = {
   handover: "",
@@ -133,9 +133,10 @@ export class Assistant {
    * Lets our reader agent pick the companies out of a pasted list. No company can be reached while it works.
    * @param {string} text A long one is read in parts, one after the other.
    * @param {(part: number, parts: number) => void} [onPart]
+   * @param {AbortSignal} [signal] Ends it, such as when the visitor closes the form.
    * @returns {Promise<{ companies: object[], problem: string }>} What it suggests, not yet checked. It never rejects.
    */
-  async readList(text, onPart = () => {}) {
+  async readList(text, onPart = () => {}, signal = new AbortController().signal) {
     const isBusy = this.#isReading || this.#challenges.state.running || this.#challenger?.busy || this.#chats.size > 0;
     if (this.status !== "ready" || isBusy) {
       const why = isBusy ? "The assistant is busy." : "The assistant isn't ready.";
@@ -149,7 +150,7 @@ export class Assistant {
     const parts = partsOf(withoutLongCells(text));
     for (const [index, part] of parts.entries()) {
       onPart(index + 1, parts.length);
-      const read = await this.#readPart(part);
+      const read = await this.#readPart(part, signal);
       companies.push(...read.companies);
       ({ problem, ended } = read);
       if (problem) break; // Such as no allowance left. The next part would end the same way.
@@ -163,7 +164,7 @@ export class Assistant {
     return { companies, problem };
   }
 
-  async #readPart(text) {
+  async #readPart(text, signal) {
     const close = this.#parts.openListDesk(text);
     const turn = new this.#parts.GuardedTurn(this.#engine, null);
     let done = () => {};
@@ -173,9 +174,14 @@ export class Assistant {
         resolve(undefined);
       };
     });
-    await turn.run("Read the pasted list on the page.", undefined, done);
+    const stop = () => turn.guard.stop("user");
+    signal.addEventListener("abort", stop, { once: true });
+    const running = turn.run("Read the pasted list on the page.", undefined, done);
+    if (signal.aborted) stop();
+    await running;
+    signal.removeEventListener("abort", stop);
     const stopped = turn.guard.stopped ?? (turn.error ? "error" : null);
-    const { text: problem } = whyItStopped({ stopped, error: turn.error }, allowanceReturns());
+    const { text: problem } = whyItStopped({ stopped, error: turn.error });
     return { companies: close(), problem, ended };
   }
 

@@ -8,16 +8,7 @@ import { COMPANIES } from "./companies.js";
 import { originOf } from "./core/host.js";
 import { el, goTo, isInAssistant } from "./dom.js";
 import { networkText } from "./network.js";
-import {
-  aboutNeed,
-  allowanceReturns,
-  askYourself,
-  conclusion,
-  dateAndTime,
-  isNeed,
-  modelName,
-  whyItStopped,
-} from "./words.js";
+import { aboutNeed, askYourself, conclusion, dateAndTime, isNeed, modelName, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
   "We send about 60,000 codes an hour",
@@ -265,7 +256,7 @@ export class ChallengePanel {
   }
 
   #problem(problem, names, finished) {
-    const { text, help } = whyItStopped(problem, allowanceReturns());
+    const { text, help } = whyItStopped(problem);
     const supplier = suppliersToChallenge(finished)[0] ?? finished.backup;
     return el("div", { class: "tm-card tm-solid problem", id: "challenge-problem" }, [
       el("h3", { class: "tm-title", tabindex: -1 }, text || "Our agents asked nobody."),
@@ -332,7 +323,7 @@ export class ChallengePanel {
   #entry(entry, { names: known }, isCurrent, isOnPage) {
     const names = (host) => known[host] ?? host;
     const isOpen = entry.status === "open";
-    const { text: stopped, help } = whyItStopped(entry, allowanceReturns());
+    const { text: stopped, help } = whyItStopped(entry);
     return el(
       "article",
       { class: "tm-card tm-solid doubt", "data-status": entry.status, "aria-labelledby": `doubt-${entry.id}` },

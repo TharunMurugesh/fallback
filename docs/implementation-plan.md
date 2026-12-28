@@ -360,6 +360,11 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.39 | auto | G. Each kind of condition and doubt stops a "yes". Without that rule, the test fails | FR-82 |
 | T9.41 | auto | G. "5,000 texts" answers "2,000 sms". Newsletters an hour don't answer payments an hour, and neither does a company's name | FR-85 |
 | T9.40 | auto | G. After "stored in Frankfurt" nobody else is asked, and that answer stands. After "approved by our telecom" the telecom is. Its "I don't know" never replaces what the supplier said | FR-83, FR-84 |
+| T9.43 | auto | G. A drill works while the assistant's guard holds the page's `fetch`. Closing the form ends the reading of a list. Offline, the page names its own connection and gives no verdict | FR-86 |
+| T9.44 | auto | G. The answer format fails to load once, and the next drill works | QR-48 |
+| T9.45 | auto | G. With a simulated late return, the free model works again within 15 minutes. An error that only mentions the allowance doesn't switch it off | QR-46 |
+| T9.46 | auto | G. Neither the proxy nor the page names a time | QR-47 |
+| T9.47 | auto | G. When both sites state the link, the line under the headline says that we can't tell who runs them | FR-87 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

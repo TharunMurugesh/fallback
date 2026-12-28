@@ -22,7 +22,7 @@ Copy [facts.example.json](facts.example.json) to a new file, such as `my-facts.j
 | `reviewed_on` | The day a person last checked these answers. After a year they stop counting                                                                                     |
 | `needs`       | Every outside company your service can't run without. Companies that can stand in for each other go in one `any_of`, with `switch_minutes` for how long it takes |
 | `answers`     | One entry for each company you have an answer about, by its web address                                                                                          |
-| `serves`      | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sides confirm it                  |
+| `serves`      | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sites confirm it                  |
 | `agent_facts` | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
 | `on_request`  | Optional. Facts that only your assistant gives, to people who ask. They aren't on your page or in the published `facts.json`, but they aren't secret: see below  |
 

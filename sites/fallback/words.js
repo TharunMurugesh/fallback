@@ -340,7 +340,8 @@ function restsOn({ question, main, backup, result }, say) {
   const others = based_on.filter((company) => company !== supplier && company !== question.failure);
   if (others.length === 0) return "";
   const start = `Rests on ${list(others.map((company) => `${say.name(company)} (${company})`))}.`;
-  if (one_sided.length === 0) return `${start} Both sides say so.`;
+  if (one_sided.length === 0)
+    return `${start} Both sites say so. We can't tell who runs them, so check that this address is really theirs.`;
   const whom = one_sided.length === others.length ? "them" : list(one_sided.map(say.name));
   if (say.isRead(supplier)) return `${start} Only you say that it uses ${whom}.`;
   return `${start} Only the ${verdict === "holds" ? "backup" : "main supplier"} says it uses ${whom}.`;
@@ -523,6 +524,21 @@ const ADDRESS_PROBLEMS = {
   "not public": "Only a public website can be used, not an IP address, a port or a name on a private network.",
 };
 
+/** What to say when a run failed on this page's side. No company is blamed for it. @param {"offline" | "error"} kind */
+export function ownFault(kind) {
+  return pick(OWN_FAULTS, kind);
+}
+const OWN_FAULTS = {
+  offline: {
+    title: "This page has no connection",
+    text: "So we can't say anything about the companies, and there is no verdict for that run. Check your internet connection, then run the drill again.",
+  },
+  error: {
+    title: "Something went wrong on this page",
+    text: "So there is no verdict for that run. Try running the drill again.",
+  },
+};
+
 /** Why the drill as set up can't start. */
 export function setupProblemText(problem) {
   return problem ? pick(SETUP_PROBLEMS, problem) : "";
@@ -534,8 +550,8 @@ const SETUP_PROBLEMS = {
 };
 
 const STOPS = {
-  allowance: "Stopped: today's free allowance is used up.",
-  "too few calls": "Today's free allowance is too low for a challenge, so nobody was asked.",
+  allowance: "Stopped: the free AI is used up for now.",
+  "too few calls": "The free AI has too little left for a challenge right now, so nobody was asked.",
   time: "Stopped: the agents took longer than 90 seconds.",
   calls: "Stopped: the agents called the AI model too many times.",
   model: "Stopped: the free AI model isn't answering right now.",
@@ -552,10 +568,9 @@ const KEY_PROBLEMS = {
 /**
  * Why a challenge ended early, and what helps. Both are empty when it ended by itself.
  * @param {{ stopped: string | null, error: { status?: number, message: string } | null }} outcome
- * @param {string} returnsAt When the free allowance is back, in the visitor's own time.
  * @returns {{ text: string, help: "" | "free model" | "own key" }}
  */
-export function whyItStopped({ stopped, error }, returnsAt) {
+export function whyItStopped({ stopped, error }) {
   if (!stopped) return { text: "", help: "" };
   if (stopped === "error") {
     const known = KEY_PROBLEMS[error?.status];
@@ -565,15 +580,8 @@ export function whyItStopped({ stopped, error }, returnsAt) {
     };
   }
   const isUsedUp = stopped === "allowance" || stopped === "too few calls";
-  const text = `${pick(STOPS, stopped)}${isUsedUp ? ` It is back at ${returnsAt}.` : ""}`;
+  const text = `${pick(STOPS, stopped)}${isUsedUp ? " It usually comes back within a day." : ""}`;
   return { text, help: isUsedUp || stopped === "model" || stopped === "unreachable" ? "free model" : "" };
-}
-
-/** The free allowance is counted per day in UTC. The visitor sees their own time. */
-export function allowanceReturns() {
-  const now = new Date();
-  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return midnight.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
 /** What to ask by hand when no agent can (FR-65). The format has no field for either one. */

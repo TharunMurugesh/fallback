@@ -15,7 +15,7 @@ export const STOPPED_HEADER = "X-Fallback-Stopped";
 export const MODEL_HEADER = "X-Fallback-Model";
 
 const USED_UP =
-  "Today's free allowance on this site is used up. It returns at 00:00 UTC. " +
+  "The free AI on this site is used up for now. It usually comes back within a day. " +
   "To keep going, add your own key in the AI model settings.";
 
 /**
@@ -153,9 +153,9 @@ async function started(stream, cost, settle) {
   });
 }
 
-/** Cloudflare's error 3036: the plan's daily units are gone. */
+/** Cloudflare's errors 3036 and 4006: the plan's units are gone. Another error must not switch the free model off. */
 function isOutOfUnits(error) {
-  return /\b3036\b|daily free allocation/i.test(String(error?.message ?? error));
+  return /\b(?:3036|4006): |used up your daily free allocation/i.test(String(error?.message ?? error));
 }
 
 /** A normal chat reply, as the organisers advise: their checker takes a 429 for a broken router. */

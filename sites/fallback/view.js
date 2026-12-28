@@ -20,6 +20,7 @@ import {
   inWords,
   list,
   nextFailureText,
+  ownFault,
   questionText,
   SOURCES_IN_WORDS,
   setupProblemText,
@@ -220,8 +221,8 @@ export class View {
     const problem = state.failed
       ? [
           el("div", { class: "tm-card tm-glass", role: "alert" }, [
-            el("h2", { class: "tm-title", tabindex: -1 }, "Something went wrong on this page"),
-            el("p", { class: "tm-body" }, "So there is no verdict for that run. Try running the drill again."),
+            el("h2", { class: "tm-title", tabindex: -1 }, ownFault(state.failed).title),
+            el("p", { class: "tm-body" }, ownFault(state.failed).text),
           ]),
         ]
       : [];

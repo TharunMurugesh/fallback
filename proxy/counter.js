@@ -11,6 +11,13 @@
 export const CHALLENGE = { units: 240, calls: 16, minutes: 10 };
 
 /**
+ * How long nobody is sent to Cloudflare after it said that the units are gone. Then one request may try again. Its
+ * documents say that they return at 00:00 UTC, but on 28 December 2026 they hadn't by 04:30 UTC. Waiting for a
+ * fixed time could leave the free model off for a day after they are back.
+ */
+export const TRY_AGAIN_AFTER = 15 * 60_000;
+
+/**
  * @typedef {{ exec: (query: string, ...values: any[]) => { toArray: () => any[] } }} Sql
  */
 /** What was taken for one call. @typedef {{ visitor: string, ticket: string | null, units: number }} Charge */
@@ -65,7 +72,7 @@ export class Counter {
     this.#endOldTickets();
     const [open] = ticket ? this.sql.exec("SELECT * FROM tickets WHERE id = ?", ticket).toArray() : [];
     if (open) {
-      if (this.#today().used_up || open.calls < 1 || open.units < units) return null;
+      if (this.#isUsedUp() || open.calls < 1 || open.units < units) return null;
       this.sql.exec("UPDATE tickets SET units = units - ?, calls = calls - 1 WHERE id = ?", units, open.id);
       return { visitor: open.visitor, ticket: open.id, units };
     }
@@ -86,11 +93,16 @@ export class Counter {
   /** Remembers that the plan's own daily units ran out, so no challenge starts that can't finish. */
   markUsedUp() {
     this.#today();
-    this.sql.exec("UPDATE day SET used_up = 1");
+    this.sql.exec("UPDATE day SET used_up = ?", this.now());
+  }
+
+  /** The column holds when that was. 0 is never, and the 1 that older versions wrote is long ago. */
+  #isUsedUp() {
+    return this.now() - this.#today().used_up < TRY_AGAIN_AFTER;
   }
 
   #left(visitor, limit) {
-    if (this.#today().used_up) return 0;
+    if (this.#isUsedUp()) return 0;
     this.#endOldTickets();
     const row = this.sql.exec("SELECT units FROM spent WHERE visitor = ?", visitor).toArray()[0];
     return limit - (row?.units ?? 0);

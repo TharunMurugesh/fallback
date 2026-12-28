@@ -225,7 +225,7 @@ export class Drill {
       this.#planNext();
     } catch (error) {
       console.error(error);
-      if (run === this.#run) this.#stop({ failed: true });
+      if (run === this.#run) this.#stop({ failed: error?.name === "OfflineError" ? "offline" : "error" });
     }
   }
 
@@ -311,6 +311,7 @@ export class Drill {
     });
   }
 
+  /** @param {{ failed?: false | "offline" | "error" }} [why] */
   #stop({ failed = false } = {}) {
     this.#run++;
     this.#working = null;

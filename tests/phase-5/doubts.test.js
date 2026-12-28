@@ -268,16 +268,18 @@ test("whom a challenge can ask: the one the verdict turns on comes first", async
 
 test("T5.4 every reason to stop has a sentence, and a way on when there is one", () => {
   const help = (stopped, error = null) => {
-    const { text, help: way } = whyItStopped({ stopped, error }, "05:30");
+    const { text, help: way } = whyItStopped({ stopped, error });
     assert.ok(text.length > 20 && !/undefined|null|\[object/.test(text), `${stopped}: ${text}`);
     return way;
   };
-  assert.match(whyItStopped({ stopped: "allowance", error: null }, "05:30").text, /back at 05:30/);
+  const { text } = whyItStopped({ stopped: "allowance", error: null });
+  assert.match(text, /usually comes back within a day/);
+  assert.doesNotMatch(text, /\d\d:\d\d/, "nobody knows the time");
   for (const stopped of ["too few calls", "allowance", "model", "unreachable"]) {
     assert.equal(help(stopped), "free model", stopped);
   }
   for (const status of [401, 403, 429]) assert.equal(help("error", { status, message: "x" }), "own key", status);
   assert.equal(help("error", { message: "Something odd" }), "free model");
   for (const stopped of ["user", "calls", "time"]) assert.equal(help(stopped), "", stopped);
-  assert.deepEqual(whyItStopped({ stopped: null, error: null }, ""), { text: "", help: "" });
+  assert.deepEqual(whyItStopped({ stopped: null, error: null }), { text: "", help: "" });
 });

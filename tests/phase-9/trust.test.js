@@ -71,7 +71,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
     assert.equal(await page.locator("#verdict .rests").count(), 0);
   });
 
-  test("on the page: the line under the headline says whose word the link is", async (t) => {
+  test("T9.47 on the page: the line under the headline says whose word the link is", async (t) => {
     const names = await startSites({
       changes: {
         "telecom-u": (folder, host) =>
@@ -81,7 +81,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
     t.after(() => names.close());
     for (const [on, whoseWord] of [
       [sites, "Only the backup says it uses them."],
-      [names, "Both sides say so."],
+      [names, "Both sites say so. We can't tell who runs them, so check that this address is really theirs."],
     ]) {
       const page = await visit(t, on);
       await runDrill(page);

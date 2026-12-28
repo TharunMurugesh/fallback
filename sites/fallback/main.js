@@ -42,7 +42,7 @@ const view = new View(document, drill, {
   panel: panel.element,
   doubtsAbout: (number) => doubtsAbout(challenges.state.entries, number),
   entriesAbout: (number) => challenges.state.entries.filter((entry) => entry.number === number),
-  readList: (text, onPart) => assistant.readList(text, onPart),
+  readList: (...request) => assistant.readList(...request),
   keeping: { isOn: () => keeping.isOn, choose: (isOn) => keeping.choose(isOn, work()) },
   startAgain() {
     keeping.forget();

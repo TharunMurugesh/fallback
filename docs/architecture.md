@@ -526,8 +526,8 @@ So a model can still quote a true sentence that doesn't answer the need. That is
 | The provider refuses the visitor's own key, or it is out of credit or over its limit | Which of these it is, and a link to check or delete the key |
 | No reply in time, or the supplier's site fails | "No reply." The question joins what to ask next |
 | No supplier can be challenged | The button is off, with the reason |
-| The free allowance is used up, and there is no key | The reason, when it returns, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
-| It runs out in the middle of a challenge. Because of the ticket below, this can happen only if Cloudflare itself refuses | "Stopped: today's free allowance is used up." Replies already pinned stay. The proxy's message is never shown as a company's words |
+| The free allowance is used up, and there is no key | The reason, that it usually comes back within a day, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
+| It runs out in the middle of a challenge. Because of the ticket below, this can happen only if Cloudflare itself refuses | "Stopped: the free AI is used up for now." Replies already pinned stay. The proxy's message is never shown as a company's words |
 
 **The recording.** `recordings/challenge.json` holds one real challenge run on the live sites: the drill, the set-up note, every agent's words, the model, the date, and a checksum of the `facts.json` of both companies asked. The page plays it as text, step by step, under the label "Recorded, not live". It belongs to the ready-made drill with the second backup. It plays in its own panel, which starts with that drill and its verdict, so it can be opened from any result and can't be mistaken for a comment on the one on screen. `npm run record` makes it: a script visits the live page as anyone would, approves both cards, and saves what the page has kept. It refuses a run that was stopped or where a company didn't reply, and it checks that the live facts are the ones in this repo. A person then reads it. Nobody edits it, and the build fails if the checksum no longer matches. It must be made again after step C, because it shows the earlier challenge. A visitor who then wants a live one presses Challenge on their own verdict. No key is needed.
 
@@ -756,6 +756,8 @@ The same drill ID goes to every company in a drill, so companies that compared n
 | Failure | Effect |
 |---|---|
 | The runtime doesn't load | No chat or challenger. Drills work |
+| This page has no connection | It says so. No company is blamed, and there is no verdict for that run |
+| Cloudflare says that the free units are gone | The free model is off for 15 minutes, then one request tries again. Drills work |
 | The model gives nonsense | The chat is wrong. The verdict isn't affected and is marked as the result that counts |
 | The key is missing or used up | A message with the fix. Drills work |
 | One company site is down | "Not known" if the verdict depends on it, naming the company |
@@ -1032,6 +1034,8 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *Treating IPv4 and IPv6 as one visitor.* The proxy can't see that they belong together.
 - *An account or a puzzle for each visitor.* QR-34 promises no account, and it slows down the people we want.
 - *Raising the limit.* It makes the second fault worse.
+
+**When it is used up.** The proxy tries Cloudflare again after 15 minutes, and the page promises no time. Its documents say that units return at 00:00 UTC, but on 28 December 2026 they hadn't by 04:30 UTC. Until then the proxy had waited for the next day, so one early visitor could have kept the free model off after the units were back.
 
 **What follows.** Someone with 20 addresses can still use up a day. Then the visitor's own key and the recording remain, and drills never need a model.
 

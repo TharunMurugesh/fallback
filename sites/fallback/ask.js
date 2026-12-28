@@ -10,6 +10,9 @@ import { Validator } from "./vendor/json-schema/index.js";
 export const TIME_LIMIT_MS = 20_000;
 
 const ACTION = "answer_drill";
+// Kept from before the assistant loads. While our agents work, the page's fetch lets through only what they were
+// approved for, and a drill that ran meanwhile said that companies didn't answer when nobody had asked them.
+const ownFetch = globalThis.fetch.bind(globalThis);
 /** The site is there, but doesn't answer drills. `detail` is for the person who builds it. */
 const noFormat = (detail) => ({ missing: "no format", detail });
 const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.
@@ -21,13 +24,13 @@ const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.
  * @param {(network: import("./network.js").Network) => void} [foundNetwork] Told which of the company's agent
  *   networks a later challenge would ask.
  * @returns {Promise<object>} The answer, or `{ missing: reason }`. It never rejects because of
- *   something the company did.
+ *   something the company did. It does when this page has no connection, because then nobody was asked.
  */
 export async function ask(host, question, approved, foundNetwork = () => {}) {
   if (companyId(host) !== host || !approved.includes(host)) {
     throw new Error(`${host} wasn't approved, so it can't be asked`);
   }
-  const checkReply = await loadReplyChecker();
+  const checkReply = await loadReplyChecker().catch(orOffline);
 
   // One limit for the whole sequence. Whatever is still open is closed when it runs out.
   const stop = new AbortController();
@@ -36,11 +39,28 @@ export async function ask(host, question, approved, foundNetwork = () => {}) {
     const outOfTime = new Promise((resolve) => {
       stop.signal.addEventListener("abort", () => resolve(NO_ANSWER), { once: true });
     });
-    return await Promise.race([outOfTime, askWithin(stop.signal, host, question, checkReply, foundNetwork)]);
+    const answer = await Promise.race([outOfTime, askWithin(stop.signal, host, question, checkReply, foundNetwork)]);
+    if (answer === NO_ANSWER) await orOffline();
+    return answer;
   } finally {
     clearTimeout(timer);
     stop.abort();
   }
+}
+
+/** This page can't reach even its own site, so it can't say anything about a company. */
+class OfflineError extends Error {
+  name = "OfflineError";
+}
+
+/** Throws that error if it is so, or else the one it was given. */
+async function orOffline(error = null) {
+  try {
+    await ownFetch(import.meta.url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3000) });
+  } catch {
+    throw new OfflineError("This page has no connection");
+  }
+  if (error) throw error;
 }
 
 /** Checks an answer that was kept in this tab, as if the company had just sent it. */
@@ -82,7 +102,7 @@ async function readManifest(origin, signal) {
   const url = `${origin}/agent-manifest.json`;
   const options = { signal, credentials: "omit", cache: "no-store" };
   try {
-    const response = await fetch(url, { ...options, redirect: "manual" });
+    const response = await ownFetch(url, { ...options, redirect: "manual" });
     if (response.type === "opaqueredirect")
       return noFormat("agent-manifest.json is a redirect, which is never followed.");
     if (!response.ok) return noFormat(`agent-manifest.json isn't there: the site answered ${response.status}.`);
@@ -95,7 +115,7 @@ async function readManifest(origin, signal) {
   // asks only whether anything responds, and can't read what. Browsers insist on following
   // redirects here, so it carries nothing that says who is asking or why.
   try {
-    await fetch(url, { ...options, mode: "no-cors", referrerPolicy: "no-referrer" });
+    await ownFetch(url, { ...options, mode: "no-cors", referrerPolicy: "no-referrer" });
     return noFormat("The site answers, but doesn't let other sites read its agent-manifest.json.");
   } catch {
     return NO_ANSWER;
@@ -127,11 +147,16 @@ async function openBridge(url, signal) {
 }
 
 let replyChecker;
-/** Loads our own copy of the format once. A failure here is ours, so it isn't hidden. */
+/** Loads our own copy of the format once. A failure here is ours, so it isn't hidden, and the next drill tries again. */
 function loadReplyChecker() {
-  replyChecker ??= fetch(new URL("./format/fallback-answer-1.schema.json", import.meta.url)).then(async (response) => {
-    if (!response.ok) throw new Error(`The answer format didn't load: ${response.status}`);
-    return createReplyChecker(Validator, await response.json());
+  replyChecker ??= ownFetch(new URL("./format/fallback-answer-1.schema.json", import.meta.url)).then(
+    async (response) => {
+      if (!response.ok) throw new Error(`The answer format didn't load: ${response.status}`);
+      return createReplyChecker(Validator, await response.json());
+    },
+  );
+  replyChecker.catch(() => {
+    replyChecker = undefined;
   });
   return replyChecker;
 }
