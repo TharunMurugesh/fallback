@@ -304,6 +304,12 @@ function splitNote(note, parts) {
     const clause = clauses.find((span) => inside(span, token)) ?? { start: 0, end: note.length };
     add(isMixed(clause) && token.kind === "when" ? wholeTime(note, tokens, token) : clause);
   }
+  // The free model once cut "in hindi and tamil" to "in hindi". A word that "and" joins to a need belongs to it.
+  needs.forEach((span, index) => {
+    const rest = clauses.find(({ start }) => /^\s+(?:and|or)\s+$/i.test(note.slice(span.end, start)));
+    const isLoneWord = rest && !/\s/.test(note.slice(rest.start, rest.end)) && !needs.some((one) => inside(one, rest));
+    if (isLoneWord) needs[index] = { start: span.start, end: rest.end };
+  });
   const isUsed = (clause) => needs.some(({ start, end }) => start < clause.end && end > clause.start);
   const textOf = ({ start, end }) => note.slice(start, end);
   return { needs: needs.map(textOf), leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };

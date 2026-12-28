@@ -81,6 +81,21 @@ describe("the note is split and nothing gets lost", () => {
     assert.deepEqual(texts(needs), ["our own sender name"]);
     assert.deepEqual(needs.leftOut, ["We are a small bank"]);
   });
+  test("a word that 'and' joins to a need stays with it, and a need of its own doesn't", () => {
+    const note = "We need texts in hindi and tamil, and voice calls and reports by email";
+    const needs = new Needs(note);
+    needs.split(["texts in hindi", "voice calls"]);
+    assert.deepEqual(
+      needs.list.map(({ text }) => text),
+      ["texts in hindi and tamil", "voice calls"],
+    );
+    assert.deepEqual(needs.leftOut, ["reports by email"]);
+    needs.split(["texts in hindi", "tamil"]);
+    assert.deepEqual(
+      needs.list.map(({ text }) => text),
+      ["texts in hindi", "tamil"],
+    );
+  });
   test("a model that never splits the note still leaves every need", () => {
     assert.deepEqual(texts(new Needs(NOTE)), ["We send 25,000 codes an hour", TIME]);
     assert.deepEqual(texts(new Needs("Our own sender name")), ["Our own sender name"]);
