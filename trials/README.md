@@ -93,6 +93,16 @@ When Gemma fails, GLM 4.7 Flash takes over. These are the 12 practice cases on i
 
 **It is safe but not useful enough.** It never gave a false "yes", and it says "it depends" where a company did give a clear answer. In 3 of 8 runs it didn't ask the company behind the supplier. So a challenge on the stand-in model tells a visitor much less than one on Gemma. The third design isn't in the table, because the day's free units ran out during its run.
 
+## Practice with mixed units, 28 December 2026
+
+The 12 cases in `practice-mixed/`, once, on **Gemma 4 12B on our own computer**, not on the live model.
+
+| Design            | Right status | False "yes" | Finished | Seconds (median) |
+| ----------------- | ------------ | ----------- | -------- | ---------------- |
+| Fallback's agents | 16 of 20     | 0           | 11 of 12 | 67               |
+
+This run found two faults in our rules. "Once our air carrier's desk is open" didn't hand the need over, as "if" does. And 300 pallets a day got a "no" from "up to 17 an hour", which is 408 a day. Both were fixed after it, and the set hasn't run again. The rules alone, with a model that never misreads, now get 2,392 of 2,400 made-up needs right with no false "yes" (`tests/phase-9/perfect-reader.test.js`).
+
 ## Facts given only on request, 27 December 2026
 
 The 3 cases in `on-request/`, twice each, 8 needs in all. Run them with `node trials/run.js on-request agents --times 2`.
