@@ -1005,7 +1005,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *Better instructions alone.* They may help, but nobody could prove that nothing was dropped.
 - *Asking the user to list needs one by one.* Safer, but people write sentences. The page shows the split, so they can correct it.
 - *Code splits the note.* It can find numbers and days, not "our own sender name". It is used as the check instead.
-- *A second model that checks the first.* More calls, and it can be wrong in the same way.
+- *A second model that checks the first.* Measured on 28 December 2026 with Gemma 4 12B, on the first 144 replies of T9.64: it caught all 72 false ones, and also turned down 47 of the 72 true ones. Code already let none of the false ones through, so it would only have cost calls and right answers.
 - *A second round of questions.* The runtime allows one call to each partner in a turn.
 
 **What follows.** About three more model calls, and twice the units. Two or three needs must fit in one question of 300 characters. With more, the rest are shown as "not asked", and the user can run it again with those.

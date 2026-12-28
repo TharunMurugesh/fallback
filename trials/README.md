@@ -41,21 +41,26 @@ node --env-file=.env trials/run.js practice agents --at google # the live site's
 
 Each run is saved in full in the set's `runs/` folder. A new run of a design replaces its last one. All three designs use the same model, the same meaning of each status and the same scorer. A need counts as right only when every part of it is.
 
-## Practice results, 27 December 2026
+## Practice results, 27 and 28 December 2026
 
 | Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
 | --------------------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
-| Fallback's agents                       | 20 of 20     | 0           | 12 of 12 | 21               | 109          |
+| Fallback's agents, 28 December          | 16 of 20     | 0           | 11 of 12 | 25               | 79           |
+| Fallback's agents, 27 December          | 20 of 20     | 0           | 12 of 12 | 21               | 109          |
 | One model reads all the facts           | 19 of 20     | 0           | 12 of 12 | 4                | 9            |
 | The note goes straight to every company | 13 of 20     | 0           | 11 of 12 | 8                | 16           |
 
-**This isn't the comparison yet.** These cases were used for tuning, and our agents got more of it. Only the last runs are in `runs/`. All the tries, in order:
+**The newer run is the one that counts, and it is worse.** In between, a "yes" became harder to give, and the page began to answer the last two model calls itself, which is why the cost fell. Of the four needs lost, three belong to one challenge that hit the 90-second limit while four ran at once. In the fourth, a company's assistant contradicted itself, and the page said "depends" where "no" was right.
 
-| Design                                  | Right status of 20, try by try | What changed in between                                                                                                                                                     |
-| --------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fallback's agents                       | 13, 16, 19, 20, 20             | Three rounds of new rules in `needs.js` and `challenge.js`, and one line in the kit's instructions. The last run is after the rules for a failed company that a reply names |
-| One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                                                                                           |
-| The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                                                                                             |
+**How "Read it yourself" is counted.** Since 28 December, the page says that instead of "yes" when code can't check a company's sentence. The scorer counts it as a "yes", so it can be a false one too.
+
+**This isn't the comparison yet.** These cases were used for tuning, and our agents got more of it. `runs/` has the last run of each design, and ours of 27 December. All the tries, in order:
+
+| Design                                  | Right status of 20, try by try | What changed in between                                                                                                                                                                                          |
+| --------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fallback's agents                       | 13, 16, 19, 20, 20, 16         | Three rounds of new rules in `needs.js` and `challenge.js`, and one line in the kit's instructions. The fifth run is after the rules for a failed company that a reply names, the sixth after the stricter "yes" |
+| One model reads all the facts           | 14 with one false "yes", 19    | One better prompt                                                                                                                                                                                                |
+| The note goes straight to every company | 11, 9, 13                      | The line in the kit's instructions, then the same better prompt                                                                                                                                                  |
 
 ## Facts given only on request, 27 December 2026
 
