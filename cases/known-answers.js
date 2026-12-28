@@ -17,6 +17,10 @@ const NAMES = {
   "cloud-x-eu": "X Cloud Ltd.",
   "fake-t": "Telecom T", // A false company under a real one's name.
   "hidden-t": "Tele\u200bcom T", // The same, with a character nobody can see.
+  "cyrillic-t": "T\u0435lecom T", // The same, with a Cyrillic letter that looks like an e.
+  "accent-t": "Tel\u00e9com T",
+  "digit-t": "Te1ecom T",
+  "mixed-v": "Tel\u0435com V", // Like no name we know, but no honest name has two alphabets in one word.
   "own.backup": "Telecom T of Backup", // On the backup's own site.
   shill: "Telecom Z", // A false company with a name of its own.
 };
@@ -772,6 +776,24 @@ export const CASES = [
     name: "the false name differs only by an invisible character",
     drill: drill({ backup: works(only("hidden-t")), "hidden-t": works(), knownNames: PAGE_LIST }),
     verdict: "not_known",
+  },
+  ...["cyrillic-t", "accent-t", "digit-t"].map((fake) => ({
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: `the false name only looks like the real one: ${fake}`,
+    drill: drill({ backup: works(only(fake)), [fake]: works(), knownNames: PAGE_LIST }),
+    verdict: "not_known",
+    warns: ["two sites use one name"],
+    condition: null,
+  })),
+  {
+    area: "False witnesses",
+    rules: ["Row 6", "BR-2"],
+    name: "a new name mixes two alphabets in one word",
+    drill: drill({ backup: works(only("mixed-v")), "mixed-v": works(), knownNames: PAGE_LIST }),
+    verdict: "not_known",
+    warns: ["name mixes two alphabets"],
+    condition: null,
   },
   {
     area: "False witnesses",

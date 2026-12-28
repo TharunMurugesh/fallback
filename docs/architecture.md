@@ -315,12 +315,13 @@ A needed company is judged a little more gently than a supplier. If it lists a c
 
 | The needed company | What happens |
 |---|---|
-| Has a name like another company's in the drill, the failed one's, or one on the page's own list, at another host | It confirms nothing and contradicts nothing. The page says that two sites use the name, and shows both addresses (BR-2) |
+| Has a name like another company's in the drill, the failed one's, or one on the page's own list, at another host | It confirms nothing and contradicts nothing. The page says that two sites use the name, and shows both addresses (BR-2). Names are compared by how they look: accents, "1" for "l" and letters of another alphabet are read as the Latin letter they pass for |
+| Has a name with two alphabets in one word, such as Latin letters and a Cyrillic "е" | It confirms nothing, even when no other company has the name (BR-2) |
 | Is on the supplier's own host, or under it | It confirms nothing (BR-17) |
 | Lists the supplier among the customers it serves (FR-77) | It counts, and the page says "both say so" |
 | Anything else | It counts. A line under the headline says that only the supplier names it, and gives its address (BR-18). The result returns these as `one_sided` |
 
-This stops borrowed names, not a false company with a new name. No rule in a browser can tell that company from a real one, so the page shows whose word it is. Two more ways round it are known. A supplier can use a second host beside its own under the same domain, and a name can be spelled with look-alike letters from another alphabet. Both end like a new name: they count, with the line under the headline.
+This stops borrowed names, not a false company with a new name. No rule in a browser can tell that company from a real one, so the page shows whose word it is. One more way round it is known: a supplier can use a second host beside its own under the same domain. It ends like a new name, so it counts, with the line under the headline.
 
 **When the user has changed a supplier's list** (only if what-ifs, FR-31, are built), the supplier's own answer was about the old list, so step 4 uses these rows instead. Use the first that matches. The first row also applies to a supplier whose own list didn't change.
 
@@ -1097,7 +1098,7 @@ These go into the known-answer set (QR-01). The random drills compared with a si
 | Plans (if FR-08 is built) | A different plan; the same plan in other capitals; an answer for all plans; no plan given |
 | Own readings | A reading replaces silence; a real answer arrives later and wins; a reading that is out of date or invalid; a "holds" that rests on one |
 | Age and identity | Out of date; dated in the future; an answer from an earlier drill |
-| False witnesses | A telecom's name at another host, with the real one in the drill, on the page's list, or neither; a witness on the supplier's own host, or under it; a real telecom the supplier doesn't use; a link both sides state |
+| False witnesses | A telecom's name at another host, with the real one in the drill, on the page's list, or neither; a name that only looks like the real one; a witness on the supplier's own host, or under it; a real telecom the supplier doesn't use; a link both sides state |
 | Next failures | A company behind both directly; one behind both one step back; one with a stand-in; lists from readings only; no list at all; the failure just run is left out |
 | Needs of a challenge | One need; two in one sentence; three; a number the model leaves out; a need no fact covers; the deciding company is second on the list, or didn't answer; a quotation that isn't in the reply; one with its "if" cut off; stopped after each step |
 | **Known limit** | A supplier leaves out a company it needs. The verdict is "holds", and the page names the companies it was based on |

@@ -351,6 +351,8 @@ function findDoubted(drill) {
       if (hasBorrowedName(doubt)) {
         const sites = [id, doubt.other].sort();
         found.set(sites.join(), { code: "two sites use one name", company: id, name, sites });
+      } else if (doubt.reason === "its name mixes two alphabets") {
+        found.set(id, { code: "name mixes two alphabets", company: id, supplier });
       } else {
         found.set(id, { code: "on the supplier's own site", company: id, supplier });
       }

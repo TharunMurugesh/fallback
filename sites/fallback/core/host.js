@@ -59,16 +59,46 @@ export function originOf(id) {
 }
 
 /**
- * Whether two names look like the same company, ignoring case, punctuation, word order and
- * endings such as Ltd. Names are only labels, so this can raise a doubt but never prove a match.
+ * Whether two names look like the same company, ignoring case, punctuation, word order, endings
+ * such as Ltd and letters of another alphabet that look the same. Names are only labels, so this can raise a doubt but never prove a match.
  * @param {string} a
  * @param {string} b
  */
 export function namesAlike(a, b) {
-  return comparableName(a) === comparableName(b);
+  return lookOf(a) === lookOf(b);
 }
 
-/** What two names have in common when they are alike. */
+/**
+ * What a name looks like to a person. Only for raising a doubt: "Cloud 1" and "Cloud I" look the same too, so
+ * two lists are compared with `comparableName`.
+ */
+export function lookOf(name) {
+  const plain = String(name ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, ""); // Accents. The marks of Indian scripts are letters, and stay.
+  const looks = (word) => [...word].map((letter) => LOOKS_LIKE.get(letter) ?? letter).join("");
+  return comparableName(plain).split(" ").map(looks).sort().join(" "); // Endings go first: "Inc" would become "lnc".
+}
+
+/** Letters and digits that look like a Latin one, as capitals or as small letters. */
+const LOOKS_LIKE = new Map(
+  Object.entries({
+    ...{ a: "аαɑ", b: "вβ", c: "сϲ", d: "ԁ", e: "еε", g: "ɡց", h: "нһηհ", j: "ј", k: "кκ", l: "iı1|іιӏ", m: "мμ" },
+    ...{ n: "ոп", o: "0оοօ", p: "рρ", q: "ԛ", s: "ѕ", t: "тτ", u: "υս", v: "νѵ", w: "ԝω", x: "хχ", y: "у", z: "ζ" },
+  }).flatMap(([latin, others]) => [...others].map((other) => [other, latin])),
+);
+
+/** Whether one word has letters of two alphabets that look alike. "Яндекс Cloud" and "NTTドコモ" are honest names. */
+export function mixesAlphabets(name) {
+  const scripts = [/\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u, /\p{Script=Armenian}/u];
+  const words = String(name ?? "")
+    .normalize("NFKC")
+    .replace(/\p{Cf}/gu, "")
+    .split(/[^\p{L}\p{M}\p{N}]+/u);
+  return words.some((word) => scripts.filter((script) => script.test(word)).length > 1);
+}
+
+/** What two names have in common when they are the same but for case, punctuation, word order and endings. */
 export function comparableName(name) {
   return String(name ?? "")
     .normalize("NFKC")

@@ -432,6 +432,8 @@ function sentences({ question, answers, names }) {
         return `Two sites use the name ${more.name}: ${list(more.sites)}. We can't tell that ${company} is the real one, so its word doesn't count.`;
       case "on the supplier's own site":
         return `${name(company)} (${company}) is on ${name(more.supplier)}'s own site, so it can't back up what ${name(more.supplier)} says.`;
+      case "name mixes two alphabets":
+        return `The name ${name(company)} (${company}) has letters of two alphabets in one word, which can pass for another company's name. So its word doesn't count.`;
       case "backup is down":
         return `This backup wouldn't have helped: ${claim(company)}.`;
       case "backup is unclear":
@@ -496,6 +498,8 @@ const NEXT_STEPS = {
     `Ask whether ${name} is the same company as the one that fails. The drill is: ${failure}.`,
   "another site uses its name": (name, _, supplier) =>
     `Ask ${supplier} for the web address of the ${name} that it uses.`,
+  "its name mixes two alphabets": (name, _, supplier) =>
+    `Ask ${supplier} for the web address of the ${name} that it uses, and type the name yourself.`,
   "it is on the supplier's own site": (name, _, supplier) =>
     `Ask ${supplier} which company outside its own site runs ${name}.`,
 };

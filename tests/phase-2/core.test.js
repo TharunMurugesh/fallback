@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { answerDrill } from "../../kit/answer-drill.js";
-import { companyId, namesAlike } from "../../sites/fallback/core/host.js";
+import { companyId, mixesAlphabets, namesAlike } from "../../sites/fallback/core/host.js";
 import { judge, setupProblem } from "../../sites/fallback/core/judge.js";
 import { nextToAsk } from "../../sites/fallback/core/plan.js";
 
@@ -113,6 +113,19 @@ describe("T2.9 company IDs and names", () => {
   });
   test("names in other scripts are compared, not dropped", () => {
     assert.ok(!namesAlike("雲エックス", "電話ティー"));
+    assert.ok(!namesAlike("தொலை அ", "தொலை ஆ"));
+    assert.ok(!namesAlike("Связь А", "Связь Б"));
+  });
+  test("names are compared by how they look (BR-2)", () => {
+    for (const fake of ["Cloud \u0425", "\u0421loud X", "Cl0ud X Inc.", "Clo\u00fbd X", "C\u200bloud X", "CIoud X"]) {
+      assert.ok(namesAlike("Cloud X, Inc.", fake), fake);
+    }
+  });
+  test("two alphabets in one word are found, and honest names in two scripts are left alone", () => {
+    for (const name of ["T\u0435lecom V", "\u0391cme", "Cloud-P\u0430y"]) assert.ok(mixesAlphabets(name), name);
+    for (const name of ["Яндекс Cloud", "NTTドコモ", "Société 3", "Телеком", "एयरटेल Business", ""]) {
+      assert.ok(!mixesAlphabets(name), name);
+    }
   });
 });
 

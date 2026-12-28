@@ -369,7 +369,7 @@ Use the first row that matches.
 In row 2 the main supplier may be unclear. The page then adds: "We couldn't confirm whether the main supplier fails. Either way, the backup says it works, and so do the companies it needs." In row 5 the headline names who disagrees: "Don't count on this backup. Telecom T, which it needs, says it will be down for 4 h 10 min."
 
 - **BR-1.** A wrong "holds" is the worst mistake the product can make. When in doubt, the verdict is "not known".
-- **BR-2.** If a needed company's name is like the failed company's but its web host differs, its answer can't confirm anything. The same holds if its name is like that of any other company in the drill, or on the page's own list, at another host. The page then says that two sites use the same name, and shows both addresses.
+- **BR-2.** If a needed company's name is like the failed company's but its web host differs, its answer can't confirm anything. The same holds if its name is like that of any other company in the drill, or on the page's own list, at another host. The page then says that two sites use the same name, and shows both addresses. Names are compared by how they look, so an accent, a "1" for an "l" or a letter of another alphabet makes no new name. A name with two alphabets in one word confirms nothing either, whoever else has it.
 - **BR-3.** "Not known" shall always say what is missing and who to ask.
 - **BR-4.** Row 1 shall still warn the user if the backup is down or unclear.
 - **BR-5.** If the needed companies' answers mean a supplier can't be up in time, or can't be up as early as it says, that supplier's answer doesn't add up, and the supplier is unclear.
