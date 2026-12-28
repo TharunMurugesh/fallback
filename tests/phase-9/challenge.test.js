@@ -208,11 +208,15 @@ describe("T9.17 stopped after any step, every need has a true status", () => {
       hangs: (input) => isChallenger(input) && hasResult(input, "company_behind"),
       ...{ statuses: ["not worked out", "not worked out"], cards: 2, by: TELECOM },
     },
-    "the findings are in": {
-      hangs: (input) => isChallenger(input) && hasResult(input, "website_report_findings"),
-      ...{ statuses: ["no", "no"], cards: 2, by: TELECOM },
-    },
   };
+  test("once the findings are in, a model that goes silent can't stop it from ending", async () => {
+    changeReply = (normal, input) =>
+      isChallenger(input) && hasResult(input, "website_report_findings") ? new Promise(() => {}) : normal;
+    await runWithNote();
+    await challenge(page, [true, true]);
+    const entry = await newest(page);
+    assert.deepEqual([statuses(entry), entry.stopped], [["no", "no"], null]);
+  });
   for (const [when, { hangs, statuses: expected, cards, by }] of Object.entries(steps)) {
     test(when, async () => {
       const isHanging = new Promise((resolve) => {
