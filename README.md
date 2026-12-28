@@ -26,7 +26,7 @@ An entry for the Open Agentic Web Challenge. The five companies in the demo are 
 - **Tharun Murugesh** maintains it. The sites stay up and free until at least 20 January 2027. After that there is no promised support.
 - **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
 - **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
-- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 123 of Cloudflare's units when we measured it on 27 December 2026. The free plan has 10,000 units a day, so about 80 challenges for everyone together. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0014, on top of $5 a month.
+- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 72 of Cloudflare's units on average, in 60 trial runs on 28 December 2026. The free plan has 10,000 units a day, so about 130 challenges for everyone together. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0008, on top of $5 a month.
 
 ## Run it on your computer
 
@@ -81,7 +81,7 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `format/`              | The answer format: guide, schema and examples |
 | `checker/`             | Tests a supplier's answers from outside       |
 | `cases/`               | Drills with known answers, and the simulator  |
-| `trials/`              | Cases for testing the agents, some sealed     |
+| `trials/`              | Cases for testing the agents, and every run   |
 | `recordings/`          | The challenge that visitors can play          |
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |

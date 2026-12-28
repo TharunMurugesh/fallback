@@ -2,10 +2,10 @@
 
 These cases measure whether Fallback's agents tell a visitor the truth about what a backup can do for them (QR-06 to QR-08 in the [requirements](../docs/requirements.md)).
 
-| Folder      | What it is                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------- |
-| `practice/` | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                        |
-| `sealed-1/` | 30 cases, written before the instructions changed. **Don't read them while you change the instructions** |
+| Folder      | What it is                                                                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `practice/` | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                                                                                |
+| `sealed-1/` | 30 cases, written before the instructions changed, and unread until the scores of 28 December were in. **They are open now, so they can't be a fair test again** |
 
 `on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets.
 
@@ -26,6 +26,7 @@ node trials/run.js practice straight    # the note, sent as it is to every compa
 node trials/run.js practice agents --second   # on the model that takes over when the first one fails
 node trials/run.js practice agents --times 2 --rest   # what is missing, for example after the day's units ran out
 node trials/score.js practice --show    # the scores, worked out from the saved runs alone
+node trials/score.js sealed-1 --checked # the same, with our page's check behind the simpler designs too
 ```
 
 These don't use the units that visitors share. They are for building, not for the published scores:
@@ -40,6 +41,22 @@ node --env-file=.env trials/run.js practice agents --at google # the live site's
 - Both are slow, so the trial's own copy of the page gives a challenge 9 minutes instead of 90 seconds. Their times mean nothing for the live site.
 
 Each run is saved in full in the set's `runs/` folder. A new run of a design replaces its last one. All three designs use the same model, the same meaning of each status and the same scorer. A need counts as right only when every part of it is.
+
+## Sealed results, 28 December 2026
+
+30 cases that nobody had read, twice each, on the live site's model: 104 needs in 60 runs for each design.
+
+| Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
+| --------------------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
+| Fallback's agents                       | 90 of 104    | 0           | 60 of 60 | 13               | 72           |
+| One model reads all the facts           | 89 of 104    | 2           | 60 of 60 | 5                | 9            |
+| The note goes straight to every company | 74 of 104    | 1           | 59 of 60 | 7                | 16           |
+
+- **Our agents are no more accurate than one model that reads everything.** One need of difference is chance: between our own two runs of the same cases, 4 of 52 needs changed. The one model costs about an eighth as much.
+- **No false "yes" in 60 runs, and that comes from code.** The other designs mark their own needs. Put our page's check behind them (`--checked`), and they have none either, with 87 and 72 right.
+- **"Read it yourself" counts as "yes" here.** Our agents were right about 40 needs that a company does meet. For only 7 of them did the page say "yes". For the other 33 it showed the sentence and left it to the visitor.
+- **One pass mark was missed.** Three of the four that we set on 27 December were met: no false "yes", at least 80% right (87%), and the right second company in at least 80% (22 of 24). The fourth asks for every need to be accounted for. In 3 runs, the model left out "support in Portuguese". The page does show such a part under "Not taken for a need", but nobody was asked about it.
+- **What this doesn't show.** Every fact in these cases is public, which suits the design that reads. The notes are short and in English, and one generator wrote them.
 
 ## Practice results, 27 and 28 December 2026
 
@@ -78,4 +95,4 @@ The 3 cases in `on-request/`, twice each, 8 needs in all. Run them with `node tr
 
 ## What this already shows
 
-When every fact is public, one model that reads them all is nearly as good, and much faster and cheaper. It can't use what a company tells only those who ask, which is what `on-request/` is for. The sealed cases will show whether our agents are any more accurate.
+When every fact is public, one model that reads them all is as good, and much faster and cheaper. **We don't claim that several agents are more accurate.** What they do is ask. A company answers from its own site, after the visitor's approval, and can say what it hasn't published. In `on-request/` that made the difference, though sending the note to everyone did as well there. Against that design, the sealed cases do favour ours: 90 needs right, not 74.

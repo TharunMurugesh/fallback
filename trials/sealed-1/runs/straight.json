@@ -1,0 +1,2386 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2026-12-28T13:06:47.676Z",
+    "note": "We broadcast roughly 37,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit."
+      },
+      {
+        "to": "behind-1",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "37,000 codes per hour",
+        "status": "no",
+        "quote": "A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"37,000 codes per hour\",\n    \"why\": \"The firm requires 37,000 codes per hour, but the supplier Lormere Services explicitly states they cannot exceed a limit of 18,500 codes per hour.\",\n    \"quote\": \"A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 17.527272205799818,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2026-12-28T13:06:53.031Z",
+    "note": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "A new standby client may transmit up to 54,000 codes each hour from day one. New customers can be activated at any hour if our telecom desk is open. Each customer is assigned a designated point of contact. Invoices are issued on the first business day of every month."
+      },
+      {
+        "to": "behind-1",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "approximately 41,500 codes per hour",
+        "status": "yes",
+        "quote": "A new standby client may transmit up to 54,000 codes each hour from day one."
+      },
+      {
+        "text": "on a Tuesday morning",
+        "status": "yes",
+        "quote": "New customers can be activated at any hour if our telecom desk is open."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"approximately 41,500 codes per hour\",\n    \"why\": \"The supplier (Corholm Services) can handle up to 54,000 codes each hour, which covers the firm's requirement of 41,500.\",\n    \"quote\": \"A new standby client may transmit up to 54,000 codes each hour from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"on a Tuesday morning\",\n    \"why\": \"Corholm Services states that new customers can be activated at any hour if their telecom desk is open. Since no specific opening hours are provided to rule out Tuesday mornings, and they claim 'any hour', the condition is met.\",\n    \"quote\": \"New customers can be activated at any hour if our telecom desk is open.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 22.1363632529974,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2026-12-28T13:06:52.904Z",
+    "note": "If the transition occurs, it will be scheduled for a Friday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"If the transition occurs, it will be scheduled for a Friday morning.\",\n    \"why\": \"The firm specifies a timing condition (Friday morning) for the transition. However, neither Corwick Services nor Brenstow Telecom provided any information regarding their availability, operating hours, or ability to accommodate a Friday morning schedule.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 11.0363634750247,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2026-12-28T13:07:02.012Z",
+    "note": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "A new standby customer may store up to 360 pallets a day starting day one. I don't know if our support speaks Portuguese."
+      },
+      {
+        "to": "behind-1",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "approximately 275 pallets each day",
+        "status": "yes",
+        "quote": "A new standby customer may store up to 360 pallets a day starting day one."
+      },
+      {
+        "text": "support must do the same [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"approximately 275 pallets each day\",\n    \"why\": \"Norwick Services can store up to 360 pallets a day, which covers the requirement of 275.\",\n    \"quote\": \"A new standby customer may store up to 360 pallets a day starting day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"support must do the same [speak Portuguese]\",\n    \"why\": \"Norwick Services does not confirm if their support speaks Portuguese, and neither does the sub-contractor Holby Haulage.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 16.563635978847742,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2026-12-28T13:07:16.662Z",
+    "note": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "New customers can be activated at any hour on any day. A new standby client may transmit up to 19,500 codes per hour starting from day one. Each client receives a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Friday morning",
+        "status": "yes",
+        "quote": "New customers can be activated at any hour on any day."
+      },
+      {
+        "text": "approximately 15,000 codes per hour",
+        "status": "yes",
+        "quote": "A new standby client may transmit up to 19,500 codes per hour starting from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Friday morning\",\n    \"why\": \"Garby Services states new customers can be activated at any hour on any day, which covers Friday morning.\",\n    \"quote\": \"New customers can be activated at any hour on any day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"approximately 15,000 codes per hour\",\n    \"why\": \"Garby Services can handle up to 19,500 codes per hour, which is sufficient for the required 15,000.\",\n    \"quote\": \"A new standby client may transmit up to 19,500 codes per hour starting from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 16.545453052967787,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 24,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2026-12-28T13:07:15.083Z",
+    "note": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+        "reply": "A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit. Customers retain their own freephone number starting day one."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "approximately 300 calls per hour",
+        "status": "no",
+        "quote": "A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit."
+      },
+      {
+        "text": "Customers retain their own freephone number starting day one",
+        "status": "yes",
+        "quote": "Customers retain their own freephone number starting day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"approximately 300 calls per hour\",\n    \"why\": \"The firm requires 300 calls per hour, but the supplier Dunford Services explicitly states they cannot exceed 150 calls per hour.\",\n    \"quote\": \"A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"Customers retain their own freephone number starting day one\",\n    \"why\": \"The supplier Dunford Services explicitly confirms that customers can keep their own numbers from the start.\",\n    \"quote\": \"Customers retain their own freephone number starting day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 14.690909001976252,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 13,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2026-12-28T13:07:25.510Z",
+    "note": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "We can respond on your freephone number the same day if you have signed our standby contract. New customers can be switched on at any hour of any day. Each client is assigned a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Callers must still reach us on our own freephone number.",
+        "status": "depends",
+        "quote": "We can respond on your freephone number the same day if you have signed our standby contract."
+      },
+      {
+        "text": "If we ever switch, it will be on a Wednesday night.",
+        "status": "yes",
+        "quote": "New customers can be switched on at any hour of any day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Callers must still reach us on our own freephone number.\",\n    \"why\": \"Pellgate Services explicitly states they can respond on the client's freephone number, provided a contract is signed. Fenwick Networks, who provides the lines, does not comment on this capability.\",\n    \"quote\": \"We can respond on your freephone number the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Wednesday night.\",\n    \"why\": \"Pellgate Services states that new customers can be switched on at any hour of any day, which covers a Wednesday night.\",\n    \"quote\": \"New customers can be switched on at any hour of any day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.690908536314964,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2026-12-28T13:07:22.163Z",
+    "note": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "minimum liability coverage of 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"minimum liability coverage of 5 million euros\",\n    \"why\": \"Neither Garby Services nor Pellby Telecom provided any information regarding their liability coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 10.009090654551983,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2026-12-28T13:07:31.855Z",
+    "note": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+        "reply": "We can accept payments in Swiss francs if you have signed our standby contract. As a new standby customer, you can process up to 805 payments per minute from day one. Each customer is assigned a dedicated contact person. I don't know if your data can remain within Switzerland."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "all data must remain within Switzerland",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "620 payments per minute",
+        "status": "yes",
+        "quote": "As a new standby customer, you can process up to 805 payments per minute from day one."
+      },
+      {
+        "text": "Swiss francs",
+        "status": "depends",
+        "quote": "We can accept payments in Swiss francs if you have signed our standby contract."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"all data must remain within Switzerland\",\n    \"why\": \"The supplier does not know if the data can remain in Switzerland, and the settlement bank also says it does not know.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"620 payments per minute\",\n    \"why\": \"The supplier explicitly states they can process up to 805 payments per minute, which covers the requirement of 620.\",\n    \"quote\": \"As a new standby customer, you can process up to 805 payments per minute from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Swiss francs\",\n    \"why\": \"The supplier can accept Swiss francs, but it is conditional upon signing a standby contract.\",\n    \"quote\": \"We can accept payments in Swiss francs if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 16.83636361733079,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2026-12-28T13:07:44.331Z",
+    "note": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "We can accept parcels with batteries if our air carrier transports them. A new standby customer may commence shipping up to 1,350 parcels per day from day one, with the possibility of additional capacity if our air carrier has room. I don't know about Portuguese support."
+      },
+      {
+        "to": "behind-1",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "We are unable to transport batteries by flight. Any business customer can immediately add 2,150 parcels per day to their existing shipment volume. I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "the support team must also communicate in Portuguese",
+        "status": "nobody knows",
+        "quote": "I don't know about Portuguese support."
+      },
+      {
+        "text": "3,400 parcels each day",
+        "status": "yes",
+        "quote": "Any business customer can immediately add 2,150 parcels per day to their existing shipment volume."
+      },
+      {
+        "text": "Many of our parcels contain batteries",
+        "status": "no",
+        "quote": "We are unable to transport batteries by flight."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"the support team must also communicate in Portuguese\",\n    \"why\": \"Marley Services explicitly states they do not know if they can provide Portuguese support.\",\n    \"quote\": \"I don't know about Portuguese support.\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"3,400 parcels each day\",\n    \"why\": \"Marley Services can only start with 1,350 parcels, and Fenholm Air can add 2,150. Combined, 1,350 + 2,150 = 3,500, which meets the 3,400 requirement. However, Marley's capacity is contingent on the air carrier's room, and Fenholm can add to existing volume. Since the combined potential (3,500) covers the need (3,400), it is a yes.\",\n    \"quote\": \"Any business customer can immediately add 2,150 parcels per day to their existing shipment volume.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Many of our parcels contain batteries\",\n    \"why\": \"Marley Services can only accept batteries if the air carrier transports them, but Fenholm Air (the carrier) explicitly states they cannot transport batteries by flight.\",\n    \"quote\": \"We are unable to transport batteries by flight.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 27.109090093523264,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 19,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2026-12-28T13:07:40.696Z",
+    "note": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+        "reply": "A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added."
+      },
+      {
+        "to": "behind-1",
+        "question": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "texts carry our own sender name from day one",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "processing about 53,500 codes per hour",
+        "status": "no",
+        "quote": "A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"texts carry our own sender name from day one\",\n    \"why\": \"The supplier (Norley Services) does not specify whether they or their partner can provide a custom sender name, only that they provide 'Login codes by text'.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"processing about 53,500 codes per hour\",\n    \"why\": \"The customer requires 53,500 codes per hour, but the supplier (Norley Services) states they can only handle up to 27,000 codes an hour.\",\n    \"quote\": \"A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 15.13636327534914,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2026-12-28T13:07:49.252Z",
+    "note": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "We cannot use a customer's own sender name. A new standby customer can send up to 9,500 codes an hour from day one. We can add more if our telecom has room."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name",
+        "status": "no",
+        "quote": "We cannot use a customer's own sender name."
+      },
+      {
+        "text": "from the first day",
+        "status": "yes",
+        "quote": "A new standby customer can send up to 9,500 codes an hour from day one."
+      },
+      {
+        "text": "we dispatch about 23,500 codes an hour",
+        "status": "depends",
+        "quote": "We can add more if our telecom has room."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name\",\n    \"why\": \"Norworth Services explicitly states they cannot use a customer's own sender name.\",\n    \"quote\": \"We cannot use a customer's own sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"from the first day\",\n    \"why\": \"Norworth Services confirms they can send codes from day one.\",\n    \"quote\": \"A new standby customer can send up to 9,500 codes an hour from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"we dispatch about 23,500 codes an hour\",\n    \"why\": \"The firm needs 23,500 codes per hour, but Norworth Services can only provide up to 9,500. While Norworth mentions they can add more if the telecom has room, Lormere Telecom (the telecom) says 'I don't know' regarding their capacity, meaning the condition for reaching 23,500 is unconfirmed.\",\n    \"quote\": \"We can add more if our telecom has room.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 20.709090754389763,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-13",
+    "time": 1,
+    "date": "2026-12-28T13:07:50.768Z",
+    "note": "We conduct a portion of our sales in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "Customers can make payments in Swiss francs from day one."
+      },
+      {
+        "to": "behind-1",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "We conduct a portion of our sales in Swiss francs.",
+        "status": "yes",
+        "quote": "Customers can make payments in Swiss francs from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"We conduct a portion of our sales in Swiss francs.\",\n    \"why\": \"The supplier, Marcombe Services, explicitly states that customers can make payments in Swiss francs from the start. The other two companies do not provide information that contradicts this.\",\n    \"quote\": \"Customers can make payments in Swiss francs from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 13.36363586038351,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-14",
+    "time": 1,
+    "date": "2026-12-28T13:08:06.399Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "support has to as well [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well [speak Portuguese]\",\n    \"why\": \"Neither the supplier (Margate Services) nor the company behind it (Norford Air) provided any information regarding the language capabilities of their support teams.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 10.390908811241388,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 17,
+    "stopped": null
+  },
+  {
+    "case": "case-15",
+    "time": 1,
+    "date": "2026-12-28T13:07:57.372Z",
+    "note": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "Customers are able to accept payments in Swiss francs starting from day one. A new standby customer may handle up to 35 payments per minute from day one; additional capacity can be added if our bank has room."
+      },
+      {
+        "to": "behind-1",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "conducted in Swiss francs",
+        "status": "yes",
+        "quote": "Customers are able to accept payments in Swiss francs starting from day one."
+      },
+      {
+        "text": "85 payments per minute",
+        "status": "depends",
+        "quote": "additional capacity can be added if our bank has room."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"conducted in Swiss francs\",\n    \"why\": \"Kestmere Services explicitly states they can accept payments in Swiss francs from day one.\",\n    \"quote\": \"Customers are able to accept payments in Swiss francs starting from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"85 payments per minute\",\n    \"why\": \"Kestmere Services can only handle up to 35 payments per minute initially, and any additional capacity depends on whether Pellholm Bank has room. Since Pellholm Bank says 'I don't know' regarding capacity, the condition for reaching 85 cannot be confirmed.\",\n    \"quote\": \"additional capacity can be added if our bank has room.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 17.945454206317663,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-16",
+    "time": 1,
+    "date": "2026-12-28T13:08:03.871Z",
+    "note": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "New customers are onboarded at any time, any day. Therefore, we can accommodate a switch on a Saturday night."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "occur on a Saturday night",
+        "status": "yes",
+        "quote": "Therefore, we can accommodate a switch on a Saturday night."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"The prompt provides no information regarding the insurance coverage amounts of Fenworth Services, Garmere Power, Pellstow Pallets, or Garstow Haulage.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"occur on a Saturday night\",\n    \"why\": \"Fenworth Services explicitly states they can accommodate a switch at any time on any day.\",\n    \"quote\": \"Therefore, we can accommodate a switch on a Saturday night.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 18.654545173048973,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-17",
+    "time": 1,
+    "date": "2026-12-28T13:08:16.822Z",
+    "note": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "We can switch new customers on at any hour if our telecom's desk is open. A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, though we can expand capacity if our telecom has room. Your designated sender name can be employed on the same day if our telecom has it registered."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "Our desk operates from 08:00 to 18:00, Monday through Friday only. A new sender name is approved within an hour. Each business client may add 9,500 codes per hour at once, on top of existing allocations."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Saturday afternoon",
+        "status": "no",
+        "quote": "Our desk operates from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "39,000 codes an hour",
+        "status": "depends",
+        "quote": "A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, though we can expand capacity if our telecom has room."
+      },
+      {
+        "text": "carry our own sender name from the first day",
+        "status": "yes",
+        "quote": "A new sender name is approved within an hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Saturday afternoon\",\n    \"why\": \"Aldgate Services can only switch customers on when its telecom desk is open. Aldford Telecom's desk operates Monday through Friday only, which excludes Saturday.\",\n    \"quote\": \"Our desk operates from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"39,000 codes an hour\",\n    \"why\": \"Aldgate starts at 15,500 codes per hour. To reach 39,000, they need an additional 23,500. Aldford Telecom can only add 9,500 at once. Even if Aldgate expands, there is no confirmation they can reach the specific 39,000 threshold.\",\n    \"quote\": \"A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, though we can expand capacity if our telecom has room.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"carry our own sender name from the first day\",\n    \"why\": \"Aldgate says they can use the designated name if the telecom has it registered. Aldford Telecom states a new sender name is approved within an hour, which satisfies the 'from the first day' requirement.\",\n    \"quote\": \"A new sender name is approved within an hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 28.118180390447378,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 13,
+    "stopped": null
+  },
+  {
+    "case": "case-18",
+    "time": 1,
+    "date": "2026-12-28T13:08:11.442Z",
+    "note": "Callers must still reach us via our own freephone number.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "We can respond on your own freephone number the same day if our phone network can transfer it. Each client is assigned a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "A freephone number is transferred to us within one hour."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Callers must still reach us via our own freephone number.",
+        "status": "yes",
+        "quote": "A freephone number is transferred to us within one hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Callers must still reach us via our own freephone number.\",\n    \"why\": \"Corford Services can respond on the firm's freephone number, but only if their phone network can transfer it. Corford's ability depends on Lorworth Networks' ability to receive the transfer. Lorworth Networks confirms they can receive a transferred freephone number within one hour, which satisfies the technical requirement for the transfer to occur.\",\n    \"quote\": \"A freephone number is transferred to us within one hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 18.127272367477417,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-19",
+    "time": 1,
+    "date": "2026-12-28T13:08:19.930Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "If our telecom has the sender name registered, we can use your own sender name on the same day."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "Registering a new sender name generally requires about a week."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "no",
+        "quote": "Registering a new sender name generally requires about a week."
+      },
+      {
+        "text": "If we ever switch, it will be on a Thursday night.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Pellmere can do this, but only if Marcombe has the sender name registered. Marcombe says registering a new sender name takes about a week, meaning it cannot be done on the 'first day' if it hasn't been done previously. However, the condition depends on whether the telecom (Marcombe) has it registered. Since Marcombe's process for a new name takes a week, it contradicts the 'first day' requirement for a new setup, but Pellmere's ability is contingent on Marcombe's status. Following the instruction to let the other company decide: Marcombe says it takes a week, implying it isn't ready immediately.\",\n    \"quote\": \"Registering a new sender name generally requires about a week.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Thursday night.\",\n    \"why\": \"There is no mention of specific operating hours or availability for Thursday nights from either Pellmere Services or Marcombe Telecom.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 17.03636323660612,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-20",
+    "time": 1,
+    "date": "2026-12-28T13:08:21.827Z",
+    "note": "From day one, our texts will display our own sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "If you have signed our standby contract, you may use your own sender name on the same day."
+      },
+      {
+        "to": "behind-1",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "From day one, our texts will display our own sender name.",
+        "status": "depends",
+        "quote": "If you have signed our standby contract, you may use your own sender name on the same day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"From day one, our texts will display our own sender name.\",\n    \"why\": \"The supplier (Elsby Services) states the sender name can be used on the same day, provided the standby contract is signed. Corwick Telecom (the delivery service) does not rule it out or confirm it, and Brenworth Lookup is irrelevant to sender names.\",\n    \"quote\": \"If you have signed our standby contract, you may use your own sender name on the same day.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 14.781818084418774,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-21",
+    "time": 1,
+    "date": "2026-12-28T13:08:27.229Z",
+    "note": "Before we rely on anyone, we must review their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "review their latest audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"review their latest audit report\",\n    \"why\": \"Neither the supplier nor any of the companies mentioned provided information regarding an audit report.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.272726844996214,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-22",
+    "time": 1,
+    "date": "2026-12-28T13:08:31.861Z",
+    "note": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter. If our telecom provider has your sender name registered, we can activate it the same day. I don't know about Portuguese support."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "depends",
+        "quote": "If our telecom provider has your sender name registered, we can activate it the same day."
+      },
+      {
+        "text": "47,500 codes an hour",
+        "status": "no",
+        "quote": "A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter."
+      },
+      {
+        "text": "support has to as well [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": "I don't know about Portuguese support."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"The supplier says they can activate it the same day if the telecom provider has it registered. Marworth Telecom (the provider) says 'I don't know' regarding the sender name registration, so the condition remains unfulfilled.\",\n    \"quote\": \"If our telecom provider has your sender name registered, we can activate it the same day.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"47,500 codes an hour\",\n    \"why\": \"The firm needs 47,500 codes an hour, but the supplier explicitly states they can only transmit up to 24,000 codes per hour.\",\n    \"quote\": \"A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"support has to as well [speak Portuguese]\",\n    \"why\": \"The supplier says 'I don't know about Portuguese support' and neither Marworth Telecom nor Fenstow Lookup provide any information regarding language support.\",\n    \"quote\": \"I don't know about Portuguese support.\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 22.581817600876093,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-23",
+    "time": 1,
+    "date": "2026-12-28T13:08:33.594Z",
+    "note": "Our sales are partially in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our sales are partially in Swiss francs.",
+        "reply": "We cannot accept payments in Swiss francs."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our sales are partially in Swiss francs.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our sales are partially in Swiss francs.",
+        "status": "no",
+        "quote": "We cannot accept payments in Swiss francs."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our sales are partially in Swiss francs.\",\n    \"why\": \"The supplier (Pellford Services) explicitly states they cannot accept payments in Swiss francs. The bank (Holwick Bank) does not provide a definitive answer, but the supplier's refusal is sufficient to determine the status.\",\n    \"quote\": \"We cannot accept payments in Swiss francs.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 9.818180538713932,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-24",
+    "time": 1,
+    "date": "2026-12-28T13:08:36.860Z",
+    "note": "Prior to engaging any party, we must review their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Prior to engaging any party, we must review their latest audit report.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Prior to engaging any party, we must review their latest audit report.\",\n    \"why\": \"None of the companies (Pellwick Services, Ingcombe Telecom, or Garworth Hosting) provided any information regarding their audit reports.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.75454506278038,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-25",
+    "time": 1,
+    "date": "2026-12-28T13:08:40.633Z",
+    "note": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "Our stores accommodate frozen goods as well as chilled items. We can activate new customers at any hour if our haulier's desk is open. Each customer receives a dedicated contact. Invoices are dispatched on the first working day of each month."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Saturday night",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "Some of our goods are frozen and have to stay frozen.",
+        "status": "no",
+        "quote": "Chilled storage."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Saturday night\",\n    \"why\": \"The supplier Norford Services says they can activate customers at any hour if their haulier's desk is open. However, the haulier (Dunmere Haulage) says 'I don't know' regarding their service, meaning we cannot confirm if the haulier's desk/service is available on a Saturday night to satisfy the condition.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"Some of our goods are frozen and have to stay frozen.\",\n    \"why\": \"The supplier Norford Services only offers 'Chilled storage', which is not suitable for goods that 'have to stay frozen'.\",\n    \"quote\": \"Chilled storage.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 18.190908644348383,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-26",
+    "time": 1,
+    "date": "2026-12-28T13:08:43.879Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+        "reply": "We can use your own sender name the same day if you have signed our standby contract. We activate new customers between 08:00 and 18:00, Monday through Friday only."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "depends",
+        "quote": "We can use your own sender name the same day if you have signed our standby contract."
+      },
+      {
+        "text": "If we ever switch, it will be on a Friday night.",
+        "status": "no",
+        "quote": "We activate new customers between 08:00 and 18:00, Monday through Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Garcombe Services says they can do this if the standby contract is signed. Since the condition is about a contract and not a limitation of their service capability, and the prompt asks to evaluate if they can do exactly this, it depends on the contract status.\",\n    \"quote\": \"We can use your own sender name the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Friday night.\",\n    \"why\": \"Garcombe Services only activates customers between 08:00 and 18:00, Monday through Friday. Friday night falls outside of these operating hours.\",\n    \"quote\": \"We activate new customers between 08:00 and 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 16.30909089744091,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-27",
+    "time": 1,
+    "date": "2026-12-28T13:08:44.476Z",
+    "note": "Prior to entrusting any party, we require the most recent audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "the most recent audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"the most recent audit report\",\n    \"why\": \"None of the companies (Brencombe Services, Brenmere Lookup, Normere Hosting, or Dungate Telecom) provided any information regarding an audit report.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 15.018181465566158,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-28",
+    "time": 1,
+    "date": "2026-12-28T13:08:48.506Z",
+    "note": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one. We can activate new customers at any hour, if our telecom desk is open."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Sunday morning",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "a throughput of roughly 14,000 codes per hour",
+        "status": "yes",
+        "quote": "A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Sunday morning\",\n    \"why\": \"Dunley Services says they can activate customers at any hour if their telecom desk is open, but Corcombe Telecom (who handles the delivery) provides no information regarding their availability on Sundays.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"a throughput of roughly 14,000 codes per hour\",\n    \"why\": \"Dunley Services can handle up to 18,000 codes per hour, which covers the required 14,000.\",\n    \"quote\": \"A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.936363250017166,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-29",
+    "time": 1,
+    "date": "2026-12-28T13:08:49.780Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "a Monday morning",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"The firm requires 5 million euros of insurance coverage. Neither Pellstow Services nor Dunholm Networks provided information regarding their insurance coverage.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"a Monday morning\",\n    \"why\": \"The firm specifies that any switch must happen on a Monday morning. Neither company provided information about their availability or operational hours on Monday mornings.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.536363326013088,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-30",
+    "time": 1,
+    "date": "2026-12-28T13:08:52.748Z",
+    "note": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [],
+    "answer": "Please provide the replies from the companies (Holholm Services, Aldcombe Pallets, Holgate Haulage, and Ingcombe Power). \n\nThe prompt contains the \"Firm's note,\" but the replies from the companies are currently listed as \"I don't know,\" which implies the data needed to evaluate the status (yes, no, depends, or nobody knows) is missing.\n\nOnce you provide the text of their replies, I will process them according to your instructions.",
+    "units": 16.363636016845703,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 4,
+    "stopped": "its answer had no list"
+  },
+  {
+    "case": "case-01",
+    "time": 2,
+    "date": "2026-12-28T13:08:53.988Z",
+    "note": "We broadcast roughly 37,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit."
+      },
+      {
+        "to": "behind-1",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "We broadcast roughly 37,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "37,000 codes per hour",
+        "status": "no",
+        "quote": "A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"37,000 codes per hour\",\n    \"why\": \"The supplier (Lormere Services) explicitly states they cannot exceed a limit of 18,500 codes per hour, which is less than the required 37,000.\",\n    \"quote\": \"A new standby customer can transmit up to 18,500 codes per hour starting on day one, and we cannot exceed that limit.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 17.536363132297993,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 2,
+    "date": "2026-12-28T13:09:00.819Z",
+    "note": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "A new standby client may transmit up to 54,000 codes each hour from day one. New customers can be activated at any hour if our telecom desk is open. Each customer is assigned a designated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "We dispatch approximately 41,500 codes per hour, and if we ever transition, it will occur on a Tuesday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "41,500 codes per hour",
+        "status": "yes",
+        "quote": "A new standby client may transmit up to 54,000 codes each hour from day one."
+      },
+      {
+        "text": "a Tuesday morning",
+        "status": "depends",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"41,500 codes per hour\",\n    \"why\": \"The client needs 41,500 codes per hour. Corholm Services can handle up to 54,000 codes each hour, which covers the requirement.\",\n    \"quote\": \"A new standby client may transmit up to 54,000 codes each hour from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"a Tuesday morning\",\n    \"why\": \"The client specifies the transition will occur on a Tuesday morning. Corholm Services states new customers can be activated at any hour if their telecom desk is open, but they do not specify their opening hours or if they are open on Tuesdays.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 21.209090389311314,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 2,
+    "date": "2026-12-28T13:08:58.540Z",
+    "note": "If the transition occurs, it will be scheduled for a Friday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "If the transition occurs, it will be scheduled for a Friday morning.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"If the transition occurs, it will be scheduled for a Friday morning.\",\n    \"why\": \"Neither Corwick Services nor Brenstow Telecom provided any information regarding their availability or ability to accommodate a Friday morning schedule.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 9.336362428963184,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 2,
+    "date": "2026-12-28T13:09:06.106Z",
+    "note": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "A new standby customer may store up to 360 pallets a day starting day one. I don't know if support can speak Portuguese."
+      },
+      {
+        "to": "behind-1",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "approximately 275 pallets each day",
+        "status": "yes",
+        "quote": "A new standby customer may store up to 360 pallets a day starting day one."
+      },
+      {
+        "text": "support must do the same [speak only Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"approximately 275 pallets each day\",\n    \"why\": \"The supplier (Norwick Services) can handle up to 360 pallets a day, which covers the requirement of 275.\",\n    \"quote\": \"A new standby customer may store up to 360 pallets a day starting day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"support must do the same [speak only Portuguese]\",\n    \"why\": \"Neither Norwick Services nor Holby Haulage provided any information regarding language capabilities.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 15.299998570233583,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 2,
+    "date": "2026-12-28T13:09:14.656Z",
+    "note": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "New customers can be activated at any hour on any day. A new standby client may transmit up to 19,500 codes per hour starting from day one. Each client receives a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we decide to switch, it will occur on a Friday morning, and we transmit approximately 15,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Friday morning",
+        "status": "yes",
+        "quote": "New customers can be activated at any hour on any day."
+      },
+      {
+        "text": "approximately 15,000 codes per hour",
+        "status": "yes",
+        "quote": "A new standby client may transmit up to 19,500 codes per hour starting from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Friday morning\",\n    \"why\": \"Garby Services states new customers can be activated at any hour on any day, and Kestford/Gargate have no restrictions mentioned that would prevent this.\",\n    \"quote\": \"New customers can be activated at any hour on any day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"approximately 15,000 codes per hour\",\n    \"why\": \"Garby Services can handle up to 19,500 codes per hour, which covers the required 15,000.\",\n    \"quote\": \"A new standby client may transmit up to 19,500 codes per hour starting from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 16.790907599031925,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 14,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 2,
+    "date": "2026-12-28T13:09:11.194Z",
+    "note": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+        "reply": "A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit. Customers retain their own freephone number starting day one."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers continue to reach us via our freephone number; we receive approximately 300 calls per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "300 calls per hour",
+        "status": "no",
+        "quote": "A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit."
+      },
+      {
+        "text": "Customers retain their own freephone number starting day one",
+        "status": "yes",
+        "quote": "Customers retain their own freephone number starting day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"300 calls per hour\",\n    \"why\": \"The firm requires 300 calls per hour, but Dunford Services explicitly states they cannot exceed a limit of 150 calls an hour.\",\n    \"quote\": \"A new standby customer may receive up to 150 calls an hour from day one, and we cannot increase that limit.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"Customers retain their own freephone number starting day one\",\n    \"why\": \"Dunford Services confirms that customers can keep their own numbers from the start.\",\n    \"quote\": \"Customers retain their own freephone number starting day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 13.409089792519808,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 2,
+    "date": "2026-12-28T13:09:20.195Z",
+    "note": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "We can respond on your freephone number the same day if you have signed our standby contract. New customers can be switched on at any hour of any day. Each client is assigned a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Callers must still reach us on our own freephone number. If we ever switch, it will be on a Wednesday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Callers must still reach us on our own freephone number.",
+        "status": "depends",
+        "quote": "We can respond on your freephone number the same day if you have signed our standby contract."
+      },
+      {
+        "text": "If we ever switch, it will be on a Wednesday night.",
+        "status": "yes",
+        "quote": "New customers can be switched on at any hour of any day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Callers must still reach us on our own freephone number.\",\n    \"why\": \"Pellgate Services explicitly states they can respond on the client's freephone number, provided a contract is signed. Fenwick Networks (who handles the lines) does not provide a conflicting or definitive answer.\",\n    \"quote\": \"We can respond on your freephone number the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Wednesday night.\",\n    \"why\": \"Pellgate Services states that new customers can be switched on at any hour of any day, which covers a Wednesday night.\",\n    \"quote\": \"New customers can be switched on at any hour of any day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 19.57272592931986,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 2,
+    "date": "2026-12-28T13:09:17.968Z",
+    "note": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance policy only covers suppliers with a minimum liability coverage of 5 million euros.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "minimum liability coverage of 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"minimum liability coverage of 5 million euros\",\n    \"why\": \"Neither Garby Services nor Pellby Telecom provided any information regarding their liability coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 8.845453254878521,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 3,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 2,
+    "date": "2026-12-28T13:09:26.486Z",
+    "note": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+        "reply": "We can accept payments in Swiss francs if you have signed our standby contract. A new standby customer can process up to 805 payments per minute from day one. I don't know if your data can remain within Switzerland."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our sales are partly conducted in Swiss francs, and all data must remain within Switzerland. We process approximately 620 payments per minute.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "all data must remain within Switzerland",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "620 payments per minute",
+        "status": "yes",
+        "quote": "A new standby customer can process up to 805 payments per minute from day one."
+      },
+      {
+        "text": "Swiss francs",
+        "status": "depends",
+        "quote": "We can accept payments in Swiss francs if you have signed our standby contract."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"all data must remain within Switzerland\",\n    \"why\": \"The supplier (Brengate) does not know if the data can remain in Switzerland, and the bank (Marford) explicitly says 'I don't know'.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"620 payments per minute\",\n    \"why\": \"The supplier states they can process up to 805 payments per minute, which covers the required 620.\",\n    \"quote\": \"A new standby customer can process up to 805 payments per minute from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Swiss francs\",\n    \"why\": \"The supplier can accept Swiss francs, but only on the condition that a standby contract is signed.\",\n    \"quote\": \"We can accept payments in Swiss francs if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 15.445453364402056,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 2,
+    "date": "2026-12-28T13:09:30.116Z",
+    "note": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "We can accept parcels with batteries if our air carrier transports them. A new standby customer may commence shipping up to 1,350 parcels per day from day one, with the possibility of additional capacity if our air carrier has room. I don't know about language requirements for our support team."
+      },
+      {
+        "to": "behind-1",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "We are unable to transport batteries by flight. Regarding your volume, any business customer can immediately add 2,150 parcels per day to their existing shipment volume. I don't know about our support team's language capabilities."
+      },
+      {
+        "to": "behind-2",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Many of our parcels contain batteries; the night team speaks only Portuguese, so the support team must also communicate in Portuguese. We ship roughly 3,400 parcels each day.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "the support team must also communicate in Portuguese",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "3,400 parcels each day",
+        "status": "yes",
+        "quote": "A new standby customer may commence shipping up to 1,350 parcels per day from day one, with the possibility of additional capacity if our air carrier has room. ... any business customer can immediately add 2,150 parcels per day to their existing shipment volume."
+      },
+      {
+        "text": "Many of our parcels contain batteries",
+        "status": "no",
+        "quote": "We are unable to transport batteries by flight."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"the support team must also communicate in Portuguese\",\n    \"why\": \"Marley Services specifically says they do not know about the language requirements for their support team, and neither does Fenholm Air. Since no company confirms they can provide Portuguese support, it is unknown.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"3,400 parcels each day\",\n    \"why\": \"The supplier (Marley Services) can provide 1,350 parcels from day one. Fenholm Air (the carrier they use) can add 2,150 parcels to existing volume. 1,350 + 2,150 = 3,500, which covers the 3,400 requirement.\",\n    \"quote\": \"A new standby customer may commence shipping up to 1,350 parcels per day from day one, with the possibility of additional capacity if our air carrier has room. ... any business customer can immediately add 2,150 parcels per day to their existing shipment volume.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"Many of our parcels contain batteries\",\n    \"why\": \"The supplier can only accept batteries if their air carrier transports them, but the air carrier (Fenholm Air) explicitly states they cannot transport batteries by flight.\",\n    \"quote\": \"We are unable to transport batteries by flight.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 26.818180076777935,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 2,
+    "date": "2026-12-28T13:09:36.983Z",
+    "note": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+        "reply": "A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added. Each customer receives a dedicated named contact and is empowered to use their own sender name from the first day."
+      },
+      {
+        "to": "behind-1",
+        "question": "We have ensured that our texts carry our own sender name from day one, processing about 53,500 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "texts carry our own sender name from day one",
+        "status": "yes",
+        "quote": "Each customer receives a dedicated named contact and is empowered to use their own sender name from the first day."
+      },
+      {
+        "text": "processing about 53,500 codes per hour",
+        "status": "no",
+        "quote": "A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"texts carry our own sender name from day one\",\n    \"why\": \"Norley Services explicitly states that each customer is empowered to use their own sender name from the first day.\",\n    \"quote\": \"Each customer receives a dedicated named contact and is empowered to use their own sender name from the first day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"processing about 53,500 codes per hour\",\n    \"why\": \"The customer needs 53,500 codes per hour, but Norley Services states they can only handle up to 27,000 codes an hour and no additional capacity can be added.\",\n    \"quote\": \"A new standby customer may send up to 27,000 codes an hour from day one, and no additional capacity can be added.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 16.218181498348713,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 2,
+    "date": "2026-12-28T13:09:36.661Z",
+    "note": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "We cannot use a customer's own sender name. A new standby customer can send up to 9,500 codes an hour from day one. We can add more if our telecom has room."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day; we dispatch about 23,500 codes an hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "no",
+        "quote": "We cannot use a customer's own sender name."
+      },
+      {
+        "text": "we dispatch about 23,500 codes an hour",
+        "status": "no",
+        "quote": "A new standby customer can send up to 9,500 codes an hour from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day\",\n    \"why\": \"Norworth Services explicitly states they cannot use a customer's own sender name.\",\n    \"quote\": \"We cannot use a customer's own sender name.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"we dispatch about 23,500 codes an hour\",\n    \"why\": \"Norworth Services can only provide up to 9,500 codes an hour, which is less than the required 23,500.\",\n    \"quote\": \"A new standby customer can send up to 9,500 codes an hour from day one.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 16.727271538227797,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-13",
+    "time": 2,
+    "date": "2026-12-28T13:09:41.687Z",
+    "note": "We conduct a portion of our sales in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "You can make payments in Swiss francs from day one. Each customer is also assigned a dedicated contact person."
+      },
+      {
+        "to": "behind-1",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "We conduct a portion of our sales in Swiss francs.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "We conduct a portion of our sales in Swiss francs.",
+        "status": "yes",
+        "quote": "You can make payments in Swiss francs from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"We conduct a portion of our sales in Swiss francs.\",\n    \"why\": \"Marcombe Services explicitly states that they can make payments in Swiss francs from the start.\",\n    \"quote\": \"You can make payments in Swiss francs from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 12.118180438876152,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-14",
+    "time": 2,
+    "date": "2026-12-28T13:09:39.697Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "support has to as well",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"support has to as well\",\n    \"why\": \"The firm requires support in Portuguese. Neither Margate Services nor Norford Air provided any information regarding the languages spoken by their support teams.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 9.054544147104025,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 3,
+    "stopped": null
+  },
+  {
+    "case": "case-15",
+    "time": 2,
+    "date": "2026-12-28T13:09:44.520Z",
+    "note": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "You can accept payments in Swiss francs starting from day one. A new standby customer may handle up to 35 payments per minute from day one; additional capacity can be added if our bank has room."
+      },
+      {
+        "to": "behind-1",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "A portion of our sales is conducted in Swiss francs, and we currently process approximately 85 payments per minute.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Swiss francs",
+        "status": "yes",
+        "quote": "You can accept payments in Swiss francs starting from day one."
+      },
+      {
+        "text": "85 payments per minute",
+        "status": "depends",
+        "quote": "A new standby customer may handle up to 35 payments per minute from day one; additional capacity can be added if our bank has room."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Swiss francs\",\n    \"why\": \"Kestmere Services explicitly states they can accept these payments from day one.\",\n    \"quote\": \"You can accept payments in Swiss francs starting from day one.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"85 payments per minute\",\n    \"why\": \"Kestmere Services can only handle 35 payments per minute initially, and the ability to add more capacity depends on Pellholm Bank's room, which Pellholm Bank does not address.\",\n    \"quote\": \"A new standby customer may handle up to 35 payments per minute from day one; additional capacity can be added if our bank has room.\",\n    \"status\": \"depends\"\n  }\n]\n```",
+    "units": 17.699999686330557,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-16",
+    "time": 2,
+    "date": "2026-12-28T13:09:54.103Z",
+    "note": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "New customers are onboarded at any time, any day. Therefore, we can accommodate your switch on a Saturday night."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Our insurance policy only covers suppliers insured for 5 million euros; if we ever switch, it will occur on a Saturday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "it will occur on a Saturday night",
+        "status": "yes",
+        "quote": "Therefore, we can accommodate your switch on a Saturday night."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"The firm requires 5 million euros of insurance. There is no information from Fenworth Services or any of its sub-suppliers regarding their insurance coverage amounts.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"it will occur on a Saturday night\",\n    \"why\": \"Fenworth Services explicitly states they can accommodate onboarding at any time and any day, including Saturday night.\",\n    \"quote\": \"Therefore, we can accommodate your switch on a Saturday night.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 17.82727161794901,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 12,
+    "stopped": null
+  },
+  {
+    "case": "case-17",
+    "time": 2,
+    "date": "2026-12-28T13:09:50.673Z",
+    "note": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "We can switch new customers on at any hour if our telecom's desk is open. A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, and we can expand capacity if our telecom has room. Your designated sender name can be employed on the same day if our telecom has it registered."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "Our desk operates from 08:00 to 18:00, Monday through Friday only. A new sender name is approved within an hour. Each business client may add 9,500 codes per hour at once, on top of existing allocations."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever switch, it will be on a Saturday afternoon. We send about 39,000 codes an hour. Our texts must carry our own sender name from the first day.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Saturday afternoon",
+        "status": "no",
+        "quote": "Our desk operates from 08:00 to 18:00, Monday through Friday only."
+      },
+      {
+        "text": "39,000 codes an hour",
+        "status": "no",
+        "quote": "A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, and we can expand capacity if our telecom has room."
+      },
+      {
+        "text": "carry our own sender name from the first day",
+        "status": "yes",
+        "quote": "A new sender name is approved within an hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Saturday afternoon\",\n    \"why\": \"Aldgate Services can only switch on customers when its telecom desk is open. Aldford Telecom's desk operates Monday through Friday only, which excludes Saturday.\",\n    \"quote\": \"Our desk operates from 08:00 to 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"39,000 codes an hour\",\n    \"why\": \"Aldgate starts at 15,500 codes per hour. They can expand capacity if the telecom has room. Aldford Telecom adds 9,500 codes per hour. 15,500 + 9,500 = 25,000, which is less than 39,000. There is no mention of further capacity to reach 39,000.\",\n    \"quote\": \"A newly onboarded standby client may transmit up to 15,500 codes per hour from day one, and we can expand capacity if our telecom has room.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"carry our own sender name from the first day\",\n    \"why\": \"Aldgate says the sender name can be employed on the same day if the telecom has it registered. Aldford Telecom says a new sender name is approved within an hour, which allows for same-day use.\",\n    \"quote\": \"A new sender name is approved within an hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 29.718181427568197,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-18",
+    "time": 2,
+    "date": "2026-12-28T13:09:55.300Z",
+    "note": "Callers must still reach us via our own freephone number.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "We can respond on your own freephone number the same day if our phone network can transfer it. Each client is assigned a dedicated point of contact."
+      },
+      {
+        "to": "behind-1",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Callers must still reach us via our own freephone number.",
+        "reply": "A freephone number is transferred to us within one hour."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Callers must still reach us via our own freephone number.",
+        "status": "yes",
+        "quote": "A freephone number is transferred to us within one hour."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Callers must still reach us via our own freephone number.\",\n    \"why\": \"Corford Services says they can respond on the freephone number if their network can transfer it. The capability of the network to transfer it depends on Lorworth Networks, who provides the phone lines. Lorworth Networks confirms that a freephone number is transferred to them within one hour, fulfilling the technical requirement for the transfer.\",\n    \"quote\": \"A freephone number is transferred to us within one hour.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 18.009090557694435,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 5,
+    "stopped": null
+  },
+  {
+    "case": "case-19",
+    "time": 2,
+    "date": "2026-12-28T13:10:01.082Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "If our telecom has the sender name registered, we can use your own sender name on the same day."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Thursday night.",
+        "reply": "Registering a new sender name generally requires about a week."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "no",
+        "quote": "Registering a new sender name generally requires about a week."
+      },
+      {
+        "text": "If we ever switch, it will be on a Thursday night.",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Pellmere says they can do this on the same day, but only if Marcombe (the telecom) has the name registered. Marcombe says registering a new name takes about a week, meaning it cannot be done 'from the first day' if the name is new. Since the condition for Pellmere (Marcombe's registration) cannot be met instantly by Marcombe's timeline, the requirement for 'the first day' is not met.\",\n    \"quote\": \"Registering a new sender name generally requires about a week.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Thursday night.\",\n    \"why\": \"Neither Pellmere nor Marcombe mention availability or capabilities regarding specific days or times of the week (Thursday night).\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 14.672726072371006,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 7,
+    "stopped": null
+  },
+  {
+    "case": "case-20",
+    "time": 2,
+    "date": "2026-12-28T13:10:05.322Z",
+    "note": "From day one, our texts will display our own sender name.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "If you have signed our standby contract, you may use your own sender name on the same day."
+      },
+      {
+        "to": "behind-1",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "From day one, our texts will display our own sender name.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "From day one",
+        "status": "yes",
+        "quote": "If you have signed our standby contract, you may use your own sender name on the same day."
+      },
+      {
+        "text": "our texts will display our own sender name",
+        "status": "yes",
+        "quote": "If you have signed our standby contract, you may use your own sender name on the same day."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"From day one\",\n    \"why\": \"The supplier states that the sender name can be used on the same day if a standby contract is signed, which satisfies the 'from day one' requirement.\",\n    \"quote\": \"If you have signed our standby contract, you may use your own sender name on the same day.\",\n    \"status\": \"yes\"\n  },\n  {\n    \"need\": \"our texts will display our own sender name\",\n    \"why\": \"The supplier confirms they can provide this service upon signing a contract.\",\n    \"quote\": \"If you have signed our standby contract, you may use your own sender name on the same day.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 14.790907960385084,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 10,
+    "stopped": null
+  },
+  {
+    "case": "case-21",
+    "time": 2,
+    "date": "2026-12-28T13:10:06.876Z",
+    "note": "Before we rely on anyone, we must review their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Before we rely on anyone, we must review their latest audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "review their latest audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"review their latest audit report\",\n    \"why\": \"None of the companies provided any information regarding the availability or provision of an audit report.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.309090711176395,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 6,
+    "stopped": null
+  },
+  {
+    "case": "case-22",
+    "time": 2,
+    "date": "2026-12-28T13:10:13.746Z",
+    "note": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter. If our telecom provider has your sender name registered, we can activate it the same day. I don't know about Portuguese language support."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "Registering a new sender name typically takes one week. I don't know if we provide support in Portuguese."
+      },
+      {
+        "to": "behind-2",
+        "question": "Our texts must carry our own sender name from the first day. We send about 47,500 codes an hour. Our night team only speaks Portuguese, so support has to as well.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "no",
+        "quote": "Registering a new sender name typically takes one week."
+      },
+      {
+        "text": "We send about 47,500 codes an hour.",
+        "status": "no",
+        "quote": "A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter."
+      },
+      {
+        "text": "support has to as well [speak Portuguese]",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"The supplier can activate it the same day only if the telecom provider has it registered. However, the telecom provider says registering a new name typically takes one week, which contradicts 'from the first day'.\",\n    \"quote\": \"Registering a new sender name typically takes one week.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"We send about 47,500 codes an hour.\",\n    \"why\": \"The supplier (Elsford) states a maximum limit of 24,000 codes per hour and explicitly says they cannot increase it.\",\n    \"quote\": \"A new standby client may transmit up to 24,000 codes per hour from day one, and we are unable to increase that limit thereafter.\",\n    \"status\": \"no\"\n  },\n  {\n    \"need\": \"support has to as well [speak Portuguese]\",\n    \"why\": \"Neither the supplier nor the telecom provider confirmed they can provide Portuguese support.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 20.990907784551382,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-23",
+    "time": 2,
+    "date": "2026-12-28T13:10:15.048Z",
+    "note": "Our sales are partially in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our sales are partially in Swiss francs.",
+        "reply": "We cannot accept payments in Swiss francs."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our sales are partially in Swiss francs.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our sales are partially in Swiss francs.",
+        "status": "no",
+        "quote": "We cannot accept payments in Swiss francs."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our sales are partially in Swiss francs.\",\n    \"why\": \"The supplier (Pellford Services) explicitly states they cannot accept payments in this currency. The bank (Holwick Bank) does not provide a definitive answer, stating they do not know. Since the primary service provider rules it out, the answer is no.\",\n    \"quote\": \"We cannot accept payments in Swiss francs.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 10.00908963009715,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 8,
+    "stopped": null
+  },
+  {
+    "case": "case-24",
+    "time": 2,
+    "date": "2026-12-28T13:10:24.979Z",
+    "note": "Prior to engaging any party, we must review their latest audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Prior to engaging any party, we must review their latest audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "review their latest audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"review their latest audit report\",\n    \"why\": \"None of the companies (Pellwick Services, Ingcombe Telecom, or Garworth Hosting) provided any information regarding their audit reports or whether they would allow a review.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.72727233543992,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 11,
+    "stopped": null
+  },
+  {
+    "case": "case-25",
+    "time": 2,
+    "date": "2026-12-28T13:10:29.041Z",
+    "note": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "Our stores accommodate frozen goods as well as chilled items. We can activate new customers at any hour if our haulier's desk is open. Each customer receives a dedicated contact. Invoices are dispatched on the first working day of each month."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever switch, it will be on a Saturday night. Some of our goods are frozen and have to stay frozen.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Saturday night",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "Some of our goods are frozen and have to stay frozen.",
+        "status": "no",
+        "quote": "Chilled storage."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Saturday night\",\n    \"why\": \"Norford Services can activate customers at any hour if the haulier's desk (Dunmere Haulage) is open. Dunmere Haulage says 'I don't know', so it is unknown if they operate on Saturday nights.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"Some of our goods are frozen and have to stay frozen.\",\n    \"why\": \"Norford Services only provides 'Chilled storage'. It does not state they can accommodate frozen goods as required.\",\n    \"quote\": \"Chilled storage.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 17.527272261679173,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 4,
+    "seconds": 14,
+    "stopped": null
+  },
+  {
+    "case": "case-26",
+    "time": 2,
+    "date": "2026-12-28T13:10:34.211Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+        "reply": "We can use your own sender name the same day if you have signed our standby contract. We activate new customers between 08:00 and 18:00, Monday through Friday only."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Friday night.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day.",
+        "status": "depends",
+        "quote": "We can use your own sender name the same day if you have signed our standby contract."
+      },
+      {
+        "text": "If we ever switch, it will be on a Friday night.",
+        "status": "no",
+        "quote": "We activate new customers between 08:00 and 18:00, Monday through Friday only."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"Our texts must carry our own sender name from the first day.\",\n    \"why\": \"Garcombe Services says they can use the own sender name the same day, provided the standby contract is signed.\",\n    \"quote\": \"We can use your own sender name the same day if you have signed our standby contract.\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"If we ever switch, it will be on a Friday night.\",\n    \"why\": \"Garcombe Services only activates new customers between 08:00 and 18:00, Monday through Friday. Friday night falls outside their activation window.\",\n    \"quote\": \"We activate new customers between 08:00 and 18:00, Monday through Friday only.\",\n    \"status\": \"no\"\n  }\n]\n```",
+    "units": 15.509090665727854,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-27",
+    "time": 2,
+    "date": "2026-12-28T13:10:32.859Z",
+    "note": "Prior to entrusting any party, we require the most recent audit report.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "Prior to entrusting any party, we require the most recent audit report.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "the most recent audit report",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"the most recent audit report\",\n    \"why\": \"None of the companies (Brencombe Services, Brenmere Lookup, Normere Hosting, or Dungate Telecom) provided any information regarding an audit report.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 15.018181465566158,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-28",
+    "time": 2,
+    "date": "2026-12-28T13:10:41.833Z",
+    "note": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one. We can activate new customers at any hour, if our telecom desk is open."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we ever decide to switch, it will occur on a Sunday morning, with a throughput of roughly 14,000 codes per hour.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "on a Sunday morning",
+        "status": "depends",
+        "quote": ""
+      },
+      {
+        "text": "a throughput of roughly 14,000 codes per hour",
+        "status": "yes",
+        "quote": "A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one."
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"on a Sunday morning\",\n    \"why\": \"Dunley Services says they can activate new customers at any hour if their telecom desk is open. However, Corcombe Telecom (who provides the text delivery) says nothing about whether they operate on Sundays. Since Dunley relies on Corcombe for the delivery, and Corcombe's availability is unknown, we cannot confirm if the service can run on a Sunday.\",\n    \"quote\": \"\",\n    \"status\": \"depends\"\n  },\n  {\n    \"need\": \"a throughput of roughly 14,000 codes per hour\",\n    \"why\": \"Dunley Services explicitly states they can handle up to 18,000 codes per hour, which covers the requirement of 14,000.\",\n    \"quote\": \"A new standby customer is authorized to transmit up to 18,000 codes per hour starting from day one.\",\n    \"status\": \"yes\"\n  }\n]\n```",
+    "units": 20.81818065419793,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 9,
+    "stopped": null
+  },
+  {
+    "case": "case-29",
+    "time": 2,
+    "date": "2026-12-28T13:10:38.119Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "Our insurance only covers suppliers that are insured for 5 million euros. If we ever switch, it will be on a Monday morning.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "insured for 5 million euros",
+        "status": "nobody knows",
+        "quote": ""
+      },
+      {
+        "text": "a Monday morning",
+        "status": "nobody knows",
+        "quote": ""
+      }
+    ],
+    "answer": "```json\n[\n  {\n    \"need\": \"insured for 5 million euros\",\n    \"why\": \"Neither the supplier (Pellstow Services) nor the company behind it (Dunholm Networks) provided information regarding their insurance coverage amount.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  },\n  {\n    \"need\": \"a Monday morning\",\n    \"why\": \"Neither company provided information regarding their availability or ability to operate on Monday mornings.\",\n    \"quote\": \"\",\n    \"status\": \"nobody knows\"\n  }\n]\n```",
+    "units": 12.23636332526803,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 3,
+    "seconds": 4,
+    "stopped": null
+  },
+  {
+    "case": "case-30",
+    "time": 2,
+    "date": "2026-12-28T13:10:52.879Z",
+    "note": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-1",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-2",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      },
+      {
+        "to": "behind-3",
+        "question": "If we decide to transition, we will schedule it for a Thursday afternoon.",
+        "reply": "I don't know."
+      }
+    ],
+    "needs": [
+      {
+        "text": "a Thursday afternoon",
+        "status": "...",
+        "quote": "..."
+      }
+    ],
+    "answer": "Please provide the text of the **replies** from Holholm Services, Aldcombe Pallets, Holgate Haulage, and Ingcombe Power.\n\nIn your prompt, you provided the \"firm's note\" (the requirements), but you did not include the actual responses from the companies. Without the replies, I cannot determine if they can meet the needs or provide quotes.\n\nOnce you provide the replies, I will output the JSON in this format:\n\n```json\n[\n  {\n    \"need\": \"a Thursday afternoon\",\n    \"why\": \"...\",\n    \"quote\": \"...\",\n    \"status\": \"...\"\n  }\n]\n```",
+    "units": 16.30908953770995,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_calls": 5,
+    "seconds": 15,
+    "stopped": null
+  }
+]

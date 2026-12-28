@@ -11,7 +11,7 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 | The verdict comes from fixed rules, never from a model | [The rules](../sites/fallback/core/) have no network, clock or model. `npm test` runs them on cases with known answers, and against a second, simpler version on over 200,000 random drills | The answers can still be untrue. A supplier that hides a company gets a better verdict than it should |
 | Six separate sites work together through the challenge's own tools | A drill asks each company on its own address, after you approve it. All six pass the challenge's `check_site.mjs` ([results, T7.6](test-results.md)) | That check looks at one site at a time. It can't see which sites ask each other, but the drill's "Who said what" can |
 | A challenge follows a doubt to the company behind a supplier | Watch the recorded challenge on the site, or start one with the free model | The free model has a daily limit that everyone shares, so it can be used up |
-| We measured the agents, and published every run | [The trials](../trials/README.md), with two simpler designs beside ours | When every fact is public, one model that reads them all did nearly as well and cost far less. **The sealed trial hasn't run yet**, so we don't claim that our agents are more accurate |
+| We measured the agents, and published every run | [The trials](../trials/README.md), with two simpler designs beside ours | **That several agents are more accurate than one.** On 30 sealed cases, run twice, ours got 90 of 104 needs right with no false "yes". One model that reads all the public facts got 89, with 2 false ones, for an eighth of the cost. With our page's check it has none either. What agents add is asking: a company can say what it hasn't published |
 
 **About "yes" in a challenge:** code accepts it only for an amount, a wait or a time that it can compare, in a sentence of the company that it has read word by word. For everything else, such as "data must stay in India", the page shows the sentence and says "Read it yourself". A company can still say something false. A challenge never changes the verdict above it.
 
@@ -43,6 +43,6 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 
 ## What isn't proven yet
 
-- **Accuracy of the agents** on cases nobody has seen, and against simpler designs. The cases are [sealed](../trials/README.md) and wait for one fair run.
+- **A gain in accuracy from several agents.** The [sealed trial](../trials/README.md) found none against one model that reads everything. One of its four pass marks was missed too: in 3 of 60 runs, a need was left out of the question. The page shows such a part, but nobody was asked about it.
 - **Use by a real company.** All five companies in the demo are made up.
 - **Life after the contest.** [One person looks after it](../README.md#who-looks-after-it), until at least 20 January 2027.

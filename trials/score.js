@@ -3,11 +3,13 @@
 // The same code scores all three designs, so none of them marks its own work.
 //
 //   node trials/score.js practice           the scores
+//   node trials/score.js practice --checked the simpler designs' "yes" goes through our page's own check first
 //   node trials/score.js practice --show    each need that wasn't right. Never on a sealed set you may still tune for
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { proofOf } from "../sites/fallback/proof.js";
 
 /**
  * "says so" is a sentence that reads as a yes and that code couldn't check. It counts as a "yes" here, both when that
@@ -89,13 +91,28 @@ export function readRuns(set, design) {
 /** @param {string} set @returns {any[]} */
 export const readCases = (set) => JSON.parse(readFileSync(join(FOLDER, set, "cases.json"), "utf8")).cases;
 
+/**
+ * The simpler designs mark their own needs, and ours go through code. This puts the same check behind theirs.
+ * @param {Run[]} runs @returns {Run[]}
+ */
+const checked = (runs) =>
+  runs.map((run) => ({
+    ...run,
+    needs: run.needs.map((need) => {
+      if (need.status !== "yes") return need;
+      const quote = need.quote ?? "";
+      return { ...need, status: proofOf(quote, need.text, quote, 0) };
+    }),
+  }));
+
 function main([set, ...options]) {
   const cases = readCases(set);
   const rows = {};
   for (const [design, name] of Object.entries({ ...DESIGNS, ...ON_SECOND })) {
     const runs = readRuns(set, design);
     if (!runs) continue;
-    const { marked, ...sums } = score(cases, runs);
+    const isOurs = design.startsWith("agents");
+    const { marked, ...sums } = score(cases, options.includes("--checked") && !isOurs ? checked(runs) : runs);
     const share = (part, all) => `${part} of ${all}${all ? ` (${Math.round((100 * part) / all)}%)` : ""}`;
     rows[name] = {
       finished: share(sums.finished, sums.runs),
@@ -103,14 +120,14 @@ function main([set, ...options]) {
       'false "yes"': sums.falseYes,
       "ruled out by a fact": sums.ruledOutYes,
       "not accounted for": sums.unaccounted,
-      "right second company": design.startsWith("agents") ? share(...sums.second) : "-",
+      "right second company": isOurs ? share(...sums.second) : "-",
       "seconds (median)": sums.medianSeconds,
       "units (mean)": Number(sums.units.toFixed(1)),
     };
     if (!options.includes("--show")) continue;
     for (const { run, key, marks, isSecondRight } of marked) {
       if (run.stopped) console.log(`${design} ${run.case}: stopped, ${run.stopped}`);
-      if (design.startsWith("agents") && isSecondRight === false) {
+      if (isOurs && isSecondRight === false) {
         console.log(`${design} ${run.case}: asked ${run.calls.map(({ to }) => to).join(", ")}, needed ${key.second}`);
       }
       marks.forEach(({ isRight, isFalseYes, said }, index) => {

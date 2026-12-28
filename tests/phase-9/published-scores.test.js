@@ -1,0 +1,59 @@
+// The tables in trials/README.md say what the saved runs say (QR-08).
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { DESIGNS, readCases, readRuns, score } from "../../trials/score.js";
+
+const read = (path) => readFileSync(new URL(`../../trials/${path}`, import.meta.url), "utf8");
+
+/** @param {string} heading The words that its section starts with. @returns {string[][]} The first table's rows. */
+function tableUnder(heading) {
+  const section = read("README.md")
+    .split(/^## /m)
+    .find((one) => one.startsWith(heading));
+  assert.ok(section, heading);
+  const lines = section.split("\n");
+  const start = lines.findIndex((line) => line.startsWith("|"));
+  const end = lines.findIndex((line, at) => at > start && !line.startsWith("|"));
+  return lines.slice(start + 2, end).map((line) =>
+    line
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim()),
+  );
+}
+
+/** @param {string} set @param {string} design */
+function rowOf(set, design) {
+  const sums = score(readCases(set), readRuns(set, design));
+  return [
+    `${sums.right} of ${sums.needs}`,
+    `${sums.falseYes}`,
+    `${sums.finished} of ${sums.runs}`,
+    `${Math.round(sums.medianSeconds)}`,
+    `${Math.round(sums.units)}`,
+  ];
+}
+
+test("T9.21 the published scores come out again from the published runs", () => {
+  for (const [set, heading] of [
+    ["sealed-1", "Sealed results"],
+    ["on-request", "Facts given only on request"],
+  ]) {
+    const published = tableUnder(heading).map(([, ...cells]) => cells);
+    const again = Object.keys(DESIGNS).map((design) => rowOf(set, design));
+    assert.deepEqual(published, again, set);
+  }
+  const practice = tableUnder("Practice results").map(([, ...cells]) => cells);
+  const designs = ["agents", "agents-27-december", "reader", "straight"];
+  assert.deepEqual(
+    practice,
+    designs.map((design) => rowOf("practice", design)),
+  );
+});
+
+test("T9.21 the sealed cases still match the checksum from the day they were committed", () => {
+  const sum = createHash("sha256").update(read("sealed-1/cases.json").replaceAll("\r\n", "\n")).digest("hex");
+  assert.equal(sum, read("sealed-1/SHA256").trim().split(/\s/)[0]);
+});

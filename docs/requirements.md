@@ -70,7 +70,7 @@ There will be no field studies or interviews. The case rests on public documents
 - That companies "often" find this out during an outage. We have no count, so we write "may".
 - That a needed company is who the supplier says it is. The supplier picks its own witness (BR-17, BR-18).
 - That "0 wrong verdicts" in the simulation shows that asking the companies behind helps. When everyone knows the truth, simply believing the two suppliers is never wrong either. Only the runs with mistaken companies show a difference (QR-01).
-- That several agents do better than one, until QR-07 has measured it. We publish the result whichever way it falls.
+- That several agents are more accurate than one. QR-07 measured it on 28 December: 90 of 104 needs right with ours, 89 with one model that reads all the public facts. What agents add is asking, not accuracy.
 
 ### 3.1 The closest work, and what is different
 
@@ -495,7 +495,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | 0:36 | "Try another backup." It uses a different telecom: **Backup holds, on Quillping's word**. The list under it already names the next failure to check: Telecom U, which is behind both | What the bank can do about it, and that no backup is good for everything |
 | 0:46 | **Challenge.** The narrator says: "Code got us this far. The next question can't be written in advance, because it depends on you." The user types "25,000 codes an hour, mostly on Saturday night". The page adds a third need of its own: "switch us on while Cloud X is down". The backup's agent says yes to the first two, *if its telecom has room and its desk is open*. The telecom's agent: 20,000 more at once, but the desk is closed at night and at weekends. On the third, the backup answers "by phone, on working days". **2 of your 3 needs aren't covered** | What agents add: the first reply says yes, and the company behind it turns one part into no |
 | 1:14 | Two suppliers that haven't joined. The user pastes each one's public list and ticks what it can't run without. The page answers with something nobody typed: the companies behind both, and a message ready to send to each supplier | One firm can use it alone, today |
-| 1:36 | One line of numbers from the sealed cases: Fallback beside the two simpler designs, failures included | We measured it |
+| 1:36 | One line of numbers from the sealed cases: "60 runs on cases nobody had read. No false yes, 90 of 104 needs right. One model that only reads got 89, so agents aren't more accurate. They can ask what isn't published" | We measured it |
 | 1:44 | The second backup was built from the kit, by editing one file of facts. "All companies are made up. This is what suppliers say, not a test." Links to the format, kit and checker | Others can join. Honest limits |
 | 1:55 | End. Waiting is cut, with a "sped up" label where it is | |
 
