@@ -49,6 +49,7 @@ export function googleModel({ key, fetch = globalThis.fetch, now = Date.now, wai
   };
 
   return {
+    name: `${GOOGLE.model}, at Google`,
     counts,
     /** @param {string} model @param {any} input */
     async run(model, input) {
@@ -73,6 +74,7 @@ export function googleModel({ key, fetch = globalThis.fetch, now = Date.now, wai
 
 /** Start Ollama first. It must hear a call at a time, or the computer runs out of memory. */
 export const computerModel = ({ fetch = globalThis.fetch } = {}) => ({
+  name: `${COMPUTER.model}, on a computer`,
   counts: { calls: 0, busy: 0 },
   async run(model, input) {
     if (model !== MODELS.default) throw new Error("The test model stands in for the live model only");

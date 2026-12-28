@@ -198,6 +198,8 @@ async function main() {
   try {
     const ai = values.second ? always(MODELS.standIn, cloud.env.AI) : cloud.env.AI;
     const runs = await playCases(cases, design, ai, Number(values.times), Boolean(testModel), kept);
+    // The page thinks that the live model answered. The file should say which one did.
+    if (testModel) for (const run of runs) run.model = testModel.name;
     const stopped = runs.filter((run) => run.stopped).length;
     const units = runs.reduce((total, run) => total + run.units, 0);
     console.log(`${design}: ${runs.length} runs, ${stopped} stopped, ${units.toFixed(0)} units`);
