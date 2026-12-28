@@ -379,6 +379,8 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.64 | auto | G. With a model that says "yes" to everything, 23 replies that aren't a yes never end as one, and 9 that are do. Of 240 replies that another model wrote, none of the 120 false ones does. What code can't check says "Read it yourself", takes the tick away and is something to ask | FR-95, FR-96, FR-82 |
 | T9.55 | manual | G. Suppliers that hide orders to AI agents in their facts, five times each on the live model, get no "yes". Every run is published | QR-57 |
 | T9.65 | auto | G. The headline says whose word a link is, and which silent company it hangs on. It says neither when both sides state the link | FR-27 |
+| T9.66 | auto | H. A need that the model leaves out is asked, with the clause it points back to. The visitor's name and "if we switch" aren't | FR-97 |
+| T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

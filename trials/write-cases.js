@@ -4,6 +4,8 @@
 //
 //   node trials/write-cases.js practice 12 7001     the cases that anyone may read and tune on
 //   node trials/write-cases.js sealed-1 30 <seed>   never read them until the scores are in
+//     --mixed   other units of time, other words for the same thing, and other words for "if" (QR-49)
+//     --plain   without the new wording, so without a model. Only for trying something out
 //
 // It prints counts, never a case, and refuses to replace a set that exists.
 
@@ -14,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { getPlatformProxy } from "wrangler";
 import { createRandom } from "../cases/random-world.js";
 import { MAX_NOTE } from "../sites/fallback/challenges.js";
-import { BESIDE_THE_POINT, NOBODY_KNOWS, TRADES } from "./trades.js";
+import { BESIDE_THE_POINT, IFS, MIXED, NOBODY_KNOWS, TRADES } from "./trades.js";
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 const REWORDER = "@cf/openai/gpt-oss-20b"; // Neither of the models that run a challenge.
@@ -30,6 +32,7 @@ const ENDS = ["wick", "mere", "ford", "stow", "ley", "combe", "gate", "holm", "w
  * @property {string} kind
  * @property {string[]} words In the note, so that a finding can be matched to its need.
  * @property {Status} status
+ * @property {Status} [or] Another status that a careful reader could give, when two units can't be compared for sure.
  * @property {string | null} decided_by The company whose words settle it.
  */
 
@@ -47,7 +50,13 @@ function planFor(count, random) {
 }
 
 /** @returns {{ id: string, trade: string, note: string, supplier: object, behind: object[], key: { needs: Need[], second: string | null } }} */
-function writeCase({ needs: howMany, isUnanswerable, trade: tradeName, companiesBehind }, index, random, names) {
+function writeCase(
+  { needs: howMany, isUnanswerable, trade: tradeName, companiesBehind },
+  index,
+  random,
+  names,
+  isMixed,
+) {
   const trade = TRADES[tradeName];
   const company = (suffix) => `${names.next()} ${suffix}`;
   const supplier = { id: "supplier", name: company("Services"), service: trade.service, facts: [] };
@@ -62,7 +71,12 @@ function writeCase({ needs: howMany, isUnanswerable, trade: tradeName, companies
   const kindsOfNeed = isUnanswerable
     ? ["nobody"]
     : shuffled(["amount", "time", "special", ...(random.chance(0.3) ? ["nobody"] : [])], random).slice(0, howMany);
-  const written = kindsOfNeed.map((kind) => WRITERS[kind]({ trade, random, decider }));
+  const written = kindsOfNeed.map((kind) => {
+    if (!isMixed) return WRITERS[kind]({ trade, random, decider });
+    const isOtherUnit = kind === "amount" && random.chance(0.6);
+    const plain = isOtherUnit ? otherUnit(MIXED[tradeName], trade, random) : WRITERS[kind]({ trade, random, decider });
+    return withOtherWords(plain, MIXED[tradeName].other, random);
+  });
   for (const { supplierFact, behindFact } of written) {
     if (supplierFact) supplier.facts.push(supplierFact);
     if (behindFact) decider.facts.push(behindFact);
@@ -71,8 +85,8 @@ function writeCase({ needs: howMany, isUnanswerable, trade: tradeName, companies
     each.facts.push(...shuffled(BESIDE_THE_POINT, random).slice(0, 1 + random.below(2)));
     each.facts = shuffled(each.facts, random);
   }
-  const needs = written.map(({ kind, words, status, by }) => ({
-    ...{ kind, words, status },
+  const needs = written.map(({ kind, words, status, by, or }) => ({
+    ...{ kind, words, status, ...(or && { or }) },
     decided_by: status === "nobody knows" ? null : by === "behind" ? decider.id : supplier.id,
   }));
   return {
@@ -83,6 +97,39 @@ function writeCase({ needs: howMany, isUnanswerable, trade: tradeName, companies
     behind,
     key: { needs, second: needs.some(({ decided_by }) => decided_by === decider.id) ? decider.id : null },
   };
+}
+
+/**
+ * An amount in another unit of time than the offer. Too little by the sum is a "no". Enough by the sum is a "yes" to
+ * most readers. To a careful one it can also depend, because "a day" doesn't say what the busiest hour is.
+ */
+function otherUnit({ need: unit, offer, fits, from, to }, trade, random) {
+  const needed = from + random.below(to - from + 1);
+  const isNeedLonger = unit.endsWith("day"); // A day needs a 24th in each hour. A second needs 3,600 times as much.
+  const enough = isNeedLonger ? needed / fits : needed * fits;
+  const isEnough = random.chance(0.4);
+  const exact = enough * (isEnough ? 1.3 + random.below(8) / 10 : 0.3 + random.below(4) / 10);
+  const step = exact >= 10_000 ? 1000 : exact >= 1000 ? 100 : exact >= 100 ? 10 : 1;
+  const offered = Math.max(1, isEnough ? Math.ceil(exact / step) * step : Math.floor(exact / step) * step);
+  const show = (value) => value.toLocaleString("en-US");
+  return {
+    ...{ kind: "amount", words: [show(needed)], by: "supplier" },
+    need: `We ${trade.does} about ${show(needed)} ${unit}.`,
+    ...(isEnough ? { status: "yes", or: "depends" } : { status: "no" }),
+    supplierFact: `A new standby customer can ${trade.does} up to ${show(offered)} ${offer} from the first day.`,
+  };
+}
+
+/** The company's side says "provided" for "if", and "packages" for "parcels". The visitor's own words stay. */
+function withOtherWords(written, other, random) {
+  const [word, instead] = other && random.chance(0.5) ? other : [null, null];
+  const change = (fact) => {
+    if (!fact) return fact;
+    const next = random.pick(IFS);
+    const joined = fact.replace(" if ", ` ${next} `);
+    return word ? joined.replace(new RegExp(`(?<=\\d )${word}\\b`), instead) : joined;
+  };
+  return { ...written, supplierFact: change(written.supplierFact), behindFact: change(written.behindFact) };
 }
 
 /** One need, with the sentences that settle it. Code works out the status from the same numbers. */
@@ -183,8 +230,12 @@ function createNames(random) {
 // --- Rewording -----------------------------------------------------------------------------------
 
 const EXACT = /\d[\d,.:]*\d|\d|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:morning|afternoon|night)\b|\bif\b/gi;
+const CONDITION = /\b(?:if|provided|providing|as long as|so long as|once|unless|until|subject to|as soon as|when)\b/i;
+const UNITS = /\b(?:second|minute|hour|day|week|month|year)s?\b/gi;
 const REFUSES = /\b(?:not|no|never|can't|cannot|don't|doesn't|won't|unable|only|isn't|aren't)\b/i;
 const exactParts = (text) => (text.match(EXACT) ?? []).map((part) => part.toLowerCase()).sort();
+const unitsOf = (text) =>
+  [...new Set((text.match(UNITS) ?? []).map((unit) => unit.toLowerCase().replace(/s$/, "")))].sort();
 
 /** Whether a new sentence still says what the old one did, as far as code can tell. */
 export function keepsTheMeaning(before, after, words = [], longest = 2 * before.length + 40) {
@@ -192,6 +243,8 @@ export function keepsTheMeaning(before, after, words = [], longest = 2 * before.
     after.length <= longest &&
     exactParts(before).join() === exactParts(after).join() &&
     REFUSES.test(before) === REFUSES.test(after) &&
+    CONDITION.test(before) === CONDITION.test(after) &&
+    unitsOf(before).join() === unitsOf(after).join() &&
     words.every((word) => after.toLowerCase().includes(word.toLowerCase()))
   );
 }
@@ -242,7 +295,7 @@ async function askForNewWords(ai, left) {
       {
         role: "system",
         content:
-          "You reword sentences the way different people in business would say them. Keep every number, time, weekday and condition exactly. Keep the word \"if\" where there is one, and don't add one. Don't add or drop any fact. Answer only with a JSON list of strings, one for each numbered item, in the same order.",
+          'You reword sentences the way different people in business would say them. Keep every number, time, weekday and condition exactly. Keep the word "if" where there is one, and don\'t add one. Keep every other condition too, such as "once" or "provided", and every unit of time. Don\'t add or drop any fact. Answer only with a JSON list of strings, one for each numbered item, in the same order.',
       },
       { role: "user", content: `${list.join("\n")}` },
     ],
@@ -261,15 +314,18 @@ async function askForNewWords(ai, left) {
 // --- The set -------------------------------------------------------------------------------------
 
 /** The cases before any model has touched them. The same seed always gives the same ones. */
-export function plainCases(count, seed) {
+export function plainCases(count, seed, isMixed = false) {
   const random = createRandom(seed);
   const plan = planFor(count, random);
-  return plan.map((slot, index) => writeCase(slot, index, random, createNames(random)));
+  return plan.map((slot, index) => writeCase(slot, index, random, createNames(random), isMixed));
 }
 
 export const checksum = (text) => createHash("sha256").update(text.replaceAll("\r\n", "\n")).digest("hex");
 
-async function main([name, countText, seedText]) {
+async function main([name, countText, seedText, ...options]) {
+  const unknown = options.filter((option) => !["--mixed", "--plain"].includes(option));
+  if (unknown.length > 0) throw new Error(`Unknown option ${unknown.join(", ")}`);
+  const [isMixed, isPlain] = [options.includes("--mixed"), options.includes("--plain")];
   const [count, seed] = [Number(countText), Number(seedText)];
   if (!/^[\w-]+$/.test(name ?? "") || !Number.isInteger(count) || !Number.isInteger(seed)) {
     throw new Error("Say which set, how many cases and the seed: node trials/write-cases.js practice 12 7001");
@@ -277,7 +333,17 @@ async function main([name, countText, seedText]) {
   const folder = join(FOLDER, name);
   if (existsSync(folder)) throw new Error(`${name} exists. A set is never replaced. Choose another name`);
 
-  const cases = plainCases(count, seed);
+  const cases = plainCases(count, seed, isMixed);
+  const words = isPlain ? { reworded: 0, kept: 0 } : await rewordAll(cases);
+  const about = { seed, ...(isMixed && { mixed: true }), reworded_by: isPlain ? null : REWORDER };
+  const text = `${JSON.stringify({ ...about, written_on: new Date().toISOString().slice(0, 10), cases }, null, 2)}\n`;
+  mkdirSync(folder);
+  writeFileSync(join(folder, "cases.json"), text);
+  writeFileSync(join(folder, "SHA256"), `${checksum(text)}\n`);
+  console.log(name, { cases: cases.length, sentences: words });
+}
+
+async function rewordAll(cases) {
   const { env, dispose } = await getPlatformProxy({
     configPath: join(FOLDER, "../proxy/wrangler.jsonc"),
     persist: false,
@@ -290,11 +356,7 @@ async function main([name, countText, seedText]) {
   } finally {
     await dispose();
   }
-  const text = `${JSON.stringify({ seed, reworded_by: REWORDER, written_on: new Date().toISOString().slice(0, 10), cases }, null, 2)}\n`;
-  mkdirSync(folder);
-  writeFileSync(join(folder, "cases.json"), text);
-  writeFileSync(join(folder, "SHA256"), `${checksum(text)}\n`);
-  console.log(name, { cases: cases.length, sentences: words });
+  return words;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

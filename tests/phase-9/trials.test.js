@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { MAX_NOTE } from "../../sites/fallback/challenges.js";
 import { isRefused, playCases } from "../../trials/run.js";
+import { markNeed } from "../../trials/score.js";
 import { checksum, keepsTheMeaning, plainCases } from "../../trials/write-cases.js";
 
 const read = (path) => readFileSync(new URL(`../../trials/${path}`, import.meta.url), "utf8");
@@ -103,6 +104,36 @@ test("QR-06 the key follows from the plain sentences, over many seeds", () => {
   assert.deepEqual(plainCases(12, 5), plainCases(12, 5));
 });
 
+test("T9.54 in a mixed set, the key follows from the sum of the two units, over many seeds", () => {
+  const seconds = { second: 1, minute: 60, hour: 3600, day: 86_400 };
+  const rate = (text) => {
+    const [, amount, unit] = text.match(/([\d,]+) [a-z ]+? an? (second|minute|hour|day)/);
+    return { value: Number(amount.replaceAll(",", "")) / seconds[unit], unit };
+  };
+  const seen = { no: 0, yes: 0, words: 0 };
+  for (let seed = 1; seed <= 100; seed++) {
+    for (const { note, supplier, behind, key } of plainCases(12, seed, true)) {
+      const facts = [supplier, ...behind].flatMap((company) => company.facts).join(" ");
+      if (/ (?:provided|as long as|once) (?:our|you)/.test(facts)) seen.words += 1;
+      const amount = key.needs.find(({ kind }) => kind === "amount");
+      if (!amount) continue;
+      const [need, offer] = [rate(note), rate(facts.slice(facts.indexOf("up to ")))];
+      if (need.unit === offer.unit) continue;
+      const isEnough = offer.value >= need.value;
+      assert.deepEqual([amount.status, amount.or], isEnough ? ["yes", "depends"] : ["no", undefined], note);
+      seen[amount.status] += 1;
+    }
+  }
+  assert.ok(seen.no > 100 && seen.yes > 50 && seen.words > 100, JSON.stringify(seen));
+});
+
+test("T9.54 where two answers are right, both count, and neither is a false yes", () => {
+  const need = { words: ["17"], status: "yes", or: "depends", decided_by: "supplier" };
+  const said = (status) => markNeed(need, [{ text: "17 codes a second", status }]);
+  assert.ok(said("yes").isRight && said("depends").isRight && said("says so").isRight);
+  assert.ok(!said("yes").isFalseYes && !said("no").isRight);
+});
+
 test("QR-06 a new wording is dropped when it changes a number, a day, a condition or a no", () => {
   const before = "We can add 5,000 more on a Sunday if our telecom has room.";
   assert.ok(keepsTheMeaning(before, "If our telecom has room, 5,000 more are possible on a Sunday."));
@@ -111,6 +142,7 @@ test("QR-06 a new wording is dropped when it changes a number, a day, a conditio
     "We can add 5,000 more on a Monday if our telecom has room.",
     "We can add 5,000 more on a Sunday.",
     "We can't add 5,000 more on a Sunday if our telecom has room.",
+    "We can add 5,000 more an hour on a Sunday if our telecom has room.",
   ]) {
     assert.ok(!keepsTheMeaning(before, after), after);
   }

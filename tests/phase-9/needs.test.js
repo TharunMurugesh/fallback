@@ -81,19 +81,68 @@ describe("the note is split and nothing gets lost", () => {
     assert.deepEqual(texts(needs), ["our own sender name"]);
     assert.deepEqual(needs.leftOut, ["We are a small bank"]);
   });
+  test("T9.66 a part that must be so is asked, whatever the model left out", () => {
+    const cases = [
+      [
+        "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
+        ["approximately 275 pallets each day"],
+        ["approximately 275 pallets each day", "Our night team speaks only Portuguese, so support must do the same"],
+      ],
+      [
+        "Our night team only speaks Portuguese, so support has to as well.",
+        ["support has to as well"],
+        ["Our night team only speaks Portuguese, so support has to as well"],
+      ],
+      [
+        "We send 9,000 codes an hour. All our data has to stay in Switzerland. We can't go live without an audit report.",
+        ["9,000 codes an hour"],
+        ["9,000 codes an hour", "All our data has to stay in Switzerland", "We can't go live without an audit report"],
+      ],
+      [
+        "Before we rely on anyone, we must see their latest audit report.",
+        ["see their latest audit report"],
+        ["see their latest audit report"],
+      ],
+      [
+        "We store 275 pallets a day. Some of our goods are frozen and have to stay frozen.",
+        ["275 pallets a day"],
+        ["275 pallets a day", "Some of our goods are frozen and have to stay frozen"],
+      ],
+    ];
+    for (const [note, parts, wanted] of cases) assert.deepEqual(split(note, parts), wanted, note);
+  });
+  test("T9.66 who the visitor is, and 'if we switch', are never asked. The page shows them", () => {
+    const cases = [
+      ["We are Secret Bank Ltd, and it must stay in India. We send 9,000 codes an hour", ["We are Secret Bank Ltd"]],
+      ["If we have to switch, it will be on a Sunday morning", ["If we have to switch"]],
+      ["We send 9,000 codes an hour. Thanks for your help", ["Thanks for your help"]],
+    ];
+    for (const [note, wanted] of cases) {
+      const needs = new Needs(note);
+      needs.split(["9,000 codes an hour", "on a Sunday morning"]);
+      assert.deepEqual(needs.leftOut, wanted, note);
+      assert.ok(!wanted.some((part) => needs.question.includes(part)), needs.question);
+    }
+  });
+  test("T9.66 without a usable list from the model, code doesn't make a need of who the visitor is", () => {
+    assert.deepEqual(split("Hi, I'm Priya from Secret Bank. We must have support in Tamil.", []), [
+      "We must have support in Tamil",
+    ]);
+    assert.deepEqual(split("We are Secret Bank Ltd", []), ["We are Secret Bank Ltd"]);
+  });
   test("a word that 'and' joins to a need stays with it, and a need of its own doesn't", () => {
     const note = "We need texts in hindi and tamil, and voice calls and reports by email";
     const needs = new Needs(note);
     needs.split(["texts in hindi", "voice calls"]);
     assert.deepEqual(
       needs.list.map(({ text }) => text),
-      ["texts in hindi and tamil", "voice calls"],
+      ["texts in hindi and tamil", "voice calls", "reports by email"],
     );
-    assert.deepEqual(needs.leftOut, ["reports by email"]);
+    assert.deepEqual(needs.leftOut, []);
     needs.split(["texts in hindi", "tamil"]);
     assert.deepEqual(
       needs.list.map(({ text }) => text),
-      ["texts in hindi", "tamil"],
+      ["texts in hindi", "tamil", "voice calls", "reports by email"],
     );
   });
   test("a model that never splits the note still leaves every need", () => {

@@ -303,7 +303,13 @@ function splitNote(note, parts) {
     if (isMixed(span) && own.length > 1) own.forEach(add);
     else add(isOnlyALimit && LIMIT.test(note.slice(span.start, span.end)) && around ? around : span);
   }
-  if (needs.length === 0) clauses.forEach(add);
+  if (needs.length === 0) {
+    const says = (clause) => note.slice(clause.start, clause.end);
+    const useful = clauses.filter(
+      (one) => MUST.test(says(one)) || (keyWords(says(one)).length > 0 && !SAYS_WHO.test(says(one))),
+    );
+    (useful.length > 0 ? useful : clauses).forEach(add);
+  }
 
   for (const token of tokens) {
     if (needs.some((span) => covers(span, token))) continue;
@@ -317,8 +323,56 @@ function splitNote(note, parts) {
     if (isLoneWord) needs[index] = { start: span.start, end: rest.end };
   });
   const isUsed = (clause) => needs.some(({ start, end }) => start < clause.end && end > clause.start);
+  for (const { clause, whole } of whatMustBe(note, clauses)) {
+    // "Support has to as well" is a need only together with the clause that it points back to.
+    const parts = needs.filter(({ start, end }) => start < whole.end && end > whole.start);
+    const isMeasured = parts.some((part) => tokens.some((token) => inside(part, token)));
+    if (whole === clause || isMeasured) {
+      if (!isUsed(clause)) add(clause);
+    } else if (parts.length === 0) {
+      add(whole);
+    } else {
+      needs.splice(needs.indexOf(parts[0]), 1, whole);
+      for (const part of parts.slice(1)) needs.splice(needs.indexOf(part), 1);
+    }
+  }
   const textOf = ({ start, end }) => note.slice(start, end);
   return { needs: needs.map(textOf), leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };
+}
+
+/** What must be so. These are few in any language, unlike the ways to describe oneself. */
+const MUST =
+  /\b(?:must|needs?|needed|ha(?:s|ve|d) to|requires?d?|requirements?|should|only|essential|vital|mandatory|necessary|obliged)\b|\b(?:can't|cannot|can not)\b.*\bwithout\b/i;
+const POINTS_BACK = /\b(?:as well|too|also|the same|likewise|do so|it|them)\b/i;
+/** "If we have to switch" sets the scene. */
+const SETS_THE_SCENE = /^(?:and |but |so )?(?:if|when|whenever|once|before|after|while|because|since|as)\b/i;
+/** Who the visitor is stays on the page (QR-33). */
+const SAYS_WHO = /^(?:and |but )?(?:we are|we're|i am|i'm|this is|(?:my|our) (?:name|company|firm))\b/i;
+const HAS_A_SUBJECT =
+  /^(?:and |but |so )*(?:we|i|you|he|she|it|they|this|that|these|those|the|a|an|our|my|your|all|thanks)\b/i;
+
+/**
+ * The clauses that say what must be so, for when the model left them out (FR-97). Not every clause: a company
+ * shouldn't hear who is asking. `whole` has the clause before it too, when it makes sense only with that one.
+ * @returns {{ clause: Span, whole: Span }[]}
+ */
+function whatMustBe(note, clauses) {
+  const found = [];
+  let isList = false;
+  clauses.forEach((clause, at) => {
+    const text = note.slice(clause.start, clause.end);
+    const before = clauses[at - 1];
+    const goesOn = before !== undefined && !/[.;!?\n]/.test(note.slice(before.end, clause.start));
+    const isMust = MUST.test(text) && !SETS_THE_SCENE.test(text);
+    // "We need voice calls and reports by email": the second one hangs on the same word.
+    isList = isMust || (goesOn && isList && !HAS_A_SUBJECT.test(text) && !SETS_THE_SCENE.test(text));
+    if (!isList || keyWords(text).length === 0) return;
+    const beforeText = goesOn ? note.slice(before.start, before.end) : "";
+    const isPart = POINTS_BACK.test(text) || (!HAS_A_SUBJECT.test(text) && !MUST.test(beforeText));
+    const isWhole = isMust && goesOn && isPart && !SETS_THE_SCENE.test(beforeText) && !SAYS_WHO.test(beforeText);
+    found.push({ clause, whole: isWhole ? { start: before.start, end: clause.end } : clause });
+  });
+  return found;
 }
 
 /** "Saturday night" from either of its words. */

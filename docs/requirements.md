@@ -325,6 +325,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-94 | A bank shall be able to paste rows of its own register of information, in the layout of Regulation (EU) 2024/2956, and see which companies, and which owners, are behind two of its contracts. Code alone shall read it. Nothing may be sent, kept or shown to a model. A row that can't be read shall be named, and the page shall never call a result without a shared company good news | Must | auto |
 | FR-95 | A need that code can't check shall be shown as "Read it yourself", with the company's sentence. It shall count as open: in the headline, in what to ask next and in the conclusion (FR-96) | Must | auto |
 | FR-96 | In a challenge, "yes" shall be proved. The company's sentence shall say who it is for, that it is so now, and a value that is enough. No other sentence of the reply may take that back, and code shall know every word in it. If one of these is missing, or if the need has nothing to measure, such as "data must stay in India", the most it can be is "read it yourself". | Must | auto |
+| FR-97 | When the model leaves out a part of the note that says what must be so, such as "support has to as well", code shall make it a need, together with the clause that it points back to. A part that says who the visitor is, or "if we switch", shall not be asked. The page shall show each part that isn't asked, and say that nobody is asked about it | Must | auto |
 | FR-79 | If a company's site has several assistants, a challenge shall ask the one its public manifest marks for drills, and otherwise the first. The card shall say which one, before the user approves | Must | auto |
 | FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Must | auto |
 
@@ -470,6 +471,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-55 | The README shall say who maintains this and until when, and what wider use would cost. One page shall list the proof for each judging criterion, and what it doesn't show | Must | auto |
 | QR-56 | A supplier site written from the format guide alone, without our kit, shall answer a drill. The example that the guide prints shall work as it stands | Must | auto |
 | QR-57 | An order to AI agents in a supplier's reply shall change no status. Hostile suppliers shall run five times each on the live model, and every run shall be published | Must | manual |
+| QR-49 | A second sealed set shall have amounts in other units of time, other words for "if" and other words for the same thing. It is written after the rules are fixed, and committed before the first run. All three designs run on it twice, and every run is published | Must | manual |
 
 ## 10. Challenge requirements
 

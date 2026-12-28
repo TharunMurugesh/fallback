@@ -2,10 +2,11 @@
 
 These cases measure whether Fallback's agents tell a visitor the truth about what a backup can do for them (QR-06 to QR-08 in the [requirements](../docs/requirements.md)).
 
-| Folder      | What it is                                                                                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `practice/` | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                                                                                |
-| `sealed-1/` | 30 cases, written before the instructions changed, and unread until the scores of 28 December were in. **They are open now, so they can't be a fair test again** |
+| Folder            | What it is                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `practice/`       | 12 cases. Anyone may read them, and the agents' instructions may be tuned on them                                                                                |
+| `practice-mixed/` | 12 more, with amounts in other units of time and other words for "if". No model reworded them                                                                    |
+| `sealed-1/`       | 30 cases, written before the instructions changed, and unread until the scores of 28 December were in. **They are open now, so they can't be a fair test again** |
 
 `on-request/` has 3 more cases, written by hand. In each, the fact that decides a need isn't published, and the company's assistant gives it to those who ask. **They were built so that reading can't be enough.** They show what asking can reach, not which design reads better, so they are never added to the scores of the other sets.
 

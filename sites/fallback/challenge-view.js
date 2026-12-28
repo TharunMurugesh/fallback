@@ -446,7 +446,9 @@ function needList(all, leftOut, names) {
   return [
     el("h4", { class: "tm-label" }, needs.length === 1 ? "What you need" : "What you need, one by one"),
     el("ul", { class: "need-list" }, needs.map(item)),
-    ...(leftOut.length > 0 ? [el("p", { class: "tm-body" }, `Not taken for a need: "${leftOut.join('", "')}".`)] : []),
+    ...(leftOut.length > 0
+      ? [el("p", { class: "tm-body" }, `Not taken for a need, so nobody is asked about it: "${leftOut.join('", "')}".`)]
+      : []),
   ];
 }
 

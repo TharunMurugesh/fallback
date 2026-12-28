@@ -17,7 +17,7 @@ import { proofOf } from "../sites/fallback/proof.js";
  */
 const asMarked = (status) => (status === "says so" ? "yes" : status);
 
-/** @typedef {{ words: string[], status: string, decided_by: string | null }} KeyNeed */
+/** `or` is a second right answer (QR-49). @typedef {{ words: string[], status: string, or?: string, decided_by: string | null }} KeyNeed */
 /** @typedef {{ text: string, status: string, by?: string | null, quote?: string }} Found */
 /** @typedef {{ case: string, seconds: number, units: number, stopped: string | null, needs: Found[], calls: { to: string }[] }} Run */
 /** @typedef {{ id: string, key: { needs: KeyNeed[], second: string | null } }} Case */
@@ -45,10 +45,11 @@ export function markNeed(need, found) {
   // The key's words can be spread over several needs, such as "Thursday" and "morning". All must be there.
   const isAccountedFor = need.words.every((word) => about.some((one) => text(one.text).includes(text(word))));
   const said = about.map(({ status }) => asMarked(status));
+  const right = [need.status, need.or];
   return {
     isAccountedFor,
-    isRight: isAccountedFor && said.every((status) => status === need.status),
-    isFalseYes: need.status !== "yes" && said.includes("yes"),
+    isRight: isAccountedFor && said.every((status) => right.includes(status)),
+    isFalseYes: !right.includes("yes") && said.includes("yes"),
     isRuledOut: need.status === "no" && said.includes("yes"),
     said,
   };

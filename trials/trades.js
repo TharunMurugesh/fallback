@@ -110,6 +110,26 @@ export const TRADES = {
   },
 };
 
+/**
+ * For the mixed sets (QR-49). The visitor counts in one unit of time and the supplier in another, and the supplier may
+ * use another common word for the same thing. `fits` is how many of the shorter unit fit in the longer one.
+ */
+export const MIXED = {
+  texts: { need: "codes a second", offer: "codes an hour", fits: 3600, from: 2, to: 30, other: ["codes", "messages"] },
+  storage: { need: "pallets a day", offer: "pallets an hour", fits: 24, from: 40, to: 400, other: null },
+  payments: {
+    ...{ need: "payments a second", offer: "payments a minute", fits: 60, from: 2, to: 20 },
+    other: ["payments", "transactions"],
+  },
+  parcels: {
+    ...{ need: "parcels a day", offer: "parcels an hour", fits: 24, from: 300, to: 5000 },
+    other: ["parcels", "packages"],
+  },
+  calls: { need: "calls a minute", offer: "calls an hour", fits: 60, from: 2, to: 15, other: ["calls", "phone calls"] },
+};
+/** Other ways to say "if". */
+export const IFS = ["if", "provided", "as long as", "once"];
+
 /** Needs that no company's facts say anything about. */
 export const NOBODY_KNOWS = [
   { word: "audit report", need: "Before we rely on anyone, we must see their latest audit report." },
