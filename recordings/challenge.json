@@ -1,16 +1,16 @@
 {
   "facts": {
-    "backup-two": "f5a5948166fb0e9dedb87cb54746dcece6ae849d14cbbecc1966bc63a0c2c8c3",
+    "backup-two": "7542ba21b84c55b1b994b05532d6eb72cb21dbbce58693199e31873cd06a9622",
     "telecom-u": "b5550dc773b39d7b3656893bb9f42fe930a48dab764d445c3f03dd367cc099e0"
   },
   "drill": {
     "question": {
-      "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+      "drill": "7a6d10e9-6e57-4842-b82c-41efec6edbc3",
       "failure": "cloud-x.example",
       "failure_name": "Cloud X",
       "lasts_minutes": 240,
       "accept_minutes": 60,
-      "today": "2026-12-25"
+      "today": "2026-12-28"
     },
     "main": "mottlecode.pages.dev",
     "backup": "quillping.pages.dev",
@@ -18,7 +18,7 @@
       "mottlecode.pages.dev": {
         "format": "fallback-answer/1",
         "question": {
-          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "drill": "7a6d10e9-6e57-4842-b82c-41efec6edbc3",
           "failure": "cloud-x.example",
           "lasts_minutes": 240
         },
@@ -66,7 +66,7 @@
       "quillping.pages.dev": {
         "format": "fallback-answer/1",
         "question": {
-          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "drill": "7a6d10e9-6e57-4842-b82c-41efec6edbc3",
           "failure": "cloud-x.example",
           "lasts_minutes": 240
         },
@@ -95,7 +95,7 @@
       "umberfell-telecom.pages.dev": {
         "format": "fallback-answer/1",
         "question": {
-          "drill": "71f05545-2dcf-4864-9082-fb8c5279a3cf",
+          "drill": "7a6d10e9-6e57-4842-b82c-41efec6edbc3",
           "failure": "cloud-x.example",
           "lasts_minutes": 240
         },
@@ -112,45 +112,84 @@
       }
     },
     "networks": {
-      "mottlecode.pages.dev": "main_supplier_assistant",
-      "quillping.pages.dev": "backup_two_assistant",
-      "umberfell-telecom.pages.dev": "telecom_u_assistant"
+      "quillping.pages.dev": {
+        "name": "backup_two_assistant",
+        "of": 1,
+        "isMarked": true
+      },
+      "mottlecode.pages.dev": {
+        "name": "main_supplier_assistant",
+        "of": 1,
+        "isMarked": true
+      },
+      "umberfell-telecom.pages.dev": {
+        "name": "telecom_u_assistant",
+        "of": 1,
+        "isMarked": true
+      }
     },
+    "asked": {
+      "mottlecode.pages.dev": "2026-12-28T12:33:46.680Z",
+      "quillping.pages.dev": "2026-12-28T12:33:46.682Z",
+      "umberfell-telecom.pages.dev": "2026-12-28T12:33:47.881Z"
+    },
+    "readings": {},
     "number": 1,
     "names": {
       "umberfell-telecom.pages.dev": "Umberfell Telecom",
       "cloud-x.example": "Cloud X",
       "tolverne-telecom.pages.dev": "Tolverne Telecom",
       "mottlecode.pages.dev": "Mottlecode",
-      "brindletext.pages.dev": "Brindletext",
-      "quillping.pages.dev": "Quillping"
+      "quillping.pages.dev": "Quillping",
+      "brindletext.pages.dev": "Brindletext"
     }
   },
   "challenge": {
-    "id": "fb34c981-e087-48a2-a1c0-ed520333fd1e",
+    "id": "31a98632-45dc-447e-9cc0-b9b59c1bd1d9",
     "number": 1,
     "supplier": "quillping.pages.dev",
-    "note": "We send about 60,000 codes an hour",
-    "date": "2026-12-25",
+    "note": "25,000 codes an hour, mostly on Saturday night",
+    "date": "2026-12-28",
     "handover": "Challenge the result on the page.",
-    "opinion": "- Gap: The gap is whether the service can handle the required volume of 60,000 codes per hour.\n- The replies mean the supplier provides 10,000 codes/hour and the telecom adds 20,000, totaling 30,000 codes per hour, which is 30,000 short of the visitor's 60,000 requirement.\n- Settle in writing whether you can scale to the full 60,000 codes an hour or if the five working days' notice for additional capacity is acceptable.",
-    "summary": "The supplier states they provide 10,000 codes/hour and the telecom adds 20,000, totaling 30,000, which is 30,000 short of the 60,000 requirement. We should settle in writing whether they can scale to 60,000 codes an hour or if five working days' notice for additional capacity is acceptable.",
     "replies": [
       {
         "host": "quillping.pages.dev",
-        "question": "For a new standby customer: can you deliver 60,000 codes an hour?",
-        "reply": "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, but this depends on whether our telecom has room."
+        "question": "For a new standby customer: can you do each of these? 25,000 codes an hour; mostly on Saturday night; switch us on while Cloud X is down. At which hours can you switch a new customer on?",
+        "asked_at": "2026-12-28T12:33:55.933Z",
+        "reply": "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room. We can switch traffic on at any hour, if our telecom's desk is open to change the route. If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
       },
       {
         "host": "umberfell-telecom.pages.dev",
-        "question": "How much more capacity can you add beyond 10,000 codes an hour within the hour?",
-        "reply": "You can add 20,000 texts an hour at once, on top of what you send now. Since a login code is one text, you can add 20,000 codes an hour immediately. Any amount beyond that requires five working days' notice."
+        "question": "Regarding business texts: can you provide 15,000 more codes an hour, and what are your opening hours, and do they cover Saturday night?",
+        "asked_at": "2026-12-28T12:34:03.102Z",
+        "reply": "You can add 20,000 texts an hour at once on top of what you send now. A login code is one text. Our desk changes routes from 08:00 to 20:00, Monday to Friday. We are closed at night and at weekends, so we do not cover Saturday night."
       }
     ],
     "notAsked": [],
+    "needs": [
+      {
+        "text": "25,000 codes an hour",
+        "status": "yes",
+        "by": "umberfell-telecom.pages.dev",
+        "quote": "You can add 20,000 texts an hour at once on top of what you send now."
+      },
+      {
+        "text": "mostly on Saturday night",
+        "status": "no",
+        "by": "umberfell-telecom.pages.dev",
+        "quote": "We are closed at night and at weekends, so we do not cover Saturday night."
+      },
+      {
+        "text": "switch us on while Cloud X is down",
+        "status": "depends",
+        "quote": "If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00.",
+        "by": "quillping.pages.dev"
+      }
+    ],
+    "leftOut": [],
     "stopped": null,
     "error": null,
-    "modelCalls": 8,
+    "modelCalls": 11,
     "model": "@cf/google/gemma-4-26b-a4b-it",
     "status": "open"
   }
