@@ -172,6 +172,7 @@ flowchart LR
 | `network.js` | Picks which of a site's assistants a challenge asks, and says so when there were several |
 | `runtime-parts.js` | Lists what our safety rules need from the runtime, and checks it before the assistant starts (section 10) |
 | `needs.js` | Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
+| `terms.js` | Reads amounts, units of time, conditions and what a sentence is about. Pure functions that `needs.js` uses |
 | `keeping.js` | Keeps the visitor's work in the tab or, if they choose, on their computer (section 4.7) |
 | `guarded-turn.js` | Runs one turn of our agents under the guard, for a challenge or for a pasted list |
 | `pasted-list.js` | Decides which of the reader's companies the page may show |
