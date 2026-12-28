@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. Step C is live except for its last changes. The new recording and the 20 practice challenges are open |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 is open. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53 and T9.58, T9.62 and T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
 | [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
 
@@ -373,6 +373,8 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.62 | auto | G. A made-up register in the official layout gives the shared companies and owners of two contracts. Seven ways to copy it give the same result, and every row that isn't clear is named with its line | FR-94 |
 | T9.63 | auto | G. On the page, the made-up register shows the shared cloud. Meanwhile nothing is requested or stored, and closing the form forgets it | FR-94 |
 | T9.52 | auto | G. In 4,000 random worlds the mark never gives good news and never hides bad news. A supplier with nine groups builds its site from the kit. On the page, the backup that holds becomes "not known", with the reason and what to ask | FR-92 |
+| T9.53 | auto | G. The real case names its source and date, and says that it doesn't show a shared cause | FR-93 |
+| T9.61 | auto | G. Every row of evidence has a source to open. The comparisons are dated and name the closest tool, network and entry. No document promises a time for the free AI, or a date after the sites may close | QR-54 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

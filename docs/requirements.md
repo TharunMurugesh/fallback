@@ -34,11 +34,11 @@ This document says what Fallback must do and how we will prove it. The design ch
 | **Site builder** | Make a supplier's site able to answer drills | No shared format found |
 | **Challenge judge** | Understand and try the product in a few minutes, possibly without a model key | Not applicable |
 
-We have not interviewed these users. The first two rows come from the published sources below.
+We have not interviewed these users. The first two rows come from the published sources below, except two details that are **our assumptions, with no source:** that the bank or insurer is mid-sized, and that it compares the answers by hand.
 
 ## 3. Evidence
 
-There will be no field studies or interviews. The case rests on public documents, all opened and checked on 23 December 2026.
+There will be no field studies or interviews. The case rests on public documents, opened and checked on 23 December 2026. Rows marked (28 Dec) were opened that day.
 
 | Finding | Source | What it supports |
 |---|---|---|
@@ -51,14 +51,19 @@ There will be no field studies or interviews. The case rests on public documents
 | A national payment network had "redundant networks, including circuit diversity". One carrier's outage took its services down on 8 July 2022, and it then added a second carrier | [Interac, July 2022, updated 2023](https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/) | A backup that shares a company with the main one fails with it. These were backup links, not a second supplier |
 | Two rival text-message suppliers each name Amazon Web Services as a host: Twilio for "All Services & Products", Sinch for "Messaging". Twilio adds that the telecom companies it uses are not on its list | [Twilio](https://www.twilio.com/en-us/legal/sub-processors) and [Sinch](https://sinch.com/legal/data-protection-agreement-sub-processors/) lists, December 2026 | Suppliers already publish some of what we ask for. The lists don't say what would stop, for how long, or which telecom is behind them, so someone still has to ask |
 | A UK public testing programme bought a critical item from two separate suppliers. Mapping showed that "both relied on the same fourth party", and the fix was a change of provider | [Risk Ledger](https://riskledger.com/resources/fourth-party-vendor-risk-management) (sells a product in this area) | This exact problem, with two separate suppliers. The two did not fail together. The weak point was found first |
+| **A main and a backup supplier failed together** (28 Dec). From 26 October 2026, Okta's login codes didn't reach many phones in China. A phone network behind the main text supplier began to block its messages. In the same days, the backup "experienced a concurrent routing partner disruption". Okta's automatic switch wasn't triggered, because the main supplier had accepted each message | [Okta's status page](https://status.okta.com/), incident I-11899, 28 October 2026 | Both suppliers failed because of a company behind them, which is where we look. **Okta gives each its own cause, so this doesn't show a shared one** |
+| A cloud failure stopped a text-message supplier (28 Dec). On 20 October 2025, Twilio reported "outages across multiple product lines due to an ongoing AWS incident". Its text messages were among them | [Twilio's status page](https://status.twilio.com/incidents/2mjg0mr2pf29) | The first link in our example is real. It isn't a telecom, and we have no public case of a cloud stopping one |
+| 57% of the firms asked said that their last major outage cost more than $100,000, and one in five more than $1 million (28 Dec). Outside providers account for about two thirds of the outages that were reported in public over nine years | [Uptime Institute, May 2026](https://uptimeinstitute.com/about-ui/press-releases/uptime-announces-annual-outage-analysis-report-2026) | What an outage can cost. The survey is of data centre operators, and what gets reported in public leans towards large providers. It doesn't count failed backups |
+| An EU bank must already hold the lists that we compare (28 Dec). For critical services, its register names "all the subcontractors providing ICT services whose disruption would impair the security or the continuity of the service provision" | [Regulation (EU) 2024/2956](https://eur-lex.europa.eu/eli/reg_impl/2024/2956/oj/eng), template B_05.02 | A bank can use FR-94 today, before any supplier joins |
 | An engineering team's build system stopped in an Amazon outage because of a base image it hadn't noticed: "Regrettably, we hadn't noticed it either" | [incident.io, October 2025](https://incident.io/blog/service-disruption-october-20th-2025) | Hidden dependencies catch capable teams. This was a build tool, not a backup supplier |
 | When a backup shares a company with the main supplier, "you can switch to a different backup, or ask the backup to change its own provider" | [Risk Ledger](https://riskledger.com/resources/fourth-party-vendor-risk-management) (sells a product in this area) | What a user does with a bad verdict: compare another backup (FR-33) |
 
 **What we can't claim**
 - That any bank or supplier has asked for this, or would use it.
 - That nobody simulates supplier outages. [Fusion](https://www.fusionrm.com/platform/scenario-testing/) does, on the client's own data.
-- That we know of a named case where a main and a separate backup supplier failed together. Interac did fail, but those were backup links. The testing programme had two separate suppliers, but its shared weak point was found before it failed, and only the vendor tells that story.
-- That an outage at Amazon would stop Twilio or Sinch. Their lists show use, not what would happen.
+- That a named main and backup supplier have failed for the **same** reason. Okta's two failed together, each with its own cause. Interac did fail for one reason, but those were backup links. The testing programme had two separate suppliers and one weak point, but it was found before it failed, and only the vendor tells that story.
+- That Fallback would have named the network behind Okta's outage. The suppliers' own public lists name no phone network, and Twilio's says so. The page would have said "not known", with the question to ask each of them.
+- That an outage at Amazon would always stop Twilio, or would stop Sinch. It disrupted Twilio once. Their lists show use, not what would happen.
 - That we discovered the problem. [Risk Ledger](https://riskledger.com/resources/are-our-backup-suppliers-actually-independent) has written about it.
 - That checking a claim with a third party, or an agent that can only add doubt, is a new idea. Others already do both.
 - That companies "often" find this out during an outage. We have no count, so we write "may".
@@ -68,7 +73,7 @@ There will be no field studies or interviews. The case rests on public documents
 
 ### 3.1 The closest work, and what is different
 
-**Entries on the challenge's list** (273 entries on 260 hosts, searched on 23 December 2026)
+**Entries on the challenge's list** (353 entries in the list of 26 December, searched on 28 December 2026. We read what each entry says about itself, and used only a few)
 
 | Entry | What it already does | What we add |
 |---|---|---|
@@ -78,20 +83,24 @@ There will be no field studies or interviews. The case rests on public documents
 | Memory Court | Counts the independent sources behind reports: "Hearing a claim three times is not three sources". Has what-ifs, and asks other sites | The same worry about false independence, for claims. We apply it to suppliers in a failure, and the company behind one can answer back |
 | Upstream | Says whether a provider is down now. Code decides, the model explains | It reports an outage that has started. We ask about one that hasn't |
 | CommonTable | Asks four parties on separate sites, code decides, and a recorded run plays without a key | It checks quotes against published terms |
+| [Faint Signal](https://faint-signal.vercel.app) | Four organisations on separate sites are asked one question, each after a card. A second agent looks "for the one answer that would overturn the finding" | The closest pattern to ours. It finds the cause of an illness from shared levels. We ask what happens in a failure that hasn't come yet, and the company behind a supplier can overturn that supplier's own answer |
+| OutageBench, VerdictSLA | Work out what a provider owes for an outage that has happened | Money back after an outage. We look before one |
 | Sketch Desk | Reviews a drawing of a system "for single points of failure" | It works from what the user draws. No company in the drawing is asked |
 
-**Products**
+**Products** (Blast Radius, Risk Ledger and Resiliently opened on 28 December, the others on 23 December)
 
 | Product | What it already does | What it leaves open |
 |---|---|---|
 | [Bitsight](https://www.bitsight.com/guides/fourth-party-concentration-risk-mapping-2026) | Finds shared companies behind suppliers "without relying on vendor self-reporting" | Its own guide says discovery "is not a substitute for confirming operational regions, failover arrangements, or business impact with your vendors" |
-| [Risk Ledger](https://riskledger.com/resources/concentration-risk-101) | Suppliers declare their own suppliers on a shared map. Its guide tells firms to ask "What keeps running if it fails, and for how long?" and to record what they can't confirm "as unknown rather than treating it as safe" | That is our question and our caution, as advice for a person to follow. We found no step where the companies behind a supplier answer it |
+| [Blast Radius](https://sixteenpillars.com/blast-radius) (free, no account) | From the names of a firm's suppliers it "resolves the dependencies behind them", then lets the user "select a supplier, platform or dependency and simulate its failure" | **The closest free tool for a firm that starts today.** Typing names is quicker than our lists. The dependencies are the tool's own data. We found no step where a supplier, or the company behind it, answers for itself, gives a time, or says "we don't know" |
+| [Risk Ledger](https://riskledger.com/resources/concentration-risk-101) | Suppliers declare their own suppliers on a shared map. A firm can "check that provider's own profile if it's on the network", then "ask the suppliers involved directly, inside the platform". Its guide says to ask "What keeps running if it fails, and for how long?" and to record what can't be confirmed "as unknown rather than treating it as safe" | **So the companies behind a supplier can already be read there, and suppliers can be asked.** That is our question and our caution, done by a person. "This step stays your judgement": we found no verdict for one named failure and one accepted downtime. It needs an account on its network, and we need none |
+| [Resiliently](https://resiliently.ai/tools/supply-chain-mapper) | A free map of 60 or more technology vendors, with "What-If Scenarios" and past incidents, inside the browser | The user sets the dependencies. Nobody is asked |
 | [BCM.Center](https://bcm.center/tools/dependency-concentration-risk-analyzer) | A free tool that scores hidden shared dependencies, inside the browser | The user scores their own firm. Nobody else is asked |
 | [Botminds](https://botminds.ai/solutions/operational-resilience-management) (closest) | An agent "flags when a backup shares a failure with the primary", from the firm's own documents | "The agent does not contact a supplier on its own". Nobody behind the supplier is asked |
 | Fusion | Simulates outages on the client's own data | We found no step where suppliers answer |
 | [Drata](https://drata.com/products/risk/agentic-tprm-assessment) and [Crest](https://crest.digital/blog/agentic-vendor-risk-assessment/) | Agents that review a supplier's documents and write "targeted follow-up questions" about the gaps | The questions go to the supplier. We found no step that takes its reply to the company behind it |
 
-So these are **not** new: asking several sites, consent cards, code that decides, use without a key, finding shared companies, spotting that a backup shares a failure with the main supplier, and an agent that asks a supplier a follow-up question. **What we claim is one thing:** a verdict for one named failure and one accepted downtime, in which the company behind a supplier can overturn that supplier's own claim. We found no listed entry or product that does this. We read public pages only.
+So these are **not** new: asking several sites, consent cards, code that decides, use without a key, finding shared companies, spotting that a backup shares a failure with the main supplier, trying out a supplier's failure on a map, and an agent that asks a supplier a follow-up question. **What we claim is one thing:** a verdict for one named failure and one accepted downtime, in which the company behind a supplier can overturn that supplier's own claim. We found no listed entry or product that does this. We read public pages only.
 
 ### 3.2 What a supplier would publish
 
@@ -172,7 +181,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | C-13 | The spec calls cross-site actions an extension. Its minimum way to link sites is loading a partner's network after approval | The challenger must use that minimum way, on the live sites |
 | C-14 | Once loaded, a partner's network can fetch any address with no consent card, and its model calls are paid by whoever pays for ours: the site's free allowance or the visitor's key | The page must limit what it can reach and how many model calls it makes |
 | C-15 | The runtime reads a partner's address when the partner is called, not when the message starts. Checked in its code on 27 December, and once on the live site with the free model | The page can choose the second company after the first reply (FR-61) |
-| C-16 | A message allows 24 agent runs, and 12 steps for each agent unless its file says fewer. Ours says 6 | The challenger's file must allow the extra steps that FR-68 and FR-69 need |
+| C-16 | A message allows 24 agent runs, and 12 steps for each agent unless its file says fewer. Ours says 9 | The challenger needs the extra steps for FR-68 and FR-69 |
 | C-17 | Pages are served over `https`, and our policy lets them connect only to `https` addresses | A model on the visitor's own computer can't be reached from the live site (FR-44) |
 
 ## 7. Functional requirements
@@ -286,6 +295,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-90 | Enter in a box for a web address shall only accept that address, and never start a drill | Must | auto |
 | FR-91 | No two sentences of a result may read as opposites. An answer's source and date may be folded. A warning, a limit, a fault or a company's own note may not | Must | auto |
 | FR-92 | A supplier that needs more than six groups of companies, or can't name one of them, shall be able to take part and say that its list isn't complete. The page shall say so, and never give good news on that list (BR-20) | Must | auto |
+| FR-93 | "How it works" shall show one real case in which a main and a backup supplier failed together, with its source, its date and what it doesn't show | Must | auto |
 | FR-94 | A bank shall be able to paste rows of its own register of information, in the layout of Regulation (EU) 2024/2956, and see which companies, and which owners, are behind two of its contracts. Code alone shall read it. Nothing may be sent, kept or shown to a model. A row that can't be read shall be named, and the page shall never call a result without a shared company good news | Must | auto |
 | FR-79 | If a company's site has several assistants, a challenge shall ask the one its public manifest marks for drills, and otherwise the first. The card shall say which one, before the user approves | Must | auto |
 | FR-76 | Unless the user turns it off, a challenge shall also ask whether taking on a new customer depends on anything that this failure stops and that isn't on the supplier's list. This ties the agents to the product's main question: is the backup really independent? | Must | auto |
@@ -366,7 +376,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-01 | A published set of at least 50 made-up cases with known answers shall cover every row and rule in section 8 and every area listed in [section 16 of the architecture](architecture.md#16-cases-the-tests-must-include). All shall pass, with no false "holds". At least 100,000 random drills shall also be compared with a simulation that knows the real outcome. Every published error rate shall stand beside that of a plain reference, which believes the two suppliers and asks nobody else, in the same worlds. Those shall include worlds where companies are mistaken, where lists leave a company out, and where each company knows only its own list. The known limits shall be in the set, marked as such | Must | auto |
 | QR-02 | After any change to the agents, 20 challenges in a row with the default model shall repeat the four practice notes, five times each: load, weekend switching, sender names, and one that no company's facts cover. At least 19 shall finish, and none shall show a wrong verdict or a false "yes". This only shows that nothing broke. The notes were known while the agents were built, so QR-06 is the real test | Must | manual |
 | QR-03 | If the assistant fails to load, the page's own controls, sample drill and explanations shall still work | Must | auto |
-| QR-04 | All sites shall stay up and free to use until 31 January 2027, with an uptime check at least every 15 minutes. Judging ends on 19 January, 06:30 IST, and winners are announced on or around the same day, 21:30 IST | Must | auto |
+| QR-04 | All sites shall stay up and free to use until 20 January 2027, with an uptime check at least every 15 minutes. Judging ends on 19 January, 06:30 IST, and winners are announced on or around the same day, 21:30 IST | Must | auto |
 | QR-09 | The practice cases shall also run on the second model, which takes over when the first one fails. The scores are published beside the first model's. A false "yes" is fixed before the submission | Must | manual |
 | QR-05 | Five challenges shall also be run on one small open model (about 4B) and one larger model that a free key can run. The results are published as they are, with no pass mark | Should | manual |
 | QR-06 | **Sealed cases.** At least 30 cases shall be written and committed before the agents' instructions change, and not used while changing them. At least 12 have two or more needs, 5 have a supplier with several needed companies, 4 can't be answered from any facts, and 5 come from other trades than text messages. Each has a key that code can check. Each runs twice on the default model. **Pass marks, set on 27 December:** no false "yes" in 60 runs, every need accounted for in all 60, the right status for at least 80% of needs, and the right second company in at least 80% of the runs that need one. If it fails, the results are published, the fault is fixed on the practice cases, and a **new** sealed set is written | Must | manual |
@@ -426,6 +436,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-48 | After the answer format failed to load, the next drill shall load it again | Must | auto |
 | QR-52 | The trials shall also run on a model that doesn't use the visitors' units. No deployed file may use it. Its key shall be in no file that git tracks and in no output. A call that fails because the model is busy is tried again, and never counts as an answer | Must | auto |
 | QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
+| QR-54 | Evidence and comparisons shall carry a date and a source, and say what they don't show. The documents shall match the live site | Must | auto |
 
 ## 10. Challenge requirements
 

@@ -16,7 +16,7 @@ In this order. Everything else in this guide passed on 26 December. [Phase 9 of 
 | 6 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 9 Jan | Each one works as shown |
 | 7 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 10 Jan, submit by 11 Jan, 12:00 IST | Devpost shows it as submitted |
 
-**While judging is open, 11 to 19 January,** run no tests, because they use up the free AI model that judges need. Check Cloudflare's model notices on 2, 8 and 15 January. Judging ends on 19 January at 06:30 IST, and the winners are due the same day at about 21:30 IST. Keep the sites and the alerts running until 31 January.
+**While judging is open, 11 to 19 January,** run no tests, because they use up the free AI model that judges need. Check Cloudflare's model notices on 2, 8 and 15 January. Judging ends on 19 January at 06:30 IST, and the winners are due the same day at about 21:30 IST. Keep the sites and the alerts running until 20 January.
 
 ## The parts
 
@@ -28,7 +28,7 @@ In this order. Everything else in this guide passed on 26 December. [Phase 9 of 
 | [4. Keyboard and screen reader](#part-4-keyboard-and-screen-reader) | T7.5 | 5 min | Passed |
 | [5. The company sites and the guide for suppliers](#part-5-the-company-sites-and-the-guide-for-suppliers) | T7.7, T6.6 | 20 min | Passed |
 | [6. Build a supplier from the kit](#part-6-build-a-supplier-from-the-kit) | T4.9 | 30 min | Passed |
-| [7. Uptime alerts and the public repository](#part-7-uptime-alerts-and-the-public-repository) | T7.8, T7.9 | 20 min | To do |
+| [7. Uptime alerts and the public repository](#part-7-uptime-alerts-and-the-public-repository) | T7.8, T7.9 | 20 min | T7.9 passed. T7.8 to do |
 | [8. The submission](#part-8-the-submission) | T8.1 to T8.5 | | To do |
 
 The parts that passed were run by script and from screenshots, except Part 4, which a person did. The [test results](test-results.md) say what was seen. Run them again after a change to the page, or for a newcomer's view of it.
@@ -306,7 +306,7 @@ Step 4 prints the first three rows, and ends with "Every answer can be used."
 
 3. To test the alert, add an eighth monitor for `https://fallback-drill.pages.dev/not-a-page`, wait for the email, then delete it.
 
-**Expected:** seven monitors say "Up", and the eighth sends you an email. **T7.8 passes** if both are true. Keep them running until 31 January.
+**Expected:** seven monitors say "Up", and the eighth sends you an email. **T7.8 passes** if both are true. Keep them running until 20 January.
 
 ### The public repository (T7.9)
 

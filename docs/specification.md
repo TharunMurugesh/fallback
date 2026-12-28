@@ -297,14 +297,15 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 
 For our own 20-run test we use a test copy without the per-visitor limit. It shares the same daily units, so we run no tests on it while judging is open.
 
-If no live challenge can run, the page says when the allowance returns and how to use a key, lists what to ask next (FR-65), and offers the recorded challenge (FR-66).
+If no live challenge can run, the page says that the free AI is used up and how to use a key, promises no time (QR-47), lists what to ask next (FR-65), and offers the recorded challenge (FR-66).
 
 ## 7. Agents
 
 | Agent | Site | Tools | Instructions in short |
 |---|---|---|---|
-| **Lead** | Fallback | `read_result`, `run_drill`, and the challenger (which can contact nobody outside a challenge) | Explain results. Hand over a challenge and sum it up. Never state a verdict that `read_result` didn't give. Pass a worry to `run_drill` once, and answer with the sentence it returns |
-| **Challenger** | Fallback | `read_result`, `split_note`, `follow_up`, `report_findings`, and up to two partners: a supplier from this drill and one company it needs | Split the note into needs. Send the supplier the question that code wrote. If the reply depends on a company behind, name it with `follow_up` and ask it what is still missing, without naming the supplier. Report a status and the company's own words for each need. Then say in two or three sentences what to settle. Code sets every status ([D-7](architecture.md#d-7-how-a-challenge-covers-every-need)) |
+| **Lead** | Fallback | `read_result`, `run_drill`, the challenger (which can contact nobody outside a challenge) and the reader | Explain results. Hand over a challenge or a pasted list, then say only "Done", because code writes what was found. Never state a verdict that `read_result` didn't give. Pass a worry to `run_drill` once, and answer with the sentence it returns |
+| **Challenger** | Fallback | `read_result`, `split_note`, `follow_up`, `report_findings`, and up to two partners: a supplier from this drill and one company it needs | Split the note into needs. Send the supplier the question that code wrote. If the reply depends on a company behind, name it with `follow_up` and ask it what is still missing, without naming the supplier. Report a status and the company's own words for each need, then say only "Done". Code writes the summary, and sets every status ([D-7](architecture.md#d-7-how-a-challenge-covers-every-need)) |
+| **Reader** | Fallback | `read_pasted_list`, `suggest_companies`. It can reach nobody | Pick the companies out of a list that the visitor pasted. Never add one that the text doesn't name. The visitor confirms each one |
 | **A company's agent** | Each company site | The facts in its instructions. On its own page also `read_drill_answers`, because the challenge's checker fails a site whose agent has no tool. Another site's challenge doesn't get it, which saves a model call | Answer from the facts. Say what the answer depends on. Say "I don't know" when the facts don't cover it |
 
 - Networks are written in the Neuro SAN HOCON format the challenge uses, and published as JSON.

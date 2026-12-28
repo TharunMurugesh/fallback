@@ -571,24 +571,18 @@ So a model can still quote a true sentence that doesn't answer the need. That is
   main: "main.example", backup: "backup.example",
   names: { "main.example": "Main supplier", "telecom-t.example": "Telecom T" },
   networks: { "backup.example": "backup_assistant" },
-  what_if: { "backup.example": [ /* changed needs */ ] },
-  approved: ["main.example", "backup.example"],
-  records: { "main.example": { /* answer */ }, "backup.example": { missing: "no answer" } },
-  state: "done",
-  result: { /* what judge.js returns, section 5 of the specification */ used_model: false },
-  plans: { "backup.example": "Enterprise" },
+  answers: { "main.example": { /* its answer */ }, "backup.example": { missing: "no answer" } },
+  asked: { "main.example": "2026-12-23T09:12:00.000Z" },   // when each one was asked
   readings: { "telecom-t.example": { /* what the user typed, with its source and date */ } },
-  setup_note: "We send about 60,000 codes an hour",
-  compared: [ /* the last two verdicts, each with its supplier and answers */ ],
-  needs: [ { text: "mostly on Saturday night", status: "no", by: "telecom-u.example", quote: "" } ],
-  challenges: [ { number: 3, host: "backup.example", question: "", reply: "", open: true } ]   // one entry per company asked
+  result: { /* what judge.js returns, section 5 of the specification */ }
 }
 ```
+
+The page keeps the last two of these, to compare two backups. Beside them it keeps the lists that the user entered (`known`), the note and the challenges. Each challenge has the drill's `number`, the supplier it was about, every question and reply, and a status with the company's own words for each need.
 
 - The working copy lives in memory. After every change, and when the page is left, it saves the last finished drill, the one before it, the note, the readings and the doubts in the tab's `sessionStorage`, and takes them back when it loads again. This is needed for visitors who use their own Otari account: signing in to it is a full-page redirect in the runtime, which would otherwise wipe the drill the visitor is about to challenge. Saving a key also loads the page again. Tested with a stand-in for Otari's sign-in, not with a real account.
 - Only a finished drill is saved. If a card was waiting or companies were being asked, the visitor gets the last finished one. "Clear everything and start over" clears it, and so does closing the tab. No other site can read it. What comes back is checked like any other input: verdicts aren't saved but worked out again, and every company's answer goes through the format's check again.
 - Suppliers receive only the drill ID, failure and length.
-- What-ifs are stored by host, so one can't land on a different company after a swap.
 - Names come from our own list for the sample sites and from the supplier's list for needed companies. For a pasted site, the card shows only the host, because we know nothing else before asking.
 
 ### 6.2 A supplier's facts
@@ -802,7 +796,7 @@ flowchart LR
 - **Order matters.** Companies go first, so Fallback never expects something they don't have yet.
 - **Format changes.** `fallback-answer/1` may gain optional fields. Anything else becomes `/2`, and Fallback then accepts both.
 
-**Updating the runtime.** We copy the challenge's runtime unchanged, at a fixed commit, and our guard uses a few of its private parts. A new version could drop one without a word. So `runtime-parts.js` lists every part we need and checks them when the runtime has loaded. If one is gone, the assistant stays off and drills still work. To update:
+**Updating the runtime.** We copy the challenge's runtime unchanged, at a fixed commit, and our guard uses a few of its private parts. A new version could drop one without a word. So `runtime-parts.js` lists the parts that can be checked when the runtime has loaded. If one is gone, the assistant stays off and drills still work. **Four more can't be checked that way,** and only the tests in step 3 would notice a change: the fields inside a trace event, that the runtime sends its requests through the page's own `fetch`, `modelOverride`, which names the model in use, and the chat's list of messages (`#ns-msgs`). To update:
 1. Copy the new `runtime/`, `scripts/` and `templates/` folders into `vendor/`, and change nothing in them.
 2. Run `node scripts/vendor.js record` and write the new commit in section 2 of the [specification](specification.md).
 3. Run `npm test`. The hostile-company, guard and challenge tests (T3.4 to T3.7) show whether a rule still holds, not only whether its part is there.
@@ -830,7 +824,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-10 to FR-18 | `drill.js`, `ask.js`, `answer.js`, `plan.js`, sections 4.1 to 4.3 |
 | FR-20 to FR-29, BR-1 to BR-18 | `judge.js`, `view.js`. FR-24 uses the result's `shared` list |
 | FR-30 to FR-36, BR-19 | `drill.js`, `view.js`, `next-failures.js`, `report.js`, sections 4.5, 4.8 and 4.9 |
-| FR-40 to FR-44 | Drills without the runtime, `assistant.js`, `local-model.js`. FR-41 uses the result's `used_model` |
+| FR-40 to FR-44 | Drills without the runtime, `assistant.js`, `local-model.js`. No verdict uses a model, and the page says so beside it (FR-41) |
 | FR-50 to FR-57, FR-59, FR-77, FR-78, FR-80 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
