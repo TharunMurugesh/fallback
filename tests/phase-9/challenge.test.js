@@ -83,7 +83,7 @@ describe("T9.13 the needs are shown before anyone is asked", () => {
     await runWithNote();
     const { outcome } = await challenge(page, [true, true]);
     assert.equal(statuses(outcome)[1], "not asked");
-    assert.equal(await headline(page), "Backup holds. 2 of your 2 needs aren't covered");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 2 of your 2 needs aren't covered");
   });
 });
 
@@ -173,7 +173,7 @@ test("T9.16 what isn't covered stands under the headline on a small phone, and t
   const mark = () => page.locator("#verdict .shape use").getAttribute("href");
   assert.equal(await mark(), "#shape-holds");
   await challenge(page, [true, true]);
-  assert.equal(await headline(page), "Backup holds. 2 of your 2 needs aren't covered");
+  assert.equal(await headline(page), "Backup holds, on Quillping's word. 2 of your 2 needs aren't covered");
   assert.equal(await mark(), "#shape-not_known");
 
   const found = page.locator("#open-doubts li").nth(1);
@@ -187,7 +187,7 @@ test("T9.16 what isn't covered stands under the headline on a small phone, and t
   assert.ok(need <= Math.min(panel, 740), `the last need ends at ${need}, and the screen at ${panel}`);
 
   await page.locator(".doubt").getByRole("button", { name: "It's settled" }).click();
-  assert.equal(await headline(page), "Backup holds");
+  assert.equal(await headline(page), "Backup holds, on Quillping's word");
   assert.equal(await mark(), "#shape-holds", "the user has settled it, so the tick is back");
 });
 
@@ -259,7 +259,7 @@ describe("T9.36 a fact that a company gives only when asked", () => {
     assert.equal(cards.length, 1, "the telecom can't shorten the backup's own wait");
     assert.ok(outcome.replies[0].reply.includes(FACT));
     assert.deepEqual(statuses(outcome), ["no"]);
-    assert.equal(await headline(page), "Backup holds. Your need isn't covered");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. Your need isn't covered");
     assert.ok((await page.textContent("#verdict")).includes(FACT));
   });
 });

@@ -95,7 +95,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     const page = await visit(t);
     await paste(page, "backup", sites.url("theirs"));
     await runDrill(page); // Without pressing "Use this supplier" first.
-    assert.equal(await headline(page), "Backup holds");
+    assert.match(await headline(page), /^Backup holds, on theirs\.localhost:\d+'s word$/);
     assert.equal(await page.locator("#try-another").count(), 0, "a made-up supplier was offered beside a real one");
     // Our own list decides what a company we know is called.
     const evidence = await page.innerText("#evidence");
@@ -128,7 +128,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     assert.deepEqual([finished.main, finished.backup], [sites.host("handmade"), sites.host("theirs")]);
     await page.reload();
     await page.locator("#verdict").waitFor();
-    assert.equal(await headline(page), "Backup holds");
+    assert.match(await headline(page), /^Backup holds, on theirs\.localhost:\d+'s word$/);
     assert.equal(await page.inputValue("[name=main]"), sites.host("handmade"));
 
     await page.click("#start-again");

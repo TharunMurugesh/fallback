@@ -376,6 +376,8 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.53 | auto | G. The real case names its source and date, and says that it doesn't show a shared cause | FR-93 |
 | T9.61 | auto | G. Every row of evidence has a source to open. The comparisons are dated and name the closest tool, network and entry. No document promises a time for the free AI, or a date after the sites may close. The README names the maintainer, the date and the cost. The proof page covers all four criteria, and every link in both leads somewhere | QR-54, QR-55 |
 | T9.59 | auto | G. A site that was written from the format guide alone, without our kit, passes the checker and gets a verdict. The four files that the guide prints make a site that passes too | QR-56, FR-59 |
+| T9.64 | auto | G. With a model that says "yes" to everything, 23 replies that aren't a yes never end as one, and 9 that are do. What code can't check says "Read it yourself", takes the tick away and is something to ask | FR-95, FR-96, FR-82 |
+| T9.65 | auto | G. The headline says whose word a link is, and which silent company it hangs on. It says neither when both sides state the link | FR-27 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 

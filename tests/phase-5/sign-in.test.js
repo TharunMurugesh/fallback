@@ -84,7 +84,7 @@ describe("T5.6 a sign-in that leaves the page", () => {
     await runSecondBackup(page, sites);
     await signIn({ refuse: true });
     await backToDrill(page);
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
     assert.deepEqual(await holding(page, "otk_"), []);
   });
 

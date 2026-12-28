@@ -27,7 +27,7 @@ const COMMON = new Set(
   ),
 );
 /** Being switched on, in the words of a note or a reply. "Live in an hour" and "a new one waits" are about the same. */
-const STARTING = /\b(?:live|switch\w*|start\w*|mov(?:e|es|ing)|onboard\w*|running|ready|activat\w*|waits?)\b/i;
+export const STARTING = /\b(?:live|switch\w*|start\w*|mov(?:e|es|ing)|onboard\w*|running|ready|activat\w*|waits?)\b/i;
 const MINUTES = { min: 1, minute: 1, hour: 60, day: 1440, week: 10_080 };
 const COUNTS = "half an,a,an,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve".split(",");
 const LENGTH = `(half an|an?|\\d+(?:\\.\\d+)?|${COUNTS.slice(3).join("|")})[\\s-]+(?:working\\s+)?(min|minute|hour|day|week)s?\\b`;
@@ -51,7 +51,7 @@ const PARTNER_DECIDES = new RegExp(
 );
 
 /** Words that customers and suppliers use for one thing. A word in the same row counts as a word in common. */
-const SAME = [
+export const SAME = [
   ["sms", "text", "texts", "message", "messages", "code", "codes", "otp", "otps"],
   ["call", "calls", "voice", "phone"],
   ["parcel", "parcels", "package", "packages", "shipment", "shipments"],
@@ -179,7 +179,10 @@ export function differentUnits(sentence, need) {
   return { needed, per, converted: (needed * SECONDS[offeredPer]) / SECONDS[per], offered, offeredPer };
 }
 
-/** Whether a sentence can prove a "yes": no condition, no "no", and no amount that is too small or unclear. */
+/**
+ * Whether nothing in a sentence speaks against a "yes": no condition, no "no", and no amount that is too small or
+ * unclear. That alone proves nothing yet. See proof.js.
+ */
 export function canBeYes(sentence, need, already) {
   if (hasUnclearAmount(need) || hasUnclearAmount(sentence)) return false;
   if (NO_LIMIT.test(sentence) && largestAmount(sentence) === 0) return !hangs(sentence);
@@ -254,7 +257,7 @@ function limitIn(need) {
 }
 
 /** How long a sentence says something takes. "Within two hours" can be sooner, so it is only the most. */
-const waitsIn = (sentence) =>
+export const waitsIn = (sentence) =>
   [...sentence.matchAll(WAIT)].map(([, word, more, count, unit]) => ({
     minutes: minutesOf(count, unit),
     isTheMost: /^within$/i.test(word) || /at most|up to|under|less than/i.test(more),
@@ -355,7 +358,7 @@ export const timesIn = (text) => (text.match(WHEN) ?? []).join(" ");
 
 export const kindsIn = (text) => [...new Set(tokensOf(text).map(({ kind }) => kind))].join();
 
-const wordsOf = (text) => normal(text).match(/\p{L}{3,}/gu) ?? [];
+export const wordsOf = (text) => normal(text).match(/\p{L}{3,}/gu) ?? [];
 
 /** The first five letters are enough to match "sender" with "senders", and "register" with "registered". */
 export const keyWords = (text) =>

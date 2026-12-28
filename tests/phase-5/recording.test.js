@@ -143,7 +143,10 @@ describe("T5.7 on the page", () => {
     const dialog = page.locator("#recording");
     assert.match(await dialog.textContent(), /Recorded, not live/);
     assert.match(await dialog.textContent(), /This is about that drill, not the one on your page/);
-    assert.ok((await dialog.locator(".facts").textContent()).includes("Backup holds"), "its own drill's verdict");
+    assert.ok(
+      (await dialog.locator(".facts").textContent()).includes("Backup holds, on Quillping's word"),
+      "its own drill's verdict",
+    );
     assert.ok((await dialog.locator(".facts").textContent()).includes(kept.entries[0].date));
 
     assert.equal(await visible(page).count(), 1);

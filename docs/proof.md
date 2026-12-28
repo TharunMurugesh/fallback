@@ -13,7 +13,7 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 | A challenge follows a doubt to the company behind a supplier | Watch the recorded challenge on the site, or start one with the free model | The free model has a daily limit that everyone shares, so it can be used up |
 | We measured the agents, and published every run | [The trials](../trials/README.md), with two simpler designs beside ours | When every fact is public, one model that reads them all did nearly as well and cost far less. **The sealed trial hasn't run yet**, so we don't claim that our agents are more accurate |
 
-**About "yes" in a challenge:** code accepts it only with the company's own words, and compares amounts and times where it can. It can't understand every sentence, so a wrong "yes" is still possible. A challenge never changes the verdict above it.
+**About "yes" in a challenge:** code accepts it only for an amount, a wait or a time that it can compare, in a sentence of the company that it has read word by word. For everything else, such as "data must stay in India", the page shows the sentence and says "Read it yourself". A company can still say something false. A challenge never changes the verdict above it.
 
 ## Design
 

@@ -79,17 +79,22 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
       },
     });
     t.after(() => names.close());
-    for (const [on, whoseWord] of [
+    for (const [on, title, whoseWord] of [
       [
         sites,
+        "Backup holds, on Quillping's word",
         `${NAMES["backup-two"]} says it uses ${NAMES["telecom-u"]}, and ${NAMES["telecom-u"]} hasn't confirmed that.`,
       ],
-      [names, "Both sites say so. We can't tell who runs them, so check that this address is really theirs."],
+      [
+        names,
+        "Backup holds",
+        "Both sites say so. We can't tell who runs them, so check that this address is really theirs.",
+      ],
     ]) {
       const page = await visit(t, on);
       await runDrill(page);
       await runDrill(page, "#try-another");
-      assert.equal(await page.textContent("#verdict-title"), "Backup holds");
+      assert.equal(await page.textContent("#verdict-title"), title);
       const expected = `Rests on ${NAMES["telecom-u"]} (${on.host("telecom-u")}). ${whoseWord}`;
       assert.equal(await page.innerText("#verdict .rests"), expected);
     }

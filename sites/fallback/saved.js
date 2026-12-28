@@ -136,7 +136,7 @@ function isKnown(known) {
   );
 }
 
-const STATUSES = ["yes", "no", "depends", "nobody knows", "not asked", "no reply", "not worked out"];
+const STATUSES = ["yes", "says so", "no", "depends", "nobody knows", "not asked", "no reply", "not worked out"];
 const isNeed = (need) =>
   isObject(need) &&
   isText(need.text, MAX_NOTE) &&

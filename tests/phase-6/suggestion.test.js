@@ -195,7 +195,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
       await page.click("#ask");
       await page.waitForFunction(() => document.querySelector("#earlier, #card"));
     }
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
     assert.deepEqual(contacted(from), ["backup-two", "telecom-u"]);
   });
 
@@ -263,6 +263,6 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     await page.click("#start-challenge");
     assert.match((await told).tell_the_visitor, /still going on/);
     assert.equal(await page.locator("#suggestion > *").count(), 0);
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
   });
 });

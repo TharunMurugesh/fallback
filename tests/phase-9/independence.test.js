@@ -44,7 +44,9 @@ describe("T9.33 the need that code adds", () => {
   });
   test("a yes needs a sentence that names the failed company, with no hours and no condition", () => {
     assert.equal(says("Switching a customer on doesn't touch Cloud X."), "depends", "it has a no in it");
-    assert.equal(says("Our console keeps working while Cloud X is down."), "yes");
+    assert.equal(says("We can switch you on while Cloud X is down."), "yes");
+    assert.equal(says("New customers are switched on at once, also when Cloud X is down."), "yes");
+    assert.equal(says("Our console keeps working while Cloud X is down."), "says so", "a console isn't a customer");
     assert.equal(says("We can switch you on at any hour."), "depends");
     assert.equal(says("While Cloud X is down we do it by phone, on working days from 09:00 to 18:00."), "depends");
     assert.equal(says("While Cloud X is down we can, if our telecom agrees."), "depends");
@@ -73,7 +75,7 @@ describe("T9.33 the need that code adds", () => {
     needs.passOn("t.example", [1, 2], "telecom");
     assert.ok(needs.stillToAsk.every((item) => !item.includes("Cloud X")));
     needs.report([{ need: 2, status: "yes", quote: "Our console works while Cloud X is down." }]);
-    assert.deepEqual([needs.list[1].status, needs.list[1].by], ["yes", "b.example"]);
+    assert.deepEqual([needs.list[1].status, needs.list[1].by], ["says so", "b.example"]);
   });
 });
 
@@ -110,7 +112,7 @@ describe("T9.33 on the page", () => {
     assert.match(await page.textContent(".comes-to"), /Still open: "switch us on while Cloud X is down"/);
     assert.equal(
       await headline(page),
-      "Backup holds. 1 of your needs isn't covered".replace("1 of your needs", "Your need"),
+      "Backup holds, on Quillping's word. 1 of your needs isn't covered".replace("1 of your needs", "Your need"),
     );
   });
 

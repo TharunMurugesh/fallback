@@ -522,11 +522,21 @@ export const CASES = [
   },
   {
     area: "Asking less",
-    rules: ["BR-6"],
-    name: "a silent company one step further back isn't held against the telecom",
+    rules: ["BR-6", "BR-21"],
+    name: "a silent company one step further back isn't held against the telecom, and is the condition",
     drill: drill({ backup: works(only("t")), t: works(only("cloud-y")) }),
     verdict: "holds",
     unchecked: [{ company: "t.example", needs: "cloud-y.example" }],
+    ifUp: ["cloud-y.example"],
+  },
+  {
+    area: "Asking less",
+    rules: ["BR-6", "BR-21"],
+    name: "it is no condition when another company in its place is known to stay up",
+    drill: drill({ backup: works(only("t")), t: works(oneOf(0, "cloud-y", "u")), u: works() }),
+    verdict: "holds",
+    unchecked: [{ company: "t.example", needs: "cloud-y.example" }],
+    ifUp: [],
   },
   {
     area: "Asking less",

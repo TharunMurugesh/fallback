@@ -6,6 +6,7 @@
 // It keeps what happened, and works the status out when asked. So a challenge that stops after any step
 // has a true status for every need, with nothing to clean up.
 
+import { isReadInFull, proofOf } from "./proof.js";
 import {
   amountsIn,
   CONDITION,
@@ -37,7 +38,7 @@ export const MAX_QUESTION = 300;
 const ASK_HOURS = " At which hours can you switch a new customer on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
-/** @typedef {"yes" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
+/** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
 /** `note` says why code couldn't compare two amounts. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
@@ -227,12 +228,15 @@ export class Needs {
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
     if (!found) return none("depends", by);
     const already = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
-    const isProved =
-      isAbout(found.text, text, this.#names) &&
-      (finding.status === "no" || (finding.status === "yes" && canBeYes(found.text, text, already)));
-    const isPlainYes = finding.status === "yes" && !hangs(found.text) && !SAYS_NO.test(normal(found.text));
-    if (!isProved && isPlainYes && hours?.status === "yes") return { status: "yes", by, quote: hours.quote };
-    if (isProved) return { status: /** @type {Status} */ (finding.status), by, quote };
+    if (finding.status === "no" && isAbout(found.text, text, this.#names)) return { status: "no", by, quote };
+    if (finding.status === "yes") {
+      const worth = (sentence) => proofOf(sentence, text, decider.reply ?? "", already, this.#names);
+      const status = worth(found.text);
+      if (status === "yes") return { status, by, quote };
+      const isPlainYes = !hangs(found.text) && !SAYS_NO.test(normal(found.text));
+      if (isPlainYes && hours?.status === "yes") return { status: worth(hours.quote), by, quote: hours.quote };
+      if (status === "says so") return { status, by, quote };
+    }
     const units = finding.status === "yes" ? differentUnits(found.text, text) : null;
     return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
   }
@@ -263,8 +267,10 @@ export class Needs {
       "",
     );
     const isLimited = hangs(rest) || openingHours(quote) !== null;
-    const isYes = status === "yes" && !isLimited && !SAYS_NO.test(normal(quote));
-    return { status: isYes || status === "no" ? status : "depends", quote };
+    if (status === "no") return { status, quote };
+    if (status !== "yes" || isLimited || SAYS_NO.test(normal(quote))) return { status: "depends", quote };
+    const isRead = isReadInFull(quote, this.#withoutTheFailed, [this.#failure, ...this.#names]);
+    return { status: isRead ? "yes" : "says so", quote };
   }
 }
 

@@ -12,8 +12,8 @@ import { judge } from "../../sites/fallback/core/judge.js";
 import { answerInShort, duration, explain, inWords, list } from "../../sites/fallback/words.js";
 
 const HEADLINES = {
-  holds: /^Backup holds$/,
-  not_needed: /^Backup not needed$/,
+  holds: /^Backup holds(, on .+'s word)?(, if .+ stays? up)?$/,
+  not_needed: /^Backup not needed(, on .+'s word)?(, if .+ stays? up)?$/,
   fails_too: /^Backup fails too$/,
   dont_count: /^Don't count on this backup$/,
   not_known: /^Not known(\. (Holds|Not needed) if .+ stays? up\.)?$/,
@@ -21,8 +21,8 @@ const HEADLINES = {
 
 /** The same, when the verdict rests on something the user entered. It never plainly "holds" (FR-58). */
 const HEADLINES_ON_A_READING = {
-  holds: /^On your own reading, the backup would hold$/,
-  not_needed: /^On your own reading, the backup wouldn't be needed$/,
+  holds: /^On your own reading, the backup would hold(, if .+ stays? up)?$/,
+  not_needed: /^On your own reading, the backup wouldn't be needed(, if .+ stays? up)?$/,
   fails_too: /^On your own reading, the backup would fail too$/,
   dont_count: /^On your own reading, don't count on this backup$/,
   not_known: /^On your own reading, still not known(\. (Would hold|Wouldn't be needed) if .+ stays? up\.)?$/,
@@ -37,6 +37,11 @@ function checkWords(finished, about) {
   }
   const headlines = finished.result.readings_used.length > 0 ? HEADLINES_ON_A_READING : HEADLINES;
   assert.match(words.headline, headlines[finished.result.verdict], about);
+  const { one_sided, if_up, readings_used } = finished.result;
+  const isGood = words.verdict === "holds" || words.verdict === "not_needed";
+  assert.equal(words.headline.includes("'s word"), isGood && one_sided.length > 0 && readings_used.length === 0, about);
+  assert.equal(isGood && / stays? up$/.test(words.headline), isGood && if_up.length > 0, about);
+  if (isGood && if_up.length > 0) assert.ok(words.isUnsettled, `${about}: no tick on a condition`);
   assert.ok(words.setting.includes(finished.question.failure_name), about);
   assert.ok(words.because.length > 0, `${about}: no reason given`);
   assert.equal(words.notes.length >= finished.result.warnings.length + finished.result.unchecked.length, true, about);
@@ -119,7 +124,7 @@ describe("T4.6 the demo's own sentences", () => {
   });
   test("a short failure doesn't need the backup, and warns that it wouldn't have helped", () => {
     const words = checkWords(run(FIRST_BACKUP, { lasts_minutes: 30 }), "short failure");
-    assert.equal(words.headline, "Backup not needed");
+    assert.equal(words.headline, "Backup not needed, on Mottlecode's word");
     assert.match(words.notes[0], /^Don't rely on this backup yet/);
   });
 });

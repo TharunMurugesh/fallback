@@ -78,7 +78,7 @@ describe("T9.29 a challenge ends in code's words, and never in a model's", () =>
     await runSecondBackup(page, sites);
     await page.fill("#note", NOTE);
     await challenge(page, [true, true]);
-    assert.equal(await headline(page), "Backup holds. 2 of your 2 needs aren't covered");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 2 of your 2 needs aren't covered");
     const text = await page.evaluate(() => document.querySelector("#drill").textContent);
     assert.ok(!text.includes("Good news"), "the page shows it");
     assert.match(await page.textContent(".comes-to"), /Don't rely on/);
@@ -157,7 +157,7 @@ describe("T9.31 a new runtime that lost a part our safety rules need", () => {
     await page.waitForFunction(() => document.querySelector("#verdict, #card"));
     await page.click("#ask");
     await page.locator("#verdict").waitFor();
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
     assert.equal(await page.locator("#start-challenge").isDisabled(), true);
   });
 });

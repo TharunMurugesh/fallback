@@ -37,8 +37,8 @@ export class Shell {
         if (running)
           return [running.card ? "Challenge: waiting for your approval" : "Challenge: agents at work", "active"];
         const said = explain(finished, doubtsAbout(entries, finished.number));
-        const { verdict, isRuledOut, isUnsettled, headline, doubtCount } = said;
-        const text = [splitHeadline(headline)[0], doubtCount].filter(Boolean).join(", ");
+        const { verdict, isRuledOut, isUnsettled, inShort, doubtCount } = said;
+        const text = [splitHeadline(inShort)[0], doubtCount].filter(Boolean).join(", ");
         return [`Verdict: ${text}`, isRuledOut || (isUnsettled && MARK[verdict] === "good") ? "" : MARK[verdict]];
       },
     }[phase]();

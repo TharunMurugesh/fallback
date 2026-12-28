@@ -39,6 +39,7 @@ export function judge(input) {
     based_on: findBasis(outcome, deciding, drill),
     one_sided: findOneSided(outcome, deciding, drill),
     unchecked: findUnchecked(deciding, drill),
+    if_up: findSilent(deciding, drill),
     shared: findShared(drill),
     ask_next: findGaps(outcome, drill),
     warnings: findWarnings(outcome, deciding, drill),
@@ -287,6 +288,19 @@ function findUnchecked(deciding, drill) {
       .filter((id) => id !== drill.failed && !isUsable(id, drill))
       .map((needs) => ({ company, needs })),
   );
+}
+
+/**
+ * The ones among them that good news hangs on, because nothing else in their group is known to be up (BR-21).
+ * A supplier's own silent company never gets this far: it makes the supplier unclear.
+ */
+function findSilent(deciding, drill) {
+  const groups = witnesses(deciding, drill)
+    .filter((id) => id !== drill.failed)
+    .flatMap((id) => drill.companies.get(id).groups ?? []);
+  const isUp = ({ id, doubt }) => !doubt && drill.upAt.get(id) <= drill.accept;
+  const open = groups.filter((group) => !group.companies.some(isUp)).flatMap((group) => group.companies);
+  return unique(open.map(({ id }) => id).filter((id) => id !== drill.failed && !isUsable(id, drill)));
 }
 
 /** Companies both suppliers need (FR-24). */

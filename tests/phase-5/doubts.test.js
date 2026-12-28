@@ -67,15 +67,15 @@ const words = (finished) => explain(finished, doubtsAbout(entries(), finished.nu
 describe("T5.2 an open doubt joins the headline, and only a click can close it", () => {
   test("open, settled, open again", async () => {
     const finished = await runDrill(SECOND_BACKUP);
-    assert.equal(words(finished).headline, "Backup holds");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word");
     const id = finish({ replies: [REPLY] });
-    assert.equal(words(finished).headline, "Backup holds. 1 open doubt");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word. 1 open doubt");
     assert.ok(words(finished).askNext.some((line) => /writing/.test(line) && line.includes(REPLY.question)));
 
     challenges.close(id, "settled");
-    assert.equal(words(finished).headline, "Backup holds");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word");
     challenges.reopen(id);
-    assert.equal(words(finished).headline, "Backup holds. 1 open doubt");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word. 1 open doubt");
   });
 
   test("ruled out: the headline says so, and the drill's own verdict stays", async () => {
@@ -99,20 +99,20 @@ describe("T5.2 an open doubt joins the headline, and only a click can close it",
     const finished = await runDrill(SECOND_BACKUP);
     finish({ replies: [REPLY] });
     finish({ replies: [REPLY] });
-    assert.equal(words(finished).headline, "Backup holds. 2 open doubts");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word. 2 open doubts");
   });
 
   test("without a reply there is no doubt, but the question is still worth asking", async () => {
     const finished = await runDrill(SECOND_BACKUP);
     finish({ notAsked: [{ host: SECOND_BACKUP, question: "How much?", by: "visitor", why: "you chose not to" }] });
-    assert.equal(words(finished).headline, "Backup holds");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word");
     assert.ok(words(finished).askNext.some((line) => line.includes("How much?")));
   });
 
   test("a doubt stays with the verdict it is about", async () => {
     const finished = await runDrill(SECOND_BACKUP);
     finish({ number: 7, replies: [REPLY] });
-    assert.equal(words(finished).headline, "Backup holds");
+    assert.equal(words(finished).headline, "Backup holds, on Second's word");
   });
 
   test("no other word closes a doubt", () => {

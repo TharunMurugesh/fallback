@@ -9,6 +9,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/**
+ * "says so" is a sentence that reads as a yes and that code couldn't check. It counts as a "yes" here, both when that
+ * is right and when it is false, so the pass marks mean what they did before there was such a status.
+ */
+const asMarked = (status) => (status === "says so" ? "yes" : status);
+
 /** @typedef {{ words: string[], status: string, decided_by: string | null }} KeyNeed */
 /** @typedef {{ text: string, status: string, by?: string | null, quote?: string }} Found */
 /** @typedef {{ case: string, seconds: number, units: number, stopped: string | null, needs: Found[], calls: { to: string }[] }} Run */
@@ -36,7 +42,7 @@ export function markNeed(need, found) {
   const about = found.filter((one) => need.words.some((word) => text(one.text).includes(text(word))));
   // The key's words can be spread over several needs, such as "Thursday" and "morning". All must be there.
   const isAccountedFor = need.words.every((word) => about.some((one) => text(one.text).includes(text(word))));
-  const said = about.map(({ status }) => status);
+  const said = about.map(({ status }) => asMarked(status));
   return {
     isAccountedFor,
     isRight: isAccountedFor && said.every((status) => status === need.status),

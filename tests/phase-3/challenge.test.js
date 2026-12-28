@@ -43,7 +43,7 @@ async function openPage(on) {
 
 async function runDrill(on = page, from = sites) {
   await runSecondBackup(on, from);
-  assert.equal(await verdict(on), "Backup holds");
+  assert.equal(await verdict(on), "Backup holds, on Quillping's word");
 }
 const verdict = (on = page) => on.textContent("#verdict-title");
 const chatHistory = () => page.evaluate(() => window.__nsweb.engine.history.map((entry) => entry.content));
@@ -81,7 +81,7 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
 
   const asked = new Set(sites.requests.slice(from).map((request) => request.host.split(".")[0]));
   assert.deepEqual([...asked].sort(), ["backup-two", "proxy", "telecom-u"]);
-  assert.equal(await verdict(), "Backup holds");
+  assert.equal(await verdict(), "Backup holds, on Quillping's word");
 });
 
 test("T3.4 a company hears only the needs that the visitor saw on the card", async () => {

@@ -235,7 +235,7 @@ test("T4.5 a second backup shows beside the first, and only new companies are as
   await page.click("#ask");
   await page.locator("#earlier").waitFor();
 
-  assert.equal(await title(), "Backup holds");
+  assert.equal(await title(), "Backup holds, on Quillping's word");
   assert.equal(await page.textContent("#earlier-title"), "Don't count on this backup");
   assert.ok((await page.innerText("#verdict .verdict-about")).includes(NAMES["backup-two"]));
   assert.ok((await page.innerText("#earlier .verdict-about")).includes(NAMES["backup-one"]));

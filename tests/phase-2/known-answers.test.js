@@ -19,6 +19,7 @@ describe("T2.1 the known-answer set gives the known answers", () => {
       if ("condition" in known) assert.deepEqual(result.condition, known.condition);
       if (known.readings) assert.deepEqual(result.readings_used, known.readings);
       if (known.unchecked) assert.deepEqual(result.unchecked, known.unchecked);
+      if (known.ifUp) assert.deepEqual(result.if_up, known.ifUp);
       if (known.oneSided) assert.deepEqual(result.one_sided, known.oneSided);
       if (known.basedOn) assert.deepEqual(result.based_on, known.basedOn);
     });

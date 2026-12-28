@@ -115,7 +115,7 @@ describe("T9.39 a sentence with a condition or a doubt is never a yes", () => {
   }
   test('"at once" and "once a day" are no conditions', () => {
     assert.equal(statusOf(need, "You can send 10,000 codes an hour at once."), "yes");
-    assert.equal(statusOf("we need a usage report", "We send a usage report once a day."), "yes");
+    assert.equal(statusOf("we need a usage report", "We send a usage report once a day."), "says so");
   });
 });
 
@@ -123,10 +123,13 @@ describe("T9.41 other words for the same thing count, and shared units or names 
   for (const [need, reply] of [
     ["2000 reminder sms per day", "New customers can send up to 5,000 texts a day."],
     ["8,000 OTPs an hour", "New customers can send up to 10,000 codes an hour."],
-    ["no promotional route", "All our traffic goes on the transactional route, never the promotional one."],
   ]) {
     test(`"${reply}" answers "${need}"`, () => assert.equal(statusOf(need, reply), "yes"));
   }
+  test("a need that code can't measure gets no further than the company's word", () => {
+    const reply = "All our traffic goes on the transactional route, never the promotional one.";
+    assert.equal(statusOf("no promotional route", reply), "says so");
+  });
   for (const [need, reply] of [
     ["4,000 payments an hour", "We deliver 10,000 newsletters an hour."],
     ["no promotional route", "We never refuse the promotional route."],
@@ -138,6 +141,6 @@ describe("T9.41 other words for the same thing count, and shared units or names 
   test("a company's own name is no word in common", () => {
     const names = ["Grimsel Codes"];
     assert.equal(statusOf("our codes must show our own name", "Grimsel Codes meets every need.", names), "depends");
-    assert.equal(statusOf("8,000 codes an hour", "Grimsel Codes sends 10,000 codes an hour.", names), "yes");
+    assert.equal(statusOf("8,000 codes an hour", "Grimsel Codes can send you 10,000 codes an hour.", names), "yes");
   });
 });

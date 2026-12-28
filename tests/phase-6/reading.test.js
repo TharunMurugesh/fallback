@@ -96,7 +96,7 @@ describe("T6.4 a reading in the drill's own state", () => {
 
     silent.clear();
     await run();
-    assert.equal(explain(drill.state.finished).headline, "Backup holds");
+    assert.equal(explain(drill.state.finished).headline, "Backup holds, on Second's word");
     assert.deepEqual(drill.state.finished.result.readings_used, []);
   });
 

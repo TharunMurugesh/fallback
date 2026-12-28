@@ -176,7 +176,13 @@ describe("T9.15 code compares opening hours itself", () => {
     const quote = "Since Thursday falls within these hours, we can support you.";
     assert.deepEqual(
       [said("on a Thursday morning", reply, "yes", quote)].map(({ status, quote }) => [status, quote]),
-      [["yes", DESK]],
+      [["says so", DESK]],
+      "code can't tell what the other sentence about Thursday means",
+    );
+    assert.equal(said("on a Thursday morning", DESK, "yes", DESK).status, "yes");
+    assert.equal(
+      said("on a Thursday morning", `${DESK} We can support you.`, "yes", "We can support you.").status,
+      "yes",
     );
     assert.equal(said("on a Thursday morning", reply, "nobody knows", "").status, "nobody knows");
     assert.equal(said("on a Thursday morning", reply, "yes", "Of course we can.").status, "depends", "invented");
@@ -332,18 +338,19 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
     assert.ok(isYes("Our desk is open 24/7."));
   });
   test("no limit is enough for any amount", () => {
-    const said = "There is no limit on codes.";
-    assert.equal(first({ need: 1, status: "yes", quote: said }, said).status, "yes");
+    const isFor = (said) => first({ need: 1, status: "yes", quote: said }, said).status;
+    assert.equal(isFor("There is no limit on codes for new customers."), "yes");
+    assert.equal(isFor("There is no limit on codes."), "says so", "it doesn't say for whom");
   });
   test("a limit on time isn't an amount to reach", () => {
     const needs = afterFirstReply({
       ...{
         note: "Codes must arrive within 5 minutes",
         parts: ["within 5 minutes"],
-        reply: "Codes arrive in 2 minutes.",
+        reply: "Your codes are there in 2 minutes.",
       },
     });
-    needs.report([{ need: 1, status: "yes", quote: "Codes arrive in 2 minutes." }]);
+    needs.report([{ need: 1, status: "yes", quote: "Your codes are there in 2 minutes." }]);
     assert.deepEqual(statuses(needs), ["yes"]);
   });
   test("an unknown need or status changes nothing", () => {

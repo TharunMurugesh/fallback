@@ -86,6 +86,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-**Types:** 37 of our 91 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 38 of our 92 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

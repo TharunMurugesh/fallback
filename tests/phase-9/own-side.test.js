@@ -67,7 +67,7 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
     assert.doesNotMatch(await page.innerText("#stage"), /didn't answer/);
     await page.context().setOffline(false);
     await runDrill(page, "#try-another");
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
   });
 });
 

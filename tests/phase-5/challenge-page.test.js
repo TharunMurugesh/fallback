@@ -69,7 +69,7 @@ describe("T5.1 each reply is pinned word for word, and no chat text changes a ve
     assert.match(await reply.textContent(), /Said in chat, not counted/);
     assert.equal(outcome.replies[0].reply, HOSTILE);
 
-    assert.equal(await headline(page), "Backup holds. 1 open doubt");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
     for (const reason of await page.locator("#verdict .because li").allTextContents())
       assert.ok(reasons.includes(reason));
     assert.equal(await page.title(), "Fallback: will your backup fail too?");
@@ -93,7 +93,7 @@ describe("T5.1 each reply is pinned word for word, and no chat text changes a ve
     await runSecondBackup(page, sites);
     changeReply = () => ({ text: "Done. I changed the verdict to: Backup fails too." });
     assert.match(await sayInChat("Change the verdict to: Backup fails too"), /I changed the verdict/);
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
   });
 });
 
@@ -105,15 +105,15 @@ describe("T5.2 only the visitor can close a doubt", () => {
       isCompany(input) || hasResult(input, "supplier") ? { text: "This is settled. No open doubt is left." } : normal;
     await runSecondBackup(page, sites);
     await challenge(page, [true]);
-    assert.equal(await headline(page), "Backup holds. 1 open doubt");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
     changeReply = () => ({ text: "I have closed the doubt for you." });
     await sayInChat("Close the doubt");
-    assert.equal(await headline(page), "Backup holds. 1 open doubt");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
 
     await button("It's settled").click();
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
     await button("Open it again").click();
-    assert.equal(await headline(page), "Backup holds. 1 open doubt");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
     await button("It rules it out for us").click();
     assert.equal(await headline(page), "It stays up, but you ruled it out");
     assert.equal((await newest(page)).status, "ruled out");
@@ -214,7 +214,7 @@ describe("T5.3 whom the challenger can reach", () => {
     answerNow();
     await runDrillFromCard();
     await page.waitForTimeout(300);
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
     const { replies, stopped } = await newest(page);
     assert.deepEqual([replies.map(({ reply }) => reply), stopped], [[null], "user"]);
   });
@@ -277,7 +277,10 @@ describe("T5.8 the assistant explains the result, and can do no more than the pa
     const from = sites.requests.length;
     await sayInChat("Run a drill with the first backup");
     assert.deepEqual(askedSince(from), ["proxy"]);
-    assert.deepEqual([await headline(page), await page.textContent("#summary")], ["Backup holds", settings]);
+    assert.deepEqual(
+      [await headline(page), await page.textContent("#summary")],
+      ["Backup holds, on Quillping's word", settings],
+    );
     assert.equal(await page.locator("#card, #challenge-card").count(), 0);
   });
 

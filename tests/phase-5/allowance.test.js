@@ -37,7 +37,7 @@ describe("T5.4 when the free allowance is used up", () => {
     assert.match(text, /Use your own AI key/);
     assert.match(text, /Ask .+ how much a new standby customer can use on the first day/);
     assert.equal(await newest(page), null);
-    assert.equal(await headline(page), "Backup holds");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word");
 
     await problem.getByRole("link", { name: "Use your own AI key" }).click();
     await page.locator("#ns-key").waitFor();
@@ -53,7 +53,7 @@ describe("T5.4 when the free allowance is used up", () => {
     assert.match(await doubt.textContent(), /No reply\./);
     assert.match(await doubt.textContent(), /the free AI is used up for now/);
     assert.match(await doubt.textContent(), /Use your own AI key/);
-    assert.equal(await headline(page), "Backup holds", "no reply, so no doubt");
+    assert.equal(await headline(page), "Backup holds, on Quillping's word", "no reply, so no doubt");
   });
 
   test("a drill still works", async (t) => {

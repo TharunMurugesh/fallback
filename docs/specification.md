@@ -173,10 +173,11 @@ judge({ question, main, backup, answers })
 // a user's own reading is an answer with from: "user". A company's reply never keeps that field
 // question.today: "2026-12-23", passed in so that the same input always gives the same result
 //
-// returns { verdict, reasons, condition, based_on, unchecked, shared, ask_next, warnings, readings_used }
+// returns { verdict, reasons, condition, based_on, unchecked, if_up, shared, ask_next, warnings, readings_used }
 // reasons: { main, backup }, each { status, reason, disagrees }. disagrees: who says otherwise, and for how long
 // condition: for a "not_known", { verdict, companies }: the result if those silent companies stay up (BR-15), or null
 // unchecked: { company, needs }: a needed company lists one that gave no usable answer
+// if_up: those of them that a "holds" or "not_needed" hangs on, because nothing can take their place (BR-21)
 // verdict: "holds" | "not_needed" | "fails_too" | "dont_count" | "not_known"
 ```
 

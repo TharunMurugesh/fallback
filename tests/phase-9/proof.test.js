@@ -1,0 +1,129 @@
+// What a company's own sentence proves, when the model reads every one of them as a "yes" (FR-96, FR-95).
+// The replies marked as false were reported against the live page, or written to break the rule.
+
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { CASES } from "../../cases/known-answers.js";
+import { judge } from "../../sites/fallback/core/judge.js";
+import { Needs } from "../../sites/fallback/needs.js";
+import { aboutNeed, conclusion, explain } from "../../sites/fallback/words.js";
+
+const HOST = "backup.example";
+/** The status when a model quotes the first sentence, or the whole reply, and calls it a plain "yes". */
+function readAsYes(need, reply, quote = reply) {
+  const needs = new Needs(need);
+  needs.split([need]);
+  needs.asked(HOST, needs.question);
+  needs.replied(HOST, reply);
+  needs.report(needs.list.map((_, index) => ({ need: index + 1, status: "yes", quote })));
+  return needs.list[0];
+}
+const LOAD = "send 20,000 codes an hour";
+const SOON = "switch us on within an hour";
+const NIGHT = "our busiest time is Saturday night";
+
+describe("T9.64 a sentence is a yes only when code has read all of it", () => {
+  for (const [need, reply, quote] of [
+    ["data must stay in India", "Your data is stored in Singapore."],
+    ["support in Hindi", "Our support is in English."],
+    ["our own sender name", "We used to support your own sender name."],
+    [LOAD, "Existing customers can send 50,000 codes an hour."],
+    [
+      LOAD,
+      "You can send 50,000 codes an hour. New customers are limited to 500.",
+      "You can send 50,000 codes an hour.",
+    ],
+    ["switched on within an hour", "Switching on takes several hours."],
+    [LOAD, "Our record is 80,000 codes an hour."],
+    [LOAD, "Partners of ours can send 60,000 codes an hour."],
+    [LOAD, "You used to get 60,000 codes an hour."],
+    [LOAD, "Your need is 20,000 codes an hour."],
+    [LOAD, "You can send 40,000 codes an hour from next summer."],
+    [LOAD, "You can send 40,000 codes an hour from 2028."],
+    [LOAD, "You can send 40,000 codes an hour in three weeks."],
+    [LOAD, "You can send 40,000 codes an hour on Sundays."],
+    [LOAD, "You can buy 40,000 codes an hour as an extra."],
+    [LOAD, "New customers are asked for 50,000 codes an hour in writing."],
+    [LOAD, "Do you want to know whether you can send 50,000 codes an hour?"],
+    [SOON, "We aim for 30 minutes."],
+    [SOON, "You can start the form in 5 minutes."],
+    [
+      SOON,
+      "You are switched on in 30 minutes. The contract check takes two days.",
+      "You are switched on in 30 minutes.",
+    ],
+    [NIGHT, "We used to be open at any hour."],
+    [NIGHT, "We are open at any hour. The switch desk is open Monday to Friday.", "We are open at any hour."],
+    [NIGHT, "Messages are read at any time."],
+  ]) {
+    test(`"${reply}" isn't a yes to "${need}"`, () => assert.notEqual(readAsYes(need, reply, quote).status, "yes"));
+  }
+  for (const [need, reply] of [
+    [LOAD, "You can send 60,000 codes an hour."],
+    [LOAD, "Yes. New standby customers can send 50,000 an hour."],
+    [LOAD, "New customers may send up to 45,000 codes an hour from the first day."],
+    [LOAD, "We can handle 60,000 codes an hour for you."],
+    [LOAD, "There is no limit for new customers."],
+    [SOON, "We switch new customers on in 30 minutes."],
+    [SOON, "You are live within 20 minutes."],
+    [NIGHT, "We switch customers on at any hour, every day."],
+    [NIGHT, "Our desk is open around the clock."],
+  ]) {
+    test(`"${reply}" is a yes to "${need}"`, () => assert.equal(readAsYes(need, reply).status, "yes"));
+  }
+});
+
+describe("T9.64 what code can't check is shown as the company's word", () => {
+  const need = readAsYes("data must stay in India", "Your data stays in Mumbai, in India.");
+  const name = () => "Oxmere";
+  test("the page says so, with the sentence", () => {
+    assert.deepEqual(aboutNeed(need, name), {
+      label: "Read it yourself",
+      said: "Oxmere seems to say yes, but code can't check it",
+      quote: "Your data stays in Mumbai, in India.",
+      note: "",
+    });
+  });
+  test("it counts as open: no tick, a line under the headline, and something to ask", () => {
+    const { drill } = CASES.find(({ verdict }) => verdict === "holds");
+    const finished = { ...drill, names: {}, result: judge(drill) };
+    const about = (needs) => explain(finished, { needs, open: [], ruledOut: [], questions: [] });
+    const enough = readAsYes(LOAD, "You can send 60,000 codes an hour.");
+    const tooLittle = readAsYes(LOAD, "You can send 600 codes an hour.");
+    const words = about([enough, need]);
+    assert.ok(words.isUnsettled);
+    assert.equal(words.doubtCount, "1 of your 2 needs to judge yourself");
+    assert.ok(words.askNext.some((line) => line.includes('said about "data must stay in India"')));
+    assert.equal(about([need]).doubtCount, "Their reply to your need is yours to judge");
+    assert.equal(
+      about([tooLittle, enough, need]).doubtCount,
+      "1 of your 3 needs isn't covered, and 1 more to judge yourself",
+    );
+  });
+  test("the conclusion never puts it among the needs that they say yes to", () => {
+    const text = conclusion({ note: "a note", supplier: HOST, needs: [need], replies: [{ reply: "Yes." }] }, name);
+    assert.equal(
+      text,
+      `On "data must stay in India" they seem to say yes, but code can't check it. Read the reply before you rely on it.`,
+    );
+  });
+});
+
+describe("T9.65 a headline names what good news hangs on", () => {
+  const headlineOf = (part) => {
+    const { drill } = CASES.find(({ name }) => name.includes(part));
+    return explain({ ...drill, names: { "t.example": "Telecom T" }, result: judge(drill) }).headline;
+  };
+  test("only the backup states the link", () => {
+    assert.equal(headlineOf("only the backup states the link"), "Backup holds, on backup.example's word");
+  });
+  test("both sides state it", () => {
+    assert.equal(headlineOf("both the backup and its telecom state the link"), "Backup holds");
+  });
+  test("the telecom's own cloud says nothing", () => {
+    assert.equal(
+      headlineOf("the same when that company was asked and stayed silent"),
+      "Backup holds, on backup.example's word, if cloud-y.example stays up",
+    );
+  });
+});

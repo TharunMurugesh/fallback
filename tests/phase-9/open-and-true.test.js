@@ -79,8 +79,10 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
     "Press Challenge this verdict": 'Press "Challenge this verdict"',
     "Written by an AI model, not by a person there. It can know more than Quillping's published facts":
       "Written by an AI model, not by a person there. It can know more than ",
-    "Backup holds. 1 open doubt": "open doubt$",
-    "Backup holds. 1 of your 2 needs isn't covered": `needs \${uncovered === 1 ? "isn't"`,
+    "Backup holds, on Quillping's word. 1 open doubt": "open doubt$",
+    "Backup holds, if Cloud Y stays up": "stays",
+    "Backup holds, on Quillping's word": ", on $",
+    "Backup holds, on Quillping's word. 1 of your 2 needs isn't covered": `needs \${missing === 1 ? "isn't"`,
     "It stays up, but you ruled it out": ", but you ruled it out",
     "This site has 2 assistants. We ask ": "assistants. We ask ",
   };

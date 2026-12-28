@@ -60,7 +60,7 @@ async function doTheDrill(page, press) {
   assert.equal(await headline(page), "Don't count on this backup");
   await press("#try-another");
   await approveCards();
-  assert.equal(await headline(page), "Backup holds");
+  assert.equal(await headline(page), "Backup holds, on Quillping's word");
 }
 
 /** Moves on with Tab until the control has the focus, and checks that a person can see that it has. */

@@ -127,7 +127,7 @@ const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [] };
  * headline and to what to ask next, and never change `verdict` (FR-62).
  * @param {Finished} drill
  * @param {{ needs: import("./needs.js").Need[], open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
- * @returns {{ verdict: string, isRuledOut: boolean, isUnsettled: boolean, setting: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
+ * @returns {{ verdict: string, isRuledOut: boolean, isUnsettled: boolean, setting: string, inShort: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
  */
 export function explain(drill, doubts = NO_DOUBTS) {
   const finished = { ...drill, answers: knownAnswers(drill) };
@@ -138,8 +138,8 @@ export function explain(drill, doubts = NO_DOUBTS) {
     ? ` ${(isOnAReading ? CONDITIONS_ON_A_READING : CONDITIONS)[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
     : "";
   const outcome = isOnAReading
-    ? `${ON_A_READING}${pick(HEADLINES_ON_A_READING, result.verdict)}`
-    : pick(HEADLINES, result.verdict);
+    ? `${ON_A_READING}${pick(HEADLINES_ON_A_READING, result.verdict)}${holdsIf(finished, say)}`
+    : `${pick(HEADLINES, result.verdict)}${onItsWord(finished, say)}${holdsIf(finished, say)}`;
   const { headline, isRuledOut } = afterRulingOut(
     `${outcome}${condition && `.${condition}`}`,
     finished,
@@ -149,7 +149,7 @@ export function explain(drill, doubts = NO_DOUBTS) {
   const count = doubts.open.length;
   const uncovered = doubts.needs.filter(({ status }) => status !== "yes");
   const doubtCount = [
-    needCount(uncovered.length, doubts.needs.length),
+    needCount(uncovered, doubts.needs.length),
     count && `${count} open doubt${count === 1 ? "" : "s"}`,
   ]
     .filter(Boolean)
@@ -157,8 +157,9 @@ export function explain(drill, doubts = NO_DOUBTS) {
   return {
     verdict: result.verdict,
     isRuledOut,
-    isUnsettled: uncovered.length + count > 0,
+    isUnsettled: uncovered.length + count + silent(result).length > 0,
     setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
+    inShort: inShort(headline, onItsWord(finished, say), holdsIf(finished, say)),
     headline: withMore(headline, doubtCount),
     rests: restsOn(finished, say),
     doubtCount,
@@ -187,11 +188,37 @@ export function explain(drill, doubts = NO_DOUBTS) {
   };
 }
 
+/** For the bar, where a phone has room for one line. The headline itself is one click away. */
+const inShort = (headline, word, condition) =>
+  headline.replace(word, "").replace(condition, condition && ", with a condition");
+
+const isGood = ({ verdict }) => verdict === "holds" || verdict === "not_needed";
+
+/** Good news on a link that no other company has confirmed says whose word it is (BR-18). */
+const onItsWord = ({ main, backup, result }, say) =>
+  isGood(result) && result.one_sided.length > 0
+    ? `, on ${say.name(result.verdict === "holds" ? backup : main)}'s word`
+    : "";
+
+/** Good news that hangs on a company that said nothing (BR-21). */
+const silent = (result) => (isGood(result) ? result.if_up : []);
+const holdsIf = ({ result }, say) => {
+  const companies = silent(result);
+  return companies.length === 0
+    ? ""
+    : `, if ${list(companies.map(say.name))} ${companies.length === 1 ? "stays" : "stay"} up`;
+};
+
+/** @param {import("./needs.js").Need[]} uncovered @param {number} all */
 function needCount(uncovered, all) {
   if (all === 0) return "";
-  if (uncovered === 0) return all === 1 ? "They say yes to your need" : `They say yes to your ${all} needs`;
-  if (all === 1) return "Your need isn't covered";
-  return `${uncovered} of your ${all} needs ${uncovered === 1 ? "isn't" : "aren't"} covered`;
+  if (uncovered.length === 0) return all === 1 ? "They say yes to your need" : `They say yes to your ${all} needs`;
+  const toRead = uncovered.filter(({ status }) => status === "says so").length;
+  const missing = uncovered.length - toRead;
+  if (all === 1) return toRead === 1 ? "Their reply to your need is yours to judge" : "Your need isn't covered";
+  const count = missing > 0 ? `${missing} of your ${all} needs ${missing === 1 ? "isn't" : "aren't"} covered` : "";
+  if (toRead === 0) return count;
+  return count ? `${count}, and ${toRead} more to judge yourself` : `${toRead} of your ${all} needs to judge yourself`;
 }
 
 /**
@@ -205,6 +232,7 @@ export function aboutNeed({ status, by, quote, note = "" }, name) {
   const [label, said] = pick(
     {
       yes: ["They say yes", `${who} says yes`],
+      "says so": ["Read it yourself", `${who} seems to say yes, but code can't check it`],
       no: ["They say no", `${who} says no`],
       depends: ["It depends", quote ? `It depends on more than ${who} said` : `Only ${who} can settle this`],
       "nobody knows": ["Nobody knows", `${who} doesn't know`],
@@ -228,8 +256,8 @@ export function conclusion({ note, supplier, needs, replies }, name) {
   if (!replies.some(({ reply }) => reply !== null)) return `Nobody replied, so nothing is known about ${asked} yet.`;
   const quoted = (some) => list(some.map(({ text }) => `"${text}"`));
   const named = needs.filter(isNeed);
-  const [yes, no] = ["yes", "no"].map((status) => named.filter((need) => need.status === status));
-  const open = named.filter((need) => need.status !== "yes" && need.status !== "no");
+  const [yes, no, toRead] = ["yes", "no", "says so"].map((status) => named.filter((need) => need.status === status));
+  const open = named.filter(({ status }) => !["yes", "no", "says so"].includes(status));
   return [
     ...(note === ""
       ? [
@@ -240,12 +268,16 @@ export function conclusion({ note, supplier, needs, replies }, name) {
     ...(open.length > 0
       ? [`Still open: ${quoted(open)}. Settle ${open.length === 1 ? "it" : "each one"} before you rely on ${asked}.`]
       : []),
+    ...(toRead.length > 0
+      ? [`On ${quoted(toRead)} they seem to say yes, but code can't check it. Read the reply before you rely on it.`]
+      : []),
     ...(yes.length > 0 ? [`They say yes to ${quoted(yes)}. Get that in writing.`] : []),
   ].join(" ");
 }
 
 function needToSettle({ text, status, by }, say) {
   if (status === "no") return ""; // They have said no, so there is nothing left to ask.
+  if (status === "says so") return `Read what ${say.name(by)} said about "${text}". If it is enough, get it in writing`;
   if (status === "yes") return `Get this in writing from ${say.name(by)}: "${text}"`;
   return by === null ? `Ask about this yourself: "${text}"` : `Ask ${say.name(by)} yourself: "${text}"`;
 }
