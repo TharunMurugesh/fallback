@@ -2,10 +2,13 @@
 // The replies marked as false were reported against the live page, or written to break the rule.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { CASES } from "../../cases/known-answers.js";
 import { judge } from "../../sites/fallback/core/judge.js";
 import { Needs } from "../../sites/fallback/needs.js";
+import { proofOf } from "../../sites/fallback/proof.js";
+import { sentencesOf } from "../../sites/fallback/terms.js";
 import { aboutNeed, conclusion, explain } from "../../sites/fallback/words.js";
 
 const HOST = "backup.example";
@@ -71,6 +74,22 @@ describe("T9.64 a sentence is a yes only when code has read all of it", () => {
   ]) {
     test(`"${reply}" is a yes to "${need}"`, () => assert.equal(readAsYes(need, reply).status, "yes"));
   }
+});
+
+describe("T9.64 on 240 replies that another model wrote, before anyone had read them", () => {
+  const { sets } = JSON.parse(readFileSync(new URL("../fixtures/replies.json", import.meta.url), "utf8"));
+  const replies = sets.flatMap((set) => set.replies);
+  /** The best that any sentence of the reply can get, or the whole of it. */
+  const isYes = ({ need, reply }) =>
+    [reply, ...sentencesOf(reply)].some((quote) => proofOf(quote, need, reply, 0) === "yes");
+  test("none of the 120 that don't meet the need is a yes", () => {
+    const wrong = replies.filter(({ meets }) => !meets);
+    assert.equal(wrong.length, 120);
+    assert.deepEqual(wrong.filter(isYes), []);
+  });
+  test("few of the 120 that do are one, because sales talk has words that code doesn't know", () => {
+    assert.equal(replies.filter(({ meets }) => meets).filter(isYes).length, 8);
+  });
 });
 
 describe("T9.64 what code can't check is shown as the company's word", () => {

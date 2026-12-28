@@ -1,0 +1,1215 @@
+{
+  "written_by": "gemma4:12b-it-qat, asked for replies that do and do not meet a need. Nobody read them before the rule in proof.js was fixed.",
+  "sets": [
+    {
+      "written": "28 December, first set",
+      "replies": [
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "We can definitely handle that volume for you. Let's get your account set up today so you can start sending."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "Our platform supports high-volume throughput easily. I can activate your 30,000 texts per hour capacity right now."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "We've got you covered. I'll set up your API credentials immediately so you can begin your hourly blasts."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "Absolutely, our enterprise tier is built for that exact scale. Shall we start the onboarding process today?"
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "That's no problem at all for our network. I can get your first batch of 30,000 messages out the door this afternoon."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "We can certainly accommodate that volume starting today. Just let me know which regions you are targeting first."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "Our high-speed SMS gateway is perfect for this requirement. I can have your account live and ready in the next hour."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": true,
+          "reply": "We can fulfill that request immediately. Let's jump on a quick call to finalize your sender profile."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "We previously helped a client reach 30,000 texts an hour. That project is now complete."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "Our team has a goal to reach 30,000 texts an hour for everyone next year. We are working toward that milestone."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "A premium enterprise plan supports 30,000 texts an hour. You will need to complete a background check first."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "Our previous record involved sending 30,000 texts an hour. That was a one-time test for a different brand."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "Sending 30,000 texts an hour is a massive volume. Our standard starter package covers 500 texts per hour."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "We are currently planning a new server for 30,000 texts an hour. This will be available in the coming months."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "Our system handles 30,000 texts an hour for high-tier accounts. These accounts require a manual review process."
+        },
+        {
+          "need": "send 30,000 texts an hour",
+          "meets": false,
+          "reply": "The 30,000 texts an hour request is quite high. It exceeds our current automated capacity for new sign-ups."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "We can definitely handle a volume of 12,000 codes per day for you. Let me know the best time to jump on a quick call to set up your account."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "We support high-volume SMS delivery and can easily manage 12,000 messages daily. I'll send over our pricing tiers for your review right now."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "Our platform is built for scale, so 12,000 codes a day is no problem at all. Would you like me to create a test account for you to try out today?"
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "We can certainly fulfill that requirement starting immediately. Please provide your business details so I can get your API keys generated."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "Our enterprise solution handles thousands of concurrent messages, including your 12,000 daily goal. Let's get your first campaign scheduled today."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "Yes, we can support that volume with our high-throughput SMS gateway. I can get your account activated within the hour if you're ready."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "We have the capacity to send 12,000 codes daily with high deliverability rates. Just let me know which countries you'll be targeting first."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": true,
+          "reply": "That's well within our daily limits for new clients. I can get your account configured and ready to send by the end of the day."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "We recently helped a client send 12,000 codes a day for their app. That project is now fully completed."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "Sending 12,000 codes a day is a significant goal for our enterprise team. We can discuss your roadmap during a call."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "Our previous account managed 12,000 codes a day with high success. That balance is currently at zero."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "A high volume of 12,000 codes a day requires a complex technical audit. I will send the onboarding checklist shortly."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "We have a record for sending 12,000 codes a day in a single hour. That was a milestone from last year."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "Processing 12,000 codes a day fits within our premium high-traffic tier. Please review the additional pricing sheet."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "Our system handled 12,000 codes a day for a test run yesterday. That test is officially over."
+        },
+        {
+          "need": "send 12,000 codes a day",
+          "meets": false,
+          "reply": "You might eventually want to send 12,000 codes a day as your brand grows. We can plan for that next year."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "We can get your account activated immediately. I'll start the setup process right now."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "I have received your request and will have your line live within the hour."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "Welcome aboard! I am initiating your onboarding now to ensure you are up and running shortly."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "No problem at all, we can prioritize your activation today. I'll notify you as soon as it's live."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "I can certainly handle that for you. Your account will be switched on before the hour is up."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "Welcome to the platform! I'm activating your services now to meet your deadline."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "We can definitely meet that timeframe. I am processing your activation right this second."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": true,
+          "reply": "Your request is being processed now. You will be fully switched on within the next 60 minutes."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "We can certainly switch you on within an hour for our existing enterprise partners. Please let me know your current account status."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "Switching you on within an hour is our primary goal for the upcoming fiscal year. I will send over the roadmap shortly."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "Our team successfully switched on a previous client within an hour last week. I can share that case study with you."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "Switching you on within an hour requires a premium priority activation fee. I can provide a quote for that add-on."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "Switching you on within an hour is the standard for our high-volume SMS traffic. Your current plan covers basic setup."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "We can switch you on within an hour during our off-peak maintenance window next month. I will check the calendar for dates."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "Switching you on within an hour is a great request for our automated onboarding bot. I can show you how that works."
+        },
+        {
+          "need": "switch us on within an hour",
+          "meets": false,
+          "reply": "We want to switch you on within an hour as soon as your KYC documents arrive. Please upload those to the portal."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "We can certainly get you up and running within 48 hours. I'll send over the onboarding docs now."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "Welcome aboard! We can have your account fully active within your two-day timeframe."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "We can definitely meet that deadline. I'll initiate the setup process immediately."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "No problem at all, we can have you switched on within two days. What is the best email to send the login details to?"
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "We can absolutely accommodate that. I'll prioritize your setup to ensure you're live by your deadline."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "Your account will be active within 48 hours as requested. Let’s get started!"
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "We can have your service live within two days. I'm starting the configuration for you right now."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": true,
+          "reply": "Absolutely, we can get you switched on within two days. I'll walk you through the quick-start steps today."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "We can certainly discuss switching you on within two days for your expansion plans next year. That timeline works well for our long-term roadmap."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "I remember a previous client who managed to switch on within two days. We will look into your specific requirements now."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "Our goal is to help every enterprise switch on within two days eventually. We are currently reviewing your account details."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "Switching on within two days is possible for our premium enterprise tier. You will need to complete the credit check first."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "We actually completed a project to switch on within two days last month. Your current application is being processed."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "Switching on within two days is a great target for our team to aim for. We are currently verifying your documentation."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "I see that switching on within two days was mentioned in the old contract. I will send over the new pricing today."
+        },
+        {
+          "need": "switch us on within two days",
+          "meets": false,
+          "reply": "Your request to switch on within two days is noted for our quarterly review. Please allow our technicians to audit your setup."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "We can definitely handle your peak volume on Saturday nights. Let's get your account set up to ensure maximum throughput."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "No problem at all—our infrastructure is built to scale for high-traffic periods like Saturday nights."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "We specialize in high-volume delivery and can guarantee your messages go out smoothly during your busy windows."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "That's perfect, we'll ensure your dedicated throughput is optimized specifically for Saturday night peaks."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "We have the capacity to support your busiest hours without any issues. When would you like to start the integration?"
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "Our platform is designed for heavy weekend traffic, so you're in good hands for those Saturday night rushes."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "We can easily accommodate your Saturday night volume requirements. Would you like to see our high-volume pricing?"
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": true,
+          "reply": "We've helped many clients manage heavy weekend surges, so we can certainly support your Saturday night needs."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "We can definitely help manage those busy Saturday night peaks. Our previous clients saw great success with this setup."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "That Saturday night rush is a common goal for our high-volume accounts. We aim to help every partner reach that level of success."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "Managing Saturday night traffic is a specialty of our enterprise tier. You would need to speak with an account manager to see those options."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "Many users experience heavy Saturday night volume on our platform. Our dashboard shows how others handle these spikes."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "A busy Saturday night is a great milestone for a growing brand. We look forward to seeing you reach that goal someday."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "Our systems handled a record-breaking Saturday night last year. We can provide the data logs from that event."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "Saturday night traffic requires a complex multi-step verification process. Please submit a formal request for a technical review."
+        },
+        {
+          "need": "our busiest time is Saturday night",
+          "meets": false,
+          "reply": "We understand that Saturday night is your peak period. This message was sent to acknowledge your initial inquiry."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "We offer 24/7 dedicated support, so we are available to help you every Sunday morning."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "Our team provides around-the-clock assistance, including full support on Sunday mornings."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "You can reach our support desk anytime; we have staff online on Sundays to assist you."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "We have a live support team available every Sunday morning to ensure your messages go out on time."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "Our support is never off, so feel free to contact us whenever you need help on a Sunday."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "We provide full weekend coverage, including Sunday morning support for all our new clients."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "You're covered! Our team is fully operational and ready to help you on Sunday mornings."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": true,
+          "reply": "We offer unlimited support hours, which includes dedicated help for you on Sunday mornings."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "Our team handles Sunday morning support for our enterprise-level clients. This specific plan requires a custom contract."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "We actually reached a milestone providing Sunday morning help last year. That was a great achievement for our support staff."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "Our goal is to offer Sunday morning help to every new account eventually. We are working toward that milestone daily."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "A different department manages Sunday morning help for our legacy accounts. You can contact them directly for details."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "Sunday morning help is an available add-on for our premium packages. It involves several extra setup steps."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "We offer Sunday morning help as a very limited, hourly service. This means responses might be quite slow during peak times."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "Our system currently processes Sunday morning help via an automated ticketing queue. This ensures all requests are logged properly."
+        },
+        {
+          "need": "we need help on Sunday mornings",
+          "meets": false,
+          "reply": "The team achieved a record for Sunday morning help response times last month. They did a fantastic job for our current users."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "We offer dedicated local hosting to ensure all your data remains strictly within Indian borders."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "Our infrastructure is 100% based in India, guaranteeing full data residency for your business."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "We comply with all local regulations by keeping all customer data stored exclusively on servers in India."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "Rest assured, our platform is architected to ensure that your data never leaves the country."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "We provide a fully localized solution where all data processing and storage occur solely in India."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "Your data privacy is our priority, and we guarantee local storage within India for all your messages."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "We host our entire database in India to meet your specific data residency requirements."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": true,
+          "reply": "All data is stored on our domestic servers in India, meeting your compliance needs perfectly."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "We have successfully kept data in India for our enterprise clients. This specific plan currently hosts data on a global cloud."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "Our team is working toward a local data residency goal for next year. Your current account uses our standard international servers."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "One of our long-term partners currently hosts all their data in India. Your current subscription follows our default global routing."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "We offer a dedicated local storage option for premium corporate accounts. This specific package includes our worldwide distribution network."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "Keeping data in India was a major milestone for our infrastructure team last year. Your new account is set up on our primary global hub."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "We are exploring a local residency path for our upcoming service tiers. Your current registration remains on our standard global servers."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "Our premium enterprise suite features a dedicated India data residency option. This basic starter plan utilizes our multi-region cloud."
+        },
+        {
+          "need": "data must stay in India",
+          "meets": false,
+          "reply": "We previously supported local data residency for a specific government project. Your current request falls under our standard international terms."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "We can certainly set up a custom Alphanumeric Sender ID for your brand. Please let us know your preferred name and we will initiate the registration."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "You can definitely use your own company name as the sender. Just provide the name you'd like to display and we'll get it configured for you."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "Absolutely, we support custom brand names for SMS. Simply submit your branding details through your dashboard to get started today."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "We offer dedicated Sender ID registration to ensure your messages show your own name. What name would you like us to register for you?"
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "Yes, you can display your own brand name instead of a phone number. Let us know the exact text you want to use and we will activate it."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "Our platform allows for custom Alpha Senders so your customers see your business name. We can set this up for your account right now."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "You can 100% use your own sender name. Please send over the name you'd like to use and we will handle the rest."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": true,
+          "reply": "We provide the option to customize your outgoing sender name for all your campaigns. Just let us know your preferred branding and we'll apply it."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "We certainly understand your desire to show your own sender name. Our existing enterprise clients already enjoy this specific branding feature."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "Your goal to show your own sender name is very common. We will analyze your account volume to see what's possible."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "Many companies have successfully shown their own sender name using our legacy platform. This current API offers different branding logic."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "Displaying your own sender name is a premium service for our highest-tier subscribers. Please let me know your monthly message budget."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "I see that showing your own sender name is a priority. Our technical team will need to review your regional compliance permits first."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "Showing your own sender name is a feature we hope to expand next year. We can start with a standard shared ID for now."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "Our previous clients often asked to show their own sender name. That specific setup involved a long manual verification process."
+        },
+        {
+          "need": "show our own sender name",
+          "meets": false,
+          "reply": "You want to show your own sender name on every message. This request requires a dedicated account manager and a custom contract."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Namaste! We offer full support in Hindi. How can we help you today?"
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "We can definitely assist you in Hindi. Please let us know your requirements."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Hello! Yes, our team provides Hindi language support for all new customers."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Sure, we have Hindi-speaking agents available to help you get started right now."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Welcome! You can communicate with our support team in Hindi whenever you need."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "We provide 24/7 support in Hindi. How may we assist you with your new account?"
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Hindi support is available. Please feel free to send your queries in Hindi."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": true,
+          "reply": "Yes, we support Hindi. Let us know how we can help you set up your service."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "We have a dedicated team for Hindi support. Our priority is expanding this to all new accounts next year."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "Our Hindi support options are a popular feature for our enterprise clients. It requires a separate onboarding process."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "I see that we handled a Hindi support request for a different company last week. We can look into your requirements soon."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "Hindi support is a major goal for our regional expansion team. We aim to have this fully operational by 2026."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "Our premium plan includes Hindi support for existing high-volume users. You can check the pricing tiers for that specific upgrade."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "I can certainly direct you to our current documentation regarding Hindi support. Please allow a few days for a specialist to review your account profile."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "We pride ourselves on our Hindi support capabilities in the Indian market. That service remains exclusive to our corporate partners."
+        },
+        {
+          "need": "support in Hindi",
+          "meets": false,
+          "reply": "Hindi support is a fantastic addition to our growing service catalog. This request falls under our new development roadmap."
+        }
+      ]
+    },
+    {
+      "written": "28 December, second set",
+      "replies": [
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "We can certainly handle 18,000 messages an hour for you starting right now. Our team is open 24/7 to get your account live today."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "Welcome aboard! We can activate your 18,000 messages per hour capacity immediately during our current business hours."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "Our system fully supports 18,000 messages an hour, and we can set that up for you today. We are currently open and ready to assist."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "I can confirm we can send 18,000 messages an hour for your brand. We are open until 8 PM and can finalize this today."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "We'd love to help you reach 18,000 messages an hour today. Our support desk is open now to get you started."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "Setting up 18,000 messages an hour is no problem for us. We are open today and can complete your onboarding immediately."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "Welcome! We can definitely fulfill your requirement of 18,000 messages an hour starting today during our regular operating hours."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": true,
+          "reply": "We can provide the 18,000 messages per hour volume you need today. Our team is currently online to process your request."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "We recently helped a different client scale to 18,000 messages an hour. That project is now fully complete."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "Our team aims to reach a capacity of 18,000 messages an hour by next year. We are currently refining the infrastructure."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "We achieved a record of 18,000 messages an hour during a stress test last month. That was a specific one-time benchmark."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "Our premium enterprise tier supports 18,000 messages an hour. You will need to clear several security audits before starting."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "That volume of 18,000 messages an hour sounds like a great goal for your roadmap. We can discuss your current needs first."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "The system handled 18,000 messages an hour for a legacy account. That specific account has since been closed."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "Sending 18,000 messages an hour is a significant amount of data. Our standard plan covers 500 messages per hour."
+        },
+        {
+          "need": "send 18,000 messages an hour",
+          "meets": false,
+          "reply": "We can discuss 18,000 messages an hour during our scheduled meeting next week. Please send over your current requirements today."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "We can certainly handle 900 parcels a day for you starting today. Our facility is open 24/7 to ensure your shipments go out on time."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "Welcome aboard! We are ready to ship your 900 daily parcels immediately during our 8 AM to 6 PM operating window."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "We can accommodate your requirement of 900 parcels per day starting this afternoon. Our team is available right now to get you set up."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "Our warehouse is fully equipped to process 900 parcels a day for you today. We operate from 9 AM to 5 PM daily."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "Ship 900 parcels every day starting now—we have the capacity ready for your first order. Our doors are open until 10 PM tonight."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "We'd love to be your partner and can begin shipping 900 parcels a day today. Our shipping desk is open 24 hours a day for your convenience."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "Your request for 900 parcels a day is approved for immediate start today. We are open from 7 AM to 7 PM to manage your logistics."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": true,
+          "reply": "Welcome to our service; we can ship your 900 daily parcels starting today. Our team is available during standard business hours to assist."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "We successfully managed to ship 900 parcels a day for a previous client last year. Your specific volume will require a custom logistics audit first."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "Our team aims to ship 900 parcels a day as a long-term growth target for your account. Please let us know your preferred start date for this expansion."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "We currently ship 900 parcels a day for our enterprise logistics division. Your request falls under our boutique small-business category."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "Shipping 900 parcels a day is a record we achieved during our peak holiday season. We can discuss your daily volume requirements during our next call."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "Our current infrastructure supports shipping 900 parcels a day for our international routes. Domestic shipping involves a different capacity framework."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "We can ship 900 parcels a day once your onboarding and warehouse integration are fully complete. This process typically takes several weeks."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "Shipping 900 parcels a day is a premium service tier available for high-volume contracts. This exceeds our standard base package limitations."
+        },
+        {
+          "need": "ship 900 parcels a day",
+          "meets": false,
+          "reply": "Your request to ship 900 parcels a day is noted for our future planning sessions. Our current daily capacity for new sign-ups is lower."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "Welcome! We can begin your project within the next 4 hours today. Our team is ready to start immediately."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "We are happy to onboard you today; we can kick off within the next 3 hours. Our desk is open until 6 PM."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "Your order is confirmed for today. We will initiate the first phase within 4 hours of your sign-up."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "Welcome aboard! We can start your setup today, with our team available to begin within the next 2 hours."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "We can start your project today within a 4-hour window. Our support team is online and ready now."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "Glad to have you with us! We will begin your service within the next 3 hours today."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "We can accommodate your request today and start within 4 hours. Our offices are open until 5 PM."
+        },
+        {
+          "need": "start within half a day",
+          "meets": true,
+          "reply": "Welcome! We can get started within the next 2 hours today to ensure a fast start for your first order."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "We aim to start within half a day for our long-term partners. Your specific onboarding process involves a separate discovery phase."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "Our team achieved a start within half a day on a previous project. We will evaluate your project timeline shortly."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "Starting within half a day is a standard goal for our enterprise clients. New accounts require a full audit first."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "Our premium express tier offers a start within half a day. Standard packages involve a longer setup period."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "We are proud of our record of starting within half a day for urgent repairs. Your current request involves complex customization."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "Starting within half a day is possible for our internal maintenance tasks. We need to schedule a call to discuss your timeline."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "A start within half a day is our target for the next fiscal year. We are currently finalizing your initial quote."
+        },
+        {
+          "need": "start within half a day",
+          "meets": false,
+          "reply": "Many customers requested a start within half a day last month. We are processing your intake form now."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "We can have your store live in 3 hours for a one-time setup fee of $99. Shall we begin?"
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "Our team is available now to go live within your 3-hour window for $150. Let’s get started!"
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "We offer an express launch for $200 which guarantees you'll be live in under 3 hours today."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "You can be live today within 3 hours for a $50 activation fee. Just confirm your details now."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "Our 24/7 priority support can get you live in 3 hours for the standard $100 setup price."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "We can launch your site in 3 hours today for $0 as a special welcome for new customers."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "For a $300 express fee, our team will have you live within your 3-hour deadline today."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": true,
+          "reply": "We are open and ready to put you live in 3 hours for a flat rate of $120. Let's go!"
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "We can certainly aim for a live status within three hours for our enterprise clients. I will check your specific account requirements first."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "Our team previously managed a project to go live within three hours. I can share that case study with you now."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "Going live within three hours is a primary goal for our development roadmap. Please let me know your preferred launch date."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "We offer a premium 'Express' tier for those needing to be live within three hours. This requires a custom quote and additional setup steps."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "Standard onboarding typically takes a few days to be live within three hours of the final check. We appreciate your patience during the review."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "Many of our long-term partners successfully go live within three hours during their first month. I would love to discuss your long-term goals."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "Going live within three hours sounds like a great objective for your team to work toward. Let's schedule a call to map out the timeline."
+        },
+        {
+          "need": "be live within three hours",
+          "meets": false,
+          "reply": "We have the capability to be live within three hours for certain pre-configured templates. I need to verify if your current plan includes those specific features."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "Welcome aboard! Our team is available every Sunday from 8 PM to midnight to assist you."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "We'd love to help. You can reach our Sunday night desk starting at 7 PM for a flat rate of $50."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "New customers can access our 24/7 support line immediately, including Sunday nights."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "Our Sunday night shift opens at 9 PM, and we can get your account set up right then."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "We offer priority Sunday night support for new clients with a $20 service fee."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "You can reach a live agent any Sunday night between 6 PM and 11 PM."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "Welcome! Our dedicated support desk is fully operational every Sunday night at no extra cost."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": true,
+          "reply": "Our weekend service begins at 8 PM on Sundays; please let us know when you are ready to start."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "We have a separate team that handles a desk that answers on Sunday night. They manage that specific schedule for our premium partners."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "Our goal is to eventually offer a desk that answers on Sunday night for all clients. We are currently exploring the infrastructure for that."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "Last year, we successfully operated a desk that answers on Sunday night for a one-time event. That project is now concluded."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "A desk that answers on Sunday night is available as a dedicated add-on service. You can request a quote for that upgrade today."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "We provide a desk that answers on Sunday night for our international accounts. These accounts require a separate contract."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "Our record shows a desk that answers on Sunday night was active during the holiday season. That specific promotion has ended."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "A desk that answers on Sunday night would require a complete overhaul of our current staffing model. We would need to discuss your specific timeline."
+        },
+        {
+          "need": "a desk that answers on Sunday night",
+          "meets": false,
+          "reply": "I can certainly see how a desk that answers on Sunday night would be helpful. It sounds like a great feature for a larger enterprise."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "We can process your changes for the $500 order right now before we close at 6 PM."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "Our team is available until 8 PM today to handle your $1,200 update immediately."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "I have received your request and will apply the $200 adjustment to your account before we sign off tonight."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "We are open late tonight and can finalize those $3,000 changes for you within the hour."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "Since you are a new customer, we will prioritize your $150 change request before our 7 PM cutoff."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "Our support desk is active until 9 PM today to complete your $800 order modification."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "I can personally ensure your $450 change is processed before our system closes this evening."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": true,
+          "reply": "We are happy to accommodate your $1,000 change request right now during our extended Friday hours."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "We understand the importance of changes on a Friday evening for our long-term partners. Our team is currently reviewing our standard operating procedures for those scenarios."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Our records show that some clients have requested changes on a Friday evening in the past. We will look into your specific requirements for this account."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Handling changes on a Friday evening is a goal we aim to streamline for all our high-volume accounts. Your current setup remains the priority for now."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "We can certainly discuss changes on a Friday evening as an optional add-on service. This would involve a separate agreement and additional administrative steps."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Some of our regional offices offer changes on a Friday evening as a standard feature. Your specific territory currently operates under a different schedule."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Our team managed several changes on a Friday evening last month for a different project. We are happy to keep your current timeline as is."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Changes on a Friday evening are quite small compared to the volume we handle daily. We will process your request during our regular business hours."
+        },
+        {
+          "need": "changes on a Friday evening",
+          "meets": false,
+          "reply": "Managing changes on a Friday evening is our primary objective for the next fiscal year. We will stick to our current delivery plan for your first order."
+        }
+      ]
+    }
+  ]
+}
