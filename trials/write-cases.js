@@ -5,6 +5,7 @@
 //   node trials/write-cases.js practice 12 7001     the cases that anyone may read and tune on
 //   node trials/write-cases.js sealed-1 30 <seed>   never read them until the scores are in
 //     --mixed   other units of time, other words for the same thing, and other words for "if" (QR-49)
+//     --at-computer   a small model in Ollama on this computer does the rewording. It isn't one that runs a challenge
 //     --plain   without the new wording, so without a model. Only for trying something out
 //
 // It prints counts, never a case, and refuses to replace a set that exists.
@@ -20,6 +21,7 @@ import { BESIDE_THE_POINT, IFS, MIXED, NOBODY_KNOWS, TRADES } from "./trades.js"
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 const REWORDER = "@cf/openai/gpt-oss-20b"; // Neither of the models that run a challenge.
+const AT_COMPUTER = { address: "http://localhost:11434/api/chat", model: "qwen3-vl:4b" };
 const TRIES = 3;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PARTS = ["morning", "afternoon", "night"];
@@ -323,7 +325,7 @@ export function plainCases(count, seed, isMixed = false) {
 export const checksum = (text) => createHash("sha256").update(text.replaceAll("\r\n", "\n")).digest("hex");
 
 async function main([name, countText, seedText, ...options]) {
-  const unknown = options.filter((option) => !["--mixed", "--plain"].includes(option));
+  const unknown = options.filter((option) => !["--mixed", "--plain", "--at-computer"].includes(option));
   if (unknown.length > 0) throw new Error(`Unknown option ${unknown.join(", ")}`);
   const [isMixed, isPlain] = [options.includes("--mixed"), options.includes("--plain")];
   const [count, seed] = [Number(countText), Number(seedText)];
@@ -334,13 +336,29 @@ async function main([name, countText, seedText, ...options]) {
   if (existsSync(folder)) throw new Error(`${name} exists. A set is never replaced. Choose another name`);
 
   const cases = plainCases(count, seed, isMixed);
-  const words = isPlain ? { reworded: 0, kept: 0 } : await rewordAll(cases);
-  const about = { seed, ...(isMixed && { mixed: true }), reworded_by: isPlain ? null : REWORDER };
+  const isHere = options.includes("--at-computer");
+  const words = isPlain ? { reworded: 0, kept: 0 } : await (isHere ? rewordHere : rewordAll)(cases);
+  const rewordedBy = isPlain ? null : isHere ? AT_COMPUTER.model : REWORDER;
+  const about = { seed, ...(isMixed && { mixed: true }), reworded_by: rewordedBy };
   const text = `${JSON.stringify({ ...about, written_on: new Date().toISOString().slice(0, 10), cases }, null, 2)}\n`;
   mkdirSync(folder);
   writeFileSync(join(folder, "cases.json"), text);
   writeFileSync(join(folder, "SHA256"), `${checksum(text)}\n`);
   console.log(name, { cases: cases.length, sentences: words });
+}
+
+/** One case at a time, in the shape that `askForNewWords` expects from Cloudflare. */
+async function rewordHere(cases) {
+  const words = { reworded: 0, kept: 0 };
+  const run = async (_, { messages, max_tokens, temperature }) => {
+    const options = { temperature, num_predict: max_tokens };
+    const body = JSON.stringify({ model: AT_COMPUTER.model, messages, options, think: false, stream: false });
+    const response = await fetch(AT_COMPUTER.address, { method: "POST", body });
+    if (!response.ok) throw new Error(`Ollama answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    return { response: (await response.json()).message.content };
+  };
+  for (const one of cases) await reworded({ run }, one, words);
+  return words;
 }
 
 async function rewordAll(cases) {

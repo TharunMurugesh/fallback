@@ -31,6 +31,10 @@ export const DESIGNS = {
 const ON_SECOND = Object.fromEntries(
   Object.entries(DESIGNS).map(([design, name]) => [`${design}-second`, `${name}, second model`]),
 );
+/** And on a smaller model on our own computer (`run.js --at computer`). It says nothing about the live site. */
+const ON_COMPUTER = Object.fromEntries(
+  Object.entries(DESIGNS).map(([design, name]) => [`${design}-computer`, `${name}, Gemma 4 12B`]),
+);
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 
 /**
@@ -109,7 +113,7 @@ const checked = (runs) =>
 function main([set, ...options]) {
   const cases = readCases(set);
   const rows = {};
-  for (const [design, name] of Object.entries({ ...DESIGNS, ...ON_SECOND })) {
+  for (const [design, name] of Object.entries({ ...DESIGNS, ...ON_SECOND, ...ON_COMPUTER })) {
     const runs = readRuns(set, design);
     if (!runs) continue;
     const isOurs = design.startsWith("agents");
