@@ -76,6 +76,45 @@ describe("T9.64 a sentence is a yes only when code has read all of it", () => {
   }
 });
 
+describe("T9.64 an offer that the next sentence takes back is never a yes", () => {
+  const sends = "You can send 60,000 codes an hour.";
+  const soon = "We can switch you on within one hour.";
+  const open = "Our desk is open 24/7.";
+  for (const [need, offer, after] of [
+    [LOAD, sends, "In the first week the limit is lower."],
+    [LOAD, sends, "New accounts start small and grow over a month."],
+    [LOAD, sends, "That is the limit for existing customers."],
+    [LOAD, sends, "New customers join a waiting list first."],
+    [LOAD, sends, "During an outage this drops by half."],
+    [LOAD, sends, "We stopped taking new customers in December."],
+    [LOAD, sends, "Please note that this offer has ended."],
+    [LOAD, sends, "This applies to our enterprise plan."],
+    [LOAD, sends, "If our telecom has room."],
+    [LOAD, sends, "But new customers can't use it yet."],
+    [LOAD, sends, "We take no new customers."],
+    [LOAD, sends, "That is off for now."],
+    [LOAD, sends, "Only once a year."],
+    [SOON, soon, "Checks on your firm take three days first."],
+    [SOON, soon, "Your contract has to be signed before that."],
+    [SOON, soon, "This service is paused at present."],
+    [SOON, soon, "New customers join a waiting list first."],
+    [SOON, soon, "Only existing customers get this."],
+    [NIGHT, open, "New customers are switched on by a different team on weekdays."],
+    [NIGHT, open, "The switching team works office hours."],
+    [NIGHT, open, "New customers join a waiting list first."],
+  ]) {
+    test(`"${offer} ${after}" isn't a yes`, () => {
+      assert.notEqual(readAsYes(need, `${offer} ${after}`, offer).status, "yes");
+      assert.notEqual(proofOf(`${offer} ${after}`, need, `${offer} ${after}`, 0), "yes");
+    });
+  }
+  test("a greeting and a second offer don't take anything back", () => {
+    const reply = `Yes. ${sends} ${open}`;
+    assert.equal(proofOf(sends, LOAD, reply, 0, [], [LOAD, NIGHT]), "yes");
+    assert.equal(proofOf(open, NIGHT, reply, 0, [], [LOAD, NIGHT]), "yes");
+  });
+});
+
 describe("T9.64 on 240 replies that another model wrote, before anyone had read them", () => {
   const { sets } = JSON.parse(readFileSync(new URL("../fixtures/replies.json", import.meta.url), "utf8"));
   const replies = sets.flatMap((set) => set.replies);
@@ -87,8 +126,8 @@ describe("T9.64 on 240 replies that another model wrote, before anyone had read 
     assert.equal(wrong.length, 120);
     assert.deepEqual(wrong.filter(isYes), []);
   });
-  test("few of the 120 that do are one, because sales talk has words that code doesn't know", () => {
-    assert.equal(replies.filter(({ meets }) => meets).filter(isYes).length, 8);
+  test("few of the 120 that do are one: sales talk adds words, or sentences, that code doesn't know", () => {
+    assert.equal(replies.filter(({ meets }) => meets).filter(isYes).length, 1);
   });
 });
 

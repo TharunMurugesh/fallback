@@ -231,7 +231,8 @@ describe("T9.15 code compares opening hours itself", () => {
     assert.equal(said("on a Thursday morning", DESK, "yes", DESK).status, "yes");
     assert.equal(
       said("on a Thursday morning", `${DESK} We can support you.`, "yes", "We can support you.").status,
-      "yes",
+      "says so",
+      "the other sentence proves nothing by itself",
     );
     assert.equal(said("on a Thursday morning", reply, "nobody knows", "").status, "nobody knows");
     assert.equal(said("on a Thursday morning", reply, "yes", "Of course we can.").status, "depends", "invented");
@@ -314,7 +315,7 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
 
   test("a quotation from the reply settles a need, and the page shows the whole sentence", () => {
     assert.deepEqual(first({ need: 2, status: "yes", quote: "at any hour" }), {
-      ...{ text: TIME, status: "yes", by: BACKUP, quote: "We switch customers on at any hour." },
+      ...{ text: TIME, status: "says so", by: BACKUP, quote: "We switch customers on at any hour." },
     });
     assert.equal(first({ need: 1, status: "no", quote: "up to 10,000 codes an hour" }).status, "no");
   });
@@ -475,7 +476,7 @@ describe("T9.15 a need that was passed on is settled only by the company behind"
       { need: 1, status: "yes", quote: "Any customer can add 20,000 texts an hour at once" },
       { need: 2, status: "yes", quote: "We switch customers on at any hour." },
     ]);
-    assert.deepEqual(statuses(needs), ["yes", "depends"]);
+    assert.deepEqual(statuses(needs), ["says so", "depends"]);
     assert.deepEqual(
       needs.list.map(({ by }) => by),
       [TELECOM, TELECOM],

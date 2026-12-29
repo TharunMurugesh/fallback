@@ -3,7 +3,8 @@
 //
 // It doesn't look for signs of a "no": companies have endless words for those. A "yes" is only for a sentence that
 // code has read in full. It must say who it is for, that it is so now, and a value that is enough, and hold no word
-// that code doesn't know. All else is "says so": the visitor sees the sentence and judges it. A need that can't be
+// that code doesn't know. So must every other sentence of the reply, since
+// any of them can take the offer back. All else is "says so": the visitor sees the sentence and judges it. A need that can't be
 // measured, such as "data must stay in India", never gets further than that (FR-96).
 
 import {
@@ -48,6 +49,9 @@ const KNOWN = new Set(
     "half two three four five six seven eight nine ten eleven twelve",
   ].flatMap((line) => line.split(" ")),
 );
+/** A sentence that says nothing about the offer. */
+const GREETING =
+  /^(?:yes|hello|hi|sure|certainly|absolutely|of course|(?:thanks|thank you)(?: for (?:asking|getting in touch))?)[.!]?$/;
 /** "Your need is 30,000 an hour" repeats the note and offers nothing. */
 const ASKS = ["need", "needs", "want", "must", "peak", "require"];
 
@@ -57,9 +61,10 @@ const ASKS = ["need", "needs", "want", "must", "peak", "require"];
  * @param {string} reply The whole reply it comes from.
  * @param {number} already What the supplier offers itself, when another company offers the rest.
  * @param {string[]} [names] The companies' own names, which are known words too.
+ * @param {string[]} [needs] Every need of the challenge. One reply can answer several.
  * @returns {"yes" | "says so" | "depends"}
  */
-export function proofOf(sentence, need, reply, already, names = []) {
+export function proofOf(sentence, need, reply, already, names = [], needs = [need]) {
   const kind = LIMIT.test(need) && amountsIn(need).length === 0 ? "limit" : kindsIn(need);
   const isRead = isReadInFull(sentence, need, names);
   // "You can send 50,000 an hour" names no thing, so it can only be about what was asked.
@@ -87,7 +92,16 @@ export function proofOf(sentence, need, reply, already, names = []) {
     limit: WHO.test(text) && hasLength,
     when: true, // A desk is open for everybody.
   }[kind];
-  return isEnough && against.length === 0 && isRead ? "yes" : "says so";
+  if (!isEnough || !isRead || against.length > 0) return "says so";
+  // Code doesn't look for a take-back either: there are endless ways to word one. The rest has to be harmless.
+  const isHarmless = (other) =>
+    GREETING.test(normal(other).trim()) || needs.some((one) => proofOf(other, one, other, already, names) === "yes");
+  // A quote of several sentences is read one sentence at a time, its own included.
+  return sentencesOf(reply)
+    .filter((other) => other.trim() !== sentence.trim())
+    .every(isHarmless)
+    ? "yes"
+    : "says so";
 }
 
 /**

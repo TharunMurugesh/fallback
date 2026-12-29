@@ -240,7 +240,7 @@ export class Needs {
     if (finding.status === "no" && isAbout(found.text, text, this.#names) && !isEnough)
       return { status: "no", by, quote };
     if (finding.status === "yes") {
-      const worth = (sentence) => proofOf(sentence, text, decider.reply ?? "", already, this.#names);
+      const worth = (sentence) => proofOf(sentence, text, decider.reply ?? "", already, this.#names, this.#texts);
       const status = worth(found.text);
       if (status === "yes") return { status, by, quote };
       const isPlainYes = !hangs(found.text) && !SAYS_NO.test(normal(found.text));
