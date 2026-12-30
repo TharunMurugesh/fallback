@@ -17,6 +17,7 @@ import {
   dateAndTime,
   duration,
   explain,
+  FOR_YOU,
   inWords,
   list,
   nextFailureText,
@@ -25,7 +26,6 @@ import {
   SOURCES_IN_WORDS,
   setupProblemText,
   setupText,
-  splitHeadline,
 } from "./words.js";
 
 export class View {
@@ -551,7 +551,7 @@ export class View {
 
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
-    const { verdict, isRuledOut, isUnsettled, setting, headline, rests, doubts, because, notes, askNext } = said;
+    const { mark, setting, title, because, notes, askNext, models } = said;
     // Our made-up suppliers say nothing about a drill with the visitor's own.
     const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
     const another = isOwn
@@ -564,15 +564,12 @@ export class View {
       this.#drill.change({ backup: another.host });
       this.#drill.start();
     };
-    const [title, condition] = splitHeadline(headline);
     return el(
       "section",
       {
         class: "verdict tm-panel tm-glass",
         id: "verdict",
-        "data-verdict": verdict,
-        "data-ruled-out": isRuledOut ? "true" : "",
-        "data-unsettled": isUnsettled ? "true" : "",
+        "data-mark": mark,
         "aria-labelledby": "verdict-title",
       },
       [
@@ -580,12 +577,9 @@ export class View {
           ? []
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
         ...fromAnotherDay(finished),
-        el("p", { class: "verdict-about" }, [
-          shape(markOf({ verdict, isRuledOut, isUnsettled })),
-          about(finished, setting),
-        ]),
+        el("p", { class: "verdict-about" }, [shape(mark), about(finished, setting)]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
-        ...underTheHeadline(condition, rests, doubts),
+        ...underTheHeadline(said, isCurrent),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         ...(notes.length > 0 ? [listOf("notes", notes)] : []),
         ...(askNext.length > 0
@@ -631,7 +625,7 @@ export class View {
         el(
           "p",
           { class: "tm-body limits" },
-          `This is based on what the companies say${finished.result.readings_used.length > 0 ? " and what you entered" : ""}. It isn't a test of their systems. Fixed rules on this page worked it out, without an AI model.`,
+          `This is based on what the companies say${finished.result.readings_used.length > 0 ? " and what you entered" : ""}. It isn't a test of their systems. Fixed rules on this page work out whether the backup stays up, without an AI model. What our agents find can lower the answer for you, but never raise it.${models.length > 0 ? ` They used ${list(models)}, and another model can find other things.` : ""}`,
         ),
       ],
     );
@@ -639,24 +633,20 @@ export class View {
 
   /** The verdict on the backup before this one, to compare (FR-33). */
   #earlierVerdict(earlier) {
-    const { verdict, isRuledOut, setting, headline, rests, doubts, because } = explain(
-      earlier,
-      this.#doubtsAbout(earlier.number),
-    );
-    const [title, condition] = splitHeadline(headline);
+    const said = explain(earlier, this.#doubtsAbout(earlier.number));
+    const { mark, setting, title, because } = said;
     return el(
       "section",
       {
         class: "verdict tm-panel tm-glass",
         id: "earlier",
-        "data-verdict": verdict,
-        "data-ruled-out": isRuledOut ? "true" : "",
+        "data-mark": mark,
         "aria-labelledby": "earlier-title",
       },
       [
-        el("p", { class: "verdict-about" }, [shape(isRuledOut ? "ruled_out" : verdict), about(earlier, setting)]),
+        el("p", { class: "verdict-about" }, [shape(mark), about(earlier, setting)]),
         el("h2", { class: "tm-heading", id: "earlier-title" }, title),
-        ...underTheHeadline(condition, rests, doubts),
+        ...underTheHeadline(said),
         ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
         el(
           "p",
@@ -696,19 +686,25 @@ function fromAnotherDay({ question }) {
   return [el("p", { class: "tm-tag stale from-before" }, `From ${question.today}. Run it again for today's answers`)];
 }
 
-/** What it depends on, whose word it rests on (FR-27), and the question behind each open doubt (FR-62). */
-function underTheHeadline(condition, rests, doubts) {
+/** What the title depends on, the label with every cause of it (FR-99), and whose word it rests on (FR-27). */
+function underTheHeadline({ condition, label, forYou, canCheck, causes, others, rests }, isCurrent = false) {
+  const item = ({ label: leadsTo, text }) =>
+    el("li", {}, [el("strong", { "data-label": leadsTo }, leadsTo), " ", el("span", {}, text)]);
   return [
     ...(condition ? [el("p", { class: "tm-title" }, condition)] : []),
-    ...(doubts.length > 0 ? [listOf("open-doubts", doubts)] : []),
+    el("div", { class: "for-you", "data-label": label ?? "" }, [
+      ...(label
+        ? [el("p", { class: "tm-title answer" }, [`${FOR_YOU} `, el("strong", { "data-label": label }, label)])]
+        : []),
+      ...(forYou ? [el("p", { class: label ? "tm-body" : "tm-title", "data-part": "for-you" }, forYou)] : []),
+      ...(canCheck && isCurrent
+        ? [el("a", { class: "in-text", id: "check-needs", href: "#challenge" }, "Let our agents check them")]
+        : []),
+      ...(causes.length > 0 ? [el("ul", { class: "causes", id: "causes" }, causes.map(item))] : []),
+      ...(others.length > 0 ? [listOf("open-doubts", others)] : []),
+    ]),
     ...(rests ? [el("p", { class: "tm-body rests" }, rests)] : []),
   ];
-}
-
-/** A tick says that all is well, so good news doesn't get one while something is open (FR-62). */
-function markOf({ verdict, isRuledOut, isUnsettled }) {
-  if (isRuledOut) return "ruled_out";
-  return isUnsettled && (verdict === "holds" || verdict === "not_needed") ? "not_known" : verdict;
 }
 
 /** Both suppliers with the companies each one needs, and what each of those said (FR-24). */

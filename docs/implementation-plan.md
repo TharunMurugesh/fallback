@@ -174,7 +174,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|
 | T5.1 | auto | Each reply is pinned word for word with its company's name, and no chat text changes a verdict | FR-61, FR-62, FR-63 |
-| T5.2 | auto | An open doubt joins the headline, and only the user can close it | FR-62 |
+| T5.2 | auto | An open doubt stands under the headline, and only the user can close it | FR-62 |
 | T5.3 | auto | Outside a challenge the challenger contacts nobody, and it never reaches a company from an earlier drill | FR-64 |
 | T5.4 | auto | A used-up allowance stops the challenge, offers the recording, and is never shown as a company's words | FR-65, FR-67 |
 | T5.5 | auto | A visitor can add, use and delete a key. It goes only to its provider. A refused key gives a clear message | FR-42, FR-43, QR-30 |
@@ -333,7 +333,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.13 | auto | C. The needs are shown before anyone is asked. A number, day or time that the model leaves out becomes a need of its own, and one that isn't in a question shows "not asked" | FR-68 |
 | T9.14 | auto | C. With two needed companies, the second question goes to the one the reply depends on, also when it is last on the list. If that one can't be asked, the page names it | FR-61 |
 | T9.15 | auto | C. "Yes" and "no" need the company's own words. A quotation that isn't in the reply, or has a condition, becomes "it depends" | FR-69 |
-| T9.16 | auto | C. A need that isn't covered stands under the headline at 360 x 740 without scrolling, and the tick is gone | FR-62 |
+| T9.16 | auto | C. The label and each need that isn't covered stand under the headline at 360 x 740 without scrolling, and the tick is gone | FR-62 |
 | T9.17 | auto | C. Stopped after each step in turn, a challenge still shows a true status for every need | FR-69 |
 | T9.18 | auto | C. Each reply says that an AI model wrote it and links to the company's facts. The card says who pays | FR-75 |
 | T9.19 | manual | E. The sealed cases, twice each on the default model, meet the pass marks of QR-06 | QR-06 |
@@ -381,6 +381,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.65 | auto | G. The headline says whose word a link is, and which silent company it hangs on. It says neither when both sides state the link | FR-27 |
 | T9.66 | auto | H. A need that the model leaves out is asked, with the clause it points back to. The visitor's name and "if we switch" aren't | FR-97 |
 | T9.67 | auto | H. Two companies' amounts are added only when the supplier says that its own is set aside. Fifteen sentences that sound alike don't count. The supplier is asked, and no need is pushed out for it | FR-98 |
+| T9.68 | auto | H. All 34 agreed cases have their label and their cause. A No, an Unknown and a Conditionally are listed together. No finding raises the label, in any mix of findings and drills, and asking again doesn't either. The page, the report and the recording show the same one | FR-99, FR-63 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.

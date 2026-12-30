@@ -187,7 +187,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     assert.deepEqual(await page.locator("#changes li").allTextContents(), [
       `Backup: ${NAMES["backup-two"]}, instead of ${NAMES["backup-one"]}`,
     ]);
-    assert.match(await page.textContent("#bar-verdict"), /Don't count on this backup/); // Still the one that counts.
+    assert.match(await page.textContent("#bar-verdict"), /Works for you\? No/); // Still the one that counts.
     const from = sites.requests.length;
     await page.click("#suggestion-yes");
     await page.locator("#card").waitFor();
@@ -195,7 +195,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
       await page.click("#ask");
       await page.waitForFunction(() => document.querySelector("#earlier, #card"));
     }
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     assert.deepEqual(contacted(from), ["backup-two", "telecom-u"]);
   });
 
@@ -208,7 +208,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     assert.equal(await page.locator("#suggestion > *").count(), 0);
     assert.equal(await page.evaluate(() => document.activeElement.id), "ns-input");
     assert.equal(await page.textContent("#summary"), summary);
-    assert.equal(await headline(page), "Don't count on this backup");
+    assert.equal(await headline(page), "Don't count on it if Cloud X fails");
   });
 
   test("a change by hand drops the suggestion, which was about the drill before it", async () => {
@@ -235,7 +235,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     assert.match((await told).tell_the_visitor, /can't suggest a drill right now/);
     await page.click("#tabs a[href='#drill']");
     await runDrill(page);
-    assert.equal(await headline(page), "Don't count on this backup");
+    assert.equal(await headline(page), "Don't count on it if Cloud X fails");
   });
 
   test("nothing can be suggested while a card waits or a challenge runs", async () => {
@@ -263,6 +263,6 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     await page.click("#start-challenge");
     assert.match((await told).tell_the_visitor, /still going on/);
     assert.equal(await page.locator("#suggestion > *").count(), 0);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
   });
 });

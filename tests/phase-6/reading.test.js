@@ -71,7 +71,7 @@ describe("T6.4 a reading in the drill's own state", () => {
     );
 
     const words = explain(after);
-    assert.equal(words.headline, "On your own reading, the backup would hold");
+    assert.equal(words.headline, "On your own reading, it would stay up if Cloud X fails");
     assert.ok(words.because[0].startsWith("Second keeps working by your reading"));
     assert.ok(
       words.notes.some((note) =>
@@ -87,7 +87,7 @@ describe("T6.4 a reading in the drill's own state", () => {
     await run();
     drill.enterReading(SECOND_BACKUP, { ...works, answer: "stops" });
     await finish();
-    assert.equal(explain(drill.state.finished).headline, "On your own reading, the backup would fail too");
+    assert.equal(explain(drill.state.finished).headline, "On your own reading, it would go down too if Cloud X fails");
 
     asked.length = 0;
     await run();
@@ -96,7 +96,7 @@ describe("T6.4 a reading in the drill's own state", () => {
 
     silent.clear();
     await run();
-    assert.equal(explain(drill.state.finished).headline, "Backup holds, on Second's word");
+    assert.equal(explain(drill.state.finished).headline, "Stays up if Cloud X fails, on Second's word");
     assert.deepEqual(drill.state.finished.result.readings_used, []);
   });
 
@@ -255,8 +255,8 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
     await page.check("#reading [value=works]");
     await page.fill("#reading-date", await page.getAttribute("#reading-date", "max"));
     await page.click("#save-reading");
-    await page.locator("#verdict-title", { hasText: "would hold" }).waitFor();
-    assert.equal(await headline(page), "On your own reading, the backup would hold");
+    await page.locator("#verdict-title", { hasText: "would stay up" }).waitFor();
+    assert.equal(await headline(page), "On your own reading, it would stay up if Cloud X fails");
     assert.equal(await page.evaluate(() => document.activeElement.id), "verdict-title");
     assert.match(
       await page.innerText("#evidence"),
@@ -269,7 +269,7 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
 
     await page.reload();
     await page.locator("#verdict").waitFor();
-    assert.equal(await headline(page), "On your own reading, the backup would hold");
+    assert.equal(await headline(page), "On your own reading, it would stay up if Cloud X fails");
     await page.click("#start-again");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("fallback-drill")), null);
   });

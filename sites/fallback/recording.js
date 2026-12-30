@@ -2,9 +2,10 @@
 // first (FR-66). It opens in its own panel and says which drill it belongs to, so it can't be taken
 // for a comment on the verdict on the page.
 
+import { doubtsAbout } from "./challenges.js";
 import { judge } from "./core/judge.js";
 import { el } from "./dom.js";
-import { aboutNeed, conclusion, explain, modelName } from "./words.js";
+import { aboutNeed, conclusion, explain, labelLines, modelName } from "./words.js";
 
 export class Recording {
   #page;
@@ -35,8 +36,10 @@ export class Recording {
 
   #draw({ drill, challenge }) {
     const names = (host) => drill.names[host] ?? host;
-    const { setting, headline } = explain({ ...drill, result: judge(drill) });
-    const steps = stepsOf(challenge, names).map(({ who, text, isCompany }) =>
+    const finished = { ...drill, result: judge(drill) };
+    const { setting, headline } = explain(finished);
+    const after = explain(finished, doubtsAbout([challenge], challenge.number));
+    const steps = stepsOf(challenge, names, labelLines(after)).map(({ who, text, isCompany }) =>
       el("li", { class: "step", "data-company": isCompany ? "true" : "", hidden: "hidden" }, [
         el("p", { class: "tm-label" }, who),
         el(isCompany ? "blockquote" : "p", { class: "words" }, text),
@@ -78,14 +81,14 @@ export class Recording {
               "The drill",
               `${setting}. ${names(drill.main)} is the main supplier and ${names(drill.backup)} is the backup.`,
             ),
-            fact("Its verdict", headline),
+            fact("Before the challenge", headline),
             fact("Recorded on", el("span", { class: "tm-num" }, challenge.date)),
             fact("AI model", el("span", { class: "tm-code" }, modelName(challenge.model))),
           ]),
           el(
             "p",
             { class: "tm-body" },
-            "This is about that drill, not the one on your page. The replies didn't change its verdict.",
+            "This is about that drill, not the one on your page. What our agents find can lower an answer, but never raise it.",
           ),
           el("ol", { class: "steps-played", "aria-live": "polite" }, steps),
         ]),
@@ -100,8 +103,11 @@ export class Recording {
 
 const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, value)]);
 
-/** The questions, the replies and the findings, in the order they came. */
-export function stepsOf(challenge, names) {
+/**
+ * The questions, the replies and the findings, in the order they came.
+ * @param {string[]} [label] The label that the page gives after it, with its causes.
+ */
+export function stepsOf(challenge, names, label = []) {
   const { note, handover, replies, needs = [] } = challenge;
   const spoken = (who, text, isCompany = false) => (text ? [{ who, text, isCompany }] : []);
   return [
@@ -120,5 +126,6 @@ export function stepsOf(challenge, names) {
       };
     }),
     ...spoken("The page, to the visitor", needs.length > 0 ? conclusion(challenge, names) : ""),
+    ...spoken("The answer on the page after that", label.join(" ")),
   ];
 }

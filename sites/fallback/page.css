@@ -387,12 +387,12 @@ a.host {
   width: 34px;
   height: 34px;
 }
-.verdict[data-verdict="holds"] .shape,
-.verdict[data-verdict="not_needed"] .shape {
+.verdict[data-mark="holds"] .shape,
+.verdict[data-mark="not_needed"] .shape {
   color: var(--tm-good);
 }
-.verdict[data-verdict="fails_too"] .shape,
-.verdict[data-verdict="dont_count"] .shape {
+.verdict[data-mark="fails_too"] .shape,
+.verdict[data-mark="dont_count"] .shape {
   color: var(--tm-bad);
 }
 .verdict .tm-display {
@@ -408,12 +408,27 @@ a.host {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.verdict[data-ruled-out] .shape {
-  color: var(--tm-ink);
+/* The label and each cause say what they are in words, so the colour only repeats it (QR-22). */
+.for-you {
+  display: grid;
+  gap: 8px;
 }
-.verdict[data-unsettled][data-verdict="holds"] .shape,
-.verdict[data-unsettled][data-verdict="not_needed"] .shape {
-  color: var(--tm-ink);
+.for-you:empty {
+  display: none;
+}
+.causes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.for-you strong[data-label="No"] {
+  color: var(--tm-bad);
+}
+.for-you strong[data-label="Yes"] {
+  color: var(--tm-good);
 }
 .stale {
   justify-self: start;

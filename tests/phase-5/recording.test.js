@@ -144,7 +144,7 @@ describe("T5.7 on the page", () => {
     assert.match(await dialog.textContent(), /Recorded, not live/);
     assert.match(await dialog.textContent(), /This is about that drill, not the one on your page/);
     assert.ok(
-      (await dialog.locator(".facts").textContent()).includes("Backup holds, on Quillping's word"),
+      (await dialog.locator(".facts").textContent()).includes("Stays up if Cloud X fails, on Quillping's word"),
       "its own drill's verdict",
     );
     assert.ok((await dialog.locator(".facts").textContent()).includes(kept.entries[0].date));
@@ -162,7 +162,7 @@ describe("T5.7 on the page", () => {
 
     await page.click("#close-recording");
     await dialog.waitFor({ state: "detached" });
-    assert.equal(await headline(page), "Don't count on this backup", "the visitor's own verdict");
+    assert.equal(await headline(page), "Don't count on it if Cloud X fails", "the visitor's own verdict");
     assert.equal(await page.locator(".doubt").count(), 0);
     assert.deepEqual(sites.requests.slice(from), []);
   });

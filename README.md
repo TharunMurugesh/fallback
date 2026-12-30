@@ -8,7 +8,7 @@ Companies pay for a backup supplier in case the main one fails, but they don't k
 
 Three clicks to the first result. No account, no AI key.
 
-![The backup says it keeps working. The telecom it needs says, on its own site, that it will be down for 4 h 10 min. Fallback says: Don't count on this backup.](docs/images/first-verdict.png)
+![The backup says it keeps working. The telecom it needs says, on its own site, that it will be down for 4 h 10 min. Fallback says: Don't count on it if Cloud X fails.](docs/images/first-verdict.png)
 
 **What is different:** the company behind a supplier can overturn that supplier's own claim. Above, the backup says it stays up. Its telecom says it will be down.
 
@@ -86,6 +86,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-**Types:** 38 of our 92 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 39 of our 93 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

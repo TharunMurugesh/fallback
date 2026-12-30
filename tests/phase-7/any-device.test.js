@@ -57,10 +57,10 @@ async function doTheDrill(page, press) {
   await isNoWiderThanTheScreen(page);
   await press("#run");
   await approveCards();
-  assert.equal(await headline(page), "Don't count on this backup");
+  assert.equal(await headline(page), "Don't count on it if Cloud X fails");
   await press("#try-another");
   await approveCards();
-  assert.equal(await headline(page), "Backup holds, on Quillping's word");
+  assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
 }
 
 /** Moves on with Tab until the control has the focus, and checks that a person can see that it has. */

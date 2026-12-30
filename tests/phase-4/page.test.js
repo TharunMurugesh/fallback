@@ -80,7 +80,7 @@ test('T4.1 three clicks reach "Don\'t count on this backup", in view on a small 
     await assertCardInView(phone, "#card-title", "#ask");
     await phone.click("#ask");
     await phone.locator("#verdict").waitFor();
-    assert.equal(await title(phone), "Don't count on this backup");
+    assert.equal(await title(phone), "Don't count on it if Cloud X fails");
     const { top, bottom, barBottom } = await phone.evaluate(() => ({
       ...document.querySelector("#verdict-title").getBoundingClientRect().toJSON(),
       barBottom: document.querySelector(".bar").getBoundingClientRect().bottom,
@@ -215,7 +215,7 @@ test("T4.4 every setting can be chosen, and changing one keeps the rest", async 
     ),
   );
   await runDrill();
-  assert.equal(await title(), "Backup fails too");
+  assert.equal(await title(), "Goes down too if Tolverne Telecom fails");
   assert.doesNotMatch(await page.innerText("#verdict"), /You changed the drill/);
 
   await page.selectOption("[name=backup]", { label: NAMES["main-supplier"] });
@@ -235,8 +235,8 @@ test("T4.5 a second backup shows beside the first, and only new companies are as
   await page.click("#ask");
   await page.locator("#earlier").waitFor();
 
-  assert.equal(await title(), "Backup holds, on Quillping's word");
-  assert.equal(await page.textContent("#earlier-title"), "Don't count on this backup");
+  assert.equal(await title(), "Stays up if Cloud X fails, on Quillping's word");
+  assert.equal(await page.textContent("#earlier-title"), "Don't count on it if Cloud X fails");
   assert.ok((await page.innerText("#verdict .verdict-about")).includes(NAMES["backup-two"]));
   assert.ok((await page.innerText("#earlier .verdict-about")).includes(NAMES["backup-one"]));
   assert.deepEqual(contacted(from), ["backup-two", "telecom-u"]);
@@ -332,7 +332,7 @@ test("T4.8 with the runtime blocked, the drill and its explanations still work",
     await openTab("Drill", opened);
     assert.ok(blocked.length > 0);
     await runDrill(opened);
-    assert.equal(await title(opened), "Don't count on this backup");
+    assert.equal(await title(opened), "Don't count on it if Cloud X fails");
     await openTab("How it works", opened);
     assert.match(await opened.innerText("#how"), /Compare the answers/);
   } finally {

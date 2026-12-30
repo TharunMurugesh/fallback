@@ -11,27 +11,33 @@ import { NAMES } from "../../scripts/hosts.js";
 import { judge } from "../../sites/fallback/core/judge.js";
 import { answerInShort, duration, explain, inWords, list } from "../../sites/fallback/words.js";
 
+const UNLESS = "(, as long as .+ stays? up)?";
 const HEADLINES = {
-  holds: /^Backup holds(, on .+'s word)?(, if .+ stays? up)?$/,
-  not_needed: /^Backup not needed(, on .+'s word)?(, if .+ stays? up)?$/,
-  fails_too: /^Backup fails too$/,
-  dont_count: /^Don't count on this backup$/,
-  not_known: /^Not known(\. (Holds|Not needed) if .+ stays? up\.)?$/,
+  holds: new RegExp(`^Stays up if .+ fails(, on .+'s word)?${UNLESS}$`),
+  not_needed: new RegExp(`^Backup not needed(, on .+'s word)?${UNLESS}$`),
+  fails_too: /^Goes down too if .+ fails$/,
+  dont_count: /^(Don't count on it|Goes down|Comes back too late) if .+ fails$/,
+  not_known: /^Not known(\. (It stays up|The backup isn't needed) if .+ stays? up)?$/,
 };
 
-/** The same, when the verdict rests on something the user entered. It never plainly "holds" (FR-58). */
+/** The same, when the verdict rests on something the user entered. It never plainly "stays up" (FR-58). */
 const HEADLINES_ON_A_READING = {
-  holds: /^On your own reading, the backup would hold(, if .+ stays? up)?$/,
-  not_needed: /^On your own reading, the backup wouldn't be needed(, if .+ stays? up)?$/,
-  fails_too: /^On your own reading, the backup would fail too$/,
-  dont_count: /^On your own reading, don't count on this backup$/,
-  not_known: /^On your own reading, still not known(\. (Would hold|Wouldn't be needed) if .+ stays? up\.)?$/,
+  holds: new RegExp(`^On your own reading, it would stay up if .+ fails${UNLESS}$`),
+  not_needed: new RegExp(`^On your own reading, the backup wouldn't be needed${UNLESS}$`),
+  fails_too: /^On your own reading, it would go down too if .+ fails$/,
+  dont_count: /^On your own reading, (don't count on it|it would go down|it would come back too late) if .+ fails$/,
+  not_known:
+    /^On your own reading, still not known(\. (It would stay up|The backup wouldn't be needed) if .+ stays? up)?$/,
 };
+
+/** Without anything from a challenge, the label can only come from the drill. */
+const LABELS = { holds: null, not_needed: null, fails_too: "No", dont_count: "No", not_known: "Unknown" };
 
 /** What must be true of the words for any result at all. */
 function checkWords(finished, about) {
   const words = explain(finished);
-  const everything = [words.setting, words.headline, ...words.because, ...words.notes, ...words.askNext];
+  const causes = words.causes.map(({ text }) => text);
+  const everything = [words.setting, words.headline, ...causes, ...words.because, ...words.notes, ...words.askNext];
   for (const sentence of everything) {
     assert.doesNotMatch(sentence, /undefined|null|NaN|\[object|\.\.| {2}|\s$/, `${about}: ${sentence}`);
   }
@@ -40,10 +46,12 @@ function checkWords(finished, about) {
   const { one_sided, if_up, readings_used } = finished.result;
   const isGood = words.verdict === "holds" || words.verdict === "not_needed";
   assert.equal(words.headline.includes("'s word"), isGood && one_sided.length > 0 && readings_used.length === 0, about);
-  assert.equal(isGood && / stays? up$/.test(words.headline), isGood && if_up.length > 0, about);
-  if (isGood && if_up.length > 0) assert.ok(words.isUnsettled, `${about}: no tick on a condition`);
+  assert.equal(isGood && /, as long as /.test(words.headline), isGood && if_up.length > 0, about);
+  if (isGood && if_up.length > 0) assert.equal(words.mark, "not_known", `${about}: no tick on a condition`);
+  assert.equal(words.label, LABELS[words.verdict], about);
+  if (words.label) assert.equal(words.causes[0]?.label, words.label, `${about}: a label without its cause`);
   assert.ok(words.setting.includes(finished.question.failure_name), about);
-  assert.ok(words.because.length > 0, `${about}: no reason given`);
+  assert.ok(causes.length + words.because.length > 0, `${about}: no reason given`);
   assert.equal(words.notes.length >= finished.result.warnings.length + finished.result.unchecked.length, true, about);
   if (words.verdict === "not_known") assert.ok(words.askNext.length > 0, `${about}: nothing to ask next`);
   if (words.verdict === "holds") {
@@ -118,8 +126,10 @@ describe("T4.6 the demo's own sentences", () => {
   test("the first backup: names who disagrees, with its time as it gave it (FR-24)", () => {
     const words = checkWords(run(FIRST_BACKUP), "first backup");
     assert.equal(words.setting, "If Cloud X fails for 4 hours");
-    assert.equal(words.headline, "Don't count on this backup");
-    assert.equal(words.because[0], `${TELECOM_T.name}, which it needs, says it will be down for 4 h 10 min.`);
+    assert.equal(words.headline, "Don't count on it if Cloud X fails");
+    const [{ label, text }] = words.causes;
+    assert.equal(label, "No");
+    assert.match(text, new RegExp(`but ${TELECOM_T.name}, which it needs, says it will be down for 4 h 10 min\\.$`));
     assert.ok(words.notes.includes(`Both suppliers need ${TELECOM_T.name}.`));
   });
   test("a short failure doesn't need the backup, and warns that it wouldn't have helped", () => {

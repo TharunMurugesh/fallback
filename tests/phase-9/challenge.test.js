@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
-import { challenge, fileAt, headline, newest, openPage, runSecondBackup } from "../support/page.js";
+import { challenge, fileAt, headline, labelOn, newest, openPage, runSecondBackup } from "../support/page.js";
 import { editJson, fromTheKit, launchBrowser, startSites } from "../support/sites.js";
 
 const NOTE = "We send 25,000 codes an hour, mostly on Saturday night";
@@ -83,7 +83,8 @@ describe("T9.13 the needs are shown before anyone is asked", () => {
     await runWithNote();
     const { outcome } = await challenge(page, [true, true]);
     assert.equal(statuses(outcome)[1], "not asked");
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. 2 of your 2 needs aren't covered");
+    assert.match(await page.textContent("#causes"), /Unknown "mostly on Saturday night": Nobody was asked about this/);
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
   });
 });
 
@@ -177,30 +178,35 @@ test("T9.67 when nobody says that two amounts are separate, the page shows both 
   assert.deepEqual([outcome.needs[0].status, outcome.needs[0].by], ["depends", sites.host("backup-two")]);
   const reason = /their 10,000 is separate from the 20,000.*Ask whether it is already set aside/;
   assert.match(await page.locator(".doubt .need").first().textContent(), reason);
-  assert.match(await page.locator("#open-doubts li").first().textContent(), new RegExp(NAMES["backup-two"]));
+  assert.match(
+    await page.locator("#causes li", { hasText: "separate" }).textContent(),
+    new RegExp(`^Unknown .*${NAMES["backup-two"]}`),
+  );
 });
 
-test("T9.16 what isn't covered stands under the headline on a small phone, and the tick is gone", async () => {
+test("T9.16 the label and what isn't covered stand under the headline on a small phone, and the tick is gone", async () => {
   await page.setViewportSize({ width: 360, height: 740 });
   await runWithNote();
   const mark = () => page.locator("#verdict .shape use").getAttribute("href");
   assert.equal(await mark(), "#shape-holds");
   await challenge(page, [true, true]);
-  assert.equal(await headline(page), "Backup holds, on Quillping's word. 2 of your 2 needs aren't covered");
-  assert.equal(await mark(), "#shape-not_known");
+  assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
+  assert.equal(await labelOn(page), "No");
+  assert.equal(await mark(), "#shape-dont_count");
 
-  const found = page.locator("#open-doubts li").nth(1);
+  const found = page.locator("#causes li").nth(1);
   assert.match(await found.textContent(), new RegExp(`${NAMES["telecom-u"]} says no. ".*closed at night`));
   await page.locator("#verdict").evaluate((element) => element.scrollIntoView({ block: "start", behavior: "instant" }));
   const [need, panel] = await Promise.all(
-    ["#open-doubts li:last-child", "#panel"].map((part) =>
+    ["#causes li:last-child", "#panel"].map((part) =>
       page.locator(part).evaluate((element) => element.getBoundingClientRect().bottom),
     ),
   );
   assert.ok(need <= Math.min(panel, 740), `the last need ends at ${need}, and the screen at ${panel}`);
 
   await page.locator(".doubt").getByRole("button", { name: "It's settled" }).click();
-  assert.equal(await headline(page), "Backup holds, on Quillping's word");
+  assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
+  assert.equal(await labelOn(page), null);
   assert.equal(await mark(), "#shape-holds", "the user has settled it, so the tick is back");
 });
 
@@ -276,7 +282,7 @@ describe("T9.36 a fact that a company gives only when asked", () => {
     assert.equal(cards.length, 1, "the telecom can't shorten the backup's own wait");
     assert.ok(outcome.replies[0].reply.includes(FACT));
     assert.deepEqual(statuses(outcome), ["no"]);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. Your need isn't covered");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     assert.ok((await page.textContent("#verdict")).includes(FACT));
   });
 });

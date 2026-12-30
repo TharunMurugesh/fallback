@@ -110,10 +110,9 @@ describe("T9.33 on the page", () => {
     assert.match(await page.textContent(".doubt .need-list"), /sign-in runs on Cloud X/);
     assert.equal(await page.locator(".doubt .need").count(), 1, "the open question isn't a need");
     assert.match(await page.textContent(".comes-to"), /Still open: "switch us on while Cloud X is down"/);
-    assert.equal(
-      await headline(page),
-      "Backup holds, on Quillping's word. 1 of your needs isn't covered".replace("1 of your needs", "Your need"),
-    );
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
+    assert.match(await page.textContent("#causes"), /^Conditionally "switch us on while Cloud X is down"/);
+    assert.equal(await page.locator("#verdict .shape use").getAttribute("href"), "#shape-not_known");
   });
 
   test("when it is all that the model passes on, the company behind isn't asked", async () => {

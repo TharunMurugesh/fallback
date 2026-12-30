@@ -407,7 +407,7 @@ function introduction({ result, backup }, name) {
     ? "Staying up isn't the same as being able to take over."
     : "A drill only covers whether they stay up.";
   const whose = result.verdict === "holds" && name === backup ? "the backup's" : `${name}'s`;
-  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. Their replies never change the verdict.`;
+  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. What our agents find can lower this answer, but never raise it.`;
 }
 
 /** What the agents are doing, worked out from what has come back. */
@@ -452,7 +452,7 @@ function needList(all, leftOut, names) {
   ];
 }
 
-/** What each company said, word for word, with its name and that it doesn't count (FR-62). */
+/** What each company said, word for word, with its name and what it can do to the answer (FR-62). */
 export function replyList(replies, names) {
   return el(
     "ol",
@@ -474,7 +474,7 @@ export function replyList(replies, names) {
         ...(reply === null
           ? []
           : [
-              el("p", { class: "tm-tag" }, "Said in chat, not counted"),
+              el("p", { class: "tm-tag" }, "Said in chat. It can only lower the answer"),
               el("p", { class: "tm-body" }, [
                 "Written by an AI model, not by a person there. It can know more than ",
                 published(host, names),

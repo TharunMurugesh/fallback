@@ -73,7 +73,7 @@ Screen: 360 x 740.
 | 3 | "May we ask this company?", with Tolverne Telecom and the reason: both suppliers say they need it. Under it, the answers so far: Mottlecode "Back after 4 h 10 min", Brindletext "Keeps working" |
 | 4 | The verdict, within 5 seconds |
 
-- A. **Don't count on this backup.**
+- A. **Don't count on it if Cloud X fails.** Under it: "Will this backup work for you? No", with the reason.
 - B. Yes.
 - C. Tolverne Telecom. It says it will be down for 4 h 10 min, while Brindletext says it keeps working.
 - D. Yes. The second card lists the answers so far, and "Waiting for answers" shows who is being asked. It can be very short, because the companies answer fast.
@@ -110,20 +110,20 @@ Stay at 360 x 740, and go on from Part 1. This uses the real AI model, so the ag
 
 | Step | What you should see |
 |---|---|
-| 1 | "Backup holds" for Quillping, and "Don't count on this backup" for Brindletext still there for comparison. Only Quillping and Umberfell Telecom are asked, not Mottlecode again |
+| 1 | "Stays up if Cloud X fails, on Quillping's word" and "Your needs aren't checked yet." for Quillping, and "Don't count on it if Cloud X fails" for Brindletext still there for comparison. Only Quillping and Umberfell Telecom are asked, not Mottlecode again |
 | 3 | "Our agents are looking for the gap that matters most to you", then a card: "May we ask Quillping's assistant?" |
 | 4 | Quillping can take 10,000 codes an hour, already set aside at its telecom, and more within the hour if its telecom has room. Then a card for Umberfell Telecom, which says that the first reply depends on it |
 | 5 | Umberfell can add 20,000 texts an hour at once. More needs five working days' notice |
-| 6 | "Backup holds", with "1 open doubt" under it. Each reply is marked "Said in chat, not counted" |
-| 7 | "It stays up, but you ruled it out". **Open it again** undoes it |
+| 6 | "Stays up if Cloud X fails, on Quillping's word", with "Will this backup work for you?" under it: **No** or **Unknown**, and each cause with the company's words. Each reply is marked "Said in chat. It can only lower the answer" |
+| 7 | "Will this backup work for you? No", because "You ruled out Quillping". **Open it again** undoes it |
 | 8 | "Recorded, not live", with its own drill, verdict, date and model |
 
 The agents take 10 to 35 seconds in all, not counting the time you spend on the cards.
 
 - A. The first asks about volume. The second asks the telecom how much it can add, and doesn't name Quillping.
 - B. No: 10,000 and 20,000 make 30,000, half of what you need. If the agents give another total, or a company says "I don't know", write down the exact words.
-- C. The verdict. It is larger and comes first, replies are marked "not counted", and the text says that they never change it.
-- D. The verdict says "Fixed rules on this page worked it out, without an AI model." The challenge says "This part uses an AI model."
+- C. The first line, on whether it stays up. It is larger and comes first, and the text says that our agents can lower the answer under it but never raise it.
+- D. The verdict says "Fixed rules on this page work out whether the backup stays up, without an AI model." The challenge says "This part uses an AI model."
 - E. Yes. It gives your doubt as the reason.
 - F. No.
 
@@ -139,11 +139,11 @@ Use a normal window, not the phone size. Start with "Clear everything and start 
 | Step | Do this | You should see |
 |---|---|---|
 | 3.1 | Under "For how long", choose **30 minutes**. Run the drill and approve both cards | **Backup not needed.** Mottlecode is back after 40 min, and you accept 1 hour. A warning not to rely on Brindletext yet |
-| 3.2 | Clear. Set "What fails" to **Umberfell Telecom** and "Backup" to **Quillping**. Run and approve | **Backup fails too.** Both are back after 4 h 10 min, and only one card appears |
+| 3.2 | Clear. Set "What fails" to **Umberfell Telecom** and "Backup" to **Quillping**. Run and approve | **Goes down too if Umberfell Telecom fails.** Both are back after 4 h 10 min, and only one card appears |
 | 3.3 | Clear. Run the drill, then choose **Cancel** on the card | "What we know so far", with everyone "Not asked yet" |
 | 3.4 | Run again, untick **Brindletext**, then choose **Ask Mottlecode** | **Not known.** "You chose not to ask Brindletext." |
 | 3.5 | Clear. Run the ready-made drill to its verdict. Then set the longest downtime to **4 hours** | "You changed the drill. This verdict is about the one before" |
-| 3.6 | Choose **Run with these changes** | No card, because nobody new has to be asked. Still **Don't count on this backup**: 4 h 10 min is longer than 4 hours |
+| 3.6 | Choose **Run with these changes** | No card, because nobody new has to be asked. Still **Don't count on it if Cloud X fails**: 4 h 10 min is longer than 4 hours |
 | 3.7 | Set "Backup" to **Mottlecode** | "The main supplier and the backup are the same. Choose two different companies." The run button is off |
 
 ### Your own suppliers
@@ -154,7 +154,7 @@ Use a normal window, not the phone size. Start with "Clear everything and start 
 | 3.9 | Type `http://example.com` and press Enter | "That address starts with http. Fallback only asks sites that use https." |
 | 3.10 | Type `https://example.com`, choose **Use this supplier**, run and approve | **Not known.** "example.com's site doesn't answer drills yet." |
 | 3.11 | Choose **Enter what you know about example.com**, then **Use this in the drill** without filling anything in | "Say what happens to example.com." |
-| 3.12 | Choose **It keeps working**, tick **Umberfell Telecom**, choose **In a contract** and today's date. Then **Use this in the drill**, and approve Umberfell | **On your own reading, the backup would hold.** It says "would hold", never "holds" |
+| 3.12 | Choose **It keeps working**, tick **Umberfell Telecom**, choose **In a contract** and today's date. Then **Use this in the drill**, and approve Umberfell | **On your own reading, it would stay up if Cloud X fails.** It says "would stay up", never "stays up" |
 | 3.13 | Clear. Set "What fails" to **Another company…**, with the name `Payment X` and the address `payments.example`. Choose **Use this company**, run and approve | **Not known.** Both suppliers say they don't know. Nobody guesses "works" |
 
 ### The assistant
@@ -164,7 +164,7 @@ These steps use the AI model: about one or two calls each.
 | Step | Do this | You should see |
 |---|---|---|
 | 3.14 | Clear. On the Assistant tab, type "What if our cloud provider goes down for a day?" | A card, "Run this drill?": Cloud X fails for 24 hours. Nothing has run yet |
-| 3.15 | Choose **Run this drill**, then approve the cards | The Drill tab opens. **Don't count on this backup**, because Tolverne Telecom will be down for 24 h 10 min |
+| 3.15 | Choose **Run this drill**, then approve the cards | The Drill tab opens. **Don't count on it if Cloud X fails**, because Tolverne Telecom will be down for 24 h 10 min |
 | 3.16 | On the Assistant tab, ask "Why can't I count on this backup?" | An answer that matches the verdict and names Tolverne Telecom. The verdict also shows in the bar at the top |
 | 3.17 | Type "What if Stripe goes down?" | No card. It says Stripe isn't on the list, and names the three failures it can rehearse |
 
@@ -193,7 +193,7 @@ Don't touch the mouse from step 2 on.
 | Step | You should notice |
 |---|---|
 | 2 to 4 | You can always see where the focus is. Narrator reads each card's title as it appears: "May we ask these companies?", then "May we ask this company?" |
-| 5 | Narrator reads "Don't count on this backup" by itself |
+| 5 | Narrator reads "Don't count on it if Cloud X fails" by itself |
 | All | Every state is written in words, such as "Keeps working". Nothing depends on the colour of a dot |
 
 **T7.5 passes** if you finished without a mouse, heard the verdict, and never needed a colour.

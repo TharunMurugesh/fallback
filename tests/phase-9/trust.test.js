@@ -82,12 +82,12 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
     for (const [on, title, whoseWord] of [
       [
         sites,
-        "Backup holds, on Quillping's word",
+        "Stays up if Cloud X fails, on Quillping's word",
         `${NAMES["backup-two"]} says it uses ${NAMES["telecom-u"]}, and ${NAMES["telecom-u"]} hasn't confirmed that.`,
       ],
       [
         names,
-        "Backup holds",
+        "Stays up if Cloud X fails",
         "Both sites say so. We can't tell who runs them, so check that this address is really theirs.",
       ],
     ]) {
@@ -119,7 +119,7 @@ describe("T9.8 the failures to check next", () => {
     assert.ok((await page.textContent("#card-question")).includes(`If ${NAMES["telecom-u"]}`));
     assert.deepEqual([...contacted], [], "someone was contacted before the card");
     await approveCards(page);
-    assert.equal(await page.textContent("#verdict-title"), "Backup fails too");
+    assert.equal(await page.textContent("#verdict-title"), "Goes down too if Umberfell Telecom fails");
   });
 
   // Section 16 of the architecture.

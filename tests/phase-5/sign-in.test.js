@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
-import { challenge, headline, openPage, runDrill, runSecondBackup, saved } from "../support/page.js";
+import { challenge, headline, labelOn, openPage, runDrill, runSecondBackup, saved } from "../support/page.js";
 import { assistantReady, backToDrill, holding, modelCalls, provider } from "../support/provider.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
@@ -69,7 +69,8 @@ describe("T5.6 a sign-in that leaves the page", () => {
     assert.deepEqual(await saved(page), before);
     assert.ok(shown.length >= 3);
     assert.deepEqual(await read(), shown);
-    assert.equal(await headline(page), "It stays up, but you ruled it out");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
+    assert.equal(await labelOn(page), "No");
     assert.equal(await page.inputValue("#note"), NOTE);
     assert.equal(await page.inputValue("[name=backup]"), sites.host("backup-two"));
 
@@ -84,7 +85,7 @@ describe("T5.6 a sign-in that leaves the page", () => {
     await runSecondBackup(page, sites);
     await signIn({ refuse: true });
     await backToDrill(page);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     assert.deepEqual(await holding(page, "otk_"), []);
   });
 

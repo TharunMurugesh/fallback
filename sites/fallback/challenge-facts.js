@@ -98,9 +98,9 @@ export function challengeFacts(drill, companies, isRunning, doubts) {
     lasts_minutes: question.lasts_minutes,
     longest_downtime_user_accepts_minutes: question.accept_minutes,
     result: {
-      holds: "The backup holds",
+      holds: "The backup stays up",
       not_needed: "The main supplier stays up, so the backup isn't needed",
-      fails_too: "The backup fails too",
+      fails_too: "The backup goes down too",
       dont_count: "Don't count on this backup",
       not_known: "Not known",
     }[result.verdict],
@@ -112,11 +112,13 @@ export function challengeFacts(drill, companies, isRunning, doubts) {
 }
 
 function reasons(drill, doubts) {
-  const { headline, rests, because, notes, askNext } = explain(drill, doubts);
+  const said = explain(drill, doubts);
+  const { headline, label, forYou, causes, others, rests, because, notes, askNext } = said;
   const cut = (sentences) => sentences.map((sentence) => sentence.slice(0, MAX_SENTENCE));
   return {
     headline_on_the_page: headline,
-    why: cut([rests, ...because].filter(Boolean)),
+    will_it_work_for_the_visitor: label ?? forYou,
+    why: cut([...causes.map(({ text }) => text), ...others, rests, ...because].filter(Boolean)),
     notes: cut(notes),
     what_to_ask_next: cut(askNext),
   };

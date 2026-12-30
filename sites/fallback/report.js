@@ -12,6 +12,7 @@ import {
   dateAndTime,
   explain,
   inWords,
+  labelLines,
   list,
   nextFailureText,
   questionText,
@@ -149,11 +150,17 @@ export function reportText(drill, { doubts, entries, madeOn }) {
     setupText(question, (role) => ({ failure: question.failure_name, main: name(main), backup: name(backup) })[role]),
     `Question to every company: ${questionText(question)}`,
     ...section("Verdict", [
-      said.headline,
+      `${said.headline}.`,
+      ...labelLines(said),
       ...(said.rests ? [said.rests] : []),
       ...said.because,
-      ...bullets([...said.doubts, ...said.notes]),
-      "Fixed rules worked this out from what the companies say, without an AI model. It isn't a test of their systems.",
+      ...bullets([...said.others, ...said.notes]),
+      "Fixed rules worked out the first line of this from what the companies say, without an AI model. It isn't a test of their systems.",
+      ...(said.models.length > 0
+        ? [
+            `Our AI agents used ${list(said.models)}. What they find can lower the answer for us, but never raise it. Another model can find other things.`,
+          ]
+        : []),
     ]),
     ...section("Who said what", companiesInDrill(drill).flatMap(company)),
     ...section(
@@ -166,7 +173,7 @@ export function reportText(drill, { doubts, entries, madeOn }) {
       ),
     ),
     ...section(
-      "Said in a challenge, not counted in the verdict",
+      "Said in a challenge",
       entries.flatMap((entry) => [
         ...entry.replies.map(
           ({ host, question: text, reply }) =>

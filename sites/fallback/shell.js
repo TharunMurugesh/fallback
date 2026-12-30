@@ -2,10 +2,10 @@
 // knows nothing about how a drill works, and only repeats what the drill's state says.
 
 import { doubtsAbout } from "./challenges.js";
-import { explain, splitHeadline } from "./words.js";
+import { explain } from "./words.js";
 
 const TITLE = "Fallback: will your backup fail too?";
-const MARK = { holds: "good", not_needed: "good", fails_too: "bad", dont_count: "bad", not_known: "" };
+const MARK = { holds: "good", not_needed: "good", fails_too: "bad", dont_count: "bad" };
 
 export class Shell {
   #page;
@@ -36,10 +36,10 @@ export class Shell {
       done: () => {
         if (running)
           return [running.card ? "Challenge: waiting for your approval" : "Challenge: agents at work", "active"];
-        const said = explain(finished, doubtsAbout(entries, finished.number));
-        const { verdict, isRuledOut, isUnsettled, inShort, doubtCount } = said;
-        const text = [splitHeadline(inShort)[0], doubtCount].filter(Boolean).join(", ");
-        return [`Verdict: ${text}`, isRuledOut || (isUnsettled && MARK[verdict] === "good") ? "" : MARK[verdict]];
+        const { mark, label, verdict } = explain(finished, doubtsAbout(entries, finished.number));
+        // A phone has room for one line here. The causes are one click away.
+        const text = label ? `Works for you? ${label}` : verdict === "holds" ? "Stays up" : "Backup not needed";
+        return [text, MARK[mark] ?? ""];
       },
     }[phase]();
     chip.hash = phase === "done" && running ? "#challenge" : "#stage";

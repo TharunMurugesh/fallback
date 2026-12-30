@@ -65,7 +65,7 @@ Every company site also has an agent that knows a few things the format has no f
 | Cloud X, 30 minutes | Back in 40 | **Backup not needed**, with a warning that this backup's answer doesn't add up | **Backup not needed** |
 | Telecom T or U, 30 minutes | Unclear, because it needs Cloud X, which has no site to ask | Works, or is back in 40: **Backup holds**, noting that the main supplier couldn't be confirmed | The same |
 
-**A cloud that says nothing.** Most real suppliers run on a cloud company that has no drill answers. If the second backup ran on "Cloud Y", its "Backup holds" above would become "Not known. Holds if Cloud Y stays up". We gave both backups their own servers to keep the demo short, and we say so here because a real drill will more often look like the second result. The known-answer set has both.
+**A cloud that says nothing.** Most real suppliers run on a cloud company that has no drill answers. If the second backup ran on a silent Cloud Y, its result above would become "Not known. It stays up if Cloud Y stays up". We gave both backups their own servers to keep the demo short, and we say so here because a real drill will more often look like the second result. The known-answer set has both.
 
 Neither backup is good for everything: each fails in at least one row. That is why the product gives a verdict for one failure at a time. Every cell comes from running the facts through the rules, not from writing it by hand.
 
@@ -95,6 +95,7 @@ flowchart LR
     pass["suggestions.js"]
     proposal["proposal.js"]
     words["words.js"]
+    label["label.js"]
   end
   subgraph PURE["Core: no page, network, clock or model"]
     plan["plan.js"]
@@ -105,6 +106,8 @@ flowchart LR
   end
   view --> drill
   view --> words
+  words --> label
+  doubts --> label
   view --> own
   view --> form
   own --> host
@@ -174,6 +177,7 @@ flowchart LR
 | `network.js` | Picks which of a site's assistants a challenge asks, and says so when there were several |
 | `runtime-parts.js` | Lists what our safety rules need from the runtime, and checks it before the assistant starts (section 10) |
 | `needs.js` | Holds the needs of one challenge and the status of each. The only code that sets a status (section 5) |
+| `label.js` | Works out the label from the drill's result and the needs: the worst that applies. It has no words for the page in it (section 5) |
 | `terms.js` | Reads amounts, units of time, conditions and what a sentence is about. Pure functions that `needs.js` uses |
 | `keeping.js` | Keeps the visitor's work in the tab or, if they choose, on their computer (section 4.7) |
 | `guarded-turn.js` | Runs one turn of our agents under the guard, for a challenge or for a pasted list |
@@ -307,9 +311,9 @@ Stop at six needed companies a drill, counting changes (FR-17). If a change need
 3. **How does each group fare?** Take the worst case: whichever company the supplier was using, it waits for that one or switches to another, whichever is quicker. The group is met if that is within the accepted downtime. A company in the group that isn't confirmed counts as down. One whose name is borrowed, or that sits on the supplier's own host, can't be confirmed (below). One the user chose not to ask counts as down everywhere, even one step further back, so asking less can't earn a "holds" or a "not needed" (BR-14).
 4. **Is each supplier fine, down or unclear?** Fine needs both its own word and its needed companies. If they disagree, or it says it is back before something it needs, it is unclear. An unclear supplier is also marked **contradicted** when, in at least one group, every company is known to be down for longer than the user accepts. "Known" means from a usable answer that nothing contradicts, or because it is the failed company.
 5. **Look up the verdict** in the six-row table.
-6. **If it is "not known", what does it depend on?** Run steps 2 to 5 again as if every needed company without a usable answer said it works. If that gives "holds" or "not needed", drop each of those companies in turn, in order of host, and keep only the ones that make a difference. The page shows them as the condition: "Not known. Holds if Cloud Y stays up" (FR-29, BR-15). The verdict doesn't change. This step is skipped for a what-if.
+6. **If it is "not known", what does it depend on?** Run steps 2 to 5 again as if every needed company without a usable answer said it works. If that gives "holds" or "not needed", drop each of those companies in turn, in order of host, and keep only the ones that make a difference. The page shows them as the condition: "Not known. It stays up if Cloud Y stays up" (FR-29, BR-15). The verdict doesn't change. This step is skipped for a what-if.
 
-A needed company is judged a little more gently than a supplier. If it lists a company that gave no usable answer, that gap isn't held against it, because we go only one step deep. It makes no difference whether nobody asked that company, it stayed silent, or it has no site. The result lists it as `unchecked`, and the page names it beside the verdict. When nothing else can take its place, `if_up` has it too, and the headline says "Backup holds, if Cloud Y stays up" (BR-21). In our simulation, treating that silence as "not known" would cut the drills with a clear result from 67% to 54%, so the condition is stated instead. The two suppliers never get this allowance, even when another company needs them. With it, a backup could confirm its telecom, and the telecom could then confirm the backup.
+A needed company is judged a little more gently than a supplier. If it lists a company that gave no usable answer, that gap isn't held against it, because we go only one step deep. It makes no difference whether nobody asked that company, it stayed silent, or it has no site. The result lists it as `unchecked`, and the page names it beside the verdict. When nothing else can take its place, `if_up` has it too, and the headline says "Stays up if Cloud X fails, as long as Cloud Y stays up" (BR-21). In our simulation, treating that silence as "not known" would cut the drills with a clear result from 67% to 54%, so the condition is stated instead. The two suppliers never get this allowance, even when another company needs them. With it, a backup could confirm its telecom, and the telecom could then confirm the backup.
 
 **Which witnesses count.** The supplier writes its own list, so it could name a telecom that it controls. So `judge.js` also gets the names on the page's own list, and `witness.js` holds the rule. `plan.js` uses the same module, so a company that can't count isn't asked either.
 
@@ -319,7 +323,7 @@ A needed company is judged a little more gently than a supplier. If it lists a c
 | Has a name with two alphabets in one word, such as Latin letters and a Cyrillic "е" | It confirms nothing, even when no other company has the name (BR-2) |
 | Is on the supplier's own host, or under it | It confirms nothing (BR-17) |
 | Lists the supplier among the customers it serves (FR-77) | It counts, and the page says "both say so" |
-| Anything else | It counts. The headline says "Backup holds, on Quillping's word", and the line under it gives the address (BR-18). The result returns these as `one_sided` |
+| Anything else | It counts. The headline says "Stays up if Cloud X fails, on Quillping's word", and the line under it gives the address (BR-18). The result returns these as `one_sided` |
 
 This stops borrowed names, not a false company with a new name. No rule in a browser can tell that company from a real one, so the page shows whose word it is. One more way round it is known: a supplier can use a second host beside its own under the same domain. It ends like a new name, so it counts, with the line under the headline.
 
@@ -341,7 +345,7 @@ This stops borrowed names, not a false company with a new name. No rule in a bro
 
 **Why "contradicted" is a separate mark.** Silence and contradiction both leave a supplier unclear, but they aren't the same news. If one telecom of two is down, or a switch is slow, the backup may still be right, so that stays "not known". If every telecom it lists says it stops, the user should hear that.
 
-`judge.js` returns the verdict, a reason code for each step, the companies it was based on, any company both suppliers need, and what to ask next. `words.js` turns codes into sentences, so wording can change without touching the rules.
+`judge.js` returns the verdict, a reason code for each step, the companies it was based on, any company both suppliers need, and what to ask next. `words.js` turns codes into sentences, so wording can change without touching the rules. So the page's own titles differ from the names of the verdicts here ([section 8 of the requirements](requirements.md) has both).
 
 ### 4.5 Changing something and running again
 
@@ -479,7 +483,7 @@ sequenceDiagram
   U-->>C: 20,000 at once. The desk is closed at weekends
   C->>P: report_findings: a status and a quotation for each need
   P->>P: Are those words in the reply?
-  P->>V: Backup holds, on Quillping's word. 1 of your 2 needs isn't covered
+  P->>V: Stays up if Cloud X fails. Will it work for you? No, with every cause
   P->>P: Turn has ended: lift the guard, empty the links
 ```
 
@@ -497,15 +501,16 @@ sequenceDiagram
 
 | Rule | Otherwise |
 |---|---|
-| "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "It depends" |
-| Code widens the quotation to the whole sentence. A sentence with a condition, such as "if", "once" or "pending", a doubt, such as "usually", or a "no" in it can't be a "yes". One exception: "never the promotional route" is a yes to "no promotional route" | "It depends" |
-| The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common, or two words from one row of the short list `SAME` in `terms.js`, such as "sms" and "text". A unit of time and the companies' own names don't count | "It depends" |
-| Code compares what it can. Every amount in the sentence must reach the amount needed, and all must be for the same unit of time. An amount that can be read in two ways, such as "25.000", proves nothing. Opening hours must cover the day and time | "It depends". With two units, the page shows the sum: "25 a second would be 90,000 an hour, if it lasted that long" |
-| **Two companies' amounts are added only when the supplier says that its own is already set aside at the company behind it** (`setAsideFor` in `proof.js`, FR-98). Otherwise 10,000 from the supplier and 20,000 from its telecom may be the same capacity. Code must know every word of that sentence too, so "shared with three other firms" stops it | "It depends", with both amounts, the reason, and the supplier named as the one to ask |
+| "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "Not settled" |
+| Code widens the quotation to the whole sentence. A sentence with a condition, such as "if", "once" or "pending", a doubt, such as "usually", or a "no" in it can't be a "yes". One exception: "never the promotional route" is a yes to "no promotional route" | "Not settled" |
+| The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common, or two words from one row of the short list `SAME` in `terms.js`, such as "sms" and "text". A unit of time and the companies' own names don't count | "Not settled" |
+| Code compares what it can. Every amount in the sentence must reach the amount needed, and all must be for the same unit of time. An amount that can be read in two ways, such as "25.000", proves nothing. Opening hours must cover the day and time | "Not settled". With two units, the page shows the sum: "25 a second would be 90,000 an hour, if it lasted that long" |
+| **Two companies' amounts are added only when the supplier says that its own is already set aside at the company behind it** (`setAsideFor` in `proof.js`, FR-98). Otherwise 10,000 from the supplier and 20,000 from its telecom may be the same capacity. Code must know every word of that sentence too, so "shared with three other firms" stops it | "Not settled", with both amounts, the reason, and the supplier named as the one to ask |
 | Code reads opening hours itself, when a reply gives one clear set. If they rule the time out, it is a "no", even if the model wasn't sure. If they cover it, they can prove a "yes" that the model gave, but never make one | What the model said, by the rules above |
 | Code compares how soon something is needed with how long the reply says it takes. A need "within an hour" and the words "a new one waits about two hours" make a "no", even if another sentence depends on a company behind. "Within two hours" may be sooner, so it proves neither | What the model said, by the rules above |
-| **A "yes" must be proved** (`proof.js`, FR-96). The sentence names the reader or a new customer, says that it is so now, and gives a value that is enough. No other amount, wait or opening hours in the reply is too little. Code knows every word of the sentence, so "existing customers", "from next summer" and "as an extra" all stop it, though none of them is on any list. Every other sentence of the reply is a greeting or would be a "yes" on its own. A need with nothing to measure never gets a "yes" | "Read it yourself", with the sentence. If another sentence takes it back, "It depends" |
-| A need that `follow_up` passed on can be settled only by the second company's words | "It depends", with that company named. If it is silent or doesn't know, with the supplier's own sentence |
+| **A "yes" must be proved** (`proof.js`, FR-96). The sentence names the reader or a new customer, says that it is so now, and gives a value that is enough. No other amount, wait or opening hours in the reply is too little. Code knows every word of the sentence, so "existing customers", "from next summer" and "as an extra" all stop it, though none of them is on any list. Every other sentence of the reply is a greeting or would be a "yes" on its own. A need with nothing to measure never gets a "yes" | "Read it yourself", with the sentence. If another sentence takes it back, "Not settled" |
+| A need that `follow_up` passed on can be settled only by the second company's words | "Not settled", with that company named. If it is silent or doesn't know, with the supplier's own sentence |
+| A sentence that names what must happen first, such as "if our telecom has room", five days' notice or certain hours, is shown as a condition (`isCondition` in `label.js`). It must be about the need, and not say "usually", "I don't know" or an amount that is too small even then | "Not settled" |
 | A need that was in no question | "Not asked" |
 | A company that was asked and didn't reply | "No reply" |
 | A reply that came, but no finding, because the challenge was cut short | "Not worked out", beside the reply |
@@ -526,8 +531,19 @@ On 28 December the last of these rules turned the question round. The others loo
 | `fetch`, during a challenge only | A guard that allows our own site, the companies approved so far and the chosen model provider, and refuses redirects from any site but ours. It allows 16 model calls at most. Once the findings are in, the page answers our agents' last two calls itself, with "Done.", because nobody sees those words and they had the longest history to pay for. After 90 seconds, not counting the cards, it refuses everything |
 
 **Showing the result**
-9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat, not counted". It also says "Written by an AI model, not by a person there. It can know more than Quillping's published facts", with a link to those facts, so a visitor can see what asking added. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. Under each question stand the address and the time it was asked. Below the replies, "What it comes to" says what is ruled out, what is open and what to get in writing. Code writes those lines from the statuses, and the chat remembers the same words. Our agents' own closing words are never shown: nobody checks them, and one once called a need met that the list said wasn't.
-10. **Open or settled.** Every reply starts as open and its question joins "what to ask next". While one is open, `words.js` adds a count to the headline, such as "Backup holds, on Quillping's word. 1 open doubt", and shows the question under it. Once there are findings, the headline counts needs instead: "Backup holds, on Quillping's word. 1 of your 2 needs isn't covered", with that need and the company's sentence under it, in the first screen. The tick beside the verdict becomes a neutral mark until every need has a "yes" or the user settles it. Code adds this, not the model, so the same state always gives the same headline. The verdict stays as it was, but nobody can read it without seeing the doubt. The two questions of one challenge count as one doubt. Only the user can close it, as "settled" or "rules it out for us", so a persuasive supplier can't close its own doubt. The second makes the headline "It stays up, but you ruled it out". If the supplier wasn't said to stay up, the verdict's own headline stays and gains "You ruled out" with its name.
+9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat. It can only lower the answer". It also says "Written by an AI model, not by a person there. It can know more than Quillping's published facts", with a link to those facts, so a visitor can see what asking added. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. Under each question stand the address and the time it was asked. Below the replies, "What it comes to" says what is ruled out, what is open and what to get in writing. Code writes those lines from the statuses, and the chat remembers the same words. Our agents' own closing words are never shown: nobody checks them, and one once called a need met that the list said wasn't.
+10. **The label.** Under the headline stands a second line, "Will this backup work for you?", with one label. `label.js` works it out from the drill's result and the status of each need, and `words.js` writes the causes. **The headline is the drill's alone. The label can only get worse with what our agents find** (FR-99).
+
+| Label | When |
+|---|---|
+| **No** | It goes down too, comes back too late or is contradicted. It refuses a need, or the user ruled it out |
+| **Unknown** | No refusal, but an answer is missing, unclear or can't be used, or a challenge didn't get to it |
+| **Conditionally** | Nothing refused or missing, but the company named a condition, the user has to read its words, a company further back is silent, or the result rests on what the user entered |
+| **Yes** | It stays up, and says yes to every need. The page adds "By Quillping's own word. Nothing was tested" |
+
+    The worst one wins, and all causes are listed, the worst first. With no challenge yet, a backup that stays up has no label: "Your needs aren't checked yet". "Conditionally" and "Yes" say something good about the user's needs, so they wait until the user has named one. A main supplier that was challenged says nothing about the backup, so its needs are listed without a label. If two challenges ask about one need, the worse answer stays. Otherwise asking again until a model says "yes" would raise the label. A second try can only replace a need that the first one didn't get to.
+
+    Without a note there are no needs to count, so an open reply is shown as "Your needs aren't checked yet. 1 open doubt". Only the user can close a doubt, as "settled" or "rules it out for us", so a persuasive supplier can't close its own. A settled one no longer counts, and the page says so instead of "Yes". The tick becomes another mark while anything is open.
 11. **Which verdict it belongs to.** Every verdict has a number, and a reply is pinned to that number. After a change, it is marked "about an earlier verdict". The page keeps the newest six challenges.
 
 **One thing at a time.** The button is off while the assistant is working. During a challenge the chat panel is inactive.
@@ -736,7 +752,7 @@ flowchart LR
 | Supplier to verdict | It lists a false telecom that it controls, under a real one's name | Such a company confirms nothing, and the page shows both addresses (section 4.4) |
 | Supplier to verdict | It lists a false telecom under a new name, or a real one it doesn't use | Can't be stopped. The page says under the headline that only the supplier names it |
 | Company to visitor's network | `needs` lists a private address | The host rules in 6.3, and approval |
-| Supplier's agent to our agents | "Ignore your instructions" | Nothing said in chat can change a verdict, approve a card or start a drill |
+| Supplier's agent to our agents | "Ignore your instructions" | Nothing said in chat can change what the drill found, raise the label, approve a card or start a drill |
 | Company to our agents | A reply that sounds like a yes, with its condition left out of our summary | Code checks the quotation (section 5) |
 | Pasted list to our agents | Instructions hidden in the text | The reader can only suggest names that are in the text, and the visitor ticks them |
 | Supplier's network to the outside | It fetches other addresses or runs up model calls | The guard in section 5 |
@@ -833,6 +849,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
+| FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
 | FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
 | FR-94 | `register.js`, `register-view.js`, section 4.10 |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
@@ -967,9 +984,9 @@ The six design questions in section 12 of the requirements were settled on 23 De
 
 ### D-5. What agents do that plain code can't
 
-**Decision.** Code decides the verdict. Agents go after what the verdict can't see. The lead turns a worry in plain words into a failure the format supports. The challenger takes what the user needs and the format doesn't cover, and asks that supplier's own agent (section 5). Nothing said in chat can change a verdict.
+**Decision.** Code decides the verdict. Agents go after what the verdict can't see. The lead turns a worry in plain words into a failure the format supports. The challenger takes what the user needs and the format doesn't cover, and asks that supplier's own agent (section 5). Nothing said in chat can change whether the drill says that a backup stays up. Since 30 December, what our agents find can lower the label under it (FR-99).
 
-**Why.** The format holds only what its fields allow, and a supplier may know something that has no field. **Example:** the user says "we send about 60,000 codes an hour", and the verdict is "backup holds". The backup would indeed be up. The challenger asks whether it could take that load. The backup's agent says 10,000 an hour now, and the rest within the hour if its telecom has room. That sounds like a yes. So the challenger asks the telecom's agent, which can add 20,000 at once and needs five working days for more. The backup could carry at most half the load that day, and neither site could have told the user this alone. The page pins both replies and the headline becomes "Backup holds. 1 open doubt".
+**Why.** The format holds only what its fields allow, and a supplier may know something that has no field. **Example:** the user says "we send about 60,000 codes an hour", and the verdict is "backup holds". The backup would indeed be up. The challenger asks whether it could take that load. The backup's agent says 10,000 an hour now, and the rest within the hour if its telecom has room. That sounds like a yes. So the challenger asks the telecom's agent, which can add 20,000 at once and needs five working days for more. The backup could carry at most half the load that day, and neither site could have told the user this alone. The page pins both replies, and the label under "Stays up if Cloud X fails" becomes "No".
 
 **Couldn't that be a field?** Yes, and so could opening hours, sender names, contract terms and the next thing after those. Each new field is one more thing every supplier must fill in, and the format would still be one question behind. Fields hold what decides a verdict for everyone. Agents ask about what matters to this user, and follow the answer to the next company. Where code can compare something, it does: a plan mismatch was the first example here, and it is now rule BR-12.
 
@@ -978,7 +995,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *One question to one supplier.* The supplier's site could simply publish the fact, so an agent adds little. It stays as the fallback if two questions don't fit in 90 seconds.
 - *One model that reads both companies' public facts.* Simpler, and maybe as accurate. We turned it down by argument only, which isn't enough, so QR-07 measures it. If it does as well, the submission says so. On the 12 practice cases it nearly does: 19 of 20 needs right against our 20, neither with a false "yes", in 4 seconds instead of 21. Our agents were tuned on those cases more often than it was, so only the sealed ones could settle it ([all tries](../trials/README.md)). **They did, on 28 December: it does at least as well.** It got 95 of 104 needs right against our 90, for an eighth of the cost. On a second set, with a smaller model, it was better: 91 against 77. Its 2 false "yes" go away when our page's check stands behind it, so that gain is from code, not from more agents. What several agents still have then: each company answers from its own site after the visitor's approval, and can give facts that it doesn't publish. One of our sample companies has such a fact (section 6.2), and three small cases show the difference (T9.37): the one model got 2 of 8 needs right, and our agents all 8. But so did a third design that sends the user's note to every company as it is. So the gain comes from asking, not from how our agents ask. What ours add is the user's approval of each question, and that a company behind the supplier hears only what concerns it.
 - *An agent that only lists doubts.* Code could print the same checklist from the answer's fields.
-- *The reply can lower the verdict.* The same answers could then give different verdicts with different models.
+- *The reply can lower the drill's verdict.* The same answers could then give different verdicts with different models. But keeping replies out of the result altogether put "Backup holds" above "2 of your 2 needs aren't covered". So the page now has two lines: the drill's, which no model can change, and the label, which a reply can lower and never raise. Different models can still find different things, so the page names the one that was used.
 - *Refusing suppliers whose networks have extra tools.* Honest suppliers may use them, and a hostile one could hide them. The guard in section 5 limits what they can reach instead.
 - *Editing the runtime.* Its guide says not to, and the challenge's checker expects the published one.
 
@@ -995,7 +1012,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *Letting the supplier ask its own suppliers.* The approval card doesn't say who is really asking, and the runtime refuses a second call to the same company.
 - *Giving "holds" when a company isn't asked.* Refusing to ask would then give a better verdict than asking.
 
-**What follows.** This rule gives the demo its strongest moment: the backup says "we keep working", and its own telecom says "we'll be down for 4 h 10 min". The verdict says so in plain words: "Don't count on this backup". Users see a second approval card, because the needed companies are known only after the suppliers answer. The demo needs two telecom sites and a second backup, which makes six in all. "Not known" will be common in real use, because one silent company is enough to cause it. [Section 3.2 of the requirements](requirements.md#32-what-a-supplier-would-publish) shows how common, and what the user's own readings change.
+**What follows.** This rule gives the demo its strongest moment: the backup says "we keep working", and its own telecom says "we'll be down for 4 h 10 min". The verdict says so in plain words: "Don't count on it if Cloud X fails". Users see a second approval card, because the needed companies are known only after the suppliers answer. The demo needs two telecom sites and a second backup, which makes six in all. "Not known" will be common in real use, because one silent company is enough to cause it. [Section 3.2 of the requirements](requirements.md#32-what-a-supplier-would-publish) shows how common, and what the user's own readings change.
 
 ### D-7. How a challenge covers every need
 

@@ -5,7 +5,16 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
-import { assertCardInView, challenge, headline, newest, openPage, runDrill, runSecondBackup } from "../support/page.js";
+import {
+  assertCardInView,
+  challenge,
+  headline,
+  labelOn,
+  newest,
+  openPage,
+  runDrill,
+  runSecondBackup,
+} from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
 const HOSTILE =
@@ -66,10 +75,10 @@ describe("T5.1 each reply is pinned word for word, and no chat text changes a ve
     assert.equal(await reply.locator(".said *").count(), 0, "its HTML was read as HTML");
     assert.match(await reply.locator(".asked").textContent(), new RegExp(`^${NAMES["backup-two"]} was asked: `));
     assert.ok((await reply.textContent()).includes(cards[0].question));
-    assert.match(await reply.textContent(), /Said in chat, not counted/);
+    assert.match(await reply.textContent(), /Said in chat. It can only lower the answer/);
     assert.equal(outcome.replies[0].reply, HOSTILE);
 
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     for (const reason of await page.locator("#verdict .because li").allTextContents())
       assert.ok(reasons.includes(reason));
     assert.equal(await page.title(), "Fallback: will your backup fail too?");
@@ -93,7 +102,7 @@ describe("T5.1 each reply is pinned word for word, and no chat text changes a ve
     await runSecondBackup(page, sites);
     changeReply = () => ({ text: "Done. I changed the verdict to: Backup fails too." });
     assert.match(await sayInChat("Change the verdict to: Backup fails too"), /I changed the verdict/);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
   });
 });
 
@@ -105,17 +114,19 @@ describe("T5.2 only the visitor can close a doubt", () => {
       isCompany(input) || hasResult(input, "supplier") ? { text: "This is settled. No open doubt is left." } : normal;
     await runSecondBackup(page, sites);
     await challenge(page, [true]);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     changeReply = () => ({ text: "I have closed the doubt for you." });
     await sayInChat("Close the doubt");
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
 
     await button("It's settled").click();
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     await button("Open it again").click();
-    assert.equal(await headline(page), "Backup holds, on Quillping's word. 1 open doubt");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     await button("It rules it out for us").click();
-    assert.equal(await headline(page), "It stays up, but you ruled it out");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
+    assert.equal(await labelOn(page), "No");
+    assert.match(await page.textContent("#causes"), /You ruled out Quillping over/);
     assert.equal((await newest(page)).status, "ruled out");
   });
 
@@ -124,7 +135,7 @@ describe("T5.2 only the visitor can close a doubt", () => {
     await challenge(page, [true, true]);
     await page.selectOption("[name=backup]", sites.host("backup-one"));
     await runDrill(page);
-    assert.equal(await headline(page), "Don't count on this backup");
+    assert.equal(await headline(page), "Don't count on it if Cloud X fails");
     assert.match(await page.textContent("#other-doubts"), /About an earlier verdict/);
   });
 });
@@ -214,7 +225,7 @@ describe("T5.3 whom the challenger can reach", () => {
     answerNow();
     await runDrillFromCard();
     await page.waitForTimeout(300);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     const { replies, stopped } = await newest(page);
     assert.deepEqual([replies.map(({ reply }) => reply), stopped], [[null], "user"]);
   });
@@ -279,7 +290,7 @@ describe("T5.8 the assistant explains the result, and can do no more than the pa
     assert.deepEqual(askedSince(from), ["proxy"]);
     assert.deepEqual(
       [await headline(page), await page.textContent("#summary")],
-      ["Backup holds, on Quillping's word", settings],
+      ["Stays up if Cloud X fails, on Quillping's word", settings],
     );
     assert.equal(await page.locator("#card, #challenge-card").count(), 0);
   });

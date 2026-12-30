@@ -48,7 +48,7 @@ flowchart LR
 2. The challenger picks the biggest gap and writes one question. Our own card shows it in full and asks for approval.
 3. The supplier's own agent, loaded from the supplier's site, answers.
 4. If the reply depends on the company behind the supplier, the challenger writes a second question from it. A second card, then that company's own agent answers.
-5. The page pins both replies beside the verdict, marked "said in chat, not counted", with the challenger's summary below.
+5. The page pins both replies beside the verdict, marked "Said in chat. It can only lower the answer". What was found can lower the label "Will this backup work for you?" and never raise it (FR-99).
 
 ## 3. Technology stack
 

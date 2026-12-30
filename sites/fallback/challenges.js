@@ -1,9 +1,10 @@
 // Holds the only copy of what challenges have found: the visitor's note, the challenge that is
 // running, and every doubt with its replies. It has no page and no model in it.
 //
-// A doubt never touches a verdict (FR-63). It is pinned to one verdict's number, and only the
-// visitor's own click can close it (FR-62).
+// A doubt never touches the drill's verdict (FR-63). What it holds can only lower the label under that (FR-99).
+// It is pinned to one verdict's number, and only the visitor's own click can close it (FR-62).
 
+import { worstFinding } from "./label.js";
 import { isNeed } from "./words.js";
 
 export const MAX_NOTE = 200;
@@ -29,6 +30,9 @@ const WAYS_TO_CLOSE = ["settled", "ruled out"];
  * @property {number} modelCalls
  * @property {string} date
  * @property {"open" | "settled" | "ruled out"} status
+ *
+ * A need with what the label must know about its challenge. `isNamed` is false when the visitor wrote no note.
+ * @typedef {import("./needs.js").Need & { supplier: string, isNamed: boolean, stopped: string | null }} FoundNeed
  */
 
 export class Challenges {
@@ -124,23 +128,28 @@ const hasReply = (entry) => entry.replies.some(({ reply }) => reply !== null);
 /** Whether this challenge has needs to count. Without one, it is a single open question. */
 const hasNeeds = (entry) => entry.needs.some(isNeed);
 
-/** The needs of every open challenge. Asked twice, the same need has its newest status. */
+/** The needs of every open challenge. Asked twice, the same need keeps its worst answer. @returns {FoundNeed[]} */
 function openNeeds(entries) {
   const needs = new Map();
-  for (const need of entries.flatMap((entry) => entry.needs.filter(isNeed))) {
-    const key = need.text.toLowerCase();
-    if (!needs.has(key)) needs.set(key, need);
+  for (const { supplier, note, stopped, needs: found } of entries) {
+    for (const need of found.filter(isNeed)) {
+      const key = `${supplier} ${need.text.toLowerCase()}`;
+      needs.set(key, [...(needs.get(key) ?? []), { ...need, supplier, isNamed: note.trim() !== "", stopped }]);
+    }
   }
-  return [...needs.values()];
+  return [...needs.values()].map(worstFinding);
 }
 
 /** What the challenges of one verdict add to it. The questions of one challenge are one doubt. */
 export function doubtsAbout(entries, number) {
   const about = entries.filter((entry) => entry.number === number);
-  const open = about.filter((entry) => entry.status === "open" && hasReply(entry));
+  const open = about.filter((entry) => entry.status === "open");
+  const withNeeds = open.filter(hasNeeds);
   return {
-    needs: openNeeds(open),
-    open: open.filter((entry) => !hasNeeds(entry)),
+    needs: openNeeds(withNeeds),
+    open: open.filter((entry) => !hasNeeds(entry) && hasReply(entry)),
+    settled: about.filter((entry) => entry.status === "settled"),
+    models: [...new Set(withNeeds.map(({ model }) => model).filter(Boolean))],
     ruledOut: about.filter((entry) => entry.status === "ruled out" && hasQuestion(entry)),
     questions: about.filter((entry) => !(hasNeeds(entry) && hasReply(entry))).flatMap(openQuestions),
   };

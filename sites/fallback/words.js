@@ -5,6 +5,7 @@
 import { answerProblem } from "./core/answer.js";
 import { knownAnswers } from "./core/reading.js";
 import { LENGTHS } from "./first-drill.js";
+import { isCondition, isUnfinished, LABELS, labelOf, overallLabel } from "./label.js";
 
 /** @typedef {{ question: any, main: string, backup: string, answers: Record<string, any>, readings?: Record<string, any>, names: Record<string, string>, result: any }} Finished */
 
@@ -21,12 +22,6 @@ export function duration(minutes) {
 export function inWords(minutes) {
   const [count, unit] = minutes % MINUTES_IN_HOUR === 0 ? [minutes / MINUTES_IN_HOUR, "hour"] : [minutes, "minute"];
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
-}
-
-/** "Not known. Holds if Cloud Y stays up." is a headline and a line under it. */
-export function splitHeadline(headline) {
-  const end = headline.indexOf(". ");
-  return end === -1 ? [headline, ""] : [headline.slice(0, end), headline.slice(end + 2)];
 }
 
 /** In the visitor's own time zone. */
@@ -101,82 +96,112 @@ const PROBLEMS_IN_SHORT = {
   "failed company says it is up": "Is the company that fails, so it can't say it keeps working",
 };
 
-const HEADLINES = {
-  holds: "Backup holds",
-  not_needed: "Backup not needed",
-  fails_too: "Backup fails too",
-  dont_count: "Don't count on this backup",
-  not_known: "Not known",
+/** Whether the backup stays up. Fixed rules decide that, and nothing said in a challenge is in it. */
+const TITLES = {
+  holds: (failure) => `Stays up if ${failure} fails`,
+  not_needed: () => "Backup not needed",
+  "goes down too": (failure) => `Goes down too if ${failure} fails`,
+  "goes down": (failure) => `Goes down if ${failure} fails`,
+  "too late": (failure) => `Comes back too late if ${failure} fails`,
+  contradicted: (failure) => `Don't count on it if ${failure} fails`,
+  not_known: () => "Not known",
 };
-const CONDITIONS = { holds: "Holds", not_needed: "Not needed" };
-/** When the verdict rests on something the user entered, it says so first, and never plainly "holds" (FR-58). */
+/** When the verdict rests on something the user entered, it says so first, and never plainly "stays up" (FR-58). */
 const ON_A_READING = "On your own reading, ";
-const HEADLINES_ON_A_READING = {
-  holds: "the backup would hold",
-  not_needed: "the backup wouldn't be needed",
-  fails_too: "the backup would fail too",
-  dont_count: "don't count on this backup",
-  not_known: "still not known",
+const TITLES_ON_A_READING = {
+  holds: (failure) => `it would stay up if ${failure} fails`,
+  not_needed: () => "the backup wouldn't be needed",
+  "goes down too": (failure) => `it would go down too if ${failure} fails`,
+  "goes down": (failure) => `it would go down if ${failure} fails`,
+  "too late": (failure) => `it would come back too late if ${failure} fails`,
+  contradicted: (failure) => `don't count on it if ${failure} fails`,
+  not_known: () => "still not known",
 };
-const CONDITIONS_ON_A_READING = { holds: "Would hold", not_needed: "Wouldn't be needed" };
+const CONDITIONS = { holds: "It stays up", not_needed: "The backup isn't needed" };
+const CONDITIONS_ON_A_READING = { holds: "It would stay up", not_needed: "The backup wouldn't be needed" };
 
-const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [] };
+/** Which title fits. When both go down, that says more than how late the backup is back. */
+function outcomeOf({ backup, answers, result }) {
+  const { verdict, reasons: why } = result;
+  if (verdict === "fails_too") return "goes down too";
+  if (verdict !== "dont_count") return verdict;
+  if (why.backup.status !== "down") return "contradicted";
+  return answers[backup].answer === "recovers" ? "too late" : "goes down";
+}
+
+const NO_DOUBTS = { needs: [], open: [], ruledOut: [], settled: [], questions: [], models: [] };
+
+/** One reason for the label, with the label it leads to. @typedef {{ label: import("./label.js").Label, text: string }} Cause */
 
 /**
- * Everything the page says about a verdict. The doubts come from challenges.js. They add to the
- * headline and to what to ask next, and never change `verdict` (FR-62).
+ * Everything the page says about a drill, in two parts. `title` says whether the backup stays up, and only fixed
+ * rules decide it. `label` says whether it will work for this visitor, with every cause. What our agents found
+ * can lower it and never raise it (FR-99). The doubts come from challenges.js.
  * @param {Finished} drill
- * @param {{ needs: import("./needs.js").Need[], open: any[], ruledOut: any[], questions: { host: string, question: string, hasReply: boolean }[] }} [doubts]
- * @returns {{ verdict: string, isRuledOut: boolean, isUnsettled: boolean, setting: string, inShort: string, headline: string, rests: string, doubtCount: string, doubts: string[], because: string[], notes: string[], askNext: string[] }}
+ * @param {{ needs: import("./challenges.js").FoundNeed[], open: any[], ruledOut: any[], settled: any[], questions: { host: string, question: string, hasReply: boolean }[], models: string[] }} [doubts]
  */
 export function explain(drill, doubts = NO_DOUBTS) {
   const finished = { ...drill, answers: knownAnswers(drill) };
-  const { question, result } = finished;
+  const { question, main, backup, result } = finished;
+  const { verdict } = result;
   const say = sentences(finished);
   const isOnAReading = result.readings_used.length > 0;
+  // A main supplier that was challenged says nothing about the backup.
+  const isAboutBackup = ({ supplier }) => supplier === backup && verdict !== "not_needed";
+  const needs = doubts.needs.filter(isAboutBackup);
+  const causes = inOrder([
+    ...causesInDrill(finished, say),
+    ...doubts.ruledOut.filter(isAboutBackup).map((entry) => cause("No", whyRuledOut(entry, say))),
+    ...needs.filter(({ status }) => status !== "yes").map((need) => cause(labelOf(need), needText(need, say))),
+    ...notFinished(needs).map((text) => cause("Unknown", text)),
+  ]);
+  const label = overallLabel({
+    verdict,
+    causes: causes.map((one) => one.label),
+    isNeedNamed: needs.some(({ isNamed }) => isNamed),
+  });
+  const others = [
+    ...doubts.ruledOut.filter((entry) => !isAboutBackup(entry)).map((entry) => whyRuledOut(entry, say)),
+    ...doubts.needs.filter((need) => !isAboutBackup(need) && need.status !== "yes").map((need) => needText(need, say)),
+    ...doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
+  ];
+  // Only a supplier that stays up can be turned down. One that fails is no choice anyway.
+  const staysUp = { holds: backup, not_needed: main }[verdict];
+  const isRuledOut = doubts.ruledOut.some((entry) => entry.supplier === staysUp);
+  const plain = isOnAReading
+    ? `${ON_A_READING}${pick(TITLES_ON_A_READING, outcomeOf(finished))(question.failure_name)}`
+    : `${pick(TITLES, outcomeOf(finished))(question.failure_name)}${onItsWord(finished, say)}`;
+  const title =
+    isRuledOut && staysUp === main
+      ? `${isOnAReading ? ON_A_READING : ""}${say.name(main)} ${isOnAReading ? "would stay" : "stays"} up, but you ruled it out`
+      : `${plain}${holdsIf(finished, say)}`;
   const condition = result.condition
-    ? ` ${(isOnAReading ? CONDITIONS_ON_A_READING : CONDITIONS)[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up.`
+    ? `${(isOnAReading ? CONDITIONS_ON_A_READING : CONDITIONS)[result.condition.verdict]} if ${list(result.condition.companies.map(say.name))} ${result.condition.companies.length === 1 ? "stays" : "stay"} up`
     : "";
-  const outcome = isOnAReading
-    ? `${ON_A_READING}${pick(HEADLINES_ON_A_READING, result.verdict)}${holdsIf(finished, say)}`
-    : `${pick(HEADLINES, result.verdict)}${onItsWord(finished, say)}${holdsIf(finished, say)}`;
-  const { headline, isRuledOut } = afterRulingOut(
-    `${outcome}${condition && `.${condition}`}`,
-    finished,
-    doubts.ruledOut,
-    say,
-  );
-  const count = doubts.open.length;
-  const uncovered = doubts.needs.filter(({ status }) => status !== "yes");
-  const doubtCount = [
-    needCount(uncovered, doubts.needs.length),
-    count && `${count} open doubt${count === 1 ? "" : "s"}`,
-  ]
-    .filter(Boolean)
-    .join(". ");
+  const isSettled = needs.length === 0 && doubts.settled.some(isAboutBackup);
   return {
-    verdict: result.verdict,
+    verdict,
     isRuledOut,
-    isUnsettled: uncovered.length + count + silent(result).length > 0,
+    mark: markOf({
+      verdict,
+      label,
+      isRuledOut,
+      isUnsettled: causes.length + others.length + silent(result).length > 0,
+    }),
     setting: `If ${question.failure_name} fails for ${inWords(question.lasts_minutes)}`,
-    inShort: inShort(headline, onItsWord(finished, say), holdsIf(finished, say)),
-    headline: withMore(headline, doubtCount),
+    title,
+    condition,
+    headline: [title, condition].filter(Boolean).join(". "),
+    label,
+    forYou: aboutTheLabel({ verdict, label, isSettled, needs, open: doubts.open }, backup, say),
+    /** Whether our agents still have needs to check, so that the page can offer it. */
+    canCheck: verdict === "holds" && label === null && !isSettled,
+    causes,
+    others,
     rests: restsOn(finished, say),
-    doubtCount,
-    doubts: [
-      ...uncovered.map((need) => {
-        const { said, quote, note } = aboutNeed(need, say.name);
-        return `"${need.text}": ${said}.${quote && ` "${quote}"`}${note && ` ${note}`}`;
-      }),
-      ...doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
-    ],
-    because: [
-      ...doubts.ruledOut.map(
-        (entry) => `You ruled out ${say.name(entry.supplier)} over this: "${firstQuestion(entry)}"`,
-      ),
-      ...reasons(finished, say),
-    ],
+    because: reasons(finished, say),
     notes: notes(finished, say),
+    models: doubts.models.map(modelName),
     askNext: [
       ...new Set([
         ...doubts.needs.map((need) => needToSettle(need, say)).filter(Boolean),
@@ -188,9 +213,102 @@ export function explain(drill, doubts = NO_DOUBTS) {
   };
 }
 
-/** For the bar, where a phone has room for one line. The headline itself is one click away. */
-const inShort = (headline, word, condition) =>
-  headline.replace(word, "").replace(condition, condition && ", with a condition");
+/** @param {import("./label.js").Label} label @param {string} text @returns {Cause} */
+const cause = (label, text) => ({ label, text });
+/** The worst first, and otherwise as they came. @param {Cause[]} causes */
+const inOrder = (causes) => LABELS.flatMap((label) => causes.filter((one) => one.label === label));
+
+/** The question that the label answers, and the same words on the page, in the report and in the recording. */
+export const FOR_YOU = "Will this backup work for you?";
+
+/** One line for places without room for a list. A label never stands there without its causes. @param {ReturnType<typeof explain>} said */
+export const labelLines = ({ label, forYou, causes }) => [
+  ...(label ? [`${FOR_YOU} ${label}.`] : []),
+  ...(forYou ? [forYou] : []),
+  ...causes.map((one) => `${one.label}: ${one.text}`),
+];
+
+/** What stands beside the label, or in its place while there is none. */
+function aboutTheLabel({ verdict, label, isSettled, needs, open }, backup, say) {
+  const count = open.length > 0 ? `${open.length} open doubt${open.length === 1 ? "" : "s"}.` : "";
+  const word = list([...new Set([backup, ...needs.map(({ by }) => by).filter(Boolean)])].map(say.name));
+  const first = {
+    Yes: `By ${word}'s own word. Nothing was tested.`,
+    none: isSettled ? "You settled what our agents found." : "Your needs aren't checked yet.",
+  }[label ?? (verdict === "not_needed" ? "" : "none")];
+  return [first, count].filter(Boolean).join(" ");
+}
+
+/** The shape beside the setting. A tick says that all is well, so nothing open may stand under one (FR-62). */
+function markOf({ verdict, label, isRuledOut, isUnsettled }) {
+  if (isRuledOut) return "ruled_out";
+  if (verdict !== "holds" && verdict !== "not_needed") return verdict;
+  if (label === "No") return "dont_count";
+  return isUnsettled ? "not_known" : verdict;
+}
+
+/** What the drill itself says for the label. @returns {Cause[]} */
+function causesInDrill({ question, backup, answers, result }, say) {
+  const { verdict, reasons: why, readings_used } = result;
+  const onReadings = readings_used.map((host) =>
+    cause("Conditionally", `Only if what you entered about ${say.name(host)} is right.`),
+  );
+  if (verdict === "fails_too" || verdict === "dont_count") {
+    if (why.backup.status !== "down") {
+      return [cause("No", `${say.claim(backup)}, but ${say.disagreement(why.backup)}.`)];
+    }
+    const isLate = answers[backup].answer === "recovers";
+    const rest = isLate ? `. You accept ${inWords(question.accept_minutes)}.` : ` if ${question.failure_name} fails.`;
+    return [cause("No", `${say.claim(backup)}${rest}`)];
+  }
+  if (verdict === "not_known") {
+    const gaps = result.ask_next.filter(({ needed_by }) => needed_by === backup);
+    const texts = gaps.length > 0 ? gaps.map(say.gap) : [say.unclear(backup, why.backup)];
+    return [...texts.map((text) => cause("Unknown", text)), ...onReadings];
+  }
+  if (verdict === "not_needed") return [];
+  const leavesOut = result.warnings.filter(({ code }) => code === "leaves out companies it needs");
+  return [
+    ...silent(result).map((host) => {
+      const what = answers[host]?.missing === "no answer" ? "It didn't answer." : "It hasn't said what happens to it.";
+      return cause("Conditionally", `Only if ${say.name(host)} stays up. ${what}`);
+    }),
+    ...leavesOut.map(({ company }) =>
+      cause("Conditionally", `Only if the companies that ${say.name(company)} leaves out of its list stay up.`),
+    ),
+    ...onReadings,
+  ];
+}
+
+/** One need with how far it got, whose word that is, and the company's own sentence. */
+function needText(need, say) {
+  const { said, quote, note } = aboutNeed(need, say.name);
+  return `"${need.text}": ${said}.${quote && ` "${quote}"`}${note && ` ${note}`}`;
+}
+
+const NOT_FINISHED = {
+  allowance: "today's free AI is used up",
+  "too few calls": "today's free AI is used up",
+  time: "our agents ran out of time",
+  calls: "our agents called the AI model too many times",
+  model: "the AI model stopped answering",
+  unreachable: "the AI model can't be reached",
+  user: "the challenge was stopped",
+  error: "the AI failed",
+};
+/** Why a need has no finding, when it is our side that stopped. No company is blamed for it. */
+const notFinished = (needs) =>
+  [...new Set(needs.filter((need) => need.stopped && isUnfinished(need)).map(({ stopped }) => stopped))].map(
+    (stopped) => `Not finished: ${pick(NOT_FINISHED, stopped)}.`,
+  );
+
+/** What the visitor turned a company down over: the needs it doesn't meet, or else the question it was asked. */
+function whyRuledOut(entry, say) {
+  const over = entry.needs.filter((need) => isNeed(need) && need.status !== "yes").map(({ text }) => `"${text}"`);
+  return over.length > 0
+    ? `You ruled out ${say.name(entry.supplier)} over ${list(over)}.`
+    : `You ruled out ${say.name(entry.supplier)} over this: "${firstQuestion(entry)}"`;
+}
 
 const isGood = ({ verdict }) => verdict === "holds" || verdict === "not_needed";
 
@@ -206,20 +324,8 @@ const holdsIf = ({ result }, say) => {
   const companies = silent(result);
   return companies.length === 0
     ? ""
-    : `, if ${list(companies.map(say.name))} ${companies.length === 1 ? "stays" : "stay"} up`;
+    : `, as long as ${list(companies.map(say.name))} ${companies.length === 1 ? "stays" : "stay"} up`;
 };
-
-/** @param {import("./needs.js").Need[]} uncovered @param {number} all */
-function needCount(uncovered, all) {
-  if (all === 0) return "";
-  if (uncovered.length === 0) return all === 1 ? "They say yes to your need" : `They say yes to your ${all} needs`;
-  const toRead = uncovered.filter(({ status }) => status === "says so").length;
-  const missing = uncovered.length - toRead;
-  if (all === 1) return toRead === 1 ? "Their reply to your need is yours to judge" : "Your need isn't covered";
-  const count = missing > 0 ? `${missing} of your ${all} needs ${missing === 1 ? "isn't" : "aren't"} covered` : "";
-  if (toRead === 0) return count;
-  return count ? `${count}, and ${toRead} more to judge yourself` : `${toRead} of your ${all} needs to judge yourself`;
-}
 
 /**
  * How far a need got, in words, with the company's own sentence where there is one.
@@ -227,14 +333,17 @@ function needCount(uncovered, all) {
  * @param {(host: string) => string} name
  * @returns {{ label: string, said: string, quote: string, note: string }}
  */
-export function aboutNeed({ status, by, quote, note = "" }, name) {
+export function aboutNeed(need, name) {
+  const { status, by, quote, note = "" } = need;
   const who = by === null ? "They" : name(by);
   const [label, said] = pick(
     {
       yes: ["They say yes", `${who} says yes`],
-      "says so": ["Read it yourself", `${who} seems to say yes, but code can't check it`],
+      "says so": ["Read it yourself", `Only if you read this as a yes, from ${who}`],
       no: ["They say no", `${who} says no`],
-      depends: ["It depends", quote ? `It depends on more than ${who} said` : `Only ${who} can settle this`],
+      depends: isCondition(need)
+        ? ["On a condition", `Only on a condition, says ${who}`]
+        : ["Not settled", quote ? `What ${who} said doesn't settle it` : `Only ${who} can settle this`],
       "nobody knows": ["Nobody knows", `${who} doesn't know`],
       "not asked": ["Not asked", "Nobody was asked about this"],
       "no reply": ["No reply", `${who} didn't reply`],
@@ -282,23 +391,6 @@ function needToSettle({ text, status, by }, say) {
   return by === null ? `Ask about this yourself: "${text}"` : `Ask ${say.name(by)} yourself: "${text}"`;
 }
 
-/** Only a supplier that the verdict says stays up can be called up. A backup that fails can't. */
-function afterRulingOut(headline, { main, backup, result }, ruledOut, say) {
-  const suppliers = [...new Set(ruledOut.map((entry) => entry.supplier))];
-  const staysUp = { holds: backup, not_needed: main }[result.verdict];
-  if (suppliers.length === 0) return { headline, isRuledOut: false };
-  if (suppliers.includes(staysUp)) {
-    const isOnAReading = result.readings_used.length > 0;
-    const who = staysUp === main ? say.name(main) : isOnAReading ? "it" : "It";
-    const says = isOnAReading ? "would stay up" : "stays up";
-    const start = isOnAReading ? ON_A_READING : "";
-    return { headline: `${start}${who} ${says}, but you ruled it out`, isRuledOut: true };
-  }
-  return { headline: withMore(headline, `You ruled out ${list(suppliers.map(say.name))}`), isRuledOut: false };
-}
-
-const withMore = (headline, more) => (more ? `${headline.replace(/\.$/, "")}. ${more}` : headline);
-
 /** The first question of a challenge names the gap. A second one only follows it up. */
 const firstQuestion = ({ replies, notAsked }) => [...replies, ...notAsked][0].question;
 
@@ -307,7 +399,7 @@ const toSettle = ({ host, question, hasReply }, say) =>
     ? `Get this in writing from ${say.name(host)}: "${question}"`
     : `Ask ${say.name(host)} yourself: "${question}"`;
 
-/** Why. The first sentence is the one that settled it. */
+/** What else the drill found, beside the causes of the label. */
 function reasons({ question, main, backup, result }, say) {
   const { main: mainSide, backup: backupSide } = result.reasons;
   const accepted = inWords(question.accept_minutes);
@@ -320,18 +412,14 @@ function reasons({ question, main, backup, result }, say) {
         ...(mainSide.status === "down" ? [`${say.claim(main)}, so you would need the backup.`] : []),
       ];
     case "fails_too":
-      return [`${say.claim(backup)}. ${say.claim(main)}.`, `You accept ${accepted} of downtime.`];
+      return [`${say.claim(main)}.`, `You accept ${accepted} of downtime.`];
     case "dont_count":
-      if (backupSide.status === "down") return [`${say.claim(backup)}. You accept ${accepted}.`];
+      if (backupSide.status === "down") return [];
       return [
-        `${say.disagreement(backupSide)}.`,
-        `${say.claim(backup)}, so ${say.isRead(backup) ? "that" : "its answer"} doesn't add up.`,
+        `So ${say.isRead(backup) ? `what you entered about ${say.name(backup)}` : `${say.name(backup)}'s answer`} doesn't add up.`,
       ];
     default:
-      return [
-        ...(backupSide.status === "unclear" ? [say.unclear(backup, backupSide)] : []),
-        ...(mainSide.status === "unclear" ? [say.unclear(main, mainSide)] : [`${say.claim(main)}.`]),
-      ];
+      return mainSide.status === "unclear" ? [say.unclear(main, mainSide)] : [`${say.claim(main)}.`];
   }
 }
 
@@ -485,8 +573,34 @@ function sentences({ question, answers, names }) {
   };
 
   const askNext = ({ company, reason, needed_by }) => pick(NEXT_STEPS, reason)(name(company), failure, name(needed_by));
-  return { name, isRead, claim, disagreement, unclear, warning, askNext };
+  /** A company that the backup needs, and why its word is missing. */
+  const gap = ({ company, reason, needed_by }) => pick(NEEDED_PROBLEMS, reason)(name(company), name(needed_by));
+  return { name, isRead, claim, disagreement, unclear, warning, askNext, gap };
 }
+
+/** The same for a company that a supplier needs. */
+const NEEDED_PROBLEMS = {
+  "not asked": (name, supplier) => `You didn't ask ${name}, which ${supplier} needs.`,
+  "no answer": (name, supplier) => `${name}, which ${supplier} needs, didn't answer.`,
+  "no format": (name, supplier) => `${name}, which ${supplier} needs, doesn't answer drills yet.`,
+  invalid: (name, supplier) => `${name}, which ${supplier} needs, sent an answer that can't be used.`,
+  "another question": (name, supplier) => `${name}, which ${supplier} needs, answered another question.`,
+  unknown: (name, supplier) => `${name}, which ${supplier} needs, says it doesn't know.`,
+  declined: (name, supplier) => `${name}, which ${supplier} needs, won't say.`,
+  "invalid date": (name, supplier) => `${name}, which ${supplier} needs, gave a review date that isn't valid.`,
+  "out of date": (name, supplier) => `${name}, which ${supplier} needs, last reviewed its answer over a year ago.`,
+  "failed company says it is up": (name, supplier) =>
+    `${name}, which ${supplier} needs, is the company that fails, so it can't also keep working.`,
+  "something it needs is not confirmed": (name, supplier) =>
+    `${name}, which ${supplier} needs, isn't confirmed, because something it needs isn't either.`,
+  "its name is like the failed company's": (name, supplier) =>
+    `${name}, which ${supplier} needs, has a name like the company that fails.`,
+  "another site uses its name": (name, supplier) => `Two sites use the name ${name}, which ${supplier} needs.`,
+  "its name mixes two alphabets": (name, supplier) =>
+    `The name ${name}, which ${supplier} needs, mixes two alphabets, so it may be a false one.`,
+  "it is on the supplier's own site": (name, supplier) =>
+    `${name} is on ${supplier}'s own site, so it can't back up what ${supplier} says.`,
+};
 
 /** A supplier whose answer can't be used at all. */
 const SUPPLIER_PROBLEMS = {

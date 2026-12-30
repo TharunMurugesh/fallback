@@ -35,7 +35,7 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
       globalThis.fetch = () => Promise.reject(new Error("Blocked: the visitor didn't approve it"));
     });
     await runDrill(page);
-    assert.equal(await headline(page), "Don't count on this backup");
+    assert.equal(await headline(page), "Don't count on it if Cloud X fails");
   });
   test("closing the form of a list that is being read frees the assistant", async (t) => {
     const page = await visit(t);
@@ -67,7 +67,7 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
     assert.doesNotMatch(await page.innerText("#stage"), /didn't answer/);
     await page.context().setOffline(false);
     await runDrill(page, "#try-another");
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
   });
 });
 
@@ -82,7 +82,7 @@ test("T9.44 after the answer format failed to load once, the next drill works wi
   await problem(page).waitFor();
   assert.match(await problem(page).innerText(), /Something went wrong on this page/);
   await runDrill(page);
-  assert.equal(await headline(page), "Don't count on this backup");
+  assert.equal(await headline(page), "Don't count on it if Cloud X fails");
 });
 
 describe("T9.45 the free model is tried again soon after it was used up", () => {

@@ -127,7 +127,7 @@ describe("the drill, seen from another tab", () => {
     assert.equal(await chip.isVisible(), false, "the verdict itself is on this tab");
 
     await openTab(page, "Assistant");
-    assert.equal(await chip.textContent(), "Verdict: Don't count on this backup");
+    assert.equal(await chip.textContent(), "Works for you? No");
     await chip.click();
     await page.locator("#verdict-title").waitFor();
     assert.deepEqual(await views(page), ["Drill"]);

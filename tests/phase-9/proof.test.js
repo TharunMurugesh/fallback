@@ -137,7 +137,7 @@ describe("T9.64 what code can't check is shown as the company's word", () => {
   test("the page says so, with the sentence", () => {
     assert.deepEqual(aboutNeed(need, name), {
       label: "Read it yourself",
-      said: "Oxmere seems to say yes, but code can't check it",
+      said: "Only if you read this as a yes, from Oxmere",
       quote: "Your data stays in Mumbai, in India.",
       note: "",
     });
@@ -145,17 +145,21 @@ describe("T9.64 what code can't check is shown as the company's word", () => {
   test("it counts as open: no tick, a line under the headline, and something to ask", () => {
     const { drill } = CASES.find(({ verdict }) => verdict === "holds");
     const finished = { ...drill, names: {}, result: judge(drill) };
-    const about = (needs) => explain(finished, { needs, open: [], ruledOut: [], questions: [] });
+    const more = { supplier: finished.backup, isNamed: true, stopped: null };
+    const about = (needs) =>
+      explain(finished, {
+        ...{ open: [], ruledOut: [], settled: [], questions: [], models: [] },
+        needs: needs.map((one) => ({ ...one, ...more })),
+      });
     const enough = readAsYes(LOAD, "You can send 60,000 codes an hour.");
     const tooLittle = readAsYes(LOAD, "You can send 600 codes an hour.");
     const words = about([enough, need]);
-    assert.ok(words.isUnsettled);
-    assert.equal(words.doubtCount, "1 of your 2 needs to judge yourself");
+    assert.deepEqual([words.label, words.causes.length, words.mark], ["Conditionally", 1, "not_known"]);
     assert.ok(words.askNext.some((line) => line.includes('said about "data must stay in India"')));
-    assert.equal(about([need]).doubtCount, "Their reply to your need is yours to judge");
-    assert.equal(
-      about([tooLittle, enough, need]).doubtCount,
-      "1 of your 3 needs isn't covered, and 1 more to judge yourself",
+    assert.equal(about([enough]).label, "Yes");
+    assert.deepEqual(
+      about([tooLittle, enough, need]).causes.map(({ label }) => label),
+      ["Unknown", "Conditionally"],
     );
   });
   test("the conclusion never puts it among the needs that they say yes to", () => {
@@ -173,15 +177,15 @@ describe("T9.65 a headline names what good news hangs on", () => {
     return explain({ ...drill, names: { "t.example": "Telecom T" }, result: judge(drill) }).headline;
   };
   test("only the backup states the link", () => {
-    assert.equal(headlineOf("only the backup states the link"), "Backup holds, on backup.example's word");
+    assert.equal(headlineOf("only the backup states the link"), "Stays up if Cloud X fails, on backup.example's word");
   });
   test("both sides state it", () => {
-    assert.equal(headlineOf("both the backup and its telecom state the link"), "Backup holds");
+    assert.equal(headlineOf("both the backup and its telecom state the link"), "Stays up if Cloud X fails");
   });
   test("the telecom's own cloud says nothing", () => {
     assert.equal(
       headlineOf("the same when that company was asked and stayed silent"),
-      "Backup holds, on backup.example's word, if cloud-y.example stays up",
+      "Stays up if Cloud X fails, on backup.example's word, as long as cloud-y.example stays up",
     );
   });
 });

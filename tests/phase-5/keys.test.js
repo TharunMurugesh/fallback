@@ -41,7 +41,7 @@ describe("T5.5 the visitor's own key", () => {
     const google = await provider(page, GOOGLE);
     await addKey(GOOGLE_KEY);
     await backToDrill(page);
-    assert.equal(await headline(page), "Backup holds, on Quillping's word");
+    assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     assert.equal(await page.inputValue("#note"), NOTE);
 
     const everywhere = [];
@@ -107,7 +107,7 @@ describe("T5.5 the visitor's own key", () => {
       assert.equal((await problem().textContent()).includes(GOOGLE_KEY), false);
       const companies = sites.requests.slice(from).filter(({ host }) => host.startsWith("backup"));
       assert.deepEqual(companies, []);
-      assert.equal(await headline(page), "Backup holds, on Quillping's word");
+      assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     });
   }
 });

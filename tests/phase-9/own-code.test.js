@@ -59,7 +59,7 @@ describe("T9.59 a supplier without our kit answers a drill", () => {
     await page.fill("#backup-address", sites.url("harrowgate"));
     await page.press("#backup-address", "Enter");
     await runDrill(page);
-    assert.equal(await headline(page), "Backup fails too");
+    assert.equal(await headline(page), "Goes down too if Cloud X fails");
   });
 
   test("the files that the guide prints are a whole site, with nothing left out", async (t) => {

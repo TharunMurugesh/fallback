@@ -95,7 +95,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     const page = await visit(t);
     await paste(page, "backup", sites.url("theirs"));
     await runDrill(page); // Without pressing "Use this supplier" first.
-    assert.match(await headline(page), /^Backup holds, on theirs\.localhost:\d+'s word$/);
+    assert.match(await headline(page), /^Stays up if Cloud X fails, on theirs\.localhost:\d+'s word$/);
     assert.equal(await page.locator("#try-another").count(), 0, "a made-up supplier was offered beside a real one");
     // Our own list decides what a company we know is called.
     const evidence = await page.innerText("#evidence");
@@ -111,7 +111,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     const page = await visit(t);
     await paste(page, "backup", sites.url("handmade"));
     await runDrill(page);
-    assert.equal(await headline(page), "Backup fails too");
+    assert.equal(await headline(page), "Goes down too if Cloud X fails");
   });
 
   test("both suppliers can be the visitor's own, and a sign-in brings them back", async (t) => {
@@ -128,7 +128,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     assert.deepEqual([finished.main, finished.backup], [sites.host("handmade"), sites.host("theirs")]);
     await page.reload();
     await page.locator("#verdict").waitFor();
-    assert.match(await headline(page), /^Backup holds, on theirs\.localhost:\d+'s word$/);
+    assert.match(await headline(page), /^Stays up if Cloud X fails, on theirs\.localhost:\d+'s word$/);
     assert.equal(await page.inputValue("[name=main]"), sites.host("handmade"));
 
     await page.click("#start-again");

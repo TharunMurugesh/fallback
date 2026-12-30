@@ -117,7 +117,13 @@ export const saved = (page) => page.evaluate(() => JSON.parse(sessionStorage.get
 /** The newest challenge that the page keeps, or null. */
 export const newest = async (page) => (await saved(page))?.entries[0] ?? null;
 
-/** The verdict's title and the line under it, which a visitor reads as one headline. */
+/** What the page answers to "Will this backup work for you?", or null while it has no label. */
+export async function labelOn(page) {
+  const label = page.locator("#verdict .answer strong");
+  return (await label.count()) === 0 ? null : label.textContent();
+}
+
+/** Whether the backup stays up, with the line under it, which a visitor reads as one headline. */
 export async function headline(page) {
   const lines = await page.locator("#verdict-title, #verdict-title + p.tm-title").allTextContents();
   return lines.join(". ");

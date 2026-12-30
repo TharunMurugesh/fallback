@@ -24,7 +24,7 @@ const PAY = { host: "pay.example", name: "Pay Co" };
 const HOST = { host: "host.example", name: "Host Co" };
 const list = (...needs) => ({ needs, source: "public page", reviewed_on: "2026-12-01" });
 const GUIDE = "https://fallback.example/format/";
-const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [] };
+const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [], settled: [], models: [] };
 
 /** A drill with two suppliers whose sites don't answer drills. `asked` says who was contacted. */
 async function alone() {
@@ -467,7 +467,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await page.click("#copy-report");
     await page.locator(".take-away .copy [role=status]", { hasText: "Copied" }).waitFor();
     const text = await page.evaluate(() => navigator.clipboard.readText());
-    assert.match(text, /^BACKUP SUPPLIER DRILL[\s\S]*Backup holds[\s\S]*SAID IN A CHALLENGE, NOT COUNTED/);
+    assert.match(text, /^BACKUP SUPPLIER DRILL[\s\S]*Stays up if Cloud X fails[\s\S]*SAID IN A CHALLENGE/);
     assert.match(text, /Quillping's assistant, an AI model, was asked: "/);
     assert.match(text, /Asked on .*, at http/);
     await page.emulateMedia({ media: "print" });
