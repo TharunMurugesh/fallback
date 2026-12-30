@@ -11,7 +11,7 @@ const TIME = "mostly on Saturday night";
 const BACKUP = "backup.example";
 const TELECOM = "telecom.example";
 const BACKUP_SAYS =
-  "New standby customers can send up to 10,000 codes an hour. We can add more if our telecom has room. We switch customers on at any hour.";
+  "New standby customers can send up to 10,000 codes an hour. That is already set aside for us at our telecom. We can add more if our telecom has room. We switch customers on at any hour.";
 const TELECOM_SAYS = "Any customer can add 20,000 texts an hour at once. Our desk is closed at weekends.";
 
 const texts = (needs) => needs.list.map(({ text }) => text);

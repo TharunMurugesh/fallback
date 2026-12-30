@@ -40,7 +40,8 @@ const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/
 
 const OWN =
   "own|teams?|desk|support|staff|sales|services?|night|day|stock|stores?|warehouse|office|contract|terms|policy|plans?|standby|limits?|facts|side|dashboard|portal|api|app|website|site|page|form|account|platform|systems?|servers?|network|software|customers?|clients?";
-const PARTNER = `our (?!(?:${OWN})\\b)\\p{L}+`;
+/** Another company in a supplier's words: "our telecom", but not "our own team". */
+export const PARTNER = `our (?!(?:${OWN})\\b)\\p{L}+`;
 const TO_A_PARTNER = new RegExp(
   `\\b(?:if|unless|until|when|whenever|once|after|as long as|as soon as|depend(?:s|ing)? on|up to|by|through|via|with|from|needs?|provided|only)\\b[^.;]{0,60}\\b${PARTNER}`,
   "iu",

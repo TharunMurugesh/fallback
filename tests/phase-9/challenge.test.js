@@ -167,6 +167,19 @@ describe("T9.14 the second question goes to the company that the reply depends o
   });
 });
 
+test("T9.67 when nobody says that two amounts are separate, the page shows both and whom to ask", async () => {
+  changeReply = (normal, input) =>
+    input.tools ? normal : { text: normal.text.replace(/The 10,000 [^.]*set aside[^.]*\./, "") };
+  await runWithNote();
+  const { cards, outcome } = await challenge(page, [true, true]);
+  assert.match(cards[0].question, /already set aside for you/);
+  assert.doesNotMatch(outcome.replies[0].reply, /set aside/);
+  assert.deepEqual([outcome.needs[0].status, outcome.needs[0].by], ["depends", sites.host("backup-two")]);
+  const reason = /their 10,000 is separate from the 20,000.*Ask whether it is already set aside/;
+  assert.match(await page.locator(".doubt .need").first().textContent(), reason);
+  assert.match(await page.locator("#open-doubts li").first().textContent(), new RegExp(NAMES["backup-two"]));
+});
+
 test("T9.16 what isn't covered stands under the headline on a small phone, and the tick is gone", async () => {
   await page.setViewportSize({ width: 360, height: 740 });
   await runWithNote();

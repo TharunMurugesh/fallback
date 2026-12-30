@@ -53,7 +53,7 @@ Any company you leave out gets "doesn't know". Nothing is ever guessed as "works
 | Whose word it is: yours, or a test's    | Locations, software versions and contact names                                             |
 | The few companies you can't run without | Spare capacity, maintenance times, customer names, and anything else an attacker could use |
 
-The same goes for `agent_facts`: "New customers can send 10,000 codes an hour" is a term of sale, and fine. "We have 40% spare capacity" isn't.
+The same goes for `agent_facts`: "New customers can send 10,000 codes an hour" is a term of sale, and fine. "We have 40% spare capacity" isn't. If another company carries out your service, say whether your amount is already set aside there: "The 10,000 codes an hour that we offer are already set aside for us at our telecom." Without that, a challenge can't add your amount to theirs, and the need stays open.
 
 Your page shows these facts in words, with your own look if you want one: see [below](#your-own-look).
 

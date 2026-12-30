@@ -154,10 +154,14 @@ const WRITERS = {
     const extra = isEnough
       ? needed - own + step
       : Math.max(step / 2, Math.round(((needed - own) * 0.4) / (step / 2)) * (step / 2));
+    // The two amounts count together only when the supplier says that its own is set aside there (FR-98).
+    const isSetAside = random.chance(0.5);
+    const setAside = isSetAside ? ` That is already set aside for us at our ${decider.noun}.` : "";
+    const isOpen = own + extra >= needed && extra < needed && !isSetAside;
     return {
       ...about,
-      ...{ status: own + extra >= needed ? "yes" : "no", by: "behind" },
-      supplierFact: `${start(own)}. We can add more if our ${decider.noun} has room.`,
+      ...{ status: own + extra < needed ? "no" : isOpen ? "depends" : "yes", by: "behind" },
+      supplierFact: `${start(own)}.${setAside} We can add more if our ${decider.noun} has room.`,
       behindFact: `Any business customer can add ${amount(extra)} at once, on top of what it has now.`,
     };
   },

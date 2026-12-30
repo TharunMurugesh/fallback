@@ -61,6 +61,7 @@ Each run is saved in full in the set's `runs/` folder. A new run of a design rep
 - **"Read it yourself" counts as "yes" here.** Our agents were right about 40 needs that a company does meet. For only 7 of them did the page say "yes". For the other 33 it showed the sentence and left it to the visitor.
 - **One pass mark was missed.** Three of the four that we set on 27 December were met: no false "yes", at least 80% right (87%), and the right second company in at least 80% (22 of 24). The fourth asks for every need to be accounted for. In 3 runs, the model left out "support in Portuguese". The page does show such a part under "Not taken for a need", but nobody was asked about it.
 - **What this doesn't show.** Every fact in these cases is public, which suits the design that reads. The notes are short and in English, and one generator wrote them.
+- **Found on 30 December: the key adds two amounts that may be one.** In cases 10 and 12, the supplier offers part of the amount and the company behind it offers more. The key says "yes" to the sum, though nobody says that the two are separate. Our agents said "depends" in both runs of case 10, and "Read it yourself" in both runs of case 12, which counts as "yes". By today's rule (FR-98) "depends" is right in both, so ours would still have 90 of 104, **but with 2 false "yes"**. The table keeps the scores by the key as it was sealed.
 
 ## Second sealed set, on a smaller model, 28 December 2026
 
@@ -78,6 +79,7 @@ The 30 cases in `sealed-2/`, twice each, on **Gemma 4 12B on our own computer, n
 - **Where ours lost points:** in 19 of the 27 misses, it said "depends" or "nobody knows" about a need that a company does settle. It is too careful, not too hopeful. Four of the rest are a "no" where "yes" was right, or a "no" beside a "nobody knows". One is "depends" where nobody knows, and the last three are the stopped run.
 - **"Read it yourself" again counts as "yes".** Of the 42 needs rightly found to be met, 11 said "yes" and 31 showed the sentence.
 - **What this doesn't show:** how good the live site is, because its model is larger. Only 5 of the 30 cases have an amount that is enough in another unit, so it is a small test of that. And the fault in the key, described above, was found while counting these results. We looked at counts and yes-or-no checks, not at the cases. Without the correction, the scores are 73, 85 and 64.
+- **The same fault in the key, found on 30 December.** Case 21 adds two amounts that may be one. Our agents said "yes" to it in both runs, so by today's rule (FR-98) they had 2 false ones here.
 
 ## Practice results, 27 and 28 December 2026
 

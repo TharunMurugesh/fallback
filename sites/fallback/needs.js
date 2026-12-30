@@ -6,7 +6,7 @@
 // It keeps what happened, and works the status out when asked. So a challenge that stops after any step
 // has a true status for every need, with nothing to clean up.
 
-import { isReadInFull, proofOf } from "./proof.js";
+import { isReadInFull, proofOf, setAsideFor } from "./proof.js";
 import {
   amountsIn,
   canBeYes,
@@ -31,15 +31,17 @@ import {
   tokensOf,
   tooLongAWait,
 } from "./terms.js";
-import { unitsDiffer, WITHOUT_A_NOTE } from "./words.js";
+import { mayOverlap, unitsDiffer, WITHOUT_A_NOTE } from "./words.js";
 
 export const MAX_QUESTION = 300;
 /** A time is asked about in plain words too. On its own, a day got "I don't know" from a company that has hours. */
 const ASK_HOURS = " At which hours can you switch a new customer on?";
+/** Until this is answered, the amounts of two companies can't be added (FR-98). */
+const ASK_SET_ASIDE = " Is that amount already set aside for you at the company you rely on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
-/** `note` says why code couldn't compare two amounts. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string }} Need */
+/** `note` says why code couldn't compare two amounts, or add them. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
 export class Needs {
@@ -57,17 +59,20 @@ export class Needs {
 
   #failure;
   #names;
+  #reliesOnOthers;
 
   /**
    * @param {string} note What the visitor wrote. Until a model splits it, code does.
    * @param {string} [failure] The name of the company that fails. The drill asked whether the supplier stays up
    *   without it. This asks whether it can also take on a new customer then (FR-76).
    * @param {string[]} [names] The companies' own names, which prove nothing about a need.
+   * @param {boolean} [reliesOnOthers] Whether another company is behind the supplier.
    */
-  constructor(note, failure = "", names = []) {
+  constructor(note, failure = "", names = [], reliesOnOthers = false) {
     this.#note = note.trim();
     this.#failure = failure;
     this.#names = names;
+    this.#reliesOnOthers = reliesOnOthers;
     this.split([]);
   }
 
@@ -106,7 +111,10 @@ export class Needs {
       if (`${question}${[...fits, text].join("; ")}${ending}`.length <= MAX_QUESTION) fits.push(text);
     }
     question += `${fits.join("; ")}${ending}`;
-    return question;
+    // Last, and only when there is room: a need that isn't asked would cost more than this answer.
+    const alsoAsk = ending ? ASK_SET_ASIDE : `.${ASK_SET_ASIDE}`;
+    const isUseful = this.#reliesOnOthers && fits.some((text) => kindsIn(text).includes("amount"));
+    return isUseful && question.length + alsoAsk.length <= MAX_QUESTION ? question + alsoAsk : question;
   }
 
   /** @param {string} host @param {string} question What the visitor approved, word for word. */
@@ -233,14 +241,21 @@ export class Needs {
       return { status: "no", by, quote: hours.quote };
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
     if (!found) return none("depends", by);
-    const already = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
+    const already = behind ? setAsideFor(supplier.reply, text, this.#names) : 0;
     const units = finding.status === "yes" || finding.status === "no" ? differentUnits(found.text, text) : null;
     // The model once ruled out 300 a day because of "up to 17 an hour", which is 408 a day.
     const isEnough = units !== null && units.offered >= units.converted && !SAYS_NO.test(normal(found.text));
+    const worth = (sentence, own = already) =>
+      proofOf(sentence, text, decider.reply ?? "", own, this.#names, this.#texts);
+    const offered = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
+    // Enough only if the two amounts are separate, and nobody said so. The supplier is the one who can.
+    if (offered > already && worth(found.text) === "depends" && worth(found.text, offered) !== "depends") {
+      const note = mayOverlap({ offered, added: largestAmount(found.text) });
+      return { status: "depends", by: first, quote: this.#ownWordsOn(text, supplier.reply), note };
+    }
     if (finding.status === "no" && isAbout(found.text, text, this.#names) && !isEnough)
       return { status: "no", by, quote };
     if (finding.status === "yes") {
-      const worth = (sentence) => proofOf(sentence, text, decider.reply ?? "", already, this.#names, this.#texts);
       const status = worth(found.text);
       if (status === "yes") return { status, by, quote };
       const isPlainYes = !hangs(found.text) && !SAYS_NO.test(normal(found.text));

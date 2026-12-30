@@ -112,7 +112,7 @@ Stay at 360 x 740, and go on from Part 1. This uses the real AI model, so the ag
 |---|---|
 | 1 | "Backup holds" for Quillping, and "Don't count on this backup" for Brindletext still there for comparison. Only Quillping and Umberfell Telecom are asked, not Mottlecode again |
 | 3 | "Our agents are looking for the gap that matters most to you", then a card: "May we ask Quillping's assistant?" |
-| 4 | Quillping can take 10,000 codes an hour, and more within the hour if its telecom has room. Then a card for Umberfell Telecom, which says that the first reply depends on it |
+| 4 | Quillping can take 10,000 codes an hour, already set aside at its telecom, and more within the hour if its telecom has room. Then a card for Umberfell Telecom, which says that the first reply depends on it |
 | 5 | Umberfell can add 20,000 texts an hour at once. More needs five working days' notice |
 | 6 | "Backup holds", with "1 open doubt" under it. Each reply is marked "Said in chat, not counted" |
 | 7 | "It stays up, but you ruled it out". **Open it again** undoes it |

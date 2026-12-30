@@ -89,6 +89,7 @@ export class Challenger {
         note,
         failure,
         [supplier, ...behind].map(({ name }) => name),
+        behind.length > 0,
       ),
       guard,
       replies: [],

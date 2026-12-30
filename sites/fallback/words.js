@@ -657,6 +657,15 @@ export function unitsDiffer({ needed, per, converted, offered, offeredPer }) {
   return `The units differ: ${sum}. They say ${rate(offered, offeredPer)}. Ask which limit applies to you.`;
 }
 
+/**
+ * Why the amounts of two companies weren't added (FR-98).
+ * @param {{ offered: number, added: number }} amounts The supplier's own, and what the company behind it can add.
+ */
+export function mayOverlap({ offered, added }) {
+  const [own, more] = [offered, added].map((value) => value.toLocaleString("en-US"));
+  return `Nobody said that their ${own} is separate from the ${more} that the company behind them can add. If it is part of that, there isn't enough. Ask whether it is already set aside for them.`;
+}
+
 /** What our agents ask when the visitor wrote no note. */
 export const WITHOUT_A_NOTE = "What most often stops a new standby customer";
 

@@ -10,12 +10,17 @@
 import {
   amountsIn,
   canBeYes,
+  DOESNT_KNOW,
+  hangs,
   isAbout,
   kindsIn,
   LIMIT,
   normal,
+  offeredFor,
   openingHours,
+  PARTNER,
   SAME,
+  SAYS_NO,
   STARTING,
   sentencesOf,
   timesIn,
@@ -52,6 +57,19 @@ const KNOWN = new Set(
 /** A sentence that says nothing about the offer. */
 const GREETING =
   /^(?:yes|hello|hi|sure|certainly|absolutely|of course|(?:thanks|thank you)(?: for (?:asking|getting in touch))?)[.!]?$/;
+const FOR_US = "(?: for (?:us|you|this|new customers|(?:new )?standby customers))?";
+const THEIRS = `${PARTNER}(?: (?:network|carrier|provider|company|agency|supplier|cent(?:re|er)|checker))?`;
+/** An amount that is held for the supplier at the company behind it, as in "already set aside for us at our telecom". */
+const SET_ASIDE = new RegExp(
+  [
+    `\\b(?:(?:which|that) )?(?:is|are|been|already) (?:already )?(?:set aside|reserved)${FOR_US} (?:at|with|by) ${THEIRS}`,
+    `\\b${THEIRS} (?:has|holds|keeps) (?:already )?(?:set aside|reserved)\\b`,
+    `\\b(?:is|are) separate from (?:what )?${THEIRS}`,
+  ].join("|"),
+  "iu",
+);
+/** "That is already set aside" is about the sentence before it. */
+const POINTS_BACK = /^(?:that|this|it|they|these|those)\b/;
 /** "Your need is 30,000 an hour" repeats the note and offers nothing. */
 const ASKS = ["need", "needs", "want", "must", "peak", "require"];
 
@@ -95,7 +113,8 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
   if (!isEnough || !isRead || against.length > 0) return "says so";
   // Code doesn't look for a take-back either: there are endless ways to word one. The rest has to be harmless.
   const isHarmless = (other) =>
-    GREETING.test(normal(other).trim()) || needs.some((one) => proofOf(other, one, other, already, names) === "yes");
+    GREETING.test(normal(other).trim()) ||
+    needs.some((one) => isSetAside(other, one, names) || proofOf(other, one, other, already, names) === "yes");
   // A quote of several sentences is read one sentence at a time, its own included.
   return sentencesOf(reply)
     .filter((other) => other.trim() !== sentence.trim())
@@ -120,4 +139,39 @@ export function isReadInFull(sentence, need, names = []) {
       .replace(TIME, " ")
       .match(/\p{L}[\p{L}'-]*/gu) ?? [];
   return words.every((word) => KNOWN.has(word) || own.includes(word) || rows.includes(word));
+}
+
+/** Whether a sentence says that an amount is held for the supplier at the company behind it, and nothing else. */
+function isSetAside(sentence, need, names) {
+  const text = normal(sentence);
+  if (!SET_ASIDE.test(text) || hangs(text) || SAYS_NO.test(text) || DOESNT_KNOW.test(text)) return false;
+  // What is left must be known words, or "shared with three other firms" would slip through.
+  return isReadInFull(text.replace(SET_ASIDE, " is ").replace(/\b(?:amount|us)\b/g, " "), need, names);
+}
+
+/**
+ * How much of what the supplier offers may be added to what the company behind it offers: only an amount that is
+ * set aside there. Otherwise the two can be one and the same capacity, and the sum would promise too much (FR-98).
+ * @param {string} reply The supplier's own. @param {string} need @param {string[]} [names]
+ */
+export function setAsideFor(reply, need, names = []) {
+  const sentences = sentencesOf(reply);
+  /** The one amount that a sentence offers. 0 when there is none, or when it names several. */
+  const offered = (sentence = "") =>
+    hangs(sentence) || SAYS_NO.test(normal(sentence)) || amountsIn(sentence).length !== 1
+      ? 0
+      : offeredFor(sentence, need, names);
+  const amounts = sentences.map((sentence, at) => {
+    if (!isSetAside(sentence, need, names)) return 0;
+    const [own, ...more] = amountsIn(sentence);
+    if (!own) return POINTS_BACK.test(normal(sentence)) ? offered(sentences[at - 1]) : 0;
+    // "4,000 are set aside" says nothing about the 10,000 that it offers.
+    const others = sentences
+      .filter((_, index) => index !== at)
+      .map(offered)
+      .filter(Boolean);
+    const isTheOffer = others.length === 0 ? offered(sentence) > 0 : others.includes(own.value);
+    return more.length === 0 && isTheOffer ? own.value : 0;
+  });
+  return Math.max(0, ...amounts);
 }

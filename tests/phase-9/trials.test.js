@@ -97,7 +97,11 @@ test("QR-06 the key follows from the plain sentences, over many seeds", () => {
       const [needed] = note.match(/(?<=about )[\d,]+/);
       const own = facts.join(" ").match(/(?<=up to )[\d,]+/)[0];
       const more = facts.join(" ").match(/(?<=can add )[\d,]+/)?.[0] ?? "0";
-      assert.equal(amount.status, number(own) + number(more) >= number(needed) ? "yes" : "no");
+      const isSeparate = facts.some((fact) => fact.includes("already set aside for us"));
+      const isEnough = number(own) + number(more) >= number(needed);
+      const isEnoughAlone = Math.max(number(own), number(more)) >= number(needed);
+      const expected = isEnoughAlone || (isEnough && isSeparate) ? "yes" : isEnough ? "depends" : "no";
+      assert.equal(amount.status, expected);
       checked += 1;
     }
   }

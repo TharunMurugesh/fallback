@@ -133,6 +133,7 @@ function companyReply(instructions, question) {
   const about = (asked, told) => (asked.test(question) ? facts.filter((line) => told.test(line)).slice(0, 1) : []);
   const found = [
     ...about(/an hour|most often|codes/, /\d,000 .*an hour/),
+    ...about(/set aside for you/, /set aside for us/),
     ...about(/within an hour/, /two hours/),
     ...about(/is down/, /is down/),
     ...about(/(mon|tues|wednes|thurs|fri|satur|sun)day|weekend|night|morning/i, /any hour|desk/),
