@@ -38,18 +38,31 @@ describe("T9.28 the first screen and the Assistant tab", () => {
     phone: PHONE,
     "small phone": { width: 360, height: 740 },
     laptop: LAPTOP,
+    "small laptop": { width: 1366, height: 650 },
   })) {
-    test(`on a ${name}, it says who it is for, what is at stake and what the companies sell`, async (t) => {
+    test(`on a ${name}, it says why agents are needed, who it is for and what the companies sell`, async (t) => {
       const page = await visit(t, viewport);
       const intro = await page.innerText(".intro");
       assert.match(intro, /anyone who pays for a backup supplier/);
       assert.match(intro, /a bank's customers can't sign in without codes sent by text/);
       assert.match(intro, /Mottlecode sends them, and Brindletext is the backup/);
       assert.match(await page.innerText("#made-up"), /made-up companies/i);
+      assert.match(intro, /not what happens to you when one fails\. Our agents ask\./);
+      assert.match(intro, /In October 2025, one cloud outage disrupted login codes at a large supplier/);
       assert.ok(await isInView(page, ".intro"));
       assert.ok(await isInView(page, "#run"), "the button that starts the drill is off the first screen");
     });
   }
+  test("the real case links to both sources, names no company, and doesn't say that anyone was asked", async (t) => {
+    const page = await visit(t);
+    const links = page.locator("#it-happens a");
+    assert.deepEqual(await links.evaluateAll((links) => links.map((link) => new URL(link.href).hostname)), [
+      "status.twilio.com",
+      "sinch.com",
+    ]);
+    const line = await page.innerText("#it-happens");
+    assert.doesNotMatch(line, /twilio|sinch|amazon|aws|asked|replied|would (also )?have failed/i);
+  });
   for (const [name, viewport] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
     test(`on a ${name}, where to type is in view, with no developer wording`, async (t) => {
       const page = await visit(t, viewport);

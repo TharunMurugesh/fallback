@@ -282,7 +282,7 @@ Tasks 1 to 6 and 8 are done. Task 7 is open.
 3. The report, and the message for each silent supplier.
 4. "Keep my suppliers on this computer", and "Forget everything".
 5. The pasted list and its agent. The video uses it.
-6. The first screen: who it's for, what is at stake, what the companies sell. The Assistant tab: the message box in view, and no developer wording.
+6. The first screen: why agents are needed, one real case, who it's for, what is at stake, what the companies sell. The Assistant tab: the message box in view, and no developer wording.
 7. Three trials with real suppliers' public lists (T9.26).
 8. The message about a model on the visitor's own computer.
 
@@ -351,7 +351,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.32 | manual | F. The practice cases on the second model, scored and published | QR-09 |
 | T9.36 | auto | F. A fact given on request is on neither the company's page nor its published facts, and a challenge gets it. A wait that is longer than the user has is a "no", whatever the model made of it | FR-80, FR-69 |
 | T9.37 | manual | F. On the real model, a challenge of the second backup with "We must be switched on within an hour" gets the fact. The three cases in `trials/on-request/` ran on all three designs, and the results are published | FR-80, QR-07 |
-| T9.28 | auto | D. The first screen says who it is for and what the companies sell. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
+| T9.28 | auto | D. The first screen says why agents are needed, who it is for and what the companies sell. It gives one real case with both sources and no company's name. The button that starts the drill is in view at 360 x 740, 390 x 844, 1366 x 650 and 1280 x 800. On the Assistant tab the message box is in view at 390 x 844 and 1280 x 800, with no developer wording | FR-01, QR-29 |
 | T9.33 | auto | D. Unless it is turned off, a challenge also asks whether the supplier can switch a customer on while the failed company is down. A "yes" that doesn't name that company isn't accepted | FR-76 |
 | T9.34 | auto | D. From a pasted list, only companies that the text names are suggested. Nothing is ticked or applied without a click, and no company is contacted | FR-72 |
 | T9.35 | auto | D. The address of a model on the visitor's own computer gets its message before anything is sent. A local copy reaches one | FR-44 |

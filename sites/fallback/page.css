@@ -175,10 +175,18 @@ body.tm-page {
   display: grid;
   gap: 8px;
 }
-/* The button that starts the drill must stay on a phone's first screen (FR-01). */
+/* The button that starts the drill must stay on the first screen, also on a small laptop (FR-01).
+   On a phone, so must the way to your own suppliers (FR-88). */
+.intro .tm-lead {
+  line-height: 1.55;
+}
 @media (max-width: 480px) {
   .intro .tm-lead {
     font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .intro .tm-body {
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 }
@@ -202,6 +210,15 @@ body.tm-page {
 .setup {
   display: grid;
   gap: 18px;
+}
+@media (max-width: 480px) {
+  .setup {
+    gap: 12px;
+  }
+  #summary {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
 }
 .setup-head {
   display: flex;

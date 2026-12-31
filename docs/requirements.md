@@ -216,7 +216,7 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 
 | ID | Requirement | Priority | Check |
 |---|---|---|---|
-| FR-01 | On first visit, the site shall offer a ready-made drill that starts with one action: Cloud X fails for 4 hours, and 60 minutes of downtime is acceptable. The backup says it works, and its own telecom says it will be down. The first screen shall also say who this is for, what is at stake and what the sample companies sell, in the words of the bank example | Must | manual |
+| FR-01 | On first visit, the site shall offer a ready-made drill that starts with one action: Cloud X fails for 4 hours, and 60 minutes of downtime is acceptable. The backup says it works, and its own telecom says it will be down. The first screen shall also say who this is for, what is at stake and what the sample companies sell, in the words of the bank example. It shall say why agents are needed: public lists show who a supplier depends on, but not what happens to the customer when one fails. It shall give one real case, linked to its public sources, that names no company and doesn't suggest that anyone was contacted | Must | manual |
 | FR-02 | The user shall be able to choose the main supplier, the backup, the failure, how long it lasts (30 minutes, 4 hours or 24 hours), and the longest downtime they can accept (15 minutes, 1 hour or 4 hours) | Must | auto |
 | FR-03 | The site shall offer at least three failures. At least one takes down both sample suppliers and at least one does not | Must | auto |
 | FR-04 | The user shall be able to describe a failure in their own words. The site shall show how it understood the failure before it asks any supplier | Should | manual |
