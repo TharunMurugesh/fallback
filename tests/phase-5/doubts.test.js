@@ -55,14 +55,33 @@ async function runDrill(backup) {
 }
 
 function finish(part = {}) {
-  challenges.begin({ number: 1, supplier: SECOND_BACKUP });
   const id = `c${++lastId}`;
+  challenges.begin({ id, number: 1, supplier: SECOND_BACKUP });
   const entry = { id, number: 1, supplier: SECOND_BACKUP, note: "", date: "2026-12-25", ...NOTHING, ...part };
   challenges.finish(entry);
   return id;
 }
 const entries = () => challenges.state.entries;
 const words = (finished) => explain(finished, doubtsAbout(entries(), finished.number));
+
+test("a challenge that was cleared can't bring its note or its replies back", () => {
+  const about = { number: 1, supplier: SECOND_BACKUP };
+  const ended = (id) =>
+    challenges.finish({ id, ...about, note: "private", date: "2026-12-25", ...NOTHING, replies: [REPLY] });
+  challenges.begin({ id: "old", ...about });
+  challenges.clear();
+  assert.equal(ended("old"), false);
+  assert.deepEqual([entries(), challenges.state.running, challenges.state.problem], [[], null, null]);
+  // Nor can it end the one that came after it.
+  challenges.begin({ id: "new", ...about });
+  assert.equal(ended("old"), false);
+  assert.equal(challenges.state.running.id, "new");
+  assert.equal(ended("new"), true);
+  assert.deepEqual(
+    entries().map(({ id }) => id),
+    ["new"],
+  );
+});
 
 describe("T5.2 an open doubt stands under the headline, and only a click can close it", () => {
   test("open, settled, open again", async () => {

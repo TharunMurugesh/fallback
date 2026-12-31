@@ -122,7 +122,7 @@ export class Assistant {
   async challenge(finished, chosen) {
     if (this.#challenges.state.running || this.whyNot(finished)) return;
     const companies = whoToChallenge(finished, chosen);
-    const about = { number: finished.number, supplier: companies.supplier.host };
+    const about = { id: crypto.randomUUID(), number: finished.number, supplier: companies.supplier.host };
     const { note, alsoAsk } = this.#challenges.state;
     this.#checking = new AbortController();
     this.#challenges.begin(about);
@@ -134,9 +134,9 @@ export class Assistant {
     const needs = outcome.stopped
       ? outcome.needs
       : await this.#parts.markUnpublished(outcome.needs, outcome.replies, originOf, this.#checking.signal);
-    const entry = { id: crypto.randomUUID(), ...about, note, date, ...outcome, needs, model };
-    this.#challenges.finish(entry);
-    if (!outcome.stopped) this.#addToChat(conclusion(entry, (host) => finished.names[host] ?? host));
+    const entry = { ...about, note, date, ...outcome, needs, model };
+    const isKept = this.#challenges.finish(entry);
+    if (isKept && !outcome.stopped) this.#addToChat(conclusion(entry, (host) => finished.names[host] ?? host));
     this.#update();
   }
 

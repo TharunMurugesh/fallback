@@ -60,9 +60,9 @@ export class Challenges {
     this.#set({ alsoAsk });
   }
 
-  /** @param {{ number: number, supplier: string }} about */
-  begin({ number, supplier }) {
-    this.#set({ running: { number, supplier, card: null, ...NOTHING_YET, again: null }, problem: null });
+  /** @param {{ id: string, number: number, supplier: string }} about */
+  begin({ id, number, supplier }) {
+    this.#set({ running: { id, number, supplier, card: null, ...NOTHING_YET, again: null }, problem: null });
   }
 
   /** Its AI provider failed, so all of it runs again with another. The visitor approves each question again. */
@@ -77,12 +77,18 @@ export class Challenges {
 
   /**
    * A challenge that asked nobody isn't kept. Only the reason stays, until the next one.
+   * One that the visitor cleared can end a moment later. Its note and replies must not come back.
    * @param {Omit<Entry, "status">} entry
+   * @returns {boolean} Whether it was still the one running.
    */
   finish(entry) {
-    const { stopped, error, number } = entry;
-    if (!hasQuestion(entry)) return this.#set({ running: null, problem: { stopped, error, number } });
-    this.#set({ running: null, entries: [{ ...entry, status: "open" }, ...this.#state.entries].slice(0, MAX_KEPT) });
+    const { id, stopped, error, number } = entry;
+    if (this.#state.running?.id !== id) return false;
+    if (hasQuestion(entry)) {
+      const entries = [{ ...entry, status: /** @type {const} */ ("open") }, ...this.#state.entries].slice(0, MAX_KEPT);
+      this.#set({ running: null, entries });
+    } else this.#set({ running: null, problem: { stopped, error, number } });
+    return true;
   }
 
   /** Only a click on the page calls this. No agent and no company can. */

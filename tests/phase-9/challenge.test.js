@@ -287,6 +287,54 @@ describe("T9.36 a fact that a company gives only when asked", () => {
   });
 });
 
+describe("T9.74 'Clear everything' ends the challenge that is running", () => {
+  /** A drill and a challenge work as on a new page, and nothing of the old one is left. */
+  async function assertFreshStart() {
+    await page.locator("#run:enabled").waitFor();
+    await runSecondBackup(page, sites);
+    assert.equal(await page.inputValue("#note"), "");
+    assert.equal(await page.locator(".doubt").count(), 0);
+    await page.fill("#note", "We send 5,000 codes an hour");
+    await challenge(page, [true]);
+    const { entries } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("fallback-drill")));
+    assert.deepEqual(
+      entries.map(({ note }) => note),
+      ["We send 5,000 codes an hour"],
+    );
+  }
+  async function clear() {
+    if (!(await page.locator("#start-again").isVisible())) await page.click("#change");
+    await page.click("#start-again");
+  }
+
+  test("while a question waits for the visitor", async () => {
+    await runWithNote();
+    await page.click("#start-challenge");
+    await page.locator("#challenge-card").waitFor();
+    await clear();
+    assert.equal(await page.locator("#challenge-card").count(), 0);
+    await assertFreshStart();
+  });
+  test("while a company is still answering", async () => {
+    let isAsked = () => {};
+    const asked = new Promise((resolve) => {
+      isAsked = () => resolve(undefined);
+    });
+    changeReply = (normal, input) => {
+      if (input.tools) return normal;
+      isAsked();
+      return new Promise((resolve) => setTimeout(() => resolve(normal), 1500));
+    };
+    await runWithNote();
+    await page.click("#start-challenge");
+    await page.click("#ask-yes");
+    await asked;
+    await clear();
+    changeReply = (reply) => reply;
+    await assertFreshStart();
+  });
+});
+
 test("T9.18 each reply says that an AI model wrote it, with its facts, and the card says who pays", async () => {
   await runWithNote();
   await page.click("#start-challenge");

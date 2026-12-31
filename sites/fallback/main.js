@@ -49,6 +49,7 @@ const view = new View(document, drill, {
   keeping: { isOn: () => keeping.isOn, choose: (isOn) => keeping.choose(isOn, work()) },
   startAgain() {
     keeping.forget();
+    assistant.stop(); // Before its record goes. Without one, nobody could answer its card, and it would never end.
     challenges.clear();
     drill.reset();
   },

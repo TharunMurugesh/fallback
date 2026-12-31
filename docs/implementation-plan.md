@@ -387,6 +387,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.71 | manual | H. With that note, at least 4 of 5 real challenges on each of Cloudflare, Vaaya and Groq end that way | FR-101, FR-80 |
 | T9.72 | auto | H. "How it works" shows our own case, with a "No" for all of Cloudflare. The backups it names are those the proxy uses, in that order, and none is at Google or OpenRouter. It says who found the shared service, what our backups share, and that no outside company uses Fallback. The table fits a phone | FR-102 |
 | T9.73 | auto | H. The table of backup providers in `trials/README.md` comes out again from the published runs, failures included, and no run gave a "yes" | QR-05, QR-08 |
+| T9.74 | auto | H. "Clear everything" ends a challenge that is running, also while its card is open or a company is answering. A new one can start, and the old note and replies don't come back, on the page or in what is kept | FR-73 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
