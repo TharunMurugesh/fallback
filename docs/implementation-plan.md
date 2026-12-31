@@ -225,7 +225,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 **Rules for this phase**
 - For each fault, first write a test that fails on today's code.
 - After each step: `npm test`, deploy, one live drill, and take away the "Planned" marks that are no longer true.
-- Real model runs use the day's free units. Plan them, and never run them on 11 January or later.
+- Real model runs use the day's free units. Plan them, and run none from 11 January on, except one challenge by hand each day.
 
 | Step | Days | What it answers | Mostly raises |
 |---|---|---|---|
@@ -425,7 +425,7 @@ The optional parts (FR-77, QR-05) get their tests here when they are started. QR
 1. Record the video from the live site on 9 January, after the last change, following the script.
 2. Write the description, one criterion at a time. Leave room for the numbers of QR-06 and QR-07, which come on 7 January.
 3. Save the draft on 10 January, and submit by noon on 11 January.
-4. Check Cloudflare's model notices on 2, 8 and 15 January. Run no tests on that account while judging is open.
+4. Check Cloudflare's model notices on 2, 8 and 15 January. While judging is open, run one challenge by hand each day, and no other tests on that account.
 
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|

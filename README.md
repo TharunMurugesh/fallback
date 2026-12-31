@@ -23,7 +23,7 @@ An entry for the Open Agentic Web Challenge. The five companies in the demo are 
 
 ## Who looks after it
 
-- **Tharun Murugesh** maintains it. The sites stay up and free until at least 20 January 2027. After that there is no promised support.
+- **Tharun Murugesh** maintains it. The sites are free to use.
 - **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
 - **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
 - **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 72 of Cloudflare's units on average, in 60 trial runs on 28 December 2026. The free plan has 10,000 units a day, so about 130 challenges for everyone together. When they are gone, free plans at Vaaya and Groq take over, for about 25 more. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0008, on top of $5 a month.

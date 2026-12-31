@@ -171,9 +171,20 @@ describe("T9.61 claims in the documents", () => {
     }
   });
 
-  test("no document promises a time for the free AI, or a date after the sites may close", () => {
-    for (const file of ["requirements", "architecture", "specification", "test-guide"]) {
-      assert.doesNotMatch(read(`docs/${file}.md`), /says when the allowance returns|until 31 January/, file);
+  test("nothing public promises a time for the free AI, or names a day on which the sites close (QR-04)", () => {
+    const files = globSync("{README.md,docs/*.md,kit/**/*.md,sites/**/*.html}", {
+      cwd: new URL("../../", import.meta.url),
+    });
+    assert.ok(files.length > 10, `${files.length} files`);
+    for (const file of files) {
+      const text = read(file);
+      assert.doesNotMatch(text, /says when the allowance returns/, file);
+      assert.doesNotMatch(
+        text,
+        /\b(up|free|running|looks after it)\b[^.|]{0,60}\buntil (at least )?\d+ [A-Z][a-z]+/,
+        file,
+      );
+      assert.doesNotMatch(text, /no promised support/, file);
     }
   });
 });
@@ -182,10 +193,10 @@ describe("T9.61 the README and the proof page", () => {
   const readme = read("README.md");
   const proof = read("docs/proof.md");
 
-  test("the README says who maintains it, until when, and what wider use costs", () => {
+  test("the README says who maintains it, and what wider use costs", () => {
     const part = readme.slice(readme.indexOf("## Who looks after it"), readme.indexOf("## Run it on your computer"));
     assert.match(part, /\*\*Tharun Murugesh\*\* maintains it/);
-    assert.match(part, /until at least 20 January 2027/);
+    assert.match(part, /Nothing depends on us/);
     // The price has to follow from the units and Cloudflare's price beside it.
     const units = Number(part.match(/took (\d+) of Cloudflare's units/)?.[1]);
     const price = Number(part.match(/of \$([\d.]+) for 1,000 units/)?.[1]);

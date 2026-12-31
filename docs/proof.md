@@ -51,4 +51,4 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 - **That most drills give a clear answer.** Expect "not known" often. In our simulated drills it was about one verdict in six when every company that answered told the truth, and one in three when each company knew only its own list ([method](architecture.md#14-what-has-been-tried-and-what-hasnt)).
 - **Help where nobody can be asked.** AI agents can't help when a supplier has no assistant to ask, and they can't find a company that nobody listed.
 - **Use by a real company.** No outside company uses Fallback yet, and all five companies in the demo are made up.
-- **Life after the contest.** [One person looks after it](../README.md#who-looks-after-it), until at least 20 January 2027.
+- **Life after the contest.** [One person looks after it](../README.md#who-looks-after-it).
