@@ -44,7 +44,7 @@ const ASK_SET_ASIDE = " Is that amount already set aside for you at the company 
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
-/** `note` says why code couldn't compare two amounts, or add them. `isUnpublished` comes from published.js. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string, isUnpublished?: boolean }} Need */
+/** `note` says why code couldn't compare two amounts, or add them. `isUnpublished` comes from published.js. `isMisquoted`: they replied, and our agents' quotation isn't in it. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string, isUnpublished?: boolean, isMisquoted?: true }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
 export class Needs {
@@ -247,7 +247,7 @@ export class Needs {
     if (hours?.status === "no" && finding.status !== "yes" && !hasProof)
       return { status: "no", by, quote: hours.quote };
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
-    if (!found) return none("depends", by);
+    if (!found) return { ...none("depends", by), isMisquoted: true };
     const already = behind ? setAsideFor(supplier.reply, text, this.#names) : 0;
     const units = finding.status === "yes" || finding.status === "no" ? differentUnits(found.text, text) : null;
     // The model once ruled out 300 a day because of "up to 17 an hour", which is 408 a day.
@@ -283,14 +283,15 @@ export class Needs {
    * "We can switch you on at any hour" says nothing about a day when the failed company is down. So the sentence
    * must name that company, and one that gives only certain hours is no plain "yes". The model sometimes says that
    * nobody knows, or quotes another sentence, when the reply does have one. Then code shows that one, as "depends".
-   * @returns {{ status: Status, quote: string }}
+   * @returns {{ status: Status, quote: string, isMisquoted?: true }}
    */
   #withoutTheFailedCompany(status, quote, reply) {
     const namesIt = (text) => normal(text).includes(normal(this.#failure));
     if (status === "nobody knows" || !namesIt(quote)) {
       const missed = sentencesOf(reply).find((text) => namesIt(text) && !DOESNT_KNOW.test(normal(text)));
       if (missed) return { status: "depends", quote: missed.trim() };
-      return { status: status === "nobody knows" ? status : "depends", quote };
+      if (status === "nobody knows") return { status, quote };
+      return { status: "depends", quote, ...(quote === "" && { isMisquoted: true }) };
     }
     // "When Cloud X is down, we still switch you on" sets no condition.
     const rest = normal(quote).replace(

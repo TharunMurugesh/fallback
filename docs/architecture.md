@@ -502,7 +502,7 @@ sequenceDiagram
 
 | Rule | Otherwise |
 |---|---|
-| "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "Not settled" |
+| "They say yes" and "they say no" need a quotation that is in that company's pinned reply | "Not settled". The page says that the company replied, that our agents didn't quote it correctly, and to read the reply |
 | Code widens the quotation to the whole sentence. A sentence with a condition, such as "if", "once" or "pending", a doubt, such as "usually", or a "no" in it can't be a "yes". One exception: "never the promotional route" is a yes to "no promotional route" | "Not settled" |
 | The sentence must be about the need. A day or time needs opening hours, or every day and time that the need names. "Day and night" doesn't prove a Saturday night. Anything else needs a key word in common, or two words from one row of the short list `SAME` in `terms.js`, such as "sms" and "text". A unit of time and the companies' own names don't count | "Not settled" |
 | Code compares what it can. Every amount in the sentence must reach the amount needed, and all must be for the same unit of time. An amount that can be read in two ways, such as "25.000", proves nothing. Opening hours must cover the day and time | "Not settled". With two units, the page shows the sum: "25 a second would be 90,000 an hour, if it lasted that long" |

@@ -331,6 +331,16 @@ const holdsIf = ({ result }, say) => {
 const UNPUBLISHED = "Not in its published answers. Its assistant told us.";
 
 /**
+ * Why it is still open. Only a company that hasn't been asked about it "can settle this".
+ * @param {import("./needs.js").Need} need
+ * @param {string} who
+ */
+function unsettled({ quote, isMisquoted }, who) {
+  if (isMisquoted) return `${who} replied, but our agents didn't quote it correctly. Read its reply`;
+  return quote ? `What ${who} said doesn't settle it` : `Only ${who} can settle this`;
+}
+
+/**
  * How far a need got, in words, with the company's own sentence where there is one.
  * @param {import("./needs.js").Need} need
  * @param {(host: string) => string} name
@@ -347,7 +357,7 @@ export function aboutNeed(need, name) {
       no: ["They say no", `${who} says no`],
       depends: isCondition(need)
         ? ["On a condition", `Only on a condition, says ${who}`]
-        : ["Not settled", quote ? `What ${who} said doesn't settle it` : `Only ${who} can settle this`],
+        : ["Not settled", unsettled(need, who)],
       "nobody knows": ["Nobody knows", `${who} doesn't know`],
       "not asked": ["Not asked", "Nobody was asked about this"],
       "no reply": ["No reply", `${who} didn't reply`],
@@ -388,9 +398,11 @@ export function conclusion({ note, supplier, needs, replies }, name) {
   ].join(" ");
 }
 
-function needToSettle({ text, status, by }, say) {
+/** @param {import("./needs.js").Need} need */
+function needToSettle({ text, status, by, isMisquoted }, say) {
   if (status === "no") return ""; // They have said no, so there is nothing left to ask.
   if (status === "says so") return `Read what ${say.name(by)} said about "${text}". If it is enough, get it in writing`;
+  if (isMisquoted) return `Read what ${say.name(by)} said about "${text}". If it isn't clear, ask them yourself`;
   if (status === "yes") return `Get this in writing from ${say.name(by)}: "${text}"`;
   return by === null ? `Ask about this yourself: "${text}"` : `Ask ${say.name(by)} yourself: "${text}"`;
 }

@@ -72,5 +72,6 @@ function whyNotWorthKeeping(drill, challenge) {
   if (challenge.replies.length !== 2) return "it must ask two companies";
   if (challenge.replies.some(({ reply }) => reply === null)) return "a company didn't reply";
   if (challenge.needs.some(({ status }) => status === "not worked out")) return "our agents didn't finish reading";
+  if (challenge.needs.some(({ isMisquoted }) => isMisquoted)) return "our agents misquoted a company";
   return "";
 }

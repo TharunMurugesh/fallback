@@ -168,6 +168,37 @@ describe("T9.14 the second question goes to the company that the reply depends o
   });
 });
 
+test("T9.76 when a company replied and our agents misquoted it, the page says so and points at the reply", async () => {
+  changeReply = (normal, input) => {
+    const [call] = normal.tools ?? [];
+    if (!isChallenger(input) || call?.[0] !== "website_report_findings" || !hasResult(input, "website_follow_up"))
+      return normal;
+    const findings = call[1].findings.map((one) =>
+      one.need === 1 ? { ...one, status: "yes", quote: "Always." } : one,
+    );
+    return { tools: [[call[0], { findings }]] };
+  };
+  await runWithNote();
+  const { outcome } = await challenge(page, [true, true]);
+  const { status, by, quote, isMisquoted } = outcome.needs[0];
+  assert.deepEqual([status, by, quote, isMisquoted], ["depends", sites.host("telecom-u"), "", true]);
+  const telecom = NAMES["telecom-u"];
+  const said = `${telecom} replied, but our agents didn't quote it correctly. Read its reply.`;
+  const check = async () => {
+    const need = await page.locator(".doubt .need").first().textContent();
+    assert.ok(need.includes(said), need);
+    const cause = await page.locator("#causes li", { hasText: NEEDS[0] }).textContent();
+    assert.ok(cause.startsWith("Unknown") && cause.includes(said), cause);
+    const verdict = await page.locator("#verdict").textContent();
+    assert.ok(verdict.includes(`Read what ${telecom} said about "${NEEDS[0]}"`), verdict);
+    assert.ok(!verdict.includes(`Only ${telecom} can settle this`), verdict);
+  };
+  await check();
+  await page.reload();
+  await page.locator("#verdict").waitFor();
+  await check();
+});
+
 test("T9.67 when nobody says that two amounts are separate, the page shows both and whom to ask", async () => {
   changeReply = (normal, input) =>
     input.tools ? normal : { text: normal.text.replace(/The 10,000 [^.]*set aside[^.]*\./, "") };

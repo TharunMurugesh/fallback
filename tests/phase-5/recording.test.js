@@ -53,6 +53,9 @@ describe("T5.7 what may be the recording", () => {
     "didn't finish reading": (all) => {
       all.entries[0].needs[0].status = "not worked out";
     },
+    "misquoted a company": (all) => {
+      Object.assign(all.entries[0].needs[0], { status: "depends", quote: "", isMisquoted: true });
+    },
   };
   for (const [why, spoil] of Object.entries(halves)) {
     test(`not when ${why}`, () => {

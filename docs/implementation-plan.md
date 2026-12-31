@@ -389,6 +389,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.73 | auto | H. The table of backup providers in `trials/README.md` comes out again from the published runs, failures included, and no run gave a "yes" | QR-05, QR-08 |
 | T9.74 | auto | H. "Clear everything" ends a challenge that is running, also while its card is open or a company is answering. A new one can start, and the old note and replies don't come back, on the page or in what is kept | FR-73 |
 | T9.75 | auto | H. The proxy runs in Cloudflare's own runtime, not only in Node. There too, Vaaya and Groq take over in turn, each with its own key, and no key follows a redirect | FR-100, QR-38 |
+| T9.76 | auto | H. When a company replied and our agents' quotation isn't in its reply, the page says so and points at the reply, also after a reload. It never says that only that company can settle it. The need stays open, and such a run can't be the recording | FR-66, FR-69 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.

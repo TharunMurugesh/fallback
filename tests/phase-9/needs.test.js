@@ -329,6 +329,17 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
     }
     assert.equal(first({ need: 2, status: "yes", quote: "at" }).status, "depends", "too short to mean anything");
   });
+  test("T9.76 then it is marked as our mistake, and not as a company that nobody asked", () => {
+    for (const status of ["yes", "no", "depends"]) {
+      assert.equal(first({ need: 2, status, quote: "Yes, always." }).isMisquoted, true, status);
+    }
+    assert.equal(first({ need: 2, status: "nobody knows", quote: "" }).isMisquoted, undefined);
+    assert.equal(first({ need: 1, status: "yes", quote: "We can add more" }).isMisquoted, undefined, "really said");
+    const notAskedTheTime = afterBothReplies({ passedOn: [2], question: "Can a customer add 15,000 texts?" });
+    notAskedTheTime.report([{ need: 2, status: "yes", quote: "Yes, always." }]);
+    const [, time] = notAskedTheTime.list;
+    assert.deepEqual([time.status, time.by, time.isMisquoted], ["depends", TELECOM, undefined]);
+  });
   test("a condition can't be cut off, also when it is in the next sentence", () => {
     assert.equal(first({ need: 1, status: "yes", quote: "We can add more" }).status, "depends");
     const later = "We can do that at night. This depends on our telecom.";
