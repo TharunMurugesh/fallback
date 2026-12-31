@@ -837,6 +837,13 @@ summary.tm-label::before {
   display: grid;
   gap: 8px;
 }
+.join > .tm-body + .tm-title {
+  margin-top: 12px;
+}
+.join > .aside {
+  margin-top: 6px;
+  font-style: italic;
+}
 .text-link {
   color: var(--tm-accent);
 }

@@ -45,7 +45,7 @@ function brokenLinks(file) {
     .map((link) => `${file}: ${link}`);
 }
 
-describe("T9.53 the real case on 'How it works'", () => {
+describe("T9.53 the real cases on 'How it works'", () => {
   let browser;
   let sites;
   before(async () => {
@@ -56,17 +56,39 @@ describe("T9.53 the real case on 'How it works'", () => {
     await sites?.close();
   });
 
-  test("it names its source and date, and says what it doesn't show", async (t) => {
+  test("they name their sources and dates, and say what they don't show", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#how"]');
     const text = await page.innerText("#real-case");
-    assert.match(text, /What this doesn't show: that one failure stopped both\./);
-    assert.match(text, /Fallback would have said "not known"/);
-    assert.match(text, /incident I-11899 of 28 October 2026\. Read on 28 December 2026/);
-    assert.equal(await page.getAttribute("#real-case a", "href"), "https://status.okta.com/");
-    const proof = page.getByRole("link", { name: "the proof for each claim, and what isn't proven yet" });
-    assert.match(await proof.getAttribute("href"), /\/fallback\/blob\/main\/docs\/proof\.md$/);
+    assert.match(text, /In July 2022, one carrier's outage took down Canada's Interac payment network/);
+    assert.match(text, /Interac's were backup links, not a second supplier\./);
+    assert.match(text, /The UK pair never failed together/);
+    assert.match(text, /Risk Ledger, which tells that story, sells a product in this area/);
+    assert.match(text, /Both pages read on 31 December 2026/);
+    const links = await page.locator("#real-case a").evaluateAll((all) => all.map((link) => link.href));
+    assert.deepEqual(links, [
+      "https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/",
+      "https://riskledger.com/resources/fourth-party-vendor-risk-management",
+    ]);
+  });
+
+  test("test numbers are on the proof page, one link away, and not here", async (t) => {
+    const page = await openPage(browser, sites.url("fallback"));
+    t.after(() => page.context().close());
+    await page.click('#tabs a[href="#how"]');
+    const text = await page.innerText("#how");
+    assert.match(
+      text,
+      /The companies here are made up\. A drill compares what companies say, and doesn't test their systems\./,
+    );
+    assert.doesNotMatch(text, /simulated|one verdict in|Okta|\d+ of \d+|%/);
+    const link = page.getByRole("link", { name: "the proof for each claim, and what isn't proven yet" });
+    assert.match(await link.getAttribute("href"), /\/fallback\/blob\/main\/docs\/proof\.md$/);
+    const proof = read("docs/proof.md");
+    assert.match(proof, /about one verdict in six/);
+    assert.match(proof, /Okta gave a different one for each supplier/);
+    assert.match(proof, /https:\/\/status\.okta\.com\//);
   });
 });
 
