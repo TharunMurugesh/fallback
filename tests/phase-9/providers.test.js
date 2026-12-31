@@ -118,7 +118,7 @@ describe("T9.69 a chat message goes to the next provider, in the agreed order", 
       const name = new URL(address).hostname === "vaaya.ai" ? "vaaya" : "groq";
       assert.equal(headers.Authorization, `Bearer key-of-${name}`);
       assert.equal(input.reasoning_effort, "none");
-      assert.equal(redirect, "error");
+      assert.equal(redirect, "manual");
     }
   });
   test("no key and nothing a provider said gets into the log", async (t) => {

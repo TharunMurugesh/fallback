@@ -108,7 +108,8 @@ async function askByHttp(fetch, { address = "", model }, key, input, signal) {
   const response = await fetch(address, {
     method: "POST",
     signal,
-    redirect: "error", // The key must not follow a redirect to another site.
+    // The key must not follow a redirect to another site. A redirect then counts as a failure, because it isn't "ok".
+    redirect: "manual", // Cloudflare's runtime refuses "error", and Node doesn't (T9.75).
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ model, ...input, reasoning_effort: "none", stream_options: { include_usage: true } }),
   });
