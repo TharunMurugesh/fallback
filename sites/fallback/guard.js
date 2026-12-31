@@ -7,7 +7,9 @@ export const TIME_LIMIT_MS = 90_000;
 const STOPPED_HEADER = "X-Fallback-Stopped"; // Set by proxy/proxy.js.
 export const TICKET_HEADER = "X-Fallback-Ticket"; // Read by it.
 
-/** @typedef {"time" | "calls" | "allowance" | "model" | "user"} StopReason */
+/** `allowance` is everyone's, and `visitor` is this visitor's own. @typedef {"time" | "calls" | "allowance" | "visitor" | "model" | "user"} StopReason */
+/** What our proxy may give as a reason. Any other means that the model failed. */
+const FROM_THE_PROXY = ["allowance", "visitor", "calls"];
 
 export class Guard {
   /** @type {StopReason | null} */
@@ -26,7 +28,7 @@ export class Guard {
   /**
    * @param {{ fetch: typeof globalThis.fetch, ownOrigin: string, modelUrl: string, onStop: (reason: StopReason) => void, timeLimit?: number, ticket?: string | null }} options
    *   `modelUrl` is the chosen provider's base address. `ticket` is what our own proxy set aside for this
-   *   challenge, and null with the visitor's own key.
+   *   challenge, or the name of a turn that must stay with one provider. It is null with the visitor's own key.
    */
   constructor({ fetch, ownOrigin, modelUrl, onStop, timeLimit = TIME_LIMIT_MS, ticket = null }) {
     this.realFetch = fetch;
@@ -113,7 +115,7 @@ export class Guard {
     this.model = response.headers.get("X-Fallback-Model") ?? this.model;
     const reason = response.headers.get(STOPPED_HEADER);
     if (reason === null) return;
-    this.stop(reason === "allowance" ? "allowance" : "model");
+    this.stop(/** @type {StopReason} */ (FROM_THE_PROXY.includes(reason) ? reason : "model"));
     throw new Error("The free model isn't available");
   }
 }

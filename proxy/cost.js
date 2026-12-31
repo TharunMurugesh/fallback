@@ -2,9 +2,15 @@
 // What a model call costs in units (Cloudflare's "Neurons"), at the published prices of 23 December 2026:
 // https://developers.cloudflare.com/workers-ai/platform/pricing/
 
-/** Units for a million tokens. A model that isn't here can't be offered. */
+const GEMMA = { input: 9091, output: 27_273 };
+/**
+ * Units for a million tokens. A model that isn't here can't be offered. Vaaya and Groq don't charge us or count in
+ * units. Their models have the price of Gemma here, so a challenge takes the same part of a visitor's day anywhere.
+ */
 const PRICES = {
-  "@cf/google/gemma-4-26b-a4b-it": { input: 9091, output: 27_273 },
+  "@cf/google/gemma-4-26b-a4b-it": GEMMA,
+  "google/gemma-4-26b-a4b-it:free": GEMMA,
+  "qwen/qwen3.8-27b": GEMMA,
   "@cf/zai-org/glm-4.7-flash": { input: 5500, output: 36_400 },
 };
 const TAIL = 2000; // Enough for the last piece of a reply, which has its totals.

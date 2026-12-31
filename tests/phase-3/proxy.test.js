@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mostItCanCost } from "../../proxy/cost.js";
 import { CHALLENGE, Counter } from "../../proxy/counter.js";
+import { connect } from "../../proxy/providers.js";
 import { handle, MAX_OUTPUT_TOKENS, MAX_REQUEST_BYTES, MODEL_HEADER, STOPPED_HEADER } from "../../proxy/proxy.js";
 import { MODELS, memorySql } from "../../scripts/local-proxy.js";
 
@@ -18,18 +19,19 @@ function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026,
   const calls = [];
   const sql = memorySql();
   const services = {
-    ai: {
-      async run(model, input) {
-        calls.push({ model, input });
-        if (failing[model]) return failing[model]();
-        const usage = `data: {"choices":[],"usage":{"neurons":${COST}}}\n\n`;
-        return new Response(`data: {"choices":[{"delta":{"content":"Hi"}}]}\n\n${usage}`).body;
+    providers: connect({
+      AI: {
+        async run(model, input) {
+          calls.push({ model, input });
+          if (failing[model]) return failing[model]();
+          const usage = `data: {"choices":[],"usage":{"neurons":${COST}}}\n\n`;
+          return new Response(`data: {"choices":[{"delta":{"content":"Hi"}}]}\n\n${usage}`).body;
+        },
       },
-    },
+    }),
     counter: new Counter(sql, now),
     origins: [SITE],
     model: MODEL,
-    standIn: STAND_IN,
     unitsPerVisitor,
   };
   const send = (path, { method = "GET", body, origin = SITE, address = "203.0.113.7", headers = {} } = {}) =>
@@ -125,8 +127,11 @@ test("T3.2 each visitor has their own limit, and it runs out", async () => {
   await (await chat()).text();
   const third = await chat();
   assert.equal(third.status, 200); // The challenge's checker takes a 429 for a broken router.
-  assert.equal(third.headers.get(STOPPED_HEADER), "allowance");
-  assert.match(await third.text(), /^data: .*used up.*add your own key/);
+  assert.equal(third.headers.get(STOPPED_HEADER), "visitor");
+  assert.match(
+    await third.text(),
+    /^data: .*You've used today's free AI\. You get more at 12:00 AM UTC\..*add your own key/,
+  );
   assert.equal(calls.length, 2);
   assert.equal((await chat({ address: "203.0.113.8" })).headers.get(MODEL_HEADER), MODEL);
 });
@@ -177,7 +182,7 @@ test("T3.2 the store holds no readable address and no chat text", async () => {
   assert.doesNotMatch(stored, /203\.0\.113|Hello/);
 });
 
-test("T3.2 the second model takes over once, when the first is refused or sends nothing", async () => {
+test("T3.2 a chat message goes to the second model when the first is refused twice or sends nothing", async () => {
   const empty = () => Promise.resolve(new Response("").body);
   for (const failure of [fails("5028: deprecated"), fails("3040: Capacity temporarily exceeded"), empty]) {
     const { chat, calls } = setUp({ failing: { [MODEL]: failure } });
@@ -186,7 +191,7 @@ test("T3.2 the second model takes over once, when the first is refused or sends 
     assert.match(await response.text(), /Hi/);
     assert.deepEqual(
       calls.map((call) => call.model),
-      [MODEL, STAND_IN],
+      [MODEL, MODEL, STAND_IN],
     );
   }
 });
@@ -198,7 +203,7 @@ test("T3.2 when both models fail, the reply is marked and says so", async () => 
   assert.equal(response.status, 502);
   assert.equal(response.headers.get(STOPPED_HEADER), "model");
   assert.doesNotMatch(await response.text(), /secret detail/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 4);
   assert.deepEqual(spent(), [0], "a visitor paid for a call that failed");
 });
 
@@ -206,7 +211,8 @@ test("T3.2 when the plan's units are gone, everyone is told, and the second mode
   const gone = fails("3036: You have used up your daily free allocation of 10,000 neurons.");
   const { chat, send, calls } = setUp({ failing: { [MODEL]: gone } });
   assert.equal((await chat()).headers.get(STOPPED_HEADER), "allowance");
-  assert.equal((await (await send("challenge", { method: "POST", address: "203.0.113.99" })).json()).ticket, null);
+  const opened = await (await send("challenge", { method: "POST", address: "203.0.113.99" })).json();
+  assert.deepEqual(opened, { ticket: null, why: "everyone" });
   await chat({ address: "203.0.113.99" });
   assert.equal(calls.length, 1);
 });

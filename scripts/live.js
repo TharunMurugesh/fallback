@@ -3,8 +3,8 @@
 //   npm run live -- --runs 3 --note "Our busiest time is Saturday night"
 //   npm run record                               one challenge, kept as the recording (FR-66)
 //
-// It uses the real model. A challenge takes 100 to 145 units, and a visitor gets 500 a day, so more than
-// two need a deploy with --trial.
+// It uses the real model. A challenge takes 100 to 145 units, and a visitor gets 1,500 a day, so more than
+// ten need a deploy with --trial.
 
 import { deepStrictEqual } from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

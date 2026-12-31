@@ -92,6 +92,8 @@ None of this reaches the visitor.
 | [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/) | Hosting the six sites | Unlimited static requests, 500 builds a month, 20,000 files a site | 0 |
 | GitHub and GitHub Actions | Code and automatic checks | Free on standard runners while the repo is public | 0 |
 | [UptimeRobot](https://uptimerobot.com/pricing/) | Uptime alerts | 50 monitors, one check every 5 minutes | 0 |
+| [Vaaya](https://vaaya.ai/terms), behind the same Worker | First backup for the model, with the same Gemma | 200,000 tokens a day, 30 requests a minute. About 18 challenges a day | 0. Past the limit it refuses |
+| [Groq](https://console.groq.com/docs/rate-limits), behind the same Worker | Second backup, with Qwen | 200,000 tokens and 100 requests a day, 8,000 tokens and 10 requests a minute. About 10 challenges a day | 0. Past the limit it refuses |
 | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/), behind a Worker | Default model for live challenges | 10,000 units ("Neurons") a day, 300 model requests a minute | 0. Past the limit it refuses, and never bills |
 
 ## 4. Repository layout
@@ -236,16 +238,19 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 | Role | Model | Cost | Licence |
 |---|---|---|---|
 | **Default** | `@cf/google/gemma-4-26b-a4b-it`, on Cloudflare Workers AI, through our proxy | 0 for everyone. No key or sign-in | Apache-2.0 |
-| **Stand-in**, used by the proxy if the default fails | `@cf/zai-org/glm-4.7-flash`, same service | 0 | MIT |
+| **First backup** | `google/gemma-4-26b-a4b-it:free`, at Vaaya, through our proxy | 0 | Apache-2.0 |
+| **Second backup** | `qwen/qwen3.8-27b`, at Groq, through our proxy | 0 | Apache-2.0 |
+| **Last backup** | `@cf/zai-org/glm-4.7-flash`, on Cloudflare Workers AI | 0 | MIT |
 | **Visitor's own account, free** | `google/gemma-4-31b-it:free`, on OpenRouter | 0. 20 requests a minute and 50 a day, so about four challenges | Apache-2.0 |
 | **Visitor's own key, paid** | Any model on Otari or another OpenAI-compatible provider | The visitor's own credit | Varies |
 | **Fully local, for development** | Gemma 4 E4B, on Ollama | 0 | Apache-2.0 |
 
 **Why Workers AI is the default**
 - **Nobody pays.** Judges and visitors need nothing, and we need only the free Cloudflare account that hosts the sites.
-- **Both models are on the free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
+- **Gemma and GLM are on its free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
 - **Both can call tools,** which the challenge needs. Whether they do it reliably through the runtime is **untested**.
 - **Capacity.** One challenge that asks two companies uses 100 to 145 of the 10,000 daily units on Gemma, measured on 27 December. That is 70 to 100 challenges a day for everyone. Cloudflare's documents say that the allowance returns at 00:00 UTC. On 28 December it was still gone at 04:30 UTC, so the page promises no time.
+- **The backups were tried on 30 December.** Vaaya and Groq each finished five of five challenges, in 20 to 28 and 14 to 52 seconds. Qwen left more needs open. A free Google key finished one of five and OpenRouter none, both because they were busy.
 
 **Will it last until judging ends on 19 January?** Probably, but nobody guarantees it. As of 23 December, Cloudflare's [notices](https://developers.cloudflare.com/changelog/product/workers-ai/) list neither model for retirement, and the last round of retirements, in November, recommended this Gemma as a replacement. That round gave only 15 days' notice, and it retired a model that July's notice had listed as free. So we have a stand-in, and read the notices on 2, 8 and 15 January.
 
@@ -257,7 +262,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 |---|---|
 | Otari as the default | The visitor pays, and the challenge's free credits are gone. It stays as the choice for people who have an account |
 | A free Google AI Studio key | Google's terms allow only paid services for an app offered in the EEA, Switzerland and the UK, and our main user is a European bank |
-| Groq's free plan | 8,000 tokens a minute, and one challenge needs about 15,000 |
+| Groq's free plan as the default | 8,000 tokens a minute, and one challenge needs about 11,000. It works as a backup, one challenge at a time, because the proxy waits when Groq asks it to |
 | Cerebras | A trial credit that needs a payment method and expires in 30 days |
 | `z-ai/glm-5.3:free` on OpenRouter | It is due to end on 7 January, before judging |
 
@@ -286,19 +291,20 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 
 | Item | Choice |
 |---|---|
-| Where | One Cloudflare Worker on the free plan, on its own host. It reaches the model through a Cloudflare binding, so there is no key |
+| Where | One Cloudflare Worker on the free plan, on its own host. It reaches Cloudflare's models through a binding, with no key. The keys of Vaaya and Groq are secrets of the Worker |
 | Manifest | On all six sites, `llm_router.base_url` is the proxy, `publisher_funded` is true, and `byok_router` is Otari. The runtime never sends a visitor's key to `base_url` |
 | Requests it accepts | Our six origins, the one model named in the network files, and a capped size. It drops any `Authorization` header and sets the output cap itself |
-| Limits | 500 units a day for each visitor, 5% of the plan's 10,000 (two to three challenges), and the plan's daily units for everyone. A request can be 16 KB, and a reply 500 tokens |
+| Order | Gemma at Cloudflare, Gemma at Vaaya, Qwen at Groq, GLM at Cloudflare. One for each challenge and each chat message (FR-100) |
+| Limits | 1,500 units a day for each visitor at all providers together, 15% of Cloudflare's 10,000 (about 12 challenges), and what the providers give a day for everyone. A request can be 16 KB, and a reply 500 tokens |
 | Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps the units used by each visitor's scrambled address for one day, and no chat text |
-| Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 240 units aside for up to 16 calls and 10 minutes. With less left there is no ticket, and the challenge doesn't start. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
-| When it runs out | Status 200 and a chat reply asking for the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
-| When the model fails | It tries the stand-in once, if nothing has been sent back yet |
+| Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 240 units aside for up to 16 calls and 10 minutes. The answer names the provider that will run it. With less left there is no ticket, and the answer says whether it is the visitor's limit or everyone's. After a failure the page asks again with `?skip=` and the providers that failed. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
+| When it runs out | Status 200 and a chat reply that says whose limit it is and offers the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
+| When the model fails | One more try, if nothing has been sent back yet. Then a chat message goes to the next provider, and a challenge starts again there. A provider has 25 seconds to begin its reply |
 | Money at risk | None. There is no paid plan behind it |
 
 For our own 20-run test we use a test copy without the per-visitor limit. It shares the same daily units, so we run no tests on it while judging is open.
 
-If no live challenge can run, the page says that the free AI is used up and how to use a key, promises no time (QR-47), lists what to ask next (FR-65), and offers the recorded challenge (FR-66).
+If no live challenge can run, the page says whose limit is used up and how to use a key, promises no time for everyone's (QR-47), lists what to ask next (FR-65), and offers the recorded challenge (FR-66).
 
 ## 7. Agents
 
@@ -352,7 +358,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 | A supplier lists a false telecom that it controls | A company with a borrowed name, or on the supplier's own site, confirms nothing. One with a new name still counts, and a line under the headline says that only the supplier names it ([D-8](architecture.md#d-8-how-far-a-suppliers-witness-is-trusted)) |
 | The user's own reading leaks which suppliers a firm uses | It stays in the page and in that tab's `sessionStorage`, which no other site can read and which is gone when the tab closes. It is never sent to a supplier. The assistant's model provider sees it only if the user opens the chat, and the page says so first |
 | The second question tells a telecom who relies on it | The page refuses a question that contains the supplier's name or host |
-| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. The limit goes by cost, so one address gets at most 5% of a day (QR-38). Twenty addresses could still use it up. Visitors' own keys and the recording still work |
+| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. The limit goes by cost, so one address gets at most 15% of Cloudflare's day (QR-38). Seven addresses could use that up, and then two other providers take over. Visitors' own keys and the recording still work |
 | A user mistakes their own reading for the supplier's word | The headline starts "On your own reading" and never says plain "holds" |
 | A supplier hangs or sends too much | 20-second limit; answers over 8 KB are dropped |
 | An old answer is reused | It must match the drill ID, failure and length, and be under 365 days old |
@@ -361,7 +367,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 
 **What remains.** The key sits in the browser's storage, and the policy allows connections to any `https` site. If someone did get a script onto the page, it could send the key away. The script rules are the defence. The key panel suggests a key with a small spending limit, or a free one with no billing.
 
-**Our own secrets** are the proxy's access to Workers AI (a Cloudflare binding, so there is no key to leak) and the sign-in to Cloudflare for deploys. It stays on the computer that deploys, limited to what we deploy. Neither the repo nor GitHub holds a secret.
+**Our own secrets** are the proxy's access to Workers AI (a Cloudflare binding, so there is no key to leak), the keys of Vaaya and Groq, and the sign-in to Cloudflare for deploys. The two keys are secrets of the Worker, which nobody can read back. The proxy sends each only to its own company, follows no redirect with it, and logs only the code of an error. The sign-in stays on the computer that deploys, limited to what we deploy. Neither the repo nor GitHub holds a secret.
 
 ## 10. When things go wrong
 
@@ -374,7 +380,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 | The key is missing, refused or over its limit | What happened, how to fix it, that drills still work, and the recorded challenge |
 | The supplier's agent doesn't reply in a challenge | "No reply", and the question joins what to ask next |
 | The free model proxy is down or used up | A message and the recording. Drills and visitors' own keys aren't affected |
-| The default model is retired or refused | The proxy switches to the stand-in, and the page shows which model answered |
+| The default model is retired, refused or used up | The next provider takes over (FR-100), and the page shows which model answered, and where |
 | Cloudflare is down | All six sites are down. We accept this for a demo |
 
 The only automatic retry is one more try at opening a bridge, inside the same 20 seconds. The user can run the drill again, and it costs nothing.

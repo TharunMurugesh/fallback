@@ -26,7 +26,7 @@ An entry for the Open Agentic Web Challenge. The five companies in the demo are 
 - **Tharun Murugesh** maintains it. The sites stay up and free until at least 20 January 2027. After that there is no promised support.
 - **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
 - **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
-- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 72 of Cloudflare's units on average, in 60 trial runs on 28 December 2026. The free plan has 10,000 units a day, so about 130 challenges for everyone together. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0008, on top of $5 a month.
+- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 72 of Cloudflare's units on average, in 60 trial runs on 28 December 2026. The free plan has 10,000 units a day, so about 130 challenges for everyone together. When they are gone, free plans at Vaaya and Groq take over, for about 25 more. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0008, on top of $5 a month.
 
 ## Run it on your computer
 
@@ -67,7 +67,8 @@ It runs on a free Cloudflare account, with no payment method. Drills work withou
 2. In [sites/hosts.json](sites/hosts.json), under `live`, change the first six addresses to names of your own that end in `.pages.dev`. The proxy's address is `fallback-models.<your workers.dev subdomain>.workers.dev`. Leave `cloud-x` as it is.
 3. Make the six empty projects: `npm run deploy -- --create`. If Cloudflare gives one a different address, put that in the file.
 4. See what would run, then run it: `npm run deploy -- --dry-run`, then `npm run deploy`.
-5. The recorded challenge names our sites, so make your own: wait a minute, then `npm run record` and `npm run deploy`.
+5. If you like, add the two backups for the AI: `npx wrangler secret put VAAYA_API_KEY --config proxy/wrangler.jsonc`, and the same with `GROQ_API_KEY`. Without a key, that company is left out.
+6. The recorded challenge names our sites, so make your own: wait a minute, then `npm run record` and `npm run deploy`.
 
 A deploy stops if your account doesn't have the projects in that file, so you can't deploy with our names by mistake.
 
@@ -86,6 +87,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-**Types:** 39 of our 93 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 40 of our 94 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

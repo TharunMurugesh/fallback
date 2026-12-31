@@ -12,7 +12,6 @@ import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
 import { firstDrill, LENGTHS } from "./first-drill.js";
 import { Keeping } from "./keeping.js";
-import { Recording } from "./recording.js";
 import { setResult } from "./result-store.js";
 import { Shell } from "./shell.js";
 import { View } from "./view.js";
@@ -25,10 +24,11 @@ const keeping = new Keeping(
   () => sessionStorage,
   () => localStorage,
 );
-const recording = new Recording(document);
+/** Loaded after the drill can start, because a phone would wait for it (QR-10). */
+let recording = /** @type {import("./recording.js").Recording | null} */ (null);
 const challenges = new Challenges({ onChange: showChallenges });
 const assistant = new Assistant(document, { challenges, onChange: () => panel.show(drill.state) });
-const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording.play() });
+const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording?.play() });
 const drill = new Drill({
   ask,
   setup: firstDrill({ CLOUD_X, COMPANIES }),
@@ -156,13 +156,26 @@ function loadTheRest() {
   // Every card shows web addresses in this font. If it came with the card, a long one could wrap again
   // and push the buttons away.
   document.fonts.load('1em "Kerf Mono"').catch(console.error);
+  import("./reading-view.js").catch(console.error); // The form that view.js opens after a drill.
   startAssistant();
 }
 
 async function startAssistant() {
   const address = location.hash;
-  const [hasRecording] = await Promise.all([recording.load(), assistant.load(), loadSuggestions()]);
+  const [hasRecording] = await Promise.all([loadRecording(), assistant.load(), loadSuggestions()]);
   if (location.hash !== address) shell.followAddress(); // A sign-in has just finished.
   panel.hasRecording = hasRecording;
   panel.show(drill.state);
+}
+
+/** @returns {Promise<boolean>} Whether there is one to play. */
+async function loadRecording() {
+  try {
+    const { Recording } = await import("./recording.js");
+    recording = new Recording(document);
+    return await recording.load();
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
 }

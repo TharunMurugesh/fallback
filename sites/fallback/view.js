@@ -9,7 +9,6 @@ import { companiesOn } from "./core/witness.js";
 import { el, goTo, shape } from "./dom.js";
 import { LENGTHS } from "./first-drill.js";
 import { OwnCompany } from "./own-company.js";
-import { openReadingForm } from "./reading-view.js";
 import { nobodyJoined } from "./report.js";
 import { takeAway } from "./report-view.js";
 import {
@@ -535,7 +534,9 @@ export class View {
     });
   }
 
-  #enterReading(finished, host, isOnlyList = false) {
+  /** main.js has fetched the form by now, unless this is the visitor's first second on the page. */
+  async #enterReading(finished, host, isOnlyList = false) {
+    const { openReadingForm } = await import("./reading-view.js");
     openReadingForm(finished, host, {
       isOnlyList,
       readList: this.#readList,

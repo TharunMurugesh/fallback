@@ -38,7 +38,7 @@ The parts that passed were run by script and from screenshots, except Part 4, wh
 - **Use the live site,** [fallback-drill.pages.dev](https://fallback-drill.pages.dev), in Chrome.
 - **For a phone screen,** press F12, then Ctrl+Shift+M, and set the size to 360 x 740.
 - **Start each part afresh.** If an old drill is there, choose "Clear everything and start over".
-- **Only the live challenge and the chat use the free AI model.** Your connection gets two to three challenges a day, and chat messages use the same allowance. Your own count starts again at 05:30 IST. When the site's whole allowance is used up, it usually comes back within a day. A chat answer usually takes 5 to 7 seconds, but it can take 30 when the free model is busy.
+- **Only the live challenge and the chat use the free AI model.** Your connection gets about 12 challenges a day, and chat messages use the same allowance. Your own count starts again at 05:30 IST. When Cloudflare's allowance is used up or its model fails, Vaaya, Groq or a second model at Cloudflare takes over, and the challenge starts again. A chat answer usually takes 5 to 7 seconds, but it can take 30 when the free model is busy.
 - **Parts 1, 2 and 5 ask for your opinion.** Answer their questions before you open "Expected outcome". Once you know what you should see, you can't tell whether the page showed it.
 
 **When something is wrong,** write down the step's number, what you saw and the screen size, and take a screenshot. "It took me a while to find" counts as wrong too.

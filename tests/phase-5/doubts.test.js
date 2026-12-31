@@ -133,9 +133,9 @@ describe("T5.2 an open doubt stands under the headline, and only a click can clo
 
 describe("what is kept", () => {
   test("a challenge that asked nobody leaves its reason and no doubt", () => {
-    finish({ stopped: "too few calls" });
+    finish({ stopped: "visitor" });
     assert.deepEqual(entries(), []);
-    assert.equal(challenges.state.problem.stopped, "too few calls");
+    assert.equal(challenges.state.problem.stopped, "visitor");
     finish({ replies: [REPLY] });
     assert.equal(challenges.state.problem, null, "the next challenge clears it");
   });
@@ -282,9 +282,8 @@ test("T5.4 every reason to stop has a sentence, and a way on when there is one",
     return way;
   };
   const { text } = whyItStopped({ stopped: "allowance", error: null });
-  assert.match(text, /usually comes back within a day/);
-  assert.doesNotMatch(text, /\d\d:\d\d/, "nobody knows the time");
-  for (const stopped of ["too few calls", "allowance", "model", "unreachable"]) {
+  assert.equal(text, "The free AI is used up for everyone right now.", "nobody knows when it is back");
+  for (const stopped of ["visitor", "allowance", "model", "unreachable"]) {
     assert.equal(help(stopped), "free model", stopped);
   }
   for (const status of [401, 403, 429]) assert.equal(help("error", { status, message: "x" }), "own key", status);

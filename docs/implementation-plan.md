@@ -112,7 +112,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|
 | T3.1 | auto | The proxy refuses other origins, other models and large requests, and never forwards a visitor's key | FR-67, QR-30 |
-| T3.2 | auto | The proxy counts calls for each visitor, says if 16 are left, marks its "used up" reply, and tries the second model once if the first fails | FR-67 |
+| T3.2 | auto | The proxy counts what each visitor uses, sets a whole challenge aside, marks its "used up" reply, and gives a chat message to the next model if the first fails | FR-67 |
 | T3.3 | auto | The guard blocks a host that wasn't approved, and stops at 16 model calls or 90 seconds. After the findings, the page answers the last calls itself | QR-32 |
 | T3.4 | auto | With a scripted model, the challenger asks the backup, then its telecom, each after its own card | FR-61, CR-02 |
 | T3.5 | manual | Five live runs each on Gemma and GLM. A model passes if at least four finish and ask about the right gap | FR-61, FR-67 |
@@ -124,7 +124,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 2. Run `npm run deploy -- --create` once. If Cloudflare gives a project a different host, correct the file.
 3. Run `npm run deploy -- --trial`. This lifts the limit for each visitor, for the trial only.
 4. Wait a minute after a deploy, because the first visitors can still get some of the old files. Then run `npm run live`. It visits the live page twice as anyone would, runs the drill with the second backup, approves every card, and prints each run: the time, the model calls, the units, the model and every reply. **Check the model in each run:** the proxy may have used the second one.
-5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first.
+5. Do the same with `npm run deploy -- --trial --swap`, which puts GLM first. (The option `--swap` was removed on 30 December, when the order became fixed.)
 6. Compare the units it prints with the Workers AI page of the Cloudflare dashboard.
 7. Run the challenge's checker on Fallback and one supplier. Both pass on a local server.
 8. Finish with `npm run deploy`, which brings the limits back.
@@ -329,7 +329,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.9 | auto | B. A company that wasn't asked never shows an "Asked at" line, and every answer shows when it was asked | FR-23 |
 | T9.10 | auto | B. An address with a folder gets its message before anyone is contacted | FR-18 |
 | T9.11 | auto | B. A challenge whose check comes from one address and whose calls come from another still finishes. Two challenges can't share one ticket | FR-67 |
-| T9.12 | auto | B. A script that sends the largest calls gets at most 5% of a day's units | QR-38 |
+| T9.12 | auto | B. A script that sends the largest calls gets at most 15% of a day's units | QR-38 |
 | T9.13 | auto | C. The needs are shown before anyone is asked. A number, day or time that the model leaves out becomes a need of its own, and one that isn't in a question shows "not asked" | FR-68 |
 | T9.14 | auto | C. With two needed companies, the second question goes to the one the reply depends on, also when it is last on the list. If that one can't be asked, the page names it | FR-61 |
 | T9.15 | auto | C. "Yes" and "no" need the company's own words. A quotation that isn't in the reply, or has a condition, becomes "it depends" | FR-69 |
@@ -363,7 +363,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.43 | auto | G. A drill works while the assistant's guard holds the page's `fetch`. Closing the form ends the reading of a list. Offline, the page names its own connection and gives no verdict | FR-86 |
 | T9.44 | auto | G. The answer format fails to load once, and the next drill works | QR-48 |
 | T9.45 | auto | G. With a simulated late return, the free model works again within 15 minutes. An error that only mentions the allowance doesn't switch it off | QR-46 |
-| T9.46 | auto | G. Neither the proxy nor the page names a time | QR-47 |
+| T9.46 | auto | G. Neither the proxy nor the page names a time for everyone's allowance. For the visitor's own, both do | QR-47 |
 | T9.47 | auto | G. When both sites state the link, the line under the headline says that we can't tell who runs them | FR-87 |
 | T9.58 | auto | G. The free test model's limits are kept, a busy answer is tried again, the key is in no error, and no deployed file uses a test model | QR-52 |
 | T9.48 | auto | G. On a phone and a laptop, the way to your own suppliers is on the first view and in the demo's verdict | FR-88 |
@@ -382,6 +382,7 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.66 | auto | H. A need that the model leaves out is asked, with the clause it points back to. The visitor's name and "if we switch" aren't | FR-97 |
 | T9.67 | auto | H. Two companies' amounts are added only when the supplier says that its own is set aside. Fifteen sentences that sound alike don't count. The supplier is asked, and no need is pushed out for it | FR-98 |
 | T9.68 | auto | H. All 34 agreed cases have their label and their cause. A No, an Unknown and a Conditionally are listed together. No finding raises the label, in any mix of findings and drills, and asking again doesn't either. The page, the report and the recording show the same one | FR-99, FR-63 |
+| T9.69 | auto | H. With simulated failures, each provider hands over to the next in the agreed order, and with none left drills and the recording work. No challenge and no chat message mixes two. Nothing starts without room, and no limit of a provider is passed. One visitor's limit doesn't stop another. No key is in a page, a log or a request to a wrong company | FR-100, QR-38 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.

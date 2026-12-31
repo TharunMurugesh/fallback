@@ -201,7 +201,7 @@ export function explain(drill, doubts = NO_DOUBTS) {
     rests: restsOn(finished, say),
     because: reasons(finished, say),
     notes: notes(finished, say),
-    models: doubts.models.map(modelName),
+    models: doubts.models,
     askNext: [
       ...new Set([
         ...doubts.needs.map((need) => needToSettle(need, say)).filter(Boolean),
@@ -288,7 +288,7 @@ function needText(need, say) {
 
 const NOT_FINISHED = {
   allowance: "today's free AI is used up",
-  "too few calls": "today's free AI is used up",
+  visitor: "you've used today's free AI challenges",
   time: "our agents ran out of time",
   calls: "our agents called the AI model too many times",
   model: "the AI model stopped answering",
@@ -709,8 +709,8 @@ const SETUP_PROBLEMS = {
 };
 
 const STOPS = {
-  allowance: "Stopped: the free AI is used up for now.",
-  "too few calls": "The free AI has too little left for a challenge right now, so nobody was asked.",
+  allowance: "The free AI is used up for everyone right now.",
+  visitor: "You've used today's free AI challenges.",
   time: "Stopped: the agents took longer than 90 seconds.",
   calls: "Stopped: the agents called the AI model too many times.",
   model: "Stopped: the free AI model isn't answering right now.",
@@ -738,9 +738,16 @@ export function whyItStopped({ stopped, error }) {
       help: known ? "own key" : "free model",
     };
   }
-  const isUsedUp = stopped === "allowance" || stopped === "too few calls";
-  const text = `${pick(STOPS, stopped)}${isUsedUp ? " It usually comes back within a day." : ""}`;
-  return { text, help: isUsedUp || stopped === "model" || stopped === "unreachable" ? "free model" : "" };
+  // Only the visitor's own count has a time, because it is ours. A provider's allowance can come back late (QR-47).
+  const text = `${pick(STOPS, stopped)}${stopped === "visitor" ? ` You get more at ${startOfDay()}.` : ""}`;
+  return { text, help: ["allowance", "visitor", "model", "unreachable"].includes(stopped) ? "free model" : "" };
+}
+
+/** When the visitor's own count starts again, which is at 00:00 UTC (proxy/counter.js), on the visitor's clock. */
+export function startOfDay(timeZone = undefined) {
+  const midnight = new Date();
+  midnight.setUTCHours(24, 0, 0, 0);
+  return midnight.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });
 }
 
 /** What to ask by hand when no agent can (FR-65). The format has no field for either one. */
@@ -751,9 +758,10 @@ export function askYourself(name) {
   ];
 }
 
-/** "@cf/google/gemma-4-26b-a4b-it" -> "gemma-4-26b-a4b-it". */
-export function modelName(id) {
-  return id.split("/").at(-1);
+/** "google/gemma-4-26b-a4b-it:free" at Vaaya -> "gemma-4-26b-a4b-it at Vaaya". */
+export function modelName(id, company = "") {
+  const name = (id.split("/").at(-1) ?? id).replace(/:free$/, "");
+  return company ? `${name} at ${company}` : name;
 }
 
 /**

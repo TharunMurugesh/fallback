@@ -2,7 +2,8 @@
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { Counter, TRY_AGAIN_AFTER } from "../../proxy/counter.js";
+import { Counter, REST_AFTER_FAILURE, TRY_AGAIN_AFTER } from "../../proxy/counter.js";
+import { connect } from "../../proxy/providers.js";
 import { handle, STOPPED_HEADER } from "../../proxy/proxy.js";
 import { MODELS, memorySql } from "../../scripts/local-proxy.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
@@ -99,15 +100,20 @@ describe("T9.45 the free model is tried again soon after it was used up", () => 
       },
     };
     const sql = memorySql();
-    const services = { ai, counter: new Counter(sql, () => at.time), origins: [SITE], unitsPerVisitor: 500 };
+    const services = {
+      providers: connect({ AI: ai }),
+      counter: new Counter(sql, () => at.time),
+      origins: [SITE],
+      unitsPerVisitor: 500,
+    };
     const chat = async (address = "203.0.113.7") => {
       const body = JSON.stringify({ model: MODELS.default, messages: [{ role: "user", content: "Hello" }] });
       const headers = { Origin: SITE, "CF-Connecting-IP": address };
       const request = new Request("https://proxy.example/v1/chat/completions", { method: "POST", headers, body });
-      const response = await handle(request, { ...services, model: MODELS.default, standIn: MODELS.standIn });
+      const response = await handle(request, { ...services, model: MODELS.default });
       return { stopped: response.headers.get(STOPPED_HEADER), text: await response.text() };
     };
-    return { at, calls, chat, sql };
+    return { at, calls, chat };
   }
 
   test("nobody is sent to Cloudflare for 15 minutes, and then it works again", async () => {
@@ -129,23 +135,26 @@ describe("T9.45 the free model is tried again soon after it was used up", () => 
     await chat();
     assert.equal(calls.length, 2);
   });
-  test("a mark from an older version doesn't keep it off", async () => {
-    const { at, chat, sql } = setUp(GONE);
-    await chat();
-    sql.exec("UPDATE day SET used_up = 1");
-    at.error = "";
-    assert.equal((await chat()).stopped, null);
+  test("the store of an older version still works", async () => {
+    const sql = memorySql();
+    sql.exec("CREATE TABLE day (date TEXT, salt TEXT, used_up INTEGER)");
+    sql.exec("INSERT INTO day VALUES ('2026-12-28', 'salt', 1)");
+    sql.exec("CREATE TABLE tickets (id TEXT PRIMARY KEY, visitor TEXT, units REAL, calls INTEGER, ends INTEGER)");
+    sql.exec("INSERT INTO tickets VALUES ('old', 'someone', 240, 16, 0)");
+    const counter = new Counter(sql, () => Date.UTC(2026, 11, 28, 3));
+    assert.ok("ticket" in (await counter.open("203.0.113.7", 1500, { offered: ["gemma"] })));
   });
   test("another error that only mentions the allowance doesn't switch it off", async () => {
     const { at, calls, chat } = setUp("5007: the prompt asks about a daily free allocation, or 3036 of them");
     assert.equal((await chat()).stopped, "model");
     at.error = "";
+    at.time += REST_AFTER_FAILURE;
     assert.equal((await chat()).stopped, null);
-    assert.equal(calls.length, 3, "both models failed, then the first one worked");
+    assert.equal(calls.length, 5, "both models failed twice, then the first one worked");
   });
   test("T9.46 the proxy promises no time", async () => {
     const { text } = await setUp(GONE).chat();
-    assert.match(text, /usually comes back within a day/);
-    assert.doesNotMatch(text, /\d\d:\d\d|UTC|midnight/);
+    assert.match(text, /used up for everyone right now/);
+    assert.doesNotMatch(text, /\d:\d\d|UTC|midnight|within a day/);
   });
 });

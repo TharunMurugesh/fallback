@@ -3,6 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { Readable } from "node:stream";
 import { Counter } from "../proxy/counter.js";
+import { connect } from "../proxy/providers.js";
 import { handle } from "../proxy/proxy.js";
 
 /** Node's SQLite, with the small interface of a Durable Object's store. */
@@ -17,11 +18,13 @@ export function memorySql() {
 }
 
 /**
- * @param {{ ai: object, origins: () => string[], unitsPerVisitor?: number }} options
+ * @param {{ ai: any, origins: () => string[], unitsPerVisitor?: number, keys?: Record<string, string>, fetch?: typeof globalThis.fetch }} options
+ *   Without `keys`, only Cloudflare's models are there. `fetch` reaches the other companies.
  * @returns {import("node:http").RequestListener}
  */
-export function localProxy({ ai, origins, unitsPerVisitor = 500 }) {
+export function localProxy({ ai, origins, unitsPerVisitor = UNITS_PER_VISITOR, keys = {}, fetch }) {
   const counter = new Counter(memorySql());
+  const providers = connect({ AI: ai, ...keys }, fetch);
   return async (request, response) => {
     const chunks = await Array.fromAsync(request);
     const answer = await handle(
@@ -30,7 +33,7 @@ export function localProxy({ ai, origins, unitsPerVisitor = 500 }) {
         headers: request.headers,
         ...(chunks.length > 0 && { body: Buffer.concat(chunks) }),
       }),
-      { ai, counter, origins: origins(), model: MODELS.default, standIn: MODELS.standIn, unitsPerVisitor },
+      { providers, counter, origins: origins(), model: MODELS.default, unitsPerVisitor },
     );
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     if (answer.body) Readable.fromWeb(answer.body).pipe(response);
@@ -38,4 +41,6 @@ export function localProxy({ ai, origins, unitsPerVisitor = 500 }) {
   };
 }
 
+/** For each day, at all providers together. That is about 12 challenges, or 15% of what Cloudflare gives (QR-38). */
+export const UNITS_PER_VISITOR = 1500;
 export const MODELS = { default: "@cf/google/gemma-4-26b-a4b-it", standIn: "@cf/zai-org/glm-4.7-flash" };

@@ -4,33 +4,30 @@
 //   node scripts/deploy.js --dry-run        shows the commands and changes nothing
 //   node scripts/deploy.js                  deploys everything
 //   node scripts/deploy.js --trial          for the live trial: no limit for each visitor
-//   node scripts/deploy.js --trial --swap   the same, with the second model first
+//
+// The two other companies need their keys once, and are off without them:
+//   npx wrangler secret put VAAYA_API_KEY --config proxy/wrangler.jsonc
+//   npx wrangler secret put GROQ_API_KEY --config proxy/wrangler.jsonc
+// "secret delete" switches one off again at once.
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "./build.js";
 import { liveHosts, SITES } from "./hosts.js";
-import { MODELS } from "./local-proxy.js";
+import { MODELS, UNITS_PER_VISITOR } from "./local-proxy.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const WRANGLER = join(ROOT, "node_modules/wrangler/bin/wrangler.js");
 const PROXY_NAME = "fallback-models";
-const OPTIONS = ["--create", "--dry-run", "--trial", "--swap"];
+const OPTIONS = ["--create", "--dry-run", "--trial"];
 
 /** The Wrangler commands, in order. The proxy comes first, because the sites point at it. */
-export function deployCommands({
-  hosts,
-  out,
-  model = MODELS.default,
-  standIn = MODELS.standIn,
-  unitsPerVisitor = 500,
-}) {
+export function deployCommands({ hosts, out, unitsPerVisitor = UNITS_PER_VISITOR }) {
   if (!hosts.proxy.startsWith(`${PROXY_NAME}.`)) throw new Error(`The proxy's host must start with ${PROXY_NAME}.`);
   const settings = {
     ALLOWED_ORIGINS: SITES.map((site) => `https://${hosts[site]}`).join(","),
-    MODEL: model,
-    STAND_IN: standIn,
+    MODEL: MODELS.default,
     UNITS_PER_VISITOR: String(unitsPerVisitor),
   };
   const proxy = ["deploy", "--config", join(ROOT, "proxy/wrangler.jsonc")];
@@ -97,17 +94,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const flags = readOptions(process.argv.slice(2));
   const hosts = liveHosts();
   const out = join(ROOT, "dist");
-  const [model, standIn] = flags.has("--swap") ? [MODELS.standIn, MODELS.default] : [MODELS.default, MODELS.standIn];
-  const unitsPerVisitor = flags.has("--trial") ? 10_000 : 500;
-  const commands = flags.has("--create")
-    ? createCommands(hosts)
-    : deployCommands({ hosts, out, model, standIn, unitsPerVisitor });
+  const unitsPerVisitor = flags.has("--trial") ? 10_000 : UNITS_PER_VISITOR;
+  const commands = flags.has("--create") ? createCommands(hosts) : deployCommands({ hosts, out, unitsPerVisitor });
   if (flags.has("--dry-run")) {
     for (const args of commands) console.log(`wrangler ${args.join(" ")}`);
   } else {
     if (!flags.has("--create")) {
       checkAccount(hosts, projectsOnAccount());
-      build({ out, hosts, model });
+      build({ out, hosts });
     }
     for (const args of commands) {
       if (!wrangler(args)) throw new Error(`Stopped: wrangler ${args.slice(0, 3).join(" ")} failed`);

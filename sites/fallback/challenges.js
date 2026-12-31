@@ -5,10 +5,11 @@
 // It is pinned to one verdict's number, and only the visitor's own click can close it (FR-62).
 
 import { worstFinding } from "./label.js";
-import { isNeed } from "./words.js";
+import { isNeed, modelName } from "./words.js";
 
 export const MAX_NOTE = 200;
 const MAX_KEPT = 6;
+const NOTHING_YET = { replies: [], needs: [], leftOut: [] };
 const WAYS_TO_CLOSE = ["settled", "ruled out"];
 
 /**
@@ -27,6 +28,7 @@ const WAYS_TO_CLOSE = ["settled", "ruled out"];
  * @property {string | null} stopped
  * @property {{ status?: number, message: string } | null} error
  * @property {string} model
+ * @property {string} [company] Who ran the free model. Without it, the visitor's own key was used, or it is an old one.
  * @property {number} modelCalls
  * @property {string} date
  * @property {"open" | "settled" | "ruled out"} status
@@ -60,7 +62,12 @@ export class Challenges {
 
   /** @param {{ number: number, supplier: string }} about */
   begin({ number, supplier }) {
-    this.#set({ running: { number, supplier, card: null, replies: [], needs: [], leftOut: [] }, problem: null });
+    this.#set({ running: { number, supplier, card: null, ...NOTHING_YET, again: null }, problem: null });
+  }
+
+  /** Its AI provider failed, so all of it runs again with another. The visitor approves each question again. */
+  startAgain(from, to) {
+    this.progress({ card: null, ...NOTHING_YET, again: { from, to } });
   }
 
   /** What has happened so far: a card to answer, or the replies already in. */
@@ -149,7 +156,7 @@ export function doubtsAbout(entries, number) {
     needs: openNeeds(withNeeds),
     open: open.filter((entry) => !hasNeeds(entry) && hasReply(entry)),
     settled: about.filter((entry) => entry.status === "settled"),
-    models: [...new Set(withNeeds.map(({ model }) => model).filter(Boolean))],
+    models: [...new Set(withNeeds.filter(({ model }) => model).map((entry) => modelName(entry.model, entry.company)))],
     ruledOut: about.filter((entry) => entry.status === "ruled out" && hasQuestion(entry)),
     questions: about.filter((entry) => !(hasNeeds(entry) && hasReply(entry))).flatMap(openQuestions),
   };

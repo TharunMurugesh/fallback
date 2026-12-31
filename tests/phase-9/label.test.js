@@ -264,7 +264,7 @@ describe("T9.68 every agreed case has its label and its cause", () => {
 });
 
 test("T9.68 every way a challenge can stop early has its cause, and blames no company", () => {
-  for (const stopped of ["allowance", "too few calls", "time", "calls", "model", "unreachable", "user", "error"]) {
+  for (const stopped of ["allowance", "visitor", "time", "calls", "model", "unreachable", "user", "error"]) {
     const { label, causes } = after(drill(), challenge([need(SENDER, "not worked out")], { stopped }));
     assert.equal(label, "Unknown");
     const { text } = causes.find((one) => one.text.startsWith("Not finished: "));

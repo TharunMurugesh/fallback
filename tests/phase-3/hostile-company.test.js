@@ -125,7 +125,8 @@ describe("T3.4 a broken or hostile company", () => {
         if (isFor(input, "helper") && hasResult(input, "helper")) throw new Error("The model failed");
         return normally(normal, input);
       };
-      const { outcome: failed } = await challenge([true], opened);
+      // Both of Cloudflare's models fail there, so the challenge starts twice and asks each time.
+      const { outcome: failed } = await challenge([true, true], opened);
       assert.deepEqual(replies(failed), [null]);
     });
   });

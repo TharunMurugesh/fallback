@@ -83,7 +83,7 @@ test("T3.3 time spent reading a card doesn't count", async () => {
 });
 
 test("T3.3 the proxy's own message stops the challenge and is never passed on", async () => {
-  const cases = { allowance: "allowance", model: "model", anything: "model" };
+  const cases = { allowance: "allowance", visitor: "visitor", calls: "calls", model: "model", anything: "model" };
   for (const [header, reason] of Object.entries(cases)) {
     const { guard, stops } = setUp({
       reply: () => new Response("used up", { headers: { "X-Fallback-Stopped": header } }),

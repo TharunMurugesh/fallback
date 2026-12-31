@@ -32,8 +32,8 @@ describe("T5.4 when the free allowance is used up", () => {
     await page.click("#start-challenge");
     await problem.waitFor();
     const text = await problem.textContent();
-    assert.match(text, /the free AI is used up for now/);
-    assert.match(text, /It usually comes back within a day\./);
+    assert.match(text, /The free AI is used up for everyone right now\./);
+    assert.doesNotMatch(text, /\d:\d\d|within a day/);
     assert.match(text, /Use your own AI key/);
     assert.match(text, /Ask .+ how much a new standby customer can use on the first day/);
     assert.equal(await newest(page), null);
@@ -51,7 +51,7 @@ describe("T5.4 when the free allowance is used up", () => {
     const doubt = page.locator(".doubt").first();
     assert.equal(await doubt.locator(".said").count(), 0);
     assert.match(await doubt.textContent(), /No reply\./);
-    assert.match(await doubt.textContent(), /the free AI is used up for now/);
+    assert.match(await doubt.textContent(), /The free AI is used up for everyone right now/);
     assert.match(await doubt.textContent(), /Use your own AI key/);
     assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word", "no reply, so no doubt");
   });

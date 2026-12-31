@@ -257,7 +257,11 @@ test("T3.4 with too little allowance left, no challenge starts and no company is
     await runDrill(opened, own);
     const from = own.requests.length;
     await opened.click("#start-challenge");
-    await opened.locator("#challenge-problem", { hasText: "too little left" }).waitFor();
+    await opened
+      .locator("#challenge-problem", {
+        hasText: /You've used today's free AI challenges\. You get more at \d+:\d\d [AP]M\./,
+      })
+      .waitFor();
     assert.deepEqual([...new Set(own.requests.slice(from).map((request) => request.path))], ["/v1/challenge"]);
   } finally {
     await opened.context().close();

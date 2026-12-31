@@ -160,7 +160,7 @@ function isEntry(entry) {
     ) &&
     isListOf(isNeed)(entry.needs) &&
     isListOf((text) => isText(text, MAX_NOTE))(entry.leftOut) &&
-    [entry.handover, entry.model, entry.date].every((text) => isText(text)) &&
+    [entry.handover, entry.model, entry.date, entry.company ?? ""].every((text) => isText(text)) &&
     entry.replies.length + entry.notAsked.length > 0 &&
     (entry.stopped === null || isText(entry.stopped, 40)) &&
     (entry.error === null || isObject(entry.error)) &&

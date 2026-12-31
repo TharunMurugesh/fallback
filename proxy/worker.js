@@ -2,6 +2,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { Counter } from "./counter.js";
+import { connect } from "./providers.js";
 import { handle } from "./proxy.js";
 
 export class VisitorCounter extends DurableObject {
@@ -9,31 +10,33 @@ export class VisitorCounter extends DurableObject {
     super(state, env);
     this.counter = new Counter(state.storage.sql);
   }
-  open(address, limit) {
-    return this.counter.open(address, limit);
+  open(address, limit, providers) {
+    return this.counter.open(address, limit, providers);
   }
   close(ticket) {
     this.counter.close(ticket);
   }
-  take(call, limit) {
-    return this.counter.take(call, limit);
+  take(call, limit, providers) {
+    return this.counter.take(call, limit, providers);
   }
   settle(charge, used) {
     this.counter.settle(charge, used);
   }
-  markUsedUp() {
-    this.counter.markUsedUp();
+  giveBack(charge) {
+    this.counter.giveBack(charge);
+  }
+  rest(provider, isUsedUp) {
+    this.counter.rest(provider, isUsedUp);
   }
 }
 
 export default {
   fetch(request, env) {
     return handle(request, {
-      ai: env.AI,
+      providers: connect(env),
       counter: env.VISITORS.getByName("all"),
       origins: env.ALLOWED_ORIGINS.split(","),
       model: env.MODEL,
-      standIn: env.STAND_IN,
       unitsPerVisitor: Number(env.UNITS_PER_VISITOR),
     });
   },

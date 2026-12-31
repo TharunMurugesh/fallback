@@ -559,20 +559,25 @@ On 28 December the last of these rules turned the question round. The others loo
 | The provider refuses the visitor's own key, or it is out of credit or over its limit | Which of these it is, and a link to check or delete the key |
 | No reply in time, or the supplier's site fails | "No reply." The question joins what to ask next |
 | No supplier can be challenged | The button is off, with the reason |
-| The free allowance is used up, and there is no key | The reason, that it usually comes back within a day, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
-| It runs out in the middle of a challenge. Because of the ticket below, this can happen only if Cloudflare itself refuses | "Stopped: the free AI is used up for now." Replies already pinned stay. The proxy's message is never shown as a company's words |
+| This visitor's limit for the day is used up | "You've used today's free AI challenges.", the time at which the count starts again on their own clock, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
+| No free provider has room | "The free AI is used up for everyone right now.", with no time, and the same ways on |
+| The provider fails or runs out in the middle of a challenge | "The free AI at Cloudflare stopped, so our agents are starting again with the one at Vaaya. You approve each question again." If none is left, the challenge stops with the reason, and replies already pinned stay. The proxy's message is never shown as a company's words |
 
 **The recording.** `recordings/challenge.json` holds one real challenge run on the live sites: the drill, the set-up note, every agent's words, the model, the date, and a checksum of the `facts.json` of both companies asked. The page plays it as text, step by step, under the label "Recorded, not live". It belongs to the ready-made drill with the second backup. It plays in its own panel, which starts with that drill and its verdict, so it can be opened from any result and can't be mistaken for a comment on the one on screen. `npm run record` makes it: a script visits the live page as anyone would, approves both cards, and saves what the page has kept. It refuses a run that was stopped or where a company didn't reply, and it checks that the live facts are the ones in this repo. A person then reads it. Nobody edits it, and the build fails if the checksum no longer matches. It must be made again after step C, because it shows the earlier challenge. A visitor who then wants a live one presses Challenge on their own verdict. No key is needed.
 
-**Who provides the model** (FR-67). By default we do, for free. The challenge's hosting guide describes how: a small proxy stands in front of the model, and the manifest marks it as paid by the publisher. Ours is a Cloudflare Worker in front of Workers AI on the free plan. It has run live since 25 December.
+**Who provides the model** (FR-67). By default we do, for free. The challenge's hosting guide describes how: a small proxy stands in front of the model, and the manifest marks it as paid by the publisher. Ours is a Cloudflare Worker, live since 25 December. It stands in front of Workers AI on the free plan and, since 30 December, two other companies.
 
 - **Who can use it.** Our six sites only. An origin check stops other websites, not a script, so the daily limits are the real protection.
-- **Limits.** One visitor gets 500 of the plan's 10,000 daily units, which is 5%, or two to three challenges. Request size and output length are capped too. Ordinary chat uses the same allowance.
+- **Four ways to get an answer, in this order** (FR-100, `proxy/providers.js`): Gemma at Cloudflare, the same Gemma at Vaaya, Qwen at Groq, and GLM at Cloudflare. GLM comes last because it did worst in our trials. It draws on the same units as Gemma, so it is skipped when those are gone.
+- **One provider for each challenge.** The ticket below is tied to it. When it fails, the page gives the ticket back, asks for one from another provider, and starts from the first question. It is the page that starts again, because the approvals are the visitor's. For ordinary chat the proxy does this alone: only the first call of a message can move. The later calls of a message begin with the same text, so the proxy knows them by a scrambled mark of it, and asks the same provider.
+- **Only where there is room.** At Vaaya three challenges or messages may start in a minute, and at Groq one. Each also has its limit for a day. We stop a little before the provider would. A short wait that a provider asks for is waited out, up to 30 seconds.
+- **After a failure** a provider is left alone for a minute, and for 15 minutes when its allowance is gone.
+- **Limits.** One visitor gets 1,500 units a day at all providers together, or about 12 challenges. That is 15% of Cloudflare's 10,000. Vaaya and Groq count tokens, so we count theirs at Gemma's price. Request size and output length are capped too. Ordinary chat uses the same allowance.
 - **A ticket for each challenge.** `POST /v1/challenge` sets 240 units aside at once and returns a random ticket. If the visitor has less left, there is no ticket, no challenge starts and no company is asked. The page's guard adds the ticket to each model call, and only to our own proxy. Calls with a ticket draw on it, whatever address they come from, because a browser can use IPv4 for one request and IPv6 for the next. It ends after 16 calls or 10 minutes, or when the page gives it back, and what is left returns to the visitor.
 - **A limit by cost.** The counter first holds the most a call could cost, at the published prices, counting each byte of the request as a token. It then corrects that with the usage the model reports. A call that reports nothing keeps the full charge. The largest call allowed, a 16 KB request with 500 tokens of output, holds 163 units. With 800 tokens, the cap until 27 December, it held 171 and was measured at 166.5. A challenge that asks two companies uses 100 to 145 units in about 11 calls. The rest of the 240 is there because the last calls are the longest, and each must be held in full before it starts.
-- **When it runs out,** it answers with a normal chat reply that asks for the visitor's own key, as the organisers advise. In a challenge that reply could be mistaken for a company's words, so it also carries a header. The page's `fetch` guard sees the header and stops the challenge.
-- **If the model fails.** When the first model is retired, refused or out of capacity, the proxy tries the second one once, before it has sent anything back. The page shows which model answered.
-- **Cost.** With no paid plan behind it, it can't run up a bill.
+- **When it runs out,** it answers with a normal chat reply that says whose limit it is, as the organisers advise. In a challenge that reply could be mistaken for a company's words, so it also carries a header. The page's `fetch` guard sees the header and stops the challenge.
+- **If the model fails** before it has sent anything back, the proxy asks it once more. Then it counts as failed. The page shows which model answered, and where.
+- **Cost.** With no paid plan behind any of the three, it can't run up a bill.
 - **A visitor's own key** never goes to it. The runtime sends that to the visitor's own provider.
 - **If it is down,** drills still work, because they don't use it. The visitor can use their own key or play the recording.
 
@@ -766,9 +771,9 @@ flowchart LR
 | Each company asked | That Fallback asked, the failure and its length, and what any website sees about a visitor |
 | A needed company | The same. We don't tell it which supplier listed it, though it may guess from its own customers |
 | A company asked in a challenge | The question, which may mention how the user uses the service. A needed company isn't told which supplier it is about |
-| The model provider | Chat text, the result, the set-up note and a pasted list |
+| The model provider: Cloudflare, or Vaaya or Groq when they take over | Chat text, the result, the set-up note and a pasted list. Not who the visitor is, because our proxy asks |
 | Anyone who uses the same computer | The user's suppliers, readings, notes and last results, if they chose to keep them there |
-| We | Nothing from drills or from a visitor's own key. With the default model, our proxy passes the chat text to Cloudflare's Workers AI without storing it, and keeps a count for each scrambled address for one day. Cloudflare says it keeps no inputs or outputs of a normal request and doesn't train on them |
+| We | Nothing from drills or from a visitor's own key. With the default model, our proxy passes the chat text on without storing it, and keeps a count for each scrambled address for one day. For an hour it also keeps which provider a message went to, under a scrambled mark. Cloudflare says it keeps no inputs or outputs of a normal request and doesn't train on them. [Groq](https://console.groq.com/docs/your-data) says it keeps none by default, and up to 30 days to look into a failure or abuse. [Vaaya](https://vaaya.ai/privacy) says it stores no requests and trains nothing on them, but keeps a short start of the first message with personal details removed |
 
 The same drill ID goes to every company in a drill, so companies that compared notes could tell they were asked together.
 
@@ -786,7 +791,8 @@ The same drill ID goes to every company in a drill, so companies that compared n
 |---|---|
 | The runtime doesn't load | No chat or challenger. Drills work |
 | This page has no connection | It says so. No company is blamed, and there is no verdict for that run |
-| Cloudflare says that the free units are gone | The free model is off for 15 minutes, then one request tries again. Drills work |
+| A provider says that its allowance is gone | The next one takes over. This one is off for 15 minutes, then a request tries it again. Drills work |
+| All of Cloudflare is down | The sites and the proxy are down too, so the other two companies don't help. We accept this for a demo |
 | The model gives nonsense | The chat is wrong. The verdict isn't affected and is marked as the result that counts |
 | The key is missing or used up | A message with the fix. Drills work |
 | One company site is down | "Not known" if the verdict depends on it, naming the company |
@@ -833,7 +839,7 @@ flowchart LR
 | Judging | Under 10 milliseconds |
 | Challenge | 60 seconds for half of them. The earlier version took 13 to 35 seconds and 6 to 8 model calls in 20 live runs. The version that covers every need took 27 seconds and 11 calls in one live run on 27 December. The 12 practice cases took 10 to 23 seconds and 8 to 11 calls on our own computer, with the real model |
 
-Companies are asked at the same time, so a drill takes as long as its slowest company. Drills have no server to overload. The limits that matter as use grows are each visitor's own model limit and Cloudflare's free plan.
+Companies are asked at the same time, so a drill takes as long as its slowest company. Drills have no server to overload. The limits that matter as use grows are each visitor's own model limit and the free plans of the three AI providers.
 
 ## 12. Where each requirement is met
 
@@ -850,6 +856,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
 | FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
+| FR-100 | `proxy/providers.js`, `proxy/counter.js`, `proxy/proxy.js`, `assistant.js`, `challenges.js`, `challenge-view.js` |
 | FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
 | FR-94 | `register.js`, `register-view.js`, section 4.10 |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
@@ -1066,11 +1073,12 @@ The six design questions in section 12 of the requirements were settled on 23 De
 **Turned down**
 - *Treating IPv4 and IPv6 as one visitor.* The proxy can't see that they belong together.
 - *An account or a puzzle for each visitor.* QR-34 promises no account, and it slows down the people we want.
-- *Raising the limit.* It makes the second fault worse.
 
-**When it is used up.** The proxy tries Cloudflare again after 15 minutes, and the page promises no time. Its documents say that units return at 00:00 UTC, but on 28 December 2026 they hadn't by 04:30 UTC. Until then the proxy had waited for the next day, so one early visitor could have kept the free model off after the units were back.
+**Raised on 30 December, from 500 to 1,500 units a day.** Two or three challenges were too few for a judge who tries several notes. It makes the second fault worse, and two more providers behind the first make that bearable (FR-100).
 
-**What follows.** Someone with 20 addresses can still use up a day. Then the visitor's own key and the recording remain, and drills never need a model.
+**When it is used up.** The proxy tries Cloudflare again after 15 minutes, and the page promises no time for everyone's allowance. Its documents say that units return at 00:00 UTC, but on 28 December 2026 they hadn't by 04:30 UTC. Until then the proxy had waited for the next day, so one early visitor could have kept the free model off after the units were back.
+
+**What follows.** Someone with seven addresses can use up Cloudflare's day, and with a few more the other two. Then the visitor's own key and the recording remain, and drills never need a model.
 
 ### Verdict rules the reviews changed
 

@@ -3,8 +3,6 @@
 // here leaves the rest working (QR-03). It never edits the runtime's files.
 
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
-import { watchModelAddress } from "./local-model.js";
-import { partsOf, withoutLongCells } from "./pasted-list.js";
 import { conclusion, whyItStopped } from "./words.js";
 
 const EMPTY = {
@@ -16,6 +14,10 @@ const EMPTY = {
   modelCalls: 0,
   model: "",
 };
+/** How a challenge ends when its AI provider failed. The next provider then starts it again. */
+const PROVIDER_FAILED = ["allowance", "model"];
+/** What the challenge says when our proxy has no provider for it. */
+const NO_PROVIDER = { visitor: "visitor", everyone: "allowance", failing: "model" };
 // The runtime suggests a Google model that allows about 20 requests a day on a free key. A challenge needs 9.
 const GOOGLE = { name: "Google AI Studio", model: "models/gemini-3.5-flash-lite" };
 
@@ -33,8 +35,10 @@ export class Assistant {
   #chats = new Set();
   #isReading = false;
   #answerCard = null;
-  /** What the free model's proxy set aside for the challenge that is running. */
-  #ticket = /** @type {string | null} */ (null);
+  /** What the free model's proxy set aside for the challenge that is running, and who answers it. */
+  #place = /** @type {{ ticket: string, provider: string, company: string } | null} */ (null);
+  /** Told when a stopped challenge has left the runtime. */
+  #onIdle = () => {};
   #checking = new AbortController();
 
   /**
@@ -59,6 +63,8 @@ export class Assistant {
         import("./guarded-turn.js"),
         import("./guard.js"),
         import("./list-desk.js"),
+        import("./pasted-list.js"),
+        import("./local-model.js"),
       ]);
       this.#parts = Object.assign({}, ...parts);
       const google = API_KEY_PROVIDERS.find(({ name }) => name === GOOGLE.name);
@@ -76,7 +82,7 @@ export class Assistant {
         showCard: (card) => this.#showCard(card),
         onProgress: (progress) => this.#challenges.progress(progress),
         onIdle: () => {
-          this.#giveBack();
+          this.#onIdle();
           this.#update();
         },
       });
@@ -147,7 +153,7 @@ export class Assistant {
     const companies = [];
     let problem = "";
     let ended = Promise.resolve();
-    const parts = partsOf(withoutLongCells(text));
+    const parts = this.#parts.partsOf(this.#parts.withoutLongCells(text));
     for (const [index, part] of parts.entries()) {
       onPart(index + 1, parts.length);
       const read = await this.#readPart(part, signal);
@@ -166,7 +172,9 @@ export class Assistant {
 
   async #readPart(text, signal) {
     const close = this.#parts.openListDesk(text);
-    const turn = new this.#parts.GuardedTurn(this.#engine, null);
+    // The name keeps all calls of this part with one provider. Only our own proxy may get it.
+    const name = this.#engine.top.llm.publisherFunded ? crypto.randomUUID() : null;
+    const turn = new this.#parts.GuardedTurn(this.#engine, name);
     let done = () => {};
     const ended = new Promise((resolve) => {
       done = () => {
@@ -197,37 +205,68 @@ export class Assistant {
     this.#answerCard?.(approved);
   }
 
+  /**
+   * One challenge has one provider and one model from its first call to its last, because two of them can read the
+   * same reply differently. So when a provider fails, the whole challenge starts again with the next one.
+   */
   async #run(companies, note, failure) {
     const { signal } = this.#checking;
-    try {
-      if (!(await this.#setAside(signal))) return { ...EMPTY, stopped: "too few calls", error: null };
-    } catch (error) {
-      if (!signal.aborted) console.error(error);
-      return { ...EMPTY, stopped: signal.aborted ? "user" : "unreachable", error: null };
+    const failed = /** @type {string[]} */ ([]);
+    let last = /** @type {any} */ (null);
+    for (;;) {
+      let why;
+      try {
+        why = await this.#setAside(signal, failed);
+      } catch (error) {
+        if (!signal.aborted) console.error(error);
+        why = signal.aborted ? "user" : "unreachable";
+      }
+      // What the companies said before the last provider failed is still true, so it is kept.
+      if (why) return { ...EMPTY, ...last, stopped: why, error: null };
+      const place = this.#place;
+      if (last) this.#challenges.startAgain(last.company, place?.company ?? "");
+
+      const idle = new Promise((resolve) => {
+        this.#onIdle = () => resolve(undefined);
+      });
+      const outcome = await this.#challenger.run(companies, note, place?.ticket ?? null, failure);
+      last = { ...outcome, company: place?.company ?? "" };
+      // Given back only when its last call has ended, which can be after the result is on the page.
+      const isOver = idle.then(() => this.#giveBack(place));
+      // An error can be the provider's, such as a reply that broke off, or ours. So it gets one new start, not three.
+      const mayGoOn = PROVIDER_FAILED.includes(outcome.stopped) || (outcome.stopped === "error" && failed.length === 0);
+      if (!place || !mayGoOn || signal.aborted) return last;
+      failed.push(place.provider);
+      await isOver; // The runtime runs one turn at a time.
     }
-    return this.#challenger.run(companies, note, this.#ticket, failure);
   }
 
   /**
    * Sets aside all that a challenge can use, so that one that starts can't run out (FR-67). Only our own
    * proxy has a limit of ours. With the visitor's own key there is nothing to set aside.
+   * @param {AbortSignal} signal
+   * @param {string[]} failed The providers that already failed this challenge.
+   * @returns {Promise<string>} Why it can't start, or "" when it can.
    */
-  async #setAside(signal) {
+  async #setAside(signal, failed) {
     const { publisherFunded, baseUrl } = this.#engine.top.llm;
-    if (!publisherFunded) return true;
-    const response = await fetch(`${baseUrl}/challenge`, { method: "POST", signal, cache: "no-store" });
+    this.#place = null;
+    if (!publisherFunded) return "";
+    const url = `${baseUrl}/challenge${failed.length > 0 ? `?skip=${failed.join(",")}` : ""}`;
+    const response = await fetch(url, { method: "POST", signal, cache: "no-store" });
     if (!response.ok) throw new Error(`The free model's proxy answered ${response.status}`);
-    this.#ticket = (await response.json()).ticket ?? null;
-    return this.#ticket !== null;
+    const { ticket, provider, company, why } = await response.json();
+    if (!ticket) return NO_PROVIDER[why] ?? "allowance";
+    this.#place = { ticket, provider, company };
+    return "";
   }
 
   /** Lets the visitor use the rest today. If this doesn't arrive, the proxy does it after 10 minutes. */
-  #giveBack() {
-    if (!this.#ticket) return;
-    const headers = { [this.#parts.TICKET_HEADER]: this.#ticket };
-    this.#ticket = null;
+  async #giveBack(place) {
+    if (!place) return;
+    const headers = { [this.#parts.TICKET_HEADER]: place.ticket };
     const { baseUrl } = this.#engine.top.llm;
-    fetch(`${baseUrl}/challenge`, { method: "DELETE", headers, keepalive: true }).catch(console.error);
+    await fetch(`${baseUrl}/challenge`, { method: "DELETE", headers, keepalive: true }).catch(console.error);
   }
 
   /** Every company gets its own card, with the whole question. There is no "always". */
@@ -239,7 +278,9 @@ export class Assistant {
         resolve(approved);
       };
       // With the visitor's own key, the asked company's agent runs on it too (FR-75).
-      this.#challenges.progress({ card: { ...card, isFree: this.#engine.top.llm.publisherFunded } });
+      this.#challenges.progress({
+        card: { ...card, isFree: this.#engine.top.llm.publisherFunded, company: this.#place?.company ?? "" },
+      });
     });
   }
 
@@ -290,7 +331,7 @@ export class Assistant {
     messages.tabIndex = 0;
     messages.setAttribute("role", "region");
     messages.setAttribute("aria-label", "Conversation");
-    watchModelAddress(panel, panel.querySelector("#local-model"));
+    this.#parts.watchModelAddress(panel, panel.querySelector("#local-model"));
   }
 
   #offerToDelete({ loadByokStore, deleteByokProfile, saveTabByokSetup, loadTabByokSetup }) {
