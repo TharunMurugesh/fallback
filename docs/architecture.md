@@ -774,9 +774,9 @@ flowchart LR
 | Each company asked | That Fallback asked, the failure and its length, and what any website sees about a visitor |
 | A needed company | The same. We don't tell it which supplier listed it, though it may guess from its own customers |
 | A company asked in a challenge | The question, which may mention how the user uses the service. A needed company isn't told which supplier it is about |
-| The model provider: Cloudflare, or Vaaya or Groq when they take over | Chat text, the result, the set-up note and a pasted list. Not who the visitor is, because our proxy asks |
+| The model provider: Cloudflare, or Vaaya (whose models run at DeepInfra) or Groq when they take over | Chat text, the result, the set-up note and a pasted list. Not who the visitor is, because our proxy asks |
 | Anyone who uses the same computer | The user's suppliers, readings, notes and last results, if they chose to keep them there |
-| We | Nothing from drills or from a visitor's own key. With the default model, our proxy passes the chat text on without storing it, and keeps a count for each scrambled address for one day. For an hour it also keeps which provider a message went to, under a scrambled mark. Cloudflare says it keeps no inputs or outputs of a normal request and doesn't train on them. [Groq](https://console.groq.com/docs/your-data) says it keeps none by default, and up to 30 days to look into a failure or abuse. [Vaaya](https://vaaya.ai/privacy) says it stores no requests and trains nothing on them, but keeps a short start of the first message with personal details removed |
+| We | Nothing from drills or from a visitor's own key. With the default model, our proxy passes the chat text on without storing it, and keeps a count for each scrambled address for one day. For an hour it also keeps which provider a message went to, under a scrambled mark. Cloudflare says it keeps no inputs or outputs of a normal request and doesn't train on them. [Groq](https://console.groq.com/docs/your-data) says it keeps none by default, and up to 30 days to look into a failure or abuse. [Vaaya](https://vaaya.ai/privacy) says it stores no requests and trains nothing on them, but keeps a short start of the first message with personal details removed. [DeepInfra](https://deepinfra.com/docs/data), which runs Vaaya's models, says it stores neither what it is sent nor its replies |
 
 The same drill ID goes to every company in a drill, so companies that compared notes could tell they were asked together.
 
@@ -861,6 +861,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
 | FR-100 | `proxy/providers.js`, `proxy/counter.js`, `proxy/proxy.js`, `assistant.js`, `challenges.js`, `challenge-view.js` |
 | FR-101 | `published.js`, `terms.js`, `needs.js`, `words.js`, `assistant.js`, section 5 |
+| FR-102 | `index.html`, `proxy/providers.js`, section 14 |
 | FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
 | FR-94 | `register.js`, `register-view.js`, section 4.10 |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
@@ -936,7 +937,8 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 - A what-if assumes a supplier goes down only because of the companies it lists. If it also has a reason of its own, "would hold" can be wrong. The page says so beside every "would hold".
 - What-ifs often end in "not known". A supplier that gives a recovery time instead of just "stops" gets a clearer result, and the kit's guide says so.
 - Fallback asks one step behind a supplier, not further.
-- All six sites share one hosting company, so our own demo has a shared weak point.
+- All six sites share one hosting company, so our own demo has a shared weak point. The AI's proxy runs there too, so no backup provider helps when all of Cloudflare is down. "How it works" says so (FR-102).
+- Our two backup AI providers may share one as well. [Groq](https://trust.groq.com/subprocessors) and [DeepInfra](https://trust.deepinfra.com/subprocessors), which [runs Vaaya's free models](https://vaaya.ai/free-llm-api), both list Google's cloud, and Groq lists Cloudflare too (read on 31 December 2026). The lists show use, not what would happen in an outage.
 
 ## 15. Decisions and reasons
 

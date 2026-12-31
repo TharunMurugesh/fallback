@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { PROVIDERS } from "../../proxy/providers.js";
 import { openPage } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
@@ -77,6 +78,8 @@ describe("T9.53 the real cases on 'How it works'", () => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#how"]');
+    // Our own case (T9.72) is the one place with numbers from a test.
+    await page.locator("#self-test").evaluate((ours) => ours.remove());
     const text = await page.innerText("#how");
     assert.match(
       text,
@@ -89,6 +92,58 @@ describe("T9.53 the real cases on 'How it works'", () => {
     assert.match(proof, /about one verdict in six/);
     assert.match(proof, /Okta gave a different one for each supplier/);
     assert.match(proof, /https:\/\/status\.okta\.com\//);
+  });
+});
+
+describe("T9.72 our own case on 'How it works'", () => {
+  let browser;
+  let sites;
+  before(async () => {
+    [sites, browser] = await Promise.all([startSites(), launchBrowser()]);
+  });
+  after(async () => {
+    await browser?.close();
+    await sites?.close();
+  });
+
+  test("it says what stops our AI, in line with the providers the proxy uses, and fits a phone", async (t) => {
+    const page = await openPage(browser, sites.url("fallback"), { viewport: { width: 360, height: 740 } });
+    t.after(() => page.context().close());
+    await page.click('#tabs a[href="#how"]');
+    const rows = await page
+      .locator("#self-test tbody tr")
+      .evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent)));
+    assert.deepEqual(
+      rows.map(([failure, answer]) => [failure, answer]),
+      [
+        ["Cloudflare's AI, or its daily limit", "Yes"],
+        ["Google's AI service", "Yes"],
+        ["All of Cloudflare", "No"],
+      ],
+    );
+    const backups = PROVIDERS.filter(({ company }) => company !== "Cloudflare").map(({ company }) => company);
+    assert.ok(rows[0][2].startsWith(`${backups.join(", then ")}, take over`), rows[0][2]);
+    for (const { address = "" } of PROVIDERS) assert.doesNotMatch(address, /google|openrouter/);
+    const fits = await page.locator("#self-test").evaluate((card) => card.scrollWidth <= card.clientWidth);
+    assert.ok(fits, "the table is wider than its card");
+  });
+
+  test("it claims no more than we know", async (t) => {
+    const page = await openPage(browser, sites.url("fallback"));
+    t.after(() => page.context().close());
+    await page.click('#tabs a[href="#how"]');
+    const text = await page.innerText("#self-test");
+    assert.match(text, /Our tests found the shared service, not Fallback\. The two were busy, not down\./);
+    assert.match(text, /both list Google's cloud among the companies they use/);
+    assert.match(text, /No outside company uses Fallback yet\./);
+  });
+
+  test("whoever reads a visitor's words is named before they type", async (t) => {
+    const page = await openPage(browser, sites.url("fallback"));
+    t.after(() => page.context().close());
+    await page.click('#tabs a[href="#assistant-section"]');
+    const text = await page.innerText(".about-assistant");
+    for (const name of [...PROVIDERS.map(({ company }) => company), "DeepInfra"]) assert.ok(text.includes(name), name);
   });
 });
 

@@ -844,6 +844,22 @@ summary.tm-label::before {
   margin-top: 6px;
   font-style: italic;
 }
+.join > .tm-table {
+  margin-top: 6px;
+}
+.join > .tm-table :is(th, td) {
+  padding: 10px 12px 10px 0;
+  vertical-align: top;
+  white-space: normal;
+}
+.join > .tm-table th[scope="row"] {
+  border-top: 1px solid var(--tm-line);
+  color: var(--tm-text);
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
 .text-link {
   color: var(--tm-accent);
 }
