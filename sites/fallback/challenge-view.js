@@ -11,9 +11,9 @@ import { networkText } from "./network.js";
 import { aboutNeed, askYourself, conclusion, dateAndTime, isNeed, modelName, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
+  "We must be switched on within an hour", // First, because only asking finds its answer.
   "We send about 60,000 codes an hour",
   "Our busiest time is Saturday night",
-  "We must be switched on within an hour",
   "Codes must come from our own sender name",
 ];
 

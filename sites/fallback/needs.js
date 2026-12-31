@@ -18,6 +18,7 @@ import {
   hasTimesOf,
   hoursFor,
   isAbout,
+  isHowSoon,
   keyWords,
   kindsIn,
   LIMIT,
@@ -36,12 +37,14 @@ import { mayOverlap, unitsDiffer, WITHOUT_A_NOTE } from "./words.js";
 export const MAX_QUESTION = 300;
 /** A time is asked about in plain words too. On its own, a day got "I don't know" from a company that has hours. */
 const ASK_HOURS = " At which hours can you switch a new customer on?";
+/** Asked only "within an hour?", a company told us that it switches customers on at any hour, and not that they wait. */
+const ASK_WAIT = " What is the longest wait for a new customer?";
 /** Until this is answered, the amounts of two companies can't be added (FR-98). */
 const ASK_SET_ASIDE = " Is that amount already set aside for you at the company you rely on?";
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
-/** `note` says why code couldn't compare two amounts, or add them. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string }} Need */
+/** `note` says why code couldn't compare two amounts, or add them. `isUnpublished` comes from published.js. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string, isUnpublished?: boolean }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
 export class Needs {
@@ -105,7 +108,11 @@ export class Needs {
       return `${WITHOUT_A_NOTE} from using your service?${alsoAsk}`;
     }
     let question = "For a new standby customer: can you do each of these? ";
-    const ending = this.#texts.some((text) => kindsIn(text).includes("when")) ? `.${ASK_HOURS}` : "";
+    const inPlainWords = [
+      this.#texts.some((text) => kindsIn(text).includes("when")) ? ASK_HOURS : "",
+      this.#texts.some(isHowSoon) ? ASK_WAIT : "",
+    ].join("");
+    const ending = inPlainWords && `.${inPlainWords}`;
     const fits = [];
     for (const text of this.#texts) {
       if (`${question}${[...fits, text].join("; ")}${ending}`.length <= MAX_QUESTION) fits.push(text);

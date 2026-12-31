@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "../../scripts/hosts.js";
-import { checkLiveFacts, runChallenge } from "../../scripts/live.js";
+import { checkLiveFacts, NOTE_TO_RECORD, runChallenge } from "../../scripts/live.js";
 import { checkedRecording, recordingFrom } from "../../scripts/recording.js";
 import { challenge, headline, openPage, runDrill } from "../support/page.js";
 import { editJson, launchBrowser, startSites } from "../support/sites.js";
@@ -21,7 +21,7 @@ let kept; // What the page has after one whole challenge.
 before(async () => {
   [sites, browser] = await Promise.all([startSites({ unitsPerVisitor: 100_000 }), launchBrowser()]);
   hosts = localHosts(sites.port);
-  ({ kept } = await runChallenge(browser, { url: sites.url("fallback"), hosts }));
+  ({ kept } = await runChallenge(browser, { url: sites.url("fallback"), hosts, note: NOTE_TO_RECORD }));
 });
 after(async () => {
   await browser?.close();

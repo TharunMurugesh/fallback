@@ -3,6 +3,7 @@
 // here leaves the rest working (QR-03). It never edits the runtime's files.
 
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
+import { originOf } from "./core/host.js";
 import { conclusion, whyItStopped } from "./words.js";
 
 const EMPTY = {
@@ -65,6 +66,7 @@ export class Assistant {
         import("./list-desk.js"),
         import("./pasted-list.js"),
         import("./local-model.js"),
+        import("./published.js"),
       ]);
       this.#parts = Object.assign({}, ...parts);
       const google = API_KEY_PROVIDERS.find(({ name }) => name === GOOGLE.name);
@@ -129,7 +131,10 @@ export class Assistant {
     const outcome = await this.#run(companies, note, alsoAsk ? finished.question.failure_name : "");
     const date = new Date().toISOString().slice(0, 10);
     const model = outcome.model || (outcome.modelCalls > 0 ? this.#ownModel() : "");
-    const entry = { id: crypto.randomUUID(), ...about, note, date, ...outcome, model };
+    const needs = outcome.stopped
+      ? outcome.needs
+      : await this.#parts.markUnpublished(outcome.needs, outcome.replies, originOf, this.#checking.signal);
+    const entry = { id: crypto.randomUUID(), ...about, note, date, ...outcome, needs, model };
     this.#challenges.finish(entry);
     if (!outcome.stopped) this.#addToChat(conclusion(entry, (host) => finished.names[host] ?? host));
     this.#update();

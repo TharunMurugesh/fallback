@@ -19,6 +19,8 @@ Each case has a visitor's note, a backup supplier, one to three companies behind
 
 **What they can't show.** The rules in `needs.js` were tried on the practice cases and on fresh sets from this same generator, so the sealed cases test the model's reading more than those rules. We wrote the generator, so we know which kinds of need exist, though not which ones a case has. All the facts are short and clear, which real companies' facts may not be. And the notes are in English.
 
+**The scores are older than two changes of 31 December.** The first question now also asks for the longest wait when a need says how soon, and a company's assistant is told to answer every part, to say "I don't know" only about the part it has no fact for, and may use 100 words, not 60. No set has run again since.
+
 ## Running and scoring
 
 ```bash

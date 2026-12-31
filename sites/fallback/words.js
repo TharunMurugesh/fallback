@@ -327,6 +327,9 @@ const holdsIf = ({ result }, say) => {
     : `, as long as ${list(companies.map(say.name))} ${companies.length === 1 ? "stays" : "stay"} up`;
 };
 
+/** Beside a finding that only asking could give. Code decides when, in published.js (FR-101). */
+const UNPUBLISHED = "Not in its published answers. Its assistant told us.";
+
 /**
  * How far a need got, in words, with the company's own sentence where there is one.
  * @param {import("./needs.js").Need} need
@@ -334,7 +337,8 @@ const holdsIf = ({ result }, say) => {
  * @returns {{ label: string, said: string, quote: string, note: string }}
  */
 export function aboutNeed(need, name) {
-  const { status, by, quote, note = "" } = need;
+  const { status, by, quote } = need;
+  const note = [need.note, need.isUnpublished && UNPUBLISHED].filter(Boolean).join(" ");
   const who = by === null ? "They" : name(by);
   const [label, said] = pick(
     {

@@ -258,6 +258,9 @@ function limitIn(need) {
   return found && largestAmount(need) === 0 ? minutesOf(found[1], found[2]) : null;
 }
 
+/** Whether a need is to be switched on within some time. */
+export const isHowSoon = (need) => STARTING.test(need) && limitIn(need) !== null;
+
 /** How long a sentence says something takes. "Within two hours" can be sooner, so it is only the most. */
 export const waitsIn = (sentence) =>
   [...sentence.matchAll(WAIT)].map(([, word, more, count, unit]) => ({
@@ -278,6 +281,20 @@ export function tooLongAWait(reply, need) {
     return wait && !another && !wait.isTheMost && wait.minutes > limit && isSameThing && !CONDITION.test(sentence);
   });
   return found?.trim() ?? null;
+}
+
+/**
+ * Every amount, length of time, day and hour in a text, each written one way, so that two texts can be compared.
+ * "An hour" is left out: in "8,000 an hour" it is no length of time.
+ * @returns {string[]}
+ */
+export function measuresIn(text) {
+  const lengths = [...text.matchAll(new RegExp(`\\b${LENGTH}`, "gi"))].filter(([, count]) => !/^an?$/i.test(count));
+  return [
+    ...lengths.map(([, count, unit]) => `${minutesOf(count, unit)} minutes`),
+    ...amountsIn(text).map(({ value }) => String(value)),
+    ...(text.match(WHEN) ?? []).map((time) => time.toLowerCase().replace(/(?<=[a-z])s$/, "")),
+  ];
 }
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];

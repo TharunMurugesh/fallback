@@ -143,7 +143,8 @@ const isNeed = (need) =>
   STATUSES.includes(need.status) &&
   (need.by === null || isCompany(need.by)) &&
   isText(need.quote) &&
-  isText(need.note ?? "");
+  isText(need.note ?? "") &&
+  [undefined, true].includes(need.isUnpublished);
 
 function isEntry(entry) {
   return (

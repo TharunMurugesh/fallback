@@ -88,7 +88,7 @@ Screen: 360 x 740.
 Stay at 360 x 740, and go on from Part 1. This uses the real AI model, so the agents' words differ each time. The facts shouldn't.
 
 1. Choose **Try Quillping as the backup**, then approve the two cards.
-2. Under "Challenge this verdict", choose the example **We send about 60,000 codes an hour**.
+2. Under "Challenge this verdict", choose the second example, **We send about 60,000 codes an hour**. The first one asks only one company.
 3. Choose **Challenge this verdict**.
 4. Read the question on the card, then choose **Ask Quillping**.
 5. Read the second question, then choose **Ask Umberfell Telecom**.
