@@ -887,9 +887,9 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 | 4. Full page: cards, states, changes, verdict, two backups side by side. The second backup is built from the kit, timed | 31 Dec | The demo works without a key |
 | 5. Challenge in the page with the proxy's limits, then the lead, then the recording | 2 Jan | The core gate |
 | 6. Pasted suppliers, the user's own reading, the checker, and the written guide to the format. (The kit's README is done in step 4.) Then the Shoulds in order: starting a drill from chat, then the two actions for other sites | 5 Jan | The open gate |
-| **9. Answers to the review,** in five steps, before 7 closes: A open and true, B trust, C agents that drop nothing, D useful with nobody on board, E evidence | 7 Jan | [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) |
-| 7. Accessibility, speed, security, the challenge's checker on all sites | 8 Jan | The quality gate. No new features after this |
-| 8. Video, description, draft submission | 10 Jan | Submitted by 11 Jan, 12:00 IST |
+| **9. Answers to the review,** in five steps, before 7 closes: A open and true, B trust, C agents that drop nothing, D useful with nobody on board, E evidence | 3 Jan | [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) |
+| 7. Accessibility, speed, security, the challenge's checker on all sites | 3 Jan | The quality gate. No new features after this |
+| 8. Video, description, draft submission | 5 Jan | Submitted by 6 Jan, 12:00 IST |
 
 ## 14. What has been tried, and what hasn't
 

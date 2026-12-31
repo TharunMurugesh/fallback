@@ -23,9 +23,9 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 7 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
-| [7. Quality](#phase-7-quality) | 8 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
-| [8. Submission](#phase-8-submission) | 10 Jan | Submitted by 11 Jan, 12:00 IST | Not started |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
+| [7. Quality](#phase-7-quality) | 3 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
+| [8. Submission](#phase-8-submission) | 5 Jan | Submitted by 6 Jan, 12:00 IST | Not started |
 
 **What depends on what.** Phases 1 and 2 don't need each other. Phase 3 needs Phase 1. Phase 4 needs 1 and 2. Phase 5 needs 3 and 4. So if the accounts are late, work on Phase 4 against the local server. In phase 9, step E needs C, and everything else can move.
 
@@ -232,8 +232,8 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | A. Open and true | 27 to 28 Dec | Nobody can get the shared tools. Documents and product disagree | Impact, Implementation |
 | B. Trust | 28 to 30 Dec | A false "holds". Challenges that run out. The shared company played down | Implementation, Idea |
 | C. Agents that drop nothing | 30 Dec to 2 Jan | Half a note ignored, the wrong company asked, findings out of sight | Implementation, Design, Idea |
-| D. Useful with nobody on board | 3 to 5 Jan | A firm gets back what it typed | Impact, Design |
-| E. Evidence | 6 to 7 Jan | Narrow tests, and no comparison | Implementation, Idea |
+| D. Useful with nobody on board | By 3 Jan | A firm gets back what it typed | Impact, Design |
+| E. Evidence | By 3 Jan | Narrow tests, and no comparison | Implementation, Idea |
 
 ### Step A: open and true (28 December)
 
@@ -273,7 +273,7 @@ Tasks 1 to 5 are done. Tasks 6 and 7 are open. The runner and the scorer of step
 6. The question about independence, with its new fact for Quillping. **Done** with step D.
 7. Run the 20 practice challenges again (T5.9), read the page again (T5.10), and make a new recording.
 
-### Step D: useful with nobody on board (5 January)
+### Step D: useful with nobody on board (3 January)
 
 Tasks 1 to 6 and 8 are done. Task 7 is open.
 
@@ -309,12 +309,12 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 5. A proxy that tries the free model again, and no promised time.
 6. A test model, so that trials don't use the visitors' units.
 
-### Step E: evidence (7 January)
+### Step E: evidence (3 January)
 
-1. Run the sealed cases twice each, on all three designs. Ours alone needs about 8,100 units, so start on 4 January and spread the three designs over three or four days. The sites' visitors use the same daily units.
+1. Run the sealed cases twice each, on all three designs. Ours alone needs about 8,100 units, so spread the three designs over several days. The sites' visitors use the same daily units.
 2. Publish every run and the scores, whatever they are, and put the numbers in the submission and the video.
-3. If a pass mark is missed, fix it on the practice cases, write `trials/sealed-2/`, and publish both. After 8 January, publish the miss and don't tune again.
-4. Run small and large models if units are left (QR-05).
+3. If a pass mark is missed, fix it on the practice cases, write `trials/sealed-2/`, and publish both. After 3 January, publish the miss and don't tune again.
+4. Run small and large models if units are left (QR-05). The larger one, GPT-OSS 120B, ran on 30 December ([results](../trials/README.md#backup-providers-30-december-2026)). The small one hasn't run.
 
 | Test | Kind | What it checks | Proves |
 |---|---|---|---|
@@ -386,17 +386,18 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.70 | auto | H. A challenge with "We must be switched on within an hour" gives a No with "Not in its published answers. Its assistant told us." The line is also there after a sign-in. It isn't shown for a published fact, in the same or other words, for a sentence that only repeats our question, or when the facts can't be read. The first question asks for the longest wait only when a need says how soon | FR-101 |
 | T9.71 | manual | H. With that note, at least 4 of 5 real challenges on each of Cloudflare, Vaaya and Groq end that way | FR-101, FR-80 |
 | T9.72 | auto | H. "How it works" shows our own case, with a "No" for all of Cloudflare. The backups it names are those the proxy uses, in that order, and none is at Google or OpenRouter. It says who found the shared service, what our backups share, and that no outside company uses Fallback. The table fits a phone | FR-102 |
+| T9.73 | auto | H. The table of backup providers in `trials/README.md` comes out again from the published runs, failures included, and no run gave a "yes" | QR-05, QR-08 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.
 
-**Gate, 7 January:** every test of this phase passes, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
+**Gate, 3 January:** every test of this phase passes, or a cut or a published miss is written down. A missed pass mark in T9.19 doesn't stop the submission. Hiding it would.
 
 **What only a person can do:** make the repository public, decide about the email in the history, add the sites to the challenge's list, set up the uptime alerts, and record the video.
 
 ## Phase 7: quality
 
-**Goal:** everything holds on the live sites, for everyone. No new features after this. Phase 9 changes the page, the agents and the proxy, so T7.1 to T7.7 run again on 8 January, and T7.6 needs a real model request on the final version.
+**Goal:** everything holds on the live sites, for everyone. No new features after this. Phase 9 changes the page, the agents and the proxy, so T7.1 to T7.7 run again by 3 January, and T7.6 needs a real model request on the final version.
 
 **Tasks**
 1. Fix what the tests below find.
@@ -415,16 +416,16 @@ The optional parts (FR-77, QR-05) get their tests here when they are started. QR
 | T7.8 | manual | Uptime checks run at least every 15 minutes and send an alert | QR-04 |
 | T7.9 | manual | The repository is public, with our licence and every third-party licence | QR-40 |
 
-**Gate, 8 January:** T7.1 to T7.9 pass, with results from after phase 9.
+**Gate, 3 January:** T7.1 to T7.9 pass, with results from after phase 9.
 
 ## Phase 8: submission
 
 **Goal:** submitted early, claiming only what the live site does.
 
 **Tasks**
-1. Record the video from the live site on 9 January, after the last change, following the script.
-2. Write the description, one criterion at a time. Leave room for the numbers of QR-06 and QR-07, which come on 7 January.
-3. Save the draft on 10 January, and submit by noon on 11 January.
+1. Record the video from the live site on 4 January, after the last change, following the script.
+2. Write the description, one criterion at a time. Take the numbers of QR-06 and QR-07 from the [trials](../trials/README.md).
+3. Save the draft on 5 January, and submit by noon on 6 January.
 4. Check Cloudflare's model notices on 2, 8 and 15 January. While judging is open, run one challenge by hand each day, and no other tests on that account.
 
 | Test | Kind | What it checks | Proves |
@@ -433,6 +434,6 @@ The optional parts (FR-77, QR-05) get their tests here when they are started. QR
 | T8.2 | manual | Every claim in the video and description is done live, once, by following it | CR-03 |
 | T8.3 | manual | The description covers the four criteria, partner sites, security and tested models, and says all companies are made up | CR-06, CR-07 |
 | T8.4 | manual | If Otari is used, its account email and feedback are included | CR-08 |
-| T8.5 | manual | Devpost shows the entry as submitted before 11 January, 12:00 IST | CR-09 |
+| T8.5 | manual | Devpost shows the entry as submitted before 6 January, 12:00 IST | CR-09 |
 
 **Gate:** T8.5.

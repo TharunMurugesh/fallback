@@ -1,0 +1,41 @@
+{
+ "prov": "vaaya",
+ "n": 1,
+ "sec": 27.6,
+ "cards": 2,
+ "calls": 9,
+ "in": 10687,
+ "out": 411,
+ "waited": 0,
+ "busy": 0,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4318",
+   "For a new standby customer: can you do each of these? 60,000 codes an hour; switch us on while Cloud X is down",
+   "New standby customers can send up to 10,000 codes an hour, but we can add more within the hour if our telecom has room. If Cloud X is down, we switch new customers on by phone on working days from 09:00 to 18:00. When an outage hits many firms at once, a new customer waits about two hours."
+  ],
+  [
+   "telecom-u.localhost:4318",
+   "Can you provide 50,000 more codes an hour for business texts?",
+   "You can add 20,000 texts an hour at once, on top of what you send now. For more than that, you need to give five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4318",
+   "You can add 20,000 texts an hour at once, on top of what you send now. For more than that, you need to give five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4318",
+   "If Cloud X is down, we switch new customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"60,000 codes an hour\": It depe"
+}

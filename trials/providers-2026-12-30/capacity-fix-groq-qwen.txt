@@ -1,0 +1,77 @@
+{
+ "prov": "qwen",
+ "n": 1,
+ "sec": 17.4,
+ "cards": 1,
+ "calls": 6,
+ "in": 8466,
+ "out": 456,
+ "waited": 11.2,
+ "busy": 1,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4311",
+   "For a new standby customer: can you do each of these? We send 25,000 codes an hour; switch us on while Cloud X is down. Is that amount already set aside for you at the company you rely on?",
+   "New customers get 10,000 codes an hour, not 25,000. Those 10,000 are already set aside at our telecom. If Cloud X is down, we switch on new customers by phone, but only on working days from 09:00 to 18:00."
+  ]
+ ],
+ "needs": [
+  [
+   "We send 25,000 codes an hour",
+   "depends",
+   "backup-two.localhost:4311",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4311",
+   "If Cloud X is down, we switch on new customers by phone, but only on working days from 09:00 to 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"We send 25,000 codes an hour\":"
+}
+{
+ "prov": "qwen",
+ "n": 2,
+ "sec": 53.6,
+ "cards": 2,
+ "calls": 9,
+ "in": 13432,
+ "out": 527,
+ "waited": 38.4,
+ "busy": 2,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4311",
+   "For a new standby customer: can you do each of these? We send 25,000 codes an hour; switch us on while Cloud X is down. Is that amount already set aside for you at the company you rely on?",
+   "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room. While Cloud X is down, we switch on new customers by phone, on working days from 09:00 to 18:00. The 10,000 codes an hour are already set aside for us at our telecom."
+  ],
+  [
+   "telecom-u.localhost:4311",
+   "We send 15,000 more codes an hour. Do you have room for that?",
+   "Yes. As a new standby customer, you can add 20,000 texts an hour at once, on top of what you send now. Therefore, the 15,000 codes fit within the immediate addition limit."
+  ]
+ ],
+ "needs": [
+  [
+   "We send 25,000 codes an hour",
+   "says so",
+   "telecom-u.localhost:4311",
+   "As a new standby customer, you can add 20,000 texts an hour at once, on top of what you send now. Therefore, the 15,000 codes fit within the immediate addition limit."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4311",
+   "While Cloud X is down, we switch on new customers by phone, on working days from 09:00 to 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n1 of your 2 needs isn't covered, and 1 more to judge yourself\n\n\"W"
+}

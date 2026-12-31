@@ -1,0 +1,47 @@
+{
+ "prov": "oss",
+ "n": 1,
+ "sec": 28.3,
+ "cards": 2,
+ "calls": 10,
+ "in": 10917,
+ "out": 1209,
+ "waited": 21.6,
+ "busy": 3,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4312",
+   "For a new standby customer: can you do each of these? 60,000 codes; hour; switch us on while Cloud X is down",
+   "We can send 60,000 codes in an hour only if our telecom has enough capacity to add more than the standard 10,000‑code limit. We can switch your traffic on at any hour, provided the telecom desk is open to change the route. If Cloud X is down, we switch you on by phone on working days between 09:00 and 18:00."
+  ],
+  [
+   "telecom-u.localhost:4312",
+   "Can you support sending 60,000 codes within an hour, and be available to switch traffic at any hour, with desk open on working days 09:00‑18:00?",
+   "We can add up to 20,000 texts per hour now; sending 60,000 codes in one hour would require five working‑days’ notice. Our desk changes routes from 08:00 to 20:00, Monday‑Friday, not “any hour.” If you need later changes, we cannot guarantee it."
+  ]
+ ],
+ "needs": [
+  [
+   "60,000 codes",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "hour",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "not worked out",
+   "backup-two.localhost:4312",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n3 of your 3 needs aren't covered\n\n\"60,000 codes\": Umberfell Telec"
+}

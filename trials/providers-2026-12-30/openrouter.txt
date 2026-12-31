@@ -1,0 +1,90 @@
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "openrouter",
+ "n": 1,
+ "sec": 18.1,
+ "cards": 0,
+ "calls": 1,
+ "in": 0,
+ "out": 0,
+ "waited": 16,
+ "busy": 5,
+ "errors": [
+  "429 {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default"
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4341). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "openrouter",
+ "n": 2,
+ "sec": 21.6,
+ "cards": 0,
+ "calls": 2,
+ "in": 832,
+ "out": 21,
+ "waited": 16,
+ "busy": 5,
+ "errors": [
+  "429 {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default"
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4341). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "openrouter",
+ "n": 3,
+ "sec": 33.9,
+ "cards": 0,
+ "calls": 2,
+ "in": 832,
+ "out": 21,
+ "waited": 25.6,
+ "busy": 8,
+ "errors": [
+  "429 {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default"
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4341). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "openrouter",
+ "n": 4,
+ "sec": 18.2,
+ "cards": 0,
+ "calls": 1,
+ "in": 0,
+ "out": 0,
+ "waited": 16,
+ "busy": 5,
+ "errors": [
+  "429 {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default"
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4341). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "openrouter",
+ "n": 5,
+ "sec": 17.3,
+ "cards": 0,
+ "calls": 1,
+ "in": 0,
+ "out": 0,
+ "waited": 16,
+ "busy": 5,
+ "errors": [
+  "429 {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default"
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4341). Quillping "
+}

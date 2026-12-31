@@ -4,17 +4,17 @@ How to test what `npm test` can't, step by step, with what should happen. The ex
 
 ## What still needs a person
 
-In this order. Everything else in this guide passed on 26 December. [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) changes the page and the agents, so Parts 1, 2 and 5 are run again on 8 January, and their expected outcomes are updated then.
+In this order. Everything else in this guide passed on 26 December. [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) changes the page and the agents, so Parts 1, 2 and 5 are run again by 3 January, and their expected outcomes are updated then.
 
 | | Do this | Time | By | Done when |
 |---|---|---|---|---|
 | 1 | Choose "Join Hackathon" on the [challenge page](https://cognizant-agenticweb.devpost.com) | 2 min | Now | Devpost lists you as taking part |
 | 2 | Make the repository public: [Part 7](#the-public-repository-t79) (T7.9) | 30 min | 28 Dec | It opens in a private window, and so does the kit's link in the live guide |
 | 3 | Set up the uptime alerts: [Part 7](#uptime-alerts-t78) (T7.8) | 15 min | 31 Dec | Seven monitors are up, and the test alert arrived |
-| 4 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 8 Jan | It covers the list in Part 8 |
-| 5 | Record the video and put it on YouTube (T8.1) | Half a day | 9 Jan | It is public and under 2 minutes |
-| 6 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 9 Jan | Each one works as shown |
-| 7 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 10 Jan, submit by 11 Jan, 12:00 IST | Devpost shows it as submitted |
+| 4 | Write the description: [Part 8](#part-8-the-submission) (T8.3) | 2 hours | 4 Jan | It covers the list in Part 8 |
+| 5 | Record the video and put it on YouTube (T8.1) | Half a day | 4 Jan | It is public and under 2 minutes |
+| 6 | Follow every claim in the video and the description on the live site (T8.2) | 30 min | 5 Jan | Each one works as shown |
+| 7 | Save the draft on Devpost, then submit (T8.4, T8.5) | 30 min | Draft 5 Jan, submit by 6 Jan, 12:00 IST | Devpost shows it as submitted |
 
 **While judging is open, 11 to 19 January,** run one challenge by hand on the live site each day, and no other tests. The alerts can't see whether the AI answers, so that one is worth its 120 or so of the day's 10,000 units. More would use up the free AI that judges need. If it fails, look at which company the page names, and at that company's limits and notices. Check Cloudflare's model notices on 2, 8 and 15 January. Judging ends on 19 January at 06:30 IST, and the winners are due the same day at about 21:30 IST. Keep the sites and the alerts running after that too.
 
@@ -322,7 +322,7 @@ Do this by 28 December. Shared tools don't count while nobody can open them. The
 | **T8.1** | Record the video from the [script](requirements.md#101-the-two-minute-video), in your own voice. Press F11 first, so that no other company's logo shows | It is under 2 minutes, public on YouTube, without music, and shows the first verdict within 30 seconds |
 | **T8.2** | Follow the video and the description on the live site, one claim at a time | Every claim works as shown |
 | **T8.4** | Only if you used Otari: add your account's email and one problem you had to the form | Both are in the form |
-| **T8.5** | Save a draft on 10 January. Submit it by 12:00 IST on 11 January | Devpost shows the entry as submitted |
+| **T8.5** | Save a draft on 5 January. Submit it by 12:00 IST on 6 January | Devpost shows the entry as submitted |
 
 ## Reporting back
 

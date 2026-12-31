@@ -27,7 +27,7 @@ Each case has a visitor's note, a backup supplier, one to three companies behind
 node trials/run.js practice agents      # Fallback's own agents, on the real page. About 1,300 free units
 node trials/run.js practice reader      # one model that reads all the companies' facts
 node trials/run.js practice straight    # the note, sent as it is to every company's agent
-node trials/run.js practice agents --second   # on the model that takes over when the first one fails
+node trials/run.js practice agents --second   # on GLM, the last of the four ways to get an answer
 node trials/run.js practice agents --times 2 --rest   # what is missing, for example after the day's units ran out
 node trials/score.js practice --show    # the scores, worked out from the saved runs alone
 node trials/score.js sealed-1 --checked # the same, with our page's check behind the simpler designs too
@@ -106,7 +106,7 @@ The 30 cases in `sealed-2/`, twice each, on **Gemma 4 12B on our own computer, n
 
 ## The stand-in model, 28 December 2026
 
-When Gemma fails, GLM 4.7 Flash takes over. These are the 12 practice cases on it alone.
+GLM 4.7 Flash was the only stand-in for Gemma that day. Since 30 December it comes last, after the two providers [below](#backup-providers-30-december-2026). These are the 12 practice cases on it alone.
 
 | Design                        | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |
 | ----------------------------- | ------------ | ----------- | -------- | ---------------- | ------------ |
@@ -114,6 +114,28 @@ When Gemma fails, GLM 4.7 Flash takes over. These are the 12 practice cases on i
 | One model reads all the facts | 13 of 20     | 0           | 11 of 12 | 5                | 16           |
 
 **It is safe but not useful enough.** It never gave a false "yes", and it says "it depends" where a company did give a clear answer. In 3 of 8 runs it didn't ask the company behind the supplier. So a challenge on the stand-in model tells a visitor much less than one on Gemma. The third design isn't in the table, because the day's free units ran out during its run.
+
+## Backup providers, 30 December 2026
+
+We needed other free providers for when Cloudflare's AI fails or runs out. Each got the same real challenge five times, and Vaaya eight: a drill with Quillping as the backup, and a note that asks for 60,000 codes an hour and to be switched on while Cloud X is down. They ran on a copy of the site as it was that day. Every run is in `providers-2026-12-30/`.
+
+| Provider   | Model                            | Finished | A need "not worked out" | Asked the company behind | Seconds  | Tries refused |
+| ---------- | -------------------------------- | -------- | ----------------------- | ------------------------ | -------- | ------------- |
+| Vaaya      | `google/gemma-4-26b-a4b-it:free` | 5 of 8   | 0 of 5                  | 5 of 5                   | 20 to 28 | 3             |
+| Groq       | `qwen/qwen3.8-27b`               | 5 of 5   | 0 of 5                  | 3 of 5                   | 14 to 52 | 11            |
+| Groq       | `openai/gpt-oss-120b`            | 5 of 5   | 4 of 5                  | 5 of 5                   | 5 to 40  | 13            |
+| Google     | `gemma-4-26b-a4b-it`             | 1 of 5   | 0 of 1                  | 1 of 1                   | 55       | 33            |
+| OpenRouter | `google/gemma-4-26b-a4b-it:free` | 0 of 5   | –                       | –                        | –        | 28            |
+
+The columns after "Finished" count only the runs that finished, except the last one, which counts all.
+
+- **We chose Vaaya, then Qwen at Groq.** Vaaya runs the live site's own model. No run on any provider gave a "yes", and none should have: the amount is too large, and Quillping switches on by phone in working hours only.
+- **Vaaya's three failures were our mistake.** We started those runs too close together and passed its limit of 30 requests a minute. Then we ran them again, further apart. The proxy now starts no more than three a minute there.
+- **Google and OpenRouter were busy, not down.** They ran at the same time. OpenRouter's free Gemma [has one provider behind it](https://openrouter.ai/google/gemma-4-26b-a4b-it:free), Google AI Studio, so they were never two separate backups. Google's fifth run also lost its connection.
+- **The larger model did worse here.** GPT-OSS 120B is the larger model of QR-05. It finished each time, but left needs "not worked out" in 4 of 5 runs. We tuned our instructions on Gemma, so this isn't a fair ranking of the models. The small model of QR-05, of about 4B, hasn't run.
+- **What this doesn't show:** which one is more accurate. It is one note, five times, with no key to score against.
+
+The two `capacity-fix` files are five more runs, with 25,000 codes an hour, from the day we changed how two amounts are added (FR-98). They played no part in the choice.
 
 ## Practice with mixed units, 28 December 2026
 

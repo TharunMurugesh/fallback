@@ -12,6 +12,8 @@ Three clicks to the first result. No account, no AI key.
 
 **What is different:** the company behind a supplier can overturn that supplier's own claim. Above, the backup says it stays up. Its telecom says it will be down.
 
+**AI agents ask, and fixed rules decide.** The challenge's hosts draw the same line for deals between agents: the agents talk, and [a deterministic Arbiter](https://www.cognizant.com/us/en/ai-lab/blog/ai-agent-negotiation-open-agentic-web), which is code and not an AI, settles the deal. Our rules are our own, and answer a different question.
+
 | You want to                                | Do this                                                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | See the proof for each judging criterion   | Read [the proof, on one page](docs/proof.md)                                                    |

@@ -250,7 +250,7 @@ The accepted downtime is never sent to a supplier. It is the user's own business
 - **Gemma and GLM are on its free plan.** Cloudflare named both as free when it [moved three large models to the paid plan](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/) in July 2026.
 - **Both can call tools,** which the challenge needs. Whether they do it reliably through the runtime is **untested**.
 - **Capacity.** One challenge that asks two companies uses 100 to 145 of the 10,000 daily units on Gemma, measured on 27 December. That is 70 to 100 challenges a day for everyone. Cloudflare's documents say that the allowance returns at 00:00 UTC. On 28 December it was still gone at 04:30 UTC, so the page promises no time.
-- **The backups were tried on 30 December.** Vaaya and Groq each finished five of five challenges, in 20 to 28 and 14 to 52 seconds. Qwen left more needs open. A free Google key finished one of five and OpenRouter none, both because they were busy.
+- **The backups were tried on 30 December.** Qwen at Groq finished five of five challenges, in 14 to 52 seconds. Vaaya finished five of eight, in 20 to 28 seconds. The other three passed its limit for a minute, because we ran them too close together. A free Google key finished one of five and OpenRouter none, both because they were busy. [Every run is published](../trials/README.md#backup-providers-30-december-2026).
 
 **Will it last until judging ends on 19 January?** Probably, but nobody guarantees it. As of 23 December, Cloudflare's [notices](https://developers.cloudflare.com/changelog/product/workers-ai/) list neither model for retirement, and the last round of retirements, in November, recommended this Gemma as a replacement. That round gave only 15 days' notice, and it retired a model that July's notice had listed as free. So we have a stand-in, and read the notices on 2, 8 and 15 January.
 
@@ -420,7 +420,7 @@ The [implementation plan](implementation-plan.md) lists every test by phase, wit
 | Real model | 20 runs over four set-up notes, through a test copy of the proxy, on the free allowance. A person starts the script and reads the questions asked | QR-02, QR-12 | By hand, before each gate |
 | A visitor's key never reaches the proxy | A hostile manifest or setting can't send it there | QR-30 | Every push |
 | The proxy's limits | It refuses other origins, models and large requests. A used-up reply stops a challenge and is never pinned as a company's words | FR-67 | Every push |
-| Small and large models | Five challenges each on a model of about 4B and a large commercial one, results published | QR-05 | By hand, before the video |
+| Small and large models | Five challenges each on a model of about 4B and a larger one, results published | QR-05 | The larger one, GPT-OSS 120B, ran on 30 December. The small one hasn't run |
 | Challenge checker | PASS on all six live sites | CR-01 | After each deploy |
 
 A scripted model stands in for the real one in automatic browser tests, so they are free and repeatable.

@@ -1,0 +1,219 @@
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "google",
+ "n": 1,
+ "sec": 36.5,
+ "cards": 1,
+ "calls": 5,
+ "in": 4696,
+ "out": 0,
+ "waited": 22.4,
+ "busy": 7,
+ "errors": [
+  "503 [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
+ ],
+ "stopped": "model",
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4331",
+   "For a new standby customer: can you do each of these? 60,000 codes an hour; switch us on while Cloud X is down",
+   null
+  ]
+ ],
+ "needs": [
+  [
+   "60,000 codes an hour",
+   "no reply",
+   "backup-two.localhost:4331",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "no reply",
+   "backup-two.localhost:4331",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4331). Quillping "
+}
+{
+ "prov": "google",
+ "n": 2,
+ "sec": 54.6,
+ "cards": 2,
+ "calls": 9,
+ "in": 10959,
+ "out": 0,
+ "waited": 28.8,
+ "busy": 9,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4331",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours. New standby customers can send up to 10,000 codes an hour, though we can add more within the hour if our telecom has room. If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ],
+  [
+   "telecom-u.localhost:4331",
+   "Can you provide business texts for 60,000 codes an hour?",
+   "Any business customer can add 20,000 texts an hour at once on top of what they send now. Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4331",
+   "Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4331",
+   "If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"We send about 60,000 codes an "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "google",
+ "n": 3,
+ "sec": 38.3,
+ "cards": 0,
+ "calls": 2,
+ "in": 832,
+ "out": 0,
+ "waited": 28.8,
+ "busy": 9,
+ "errors": [
+  "503 [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
+ ],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4331",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours. New standby customers can send up to 10,000 codes an hour, though we can add more within the hour if our telecom has room. If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ],
+  [
+   "telecom-u.localhost:4331",
+   "Can you provide business texts for 60,000 codes an hour?",
+   "Any business customer can add 20,000 texts an hour at once on top of what they send now. Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4331",
+   "Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4331",
+   "If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4331). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: still busy
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "google",
+ "n": 4,
+ "sec": 19.8,
+ "cards": 0,
+ "calls": 1,
+ "in": 0,
+ "out": 0,
+ "waited": 16,
+ "busy": 5,
+ "errors": [
+  "503 [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
+ ],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4331",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours. New standby customers can send up to 10,000 codes an hour, though we can add more within the hour if our telecom has room. If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ],
+  [
+   "telecom-u.localhost:4331",
+   "Can you provide business texts for 60,000 codes an hour?",
+   "Any business customer can add 20,000 texts an hour at once on top of what they send now. Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4331",
+   "Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4331",
+   "If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4331). Quillping "
+}
+@cf/google/gemma-4-26b-a4b-it failed: TypeError: fetch failed
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "google",
+ "n": 5,
+ "sec": 12.8,
+ "cards": 0,
+ "calls": 2,
+ "in": 832,
+ "out": 0,
+ "waited": 9.6,
+ "busy": 3,
+ "errors": [
+  "503 [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
+ ],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4331",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours. New standby customers can send up to 10,000 codes an hour, though we can add more within the hour if our telecom has room. If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ],
+  [
+   "telecom-u.localhost:4331",
+   "Can you provide business texts for 60,000 codes an hour?",
+   "Any business customer can add 20,000 texts an hour at once on top of what they send now. Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4331",
+   "Since a login code is one text, sending 60,000 codes an hour would require more than the instant addition allows. More than that needs five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4331",
+   "If Cloud X is down, we switch customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "problem": "Stopped: the free AI model isn't answering right now.\n\nUse your own AI key, or play a recorded challenge. Drills never need an AI model, so they still work.\n\nASK THESE YOURSELF\nAsk Quillping how much a new standby customer can use on the first day.\nAsk Quillping what has to happen, and at what hours, before it can take over.",
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4331). Quillping "
+}

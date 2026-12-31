@@ -1,6 +1,6 @@
 # The proof, on one page
 
-Each claim we make for a judging criterion, where to check it, and what it doesn't show. Written on 28 December 2026.
+Each claim we make for a judging criterion, where to check it, and what it doesn't show. Last changed on 31 December 2026.
 
 The fastest check is the site itself: open [fallback-drill.pages.dev](https://fallback-drill.pages.dev), start the drill and approve both cards. No account or key is needed.
 
@@ -47,7 +47,7 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 ## What isn't proven yet
 
 - **A gain in accuracy from several agents.** The [sealed trial](../trials/README.md) found none against one model that reads everything. One of its four pass marks was missed too: in 3 of 60 runs, a need was left out of the question. That is fixed: on 30 new sealed cases, no finished run left one out. But those ran on a smaller model, where our agents got only 74% of needs right and missed the 80% mark.
-- **Good answers when Gemma fails.** The model that takes over gave no false "yes" on 12 practice cases, but got only 7 of 20 needs right. It says "it depends" too often. Drills use no model, so this doesn't touch them.
+- **Good answers when Cloudflare's AI fails.** Vaaya runs the same model, and Groq another one. Each [finished five real challenges](../trials/README.md#backup-providers-30-december-2026), but neither ran the scored cases, so we don't know how accurate they are. The last resort, GLM, gave no false "yes" on 12 practice cases, but got only 7 of 20 needs right. Drills use no model, so this doesn't touch them.
 - **That most drills give a clear answer.** Expect "not known" often. In our simulated drills it was about one verdict in six when every company that answered told the truth, and one in three when each company knew only its own list ([method](architecture.md#14-what-has-been-tried-and-what-hasnt)).
 - **Help where nobody can be asked.** AI agents can't help when a supplier has no assistant to ask, and they can't find a company that nobody listed.
 - **Use by a real company.** No outside company uses Fallback yet, and all five companies in the demo are made up.

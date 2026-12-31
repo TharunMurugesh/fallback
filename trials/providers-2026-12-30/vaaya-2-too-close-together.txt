@@ -1,0 +1,81 @@
+{
+ "prov": "vaaya",
+ "n": 1,
+ "sec": 23.6,
+ "cards": 2,
+ "calls": 9,
+ "in": 10656,
+ "out": 400,
+ "waited": 0,
+ "busy": 0,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4315",
+   "For a new standby customer: can you do each of these? 60,000 codes an hour; switch us on while Cloud X is down",
+   "New standby customers can send up to 10,000 codes an hour. We can add more within the hour, if our telecom has room. While Cloud X is down, we switch new customers on by phone on working days from 09:00 to 18:00. When an outage hits many firms at once, a new customer waits about two hours."
+  ],
+  [
+   "telecom-u.localhost:4315",
+   "Can your business texts accommodate 50,000 more codes an hour?",
+   "Any business customer can add 20,000 texts an hour at once. To add more than that, you need to provide five working days' notice."
+  ]
+ ],
+ "needs": [
+  [
+   "60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4315",
+   "Any business customer can add 20,000 texts an hour at once. To add more than that, you need to provide five working days' notice."
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4315",
+   "While Cloud X is down, we switch new customers on by phone on working days from 09:00 to 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"60,000 codes an hour\": It depe"
+}
+@cf/google/gemma-4-26b-a4b-it failed: Error: retry-after 60200
+@cf/zai-org/glm-4.7-flash failed: Error: no stand-in in this test
+{
+ "prov": "vaaya",
+ "n": 2,
+ "sec": 6.7,
+ "cards": 1,
+ "calls": 5,
+ "in": 4575,
+ "out": 108,
+ "waited": 0,
+ "busy": 1,
+ "errors": [
+  "429 {\"error\":{\"type\":\"rate_limit_error\",\"code\":\"rate_limited\",\"message\":\"Free models allow 30 requests a minute. Wait a minute and retry.\"}}"
+ ],
+ "stopped": "model",
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4315",
+   "For a new standby customer: can you do each of these? 60,000 codes an hour; switch us on while Cloud X is down",
+   null
+  ]
+ ],
+ "needs": [
+  [
+   "60,000 codes an hour",
+   "no reply",
+   "backup-two.localhost:4315",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "no reply",
+   "backup-two.localhost:4315",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\nRests on Umberfell Telecom (telecom-u.localhost:4315). Quillping "
+}

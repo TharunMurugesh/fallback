@@ -1,0 +1,176 @@
+{
+ "prov": "oss",
+ "n": 1,
+ "sec": 4.7,
+ "cards": 2,
+ "calls": 9,
+ "in": 10004,
+ "out": 1015,
+ "waited": 0,
+ "busy": 0,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4312",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "We can send up to 10,000 codes an hour for a new standby customer; more can be added within the hour only if our telecom has room. Switching you on while Cloud X is down is possible by phone, on working days between 09:00 and 18:00."
+  ],
+  [
+   "telecom-u.localhost:4312",
+   "We need to send about 50,000 more codes an hour",
+   "You can increase by up to 20,000 texts per hour immediately. For 50,000 additional codes per hour you’ll need to give five working days’ notice. This applies if Umberfell Telecom agrees to the increase."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "depends",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "depends",
+   "backup-two.localhost:4312",
+   "Switching you on while Cloud X is down is possible by phone, on working days between 09:00 and 18:00."
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"We send about 60,000 codes an "
+}
+{
+ "prov": "oss",
+ "n": 2,
+ "sec": 39.6,
+ "cards": 2,
+ "calls": 10,
+ "in": 9629,
+ "out": 737,
+ "waited": 33.8,
+ "busy": 4,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4312",
+   "For a new standby customer: can you do each of these? We send about 60,000 codes an hour; switch us on while Cloud X is down",
+   "You can send up to 10,000 codes an hour; we can add more within the hour only if our telecom has room. We can switch you on while Cloud X is down by phone, but only on working days between 09:00 and 18:00."
+  ],
+  [
+   "telecom-u.localhost:4312",
+   "Can we send about 50,000 more codes an hour?",
+   "You can add up to 20,000 texts per hour now. Adding 50,000 more texts per hour exceeds that limit, so it would require five working days’ notice."
+  ]
+ ],
+ "needs": [
+  [
+   "We send about 60,000 codes an hour",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "not worked out",
+   "backup-two.localhost:4312",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n2 of your 2 needs aren't covered\n\n\"We send about 60,000 codes an "
+}
+{
+ "prov": "oss",
+ "n": 3,
+ "sec": 32.6,
+ "cards": 2,
+ "calls": 10,
+ "in": 10991,
+ "out": 870,
+ "waited": 26.6,
+ "busy": 3,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4312",
+   "For a new standby customer: can you do each of these? about 60,000 codes; hour; switch us and on while Cloud X is down",
+   "We can send up to 10,000 codes per hour; we can add more within the hour only if our telecom has capacity. We can switch your traffic on at any hour, provided the telecom’s desk is open to change the route. New customers are switched on in our console, but if Cloud X is down we do it by phone on working days from 09:00 to 18:00. If an outage hits many firms, a new standby may wait about two hours."
+  ],
+  [
+   "telecom-u.localhost:4312",
+   "Can your service handle sending about 60,000 codes and support the required hour timing?",
+   "Yes. You can add 20,000 texts each hour, so 60,000 codes can be sent over three hours. This fits within our desk’s operating window of 08:00‑20:00, Monday‑Friday. No additional notice is required beyond the per‑hour limit."
+  ]
+ ],
+ "needs": [
+  [
+   "about 60,000 codes",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "hour",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "not worked out",
+   "backup-two.localhost:4312",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n3 of your 3 needs aren't covered\n\n\"about 60,000 codes\": Umberfell"
+}
+{
+ "prov": "oss",
+ "n": 4,
+ "sec": 17.6,
+ "cards": 2,
+ "calls": 10,
+ "in": 10733,
+ "out": 1103,
+ "waited": 8.6,
+ "busy": 3,
+ "errors": [],
+ "stopped": null,
+ "error": null,
+ "replies": [
+  [
+   "backup-two.localhost:4312",
+   "For a new standby customer: can you do each of these? about 60,000 codes; an hour; switch us on while Cloud X is down",
+   "You can send about 60,000 codes, but only 10,000 per hour automatically; the rest requires telecom capacity and can be added within the same hour if our telecom has room. We can switch you on while Cloud X is down by phone, on working days between 09:00 and 18:00. All actions depend on telecom availability."
+  ],
+  [
+   "telecom-u.localhost:4312",
+   "We need to send about 60,000 codes and we need capacity for an hour. Please confirm if you can support this volume, the required amount, and the time window.",
+   "We can add up to 20,000 texts in a single hour. Because you need 60,000 codes in one hour, that exceeds the instant‑add limit, so it requires five working‑day notice. The changes can be made during our desk hours, 08:00 to 20:00, Monday‑Friday. I don’t know any other constraints."
+  ]
+ ],
+ "needs": [
+  [
+   "about 60,000 codes",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "an hour",
+   "not worked out",
+   "telecom-u.localhost:4312",
+   ""
+  ],
+  [
+   "switch us on while Cloud X is down",
+   "not worked out",
+   "backup-two.localhost:4312",
+   ""
+  ]
+ ],
+ "headline": "If Cloud X fails for 4 hours, with Quillping as the backup\n\nBackup holds, on Quillping's word\n\n3 of your 3 needs aren't covered\n\n\"about 60,000 codes\": Umberfell"
+}

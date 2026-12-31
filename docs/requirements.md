@@ -493,7 +493,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | CR-06 | The submission shall include the site URL, English description, at least one screenshot, and links to the format, kit and checker as shared tools. The description shall take the four criteria one by one, and say what each partner site does, how we keep a hostile supplier out, which models we tested, and which are too small. It shall give the results of QR-06 and QR-07 with their failures, and say what a firm gets when no supplier has joined | Must | review |
 | CR-07 | The submission shall say that all companies are made up, and keep to the limits in "What we can't claim". Every claim on the site and in the submission shall have a source, or be worded as an assumption | Must | review |
 | CR-08 | If Otari is used, the submission shall include the account email and a short note on a problem met and how to improve it | Must | review |
-| CR-09 | The entry shall be submitted by 11 January 2027, 12:00 IST, which leaves over 9 hours before the 21:30 IST deadline | Must | review |
+| CR-09 | The entry shall be submitted by 6 January 2027, 12:00 IST, which leaves over five days before the deadline of 11 January, 21:30 IST | Must | review |
 
 ### 10.1 The two-minute video
 
@@ -585,10 +585,10 @@ Phases 0 to 6 are done, ahead of their dates. The rest is phase 9, which answers
 | 28 Dec | **Open.** The repository is public, every link works signed out, and the documents match the product | Nothing else starts. This is the cheapest gain there is |
 | 30 Dec | **Trust.** A false telecom can't earn a "holds". A challenge that starts can finish. The sealed cases are committed | Fix it. QR-37 can't be cut |
 | 2 Jan | **Agents.** No need is dropped, the right second company is asked, and the finding stands under the headline | Make cut 1 |
-| 5 Jan | **Alone.** With no supplier on board, a firm gets the failures behind both, and keeps its work | Make cut 2 |
-| 7 Jan | **Evidence.** The sealed cases and the simpler designs have run, and every run is published | Publish what there is, failures included. Claim only that |
-| 8 Jan | **Quality.** Section 9 and CR-01 pass again on the live sites | Take out any unfinished Should, then fix. No new features after this date |
-| 10 Jan | **Submission** saved as a draft, with the video uploaded | Use 11 January morning |
+| 3 Jan | **Alone.** With no supplier on board, a firm gets the failures behind both, and keeps its work | Make cut 2 |
+| 3 Jan | **Evidence.** The sealed cases and the simpler designs have run, and every run is published | Publish what there is, failures included. Claim only that |
+| 3 Jan | **Quality.** Section 9 and CR-01 pass again on the live sites | Take out any unfinished Should, then fix. No new features after this date |
+| 5 Jan | **Submission** saved as a draft, with the video uploaded | Use 6 January morning. Five days are left after that |
 
 **Order of the Shoulds:** a needed company that confirms the link (FR-77), and small and large models (QR-05). The pasted list (FR-72), the question about independence (FR-76) and the message about local models (FR-44) became Musts on 27 December, because each one answers a finding. The guide for running a copy (QR-43) is built. We won't build what-ifs (FR-31, FR-32, FR-35) or plans (FR-08) for this entry. Nothing in the review asked for them, and what-ifs still have a known fault.
 
@@ -604,7 +604,7 @@ The cuts planned on 23 December (the second question, challenging other companie
 
 **Never cut:** the public repository, the ready-made drill, the second backup, the verdict rules and their tests, QR-37, the challenge with its list of needs (FR-68, FR-69), the user's own reading with its list of needed companies, FR-71, the sealed cases, the security rules, and section 10.
 
-**Time.** 13 building days are left (27 December to 8 January), then two for the video and the submission. We have no slack for a second idea, so nothing outside phase 9 starts.
+**Time.** Building stops on 3 January. The video is on 4 January, and the submission by 6 January. We have no slack for a second idea, so nothing outside phase 9 starts.
 
 **Main risks**
 

@@ -1,7 +1,7 @@
 // The tables in trials/README.md say what the saved runs say (QR-08).
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DESIGNS, readCases, readRuns, score } from "../../trials/score.js";
 
@@ -63,6 +63,33 @@ test("T9.21 the published scores come out again from the published runs", () => 
     practice,
     designs.map((design) => rowOf("practice", design)),
   );
+});
+
+test("T9.73 the table of backup providers comes out again from the published runs", () => {
+  const folder = "providers-2026-12-30/";
+  const files = readdirSync(new URL(`../../trials/${folder}`, import.meta.url));
+  const runs = files
+    .filter((file) => !file.startsWith("capacity-fix"))
+    .flatMap((file) => [...read(folder + file).matchAll(/^\{\r?\n[\s\S]*?^\}/gm)].map(([one]) => JSON.parse(one)));
+  assert.equal(runs.length, 28);
+  const again = ["vaaya", "qwen", "oss", "google", "openrouter"].map((provider) => {
+    const all = runs.filter(({ prov }) => prov === provider);
+    const done = all.filter(({ stopped, problem }) => !stopped && !problem);
+    const share = (/** @type {any[]} */ some) => (done.length ? `${some.length} of ${done.length}` : "–");
+    const seconds = done.map(({ sec }) => Math.round(sec)).sort((a, b) => a - b);
+    return [
+      `${done.length} of ${all.length}`,
+      share(done.filter(({ needs }) => needs.some(([, status]) => status === "not worked out"))),
+      share(done.filter(({ replies }) => replies.some(([host]) => host.startsWith("telecom")))),
+      [...new Set([seconds[0], seconds.at(-1)])].join(" to ") || "–",
+      `${all.reduce((sum, { busy }) => sum + busy, 0)}`,
+    ];
+  });
+  assert.deepEqual(
+    tableUnder("Backup providers").map(([, , ...cells]) => cells),
+    again,
+  );
+  assert.ok(!runs.some(({ needs = [] }) => needs.some(([, status]) => status === "says so")), "a run gave a yes");
 });
 
 test("T9.21 the sealed cases still match the checksum from the day they were committed", () => {
