@@ -29,6 +29,8 @@ async function openPage(t, { path = "/", viewport = DESK, ...options } = {}) {
   return page;
 }
 
+const TABS = ["About", "Drill", "Assistant", "How it works", "Proof"];
+const TOOLS = ["Compare contracts", "Your AI key"];
 const tab = (page, name) => page.locator("#tabs a", { hasText: name });
 /** The browser switches tabs just after the click, so this waits for it. */
 async function openTab(page, name) {
@@ -52,7 +54,7 @@ describe("tabs", () => {
   test("one is open at a time, the bar names it, and Back works", async (t) => {
     const page = await openPage(t);
     assert.deepEqual(await views(page), ["Drill"]);
-    for (const name of ["Assistant", "How it works"]) {
+    for (const name of ["About", "Assistant", "How it works", "Proof"]) {
       await openTab(page, name);
       assert.deepEqual(await views(page), [name]);
       assert.equal(await page.textContent("#bar-title"), name);
@@ -60,8 +62,8 @@ describe("tabs", () => {
       assert.deepEqual(await page.locator("#tabs [aria-current=page]").allTextContents(), [name]);
     }
     await page.goBack();
-    await page.locator("#bar-title", { hasText: "Assistant" }).waitFor();
-    assert.deepEqual(await views(page), ["Assistant"]);
+    await page.locator("#bar-title", { hasText: "How it works" }).waitFor();
+    assert.deepEqual(await views(page), ["How it works"]);
   });
 
   test("an address with a tab in it opens that tab, and an unknown one opens the drill", async (t) => {
@@ -79,7 +81,7 @@ describe("tabs", () => {
   test("the visitor's own key opens the assistant's settings", async (t) => {
     const page = await openPage(t);
     await page.locator("#assistant .ns-settings").waitFor({ state: "attached" });
-    await page.click(".bar-key");
+    await page.click(".side [href='#ai-key']");
     await page.locator("#ns-key").waitFor();
     assert.deepEqual(await views(page), ["Assistant"]);
   });
@@ -137,14 +139,20 @@ describe("the drill, seen from another tab", () => {
 });
 
 describe("the side bar", () => {
-  test("runs from top to bottom at the left edge with the name and the tabs only, and the bar starts beside it", async (t) => {
+  test("runs from top to bottom at the left edge with the name, the tabs and the tools, and the bar starts beside it", async (t) => {
     for (const viewport of [DESK, { width: 1920, height: 1080 }]) {
       const page = await openPage(t, { viewport });
       const [side, bar] = await Promise.all([".side", ".bar"].map((part) => page.locator(part).boundingBox()));
       assert.deepEqual([side.x, side.y, side.height], [0, 0, viewport.height]);
       assert.deepEqual([bar.x, bar.y, bar.x + bar.width], [side.width, 0, viewport.width]);
       const inside = await page.locator(".side :is(a, button)").allTextContents();
-      assert.deepEqual(inside, ["Fallback", "Drill", "Assistant", "How it works"]);
+      assert.deepEqual(inside, ["Fallback", ...TABS, ...TOOLS, "Collapse the side bar"]);
+      const [logo, name] = await Promise.all(
+        [".brand img", ".brand .label"].map((part) => page.locator(part).boundingBox()),
+      );
+      const centre = (logo.x + name.x + name.width) / 2;
+      assert.ok(Math.abs(centre - side.width / 2) < 2, `the logo and the name are centred on ${centre}`);
+      assert.ok(side.width <= 256, `it takes ${side.width} px`);
     }
   });
 
@@ -159,7 +167,7 @@ describe("the side bar", () => {
       await page.getByRole("button", { name: "Expand the side bar" }).getAttribute("title"),
       "Expand the side bar",
     );
-    for (const name of ["Drill", "Assistant", "How it works"]) {
+    for (const name of [...TABS, ...TOOLS]) {
       assert.equal(await page.locator(".side").getByText(name, { exact: true }).count(), 1);
       assert.equal(await page.locator(`.side [title="${name}"]`).count(), 1, `${name} has no tooltip`);
     }
@@ -195,7 +203,6 @@ describe("odd sizes", () => {
     assert.ok(y >= panel.y && y + line <= panel.y + panel.height, `the headline is at ${y}`);
   });
 
-  // The set-up stays beside the verdict in a tall window. It is taller with a long address in it.
   for (const [width, height] of [
     [1366, 900],
     [1366, 940],
@@ -244,10 +251,13 @@ describe("the look", () => {
     const gaps = await page.locator("#challenge, #challenge-form").evaluateAll((boxes) =>
       boxes.flatMap((box) => {
         const rows = [...box.children].map((row) => row.getBoundingClientRect()).filter(({ height }) => height > 1);
-        return rows.slice(1).map(({ top }, index) => Math.round(top - rows[index].bottom));
+        const isBeside = (row, before) => row.left >= before.right;
+        return rows
+          .slice(1)
+          .flatMap((row, index) => (isBeside(row, rows[index]) ? [] : [Math.round(row.top - rows[index].bottom)]));
       }),
     );
-    assert.ok(gaps.length >= 5 && Math.min(...gaps) >= 12, `the gaps are ${gaps} px`);
+    assert.ok(gaps.length >= 3 && Math.min(...gaps) >= 12, `the gaps are ${gaps} px`);
   });
 
   test("the bar stays put, and is only slightly see-through and blurred", async (t) => {
@@ -272,7 +282,7 @@ describe("the look", () => {
       const icons = await page
         .locator(":is(.side, .bar) .tm-icon")
         .evaluateAll((all) => all.map((icon) => getComputedStyle(icon).stroke));
-      assert.equal(icons.length, 7);
+      assert.equal(icons.length, 11);
       assert.deepEqual([...new Set(icons)], [ink]);
       assert.ok(await page.locator(".brand img").evaluate((image) => image.complete && image.naturalWidth > 0));
     });

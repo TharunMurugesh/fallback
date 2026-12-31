@@ -46,7 +46,7 @@ function brokenLinks(file) {
     .map((link) => `${file}: ${link}`);
 }
 
-describe("T9.53 the real cases on 'How it works'", () => {
+describe("T9.53 the real cases on 'Proof'", () => {
   let browser;
   let sites;
   before(async () => {
@@ -60,7 +60,7 @@ describe("T9.53 the real cases on 'How it works'", () => {
   test("they name their sources and dates, and say what they don't show", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
-    await page.click('#tabs a[href="#how"]');
+    await page.click('#tabs a[href="#proof"]');
     const text = await page.innerText("#real-case");
     assert.match(text, /In July 2022, one carrier's outage took down Canada's Interac payment network/);
     assert.match(text, /Interac's were backup links, not a second supplier\./);
@@ -77,10 +77,10 @@ describe("T9.53 the real cases on 'How it works'", () => {
   test("test numbers are on the proof page, one link away, and not here", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
-    await page.click('#tabs a[href="#how"]');
+    await page.click('#tabs a[href="#proof"]');
     // Our own case (T9.72) is the one place with numbers from a test.
     await page.locator("#self-test").evaluate((ours) => ours.remove());
-    const text = await page.innerText("#how");
+    const text = await page.innerText("#proof");
     assert.match(
       text,
       /The companies here are made up\. A drill compares what companies say, and doesn't test their systems\./,
@@ -95,7 +95,7 @@ describe("T9.53 the real cases on 'How it works'", () => {
   });
 });
 
-describe("T9.72 our own case on 'How it works'", () => {
+describe("T9.72 our own case on 'Proof'", () => {
   let browser;
   let sites;
   before(async () => {
@@ -106,10 +106,10 @@ describe("T9.72 our own case on 'How it works'", () => {
     await sites?.close();
   });
 
-  test("it says what stops our AI, in line with the providers the proxy uses, and fits a phone", async (t) => {
+  test("T9.80 it says what stops our AI, in line with the providers the proxy uses, and fits a phone", async (t) => {
     const page = await openPage(browser, sites.url("fallback"), { viewport: { width: 360, height: 740 } });
     t.after(() => page.context().close());
-    await page.click('#tabs a[href="#how"]');
+    await page.click('#tabs a[href="#proof"]');
     const rows = await page
       .locator("#self-test tbody tr")
       .evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent)));
@@ -126,12 +126,21 @@ describe("T9.72 our own case on 'How it works'", () => {
     for (const { address = "" } of PROVIDERS) assert.doesNotMatch(address, /google|openrouter/);
     const fits = await page.locator("#self-test").evaluate((card) => card.scrollWidth <= card.clientWidth);
     assert.ok(fits, "the table is wider than its card");
+    // One below the other, each as wide as the row, and still a table for a screen reader.
+    const [name, answer, why] = await page
+      .locator("#self-test tbody tr")
+      .first()
+      .evaluate((row) => [...row.children].map((cell) => cell.getBoundingClientRect().toJSON()));
+    assert.ok(name.bottom <= answer.top && answer.bottom <= why.top, "the cells stand side by side");
+    assert.equal(name.width, why.width);
+    assert.equal(await page.locator("#self-test").getByRole("rowheader").count(), 3);
+    assert.equal(await page.locator("#self-test").getByRole("columnheader").count(), 3);
   });
 
   test("it claims no more than we know", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
-    await page.click('#tabs a[href="#how"]');
+    await page.click('#tabs a[href="#proof"]');
     const text = await page.innerText("#self-test");
     assert.match(text, /Our tests found the shared service, not Fallback\. The two were busy, not down\./);
     assert.match(text, /both list Google's cloud among the companies they use/);

@@ -6,7 +6,7 @@
 import { originOf } from "./core/host.js";
 import { isOpenToReading, knownAnswers, onlyLists } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
-import { el, goTo, shape } from "./dom.js";
+import { el, goTo, shape, stepMark } from "./dom.js";
 import { LENGTHS } from "./first-drill.js";
 import { OwnCompany } from "./own-company.js";
 import { nobodyJoined } from "./report.js";
@@ -161,6 +161,7 @@ export class View {
     form.querySelector("#use-own").addEventListener("click", () => this.#useOwnSuppliers());
     form.querySelector("#change").addEventListener("click", () => {
       this.#openFields(!form.hasAttribute("data-open"));
+      form.querySelector("#fields").scrollIntoView({ block: "nearest" });
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -267,20 +268,28 @@ export class View {
     }
   }
 
-  /** Before the first drill: what is known, and what isn't. */
+  /** Before the first drill: the steps that follow, for someone who has never seen one. */
   #waiting({ setup }) {
-    const unknown = (role, host) =>
-      el("li", { class: "supplier" }, [
-        el("p", { class: "tm-label" }, role),
-        companyRow(this.#nameOf(host, setup), { text: "Not asked yet", state: "none" }),
-        el("ul", { class: "needs" }, [
-          el("li", {}, [companyRow("The companies it needs", { text: "Not known", state: "none" })]),
-        ]),
-      ]);
+    const [main, backup] = [setup.main, setup.backup].map((host) => this.#nameOf(host, setup));
+    const steps = [
+      [
+        "Ask",
+        `You approve every company before it is asked. First ${main} and ${backup}, then the companies they need.`,
+      ],
+      ["Verdict", "Fixed rules compare the answers, and say whether the backup stays up."],
+      ["Challenge", "Tell our AI agents what you need. They ask the supplier's own assistant."],
+      ["Evidence", "See who needs whom, and who said what."],
+      ["Report", "Copy or print it, with what to ask next."],
+    ];
     return el("section", { class: "tm-panel tm-glass", "aria-labelledby": "waiting-title" }, [
-      el("h2", { class: "tm-title", id: "waiting-title" }, "What we know so far"),
-      el("ul", { class: "suppliers" }, [unknown("Main supplier", setup.main), unknown("Backup", setup.backup)]),
-      el("p", { class: "tm-body" }, "You approve every company before it is asked. The verdict appears here."),
+      el("h2", { class: "tm-title", id: "waiting-title" }, "What happens next"),
+      el(
+        "ol",
+        { class: "ahead" },
+        steps.map(([name, text], index) =>
+          el("li", {}, [stepMark(index + 2, name), el("p", { class: "tm-body" }, text)]),
+        ),
+      ),
     ]);
   }
 
@@ -313,6 +322,7 @@ export class View {
       "form",
       { class: "card tm-panel tm-glass", id: "card", "aria-labelledby": "card-title", onchange: labelAsk },
       [
+        stepMark(2, "Ask"),
         el(
           "h2",
           { class: "tm-title", id: "card-title", tabindex: -1 },
@@ -321,7 +331,7 @@ export class View {
         el("blockquote", { class: "question", id: "card-question" }, questionText(working.question)),
         el(
           "ul",
-          { class: "rows" },
+          { class: "rows across" },
           card.map((company, index) =>
             el("li", {}, [
               el("label", { class: "choice" }, [
@@ -362,11 +372,12 @@ export class View {
       ...asking.map((host) => companyRow(names[host] ?? host, { text: "Being asked now", state: "active" })),
     ];
     return el("section", { class: "tm-panel tm-glass", "aria-labelledby": "asking-title" }, [
+      stepMark(2, "Ask"),
       el("h2", { class: "tm-title", id: "asking-title", tabindex: -1 }, "Waiting for answers"),
       el("p", { class: "tm-body" }, "Each company has 20 seconds to answer. The verdict comes after the last one."),
       el(
         "ul",
-        { class: "rows", id: "progress" },
+        { class: "rows across", id: "progress" },
         rows.map((row) => el("li", {}, [row])),
       ),
       el("div", { class: "actions" }, [this.#cancelButton()]),
@@ -382,7 +393,7 @@ export class View {
       el("h3", { class: "tm-label" }, "Answers so far"),
       el(
         "ul",
-        { class: "rows", id: "so-far" },
+        { class: "rows across", id: "so-far" },
         hosts.map((host) =>
           el("li", {}, [companyRow(names[host] ?? host, answerInShort(answers[host], question, host))]),
         ),
@@ -414,12 +425,10 @@ export class View {
             ...this.#nextFailures(finished),
             this.#panel,
           ]
-        : [
-            el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel]),
-            ...this.#nextFailures(finished),
-          ]),
+        : [el("div", { class: "verdicts", "data-count": verdicts.length }, [...verdicts, this.#panel])]),
       whoNeedsWhom(finished),
       whoSaidWhat(finished, "said-title", (host) => this.#enterReading(finished, host)),
+      ...(nobodyJoined(finished) ? [] : this.#nextFailures(finished)),
       this.#takeAway(finished),
     ];
   }
@@ -482,7 +491,7 @@ export class View {
           { class: "tm-body" },
           "Worked out from the lists you entered, without contacting anyone. It isn't a verdict: they may have a way around it.",
         ),
-        el("ul", { class: "rows" }, this.#failureRows(finished, shared)),
+        el("ul", { class: "rows across" }, this.#failureRows(finished, shared)),
       ]),
     ];
   }
@@ -501,7 +510,7 @@ export class View {
           { class: "tm-body" },
           `Worked out from ${isFromLists ? "the lists you entered" : "the companies' own lists"}, without contacting anyone. A failure that isn't listed here can still hit you.`,
         ),
-        el("ul", { class: "rows", id: "next-failures" }, this.#failureRows(finished, next)),
+        el("ul", { class: "rows across", id: "next-failures" }, this.#failureRows(finished, next)),
       ]),
     ];
   }
@@ -561,6 +570,8 @@ export class View {
     const gap = finished.result.ask_next
       .map(({ company }) => company)
       .find((host) => isOpenToReading(finished, host) && !finished.readings[host]?.answer);
+    const quiet = (id, label, onclick) =>
+      el("button", { class: "tm-button tm-button-quiet", type: "button", id, onclick }, label);
     const tryAnother = () => {
       this.#drill.change({ backup: another.host });
       this.#drill.start();
@@ -578,51 +589,40 @@ export class View {
           ? []
           : [el("p", { class: "tm-tag stale" }, "You changed the drill. This verdict is about the one before")]),
         ...fromAnotherDay(finished),
+        stepMark(3, "Verdict"),
         el("p", { class: "verdict-about" }, [shape(mark), about(finished, setting)]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
-        ...underTheHeadline(said, isCurrent),
-        ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
-        ...(notes.length > 0 ? [listOf("notes", notes)] : []),
-        ...(askNext.length > 0
-          ? [el("h3", { class: "tm-label" }, "What to ask next"), listOf("ask-next", askNext)]
-          : []),
-        ...(gap && isCurrent
-          ? [
-              el(
-                "button",
-                {
-                  class: "tm-button tm-button-quiet",
-                  type: "button",
-                  id: "fill-gap",
-                  onclick: () => this.#enterReading(finished, gap),
-                },
-                `Enter what you know about ${finished.names[gap] ?? gap}`,
-              ),
-            ]
-          : []),
-        ...(canSuggest && another
-          ? [
-              el(
-                "button",
-                { class: "tm-button tm-button-quiet", type: "button", id: "try-another", onclick: tryAnother },
-                `Try ${another.name} as the backup`,
-              ),
-            ]
-          : []),
-        ...(isOwn
-          ? []
-          : [
-              el(
-                "button",
-                {
-                  class: "tm-button tm-button-quiet",
-                  type: "button",
-                  id: "own-next",
-                  onclick: () => this.#useOwnSuppliers(),
-                },
-                "Use my own suppliers",
-              ),
-            ]),
+        el("div", { class: "verdict-parts" }, [
+          el("div", { class: "verdict-part" }, underTheHeadline(said, isCurrent)),
+          ...(because.length + notes.length > 0
+            ? [
+                el("div", { class: "verdict-part" }, [
+                  el("h3", { class: "tm-label" }, "Why"),
+                  ...because.map((reason) => el("p", { class: "tm-lead" }, reason)),
+                  ...(notes.length > 0 ? [listOf("notes", notes)] : []),
+                ]),
+              ]
+            : []),
+          ...(askNext.length > 0
+            ? [
+                el("div", { class: "verdict-part" }, [
+                  el("h3", { class: "tm-label" }, "What to ask next"),
+                  listOf("ask-next", askNext),
+                ]),
+              ]
+            : []),
+        ]),
+        el("div", { class: "actions" }, [
+          ...(gap && isCurrent
+            ? [
+                quiet("fill-gap", `Enter what you know about ${finished.names[gap] ?? gap}`, () =>
+                  this.#enterReading(finished, gap),
+                ),
+              ]
+            : []),
+          ...(canSuggest && another ? [quiet("try-another", `Try ${another.name} as the backup`, tryAnother)] : []),
+          ...(isOwn ? [] : [quiet("own-next", "Use my own suppliers", () => this.#useOwnSuppliers())]),
+        ]),
         el(
           "p",
           { class: "tm-body limits" },
@@ -738,6 +738,7 @@ function whoNeedsWhom(finished) {
   };
   const shared = result.shared.map((id) => (id === question.failure ? question.failure_name : (names[id] ?? id)));
   return el("section", { class: "tm-panel tm-glass", "aria-labelledby": "needs-title" }, [
+    stepMark(5, "Evidence"),
     el("h2", { class: "tm-title", id: "needs-title" }, "Who needs whom"),
     ...(shared.length > 0 ? [el("p", { class: "tm-body" }, `${list(shared)} is behind both suppliers.`)] : []),
     el("ul", { class: "suppliers", id: "needs" }, [supplier("Main supplier", main), supplier("Backup", backup)]),
@@ -811,7 +812,7 @@ function whoSaidWhat(finished, titleId, enterReading) {
   return el("section", { class: "tm-panel tm-glass", "aria-labelledby": titleId }, [
     el("h2", { class: "tm-title", id: titleId }, "Who said what"),
     el("blockquote", { class: "question" }, questionText(question)),
-    el("ul", { class: "rows", id: "evidence" }, Object.entries(answers).map(entry)),
+    el("ul", { class: "rows across", id: "evidence" }, Object.entries(answers).map(entry)),
     el(
       "p",
       { class: "tm-body" },

@@ -156,7 +156,7 @@ flowchart LR
 | `own-company.js` | The box for pasting the address of a supplier, or of a company that fails |
 | `reading-view.js` | The form where the user enters what they know about a silent company |
 | `challenge-view.js` | Draws the challenge panel: the note, the cards, the replies and the doubts |
-| `shell.js` | The frame: tabs, the side bar, and the verdict in the fixed bar |
+| `shell.js` | The frame: tabs, the side bar, and the steps and the verdict in the fixed bar |
 | `words.js` | Turns a finished drill's codes into plain sentences. A code with no sentence is an error |
 | `challenge-facts.js` | Picks whom to challenge, and cuts a finished drill down to short facts for our agents |
 | `site-actions.js` | Gives our agents their tools. `read_result` reads those facts from `result-store.js`, and `run_drill` suggests a drill. Three belong to a running challenge, and two to a pasted list |
@@ -858,6 +858,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
+| FR-103 | `shell.js`, `view.js`, `dom.js`, the styles |
 | FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
 | FR-100 | `proxy/providers.js`, `proxy/counter.js`, `proxy/proxy.js`, `assistant.js`, `challenges.js`, `challenge-view.js` |
 | FR-101 | `published.js`, `terms.js`, `needs.js`, `words.js`, `assistant.js`, section 5 |
@@ -937,7 +938,7 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 - A what-if assumes a supplier goes down only because of the companies it lists. If it also has a reason of its own, "would hold" can be wrong. The page says so beside every "would hold".
 - What-ifs often end in "not known". A supplier that gives a recovery time instead of just "stops" gets a clearer result, and the kit's guide says so.
 - Fallback asks one step behind a supplier, not further.
-- All six sites share one hosting company, so our own demo has a shared weak point. The AI's proxy runs there too, so no backup provider helps when all of Cloudflare is down. "How it works" says so (FR-102).
+- All six sites share one hosting company, so our own demo has a shared weak point. The AI's proxy runs there too, so no backup provider helps when all of Cloudflare is down. The Proof tab says so (FR-102).
 - Our two backup AI providers may share one as well. [Groq](https://trust.groq.com/subprocessors) and [DeepInfra](https://trust.deepinfra.com/subprocessors), which [runs Vaaya's free models](https://vaaya.ai/free-llm-api), both list Google's cloud, and Groq lists Cloudflare too (read on 31 December 2026). The lists show use, not what would happen in an outage.
 
 ## 15. Decisions and reasons

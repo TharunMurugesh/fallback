@@ -366,6 +366,20 @@ describe("T9.74 'Clear everything' ends the challenge that is running", () => {
   });
 });
 
+test("T9.79 what was found isn't said a third time, and the full replies are one click away", async () => {
+  await runWithNote();
+  await challenge(page, [true, true]);
+  const end = await page.locator(".doubt .comes-to .words").textContent();
+  assert.match(end, /^Of \d needs, /);
+  for (const need of NEEDS) assert.ok(!end.includes(need), end);
+  const replies = page.locator(".doubt .full-replies");
+  assert.equal(await replies.locator(".reply").first().isVisible(), false);
+  await replies.locator("summary").click();
+  assert.equal(await replies.locator(".reply").first().isVisible(), true);
+  await page.click(".doubt .closing button");
+  assert.equal(await replies.locator(".reply").first().isVisible(), true, "it closed by itself");
+});
+
 test("T9.18 each reply says that an AI model wrote it, with its facts, and the card says who pays", async () => {
   await runWithNote();
   await page.click("#start-challenge");
@@ -373,6 +387,7 @@ test("T9.18 each reply says that an AI model wrote it, with its facts, and the c
   await page.click("#stop-challenge");
   await page.locator("#start-challenge:enabled").waitFor();
   await challenge(page, [true, true]);
+  await page.click(".doubt .full-replies summary");
   const replies = page.locator(".doubt .reply");
   assert.equal(await replies.count(), 2);
   for (const [index, site] of ["backup-two", "telecom-u"].entries()) {

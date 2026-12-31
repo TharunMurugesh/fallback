@@ -122,7 +122,11 @@ describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 
         await check("a suggested drill");
         await openTab(page, "how");
         await check("how it works");
-        await page.locator("#how [data-register]").click();
+        await openTab(page, "proof");
+        await check("the proof");
+        await openTab(page, "about");
+        await check("about");
+        await page.locator("#about [data-register]").click();
         await page.click("#register-sample");
         await page.locator("#register-result").waitFor();
         await check("a bank's register");

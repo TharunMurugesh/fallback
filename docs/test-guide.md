@@ -140,7 +140,7 @@ Use a normal window, not the phone size. Start with "Clear everything and start 
 |---|---|---|
 | 3.1 | Under "For how long", choose **30 minutes**. Run the drill and approve both cards | **Backup not needed.** Mottlecode is back after 40 min, and you accept 1 hour. A warning not to rely on Brindletext yet |
 | 3.2 | Clear. Set "What fails" to **Umberfell Telecom** and "Backup" to **Quillping**. Run and approve | **Goes down too if Umberfell Telecom fails.** Both are back after 4 h 10 min, and only one card appears |
-| 3.3 | Clear. Run the drill, then choose **Cancel** on the card | "What we know so far", with everyone "Not asked yet" |
+| 3.3 | Clear. Run the drill, then choose **Cancel** on the card | "What happens next", with the five steps that follow |
 | 3.4 | Run again, untick **Brindletext**, then choose **Ask Mottlecode** | **Not known.** "You chose not to ask Brindletext." |
 | 3.5 | Clear. Run the ready-made drill to its verdict. Then set the longest downtime to **4 hours** | "You changed the drill. This verdict is about the one before" |
 | 3.6 | Choose **Run with these changes** | No card, because nobody new has to be asked. Still **Don't count on it if Cloud X fails**: 4 h 10 min is longer than 4 hours |
@@ -175,7 +175,7 @@ These steps use the AI model: about one or two calls each.
 | 3.18 | Choose the first button in the top bar, "Collapse the side bar", then reload the page | Icons only, before and after the reload. The verdict is still there |
 | 3.19 | Choose the moon or sun in the bar, then reload | The other theme, kept after the reload. All text is easy to read in both |
 | 3.20 | Choose **Your AI key** | The settings for a key of your own, which says you don't need one. Don't enter a real key |
-| 3.21 | Open **How it works** | Three steps, and a link to the guide for suppliers |
+| 3.21 | Open **How it works**, **Proof** and **About** | Two rows of three steps. The real cases and our own test. Who it's for, and a link to the guide for suppliers |
 | 3.22 | With a finished drill on the page, scroll slowly from top to bottom | Nothing is cut off, overlaps or touches. This is how it will look in the video |
 | 3.23 | Do Part 1 again in Firefox | The same verdicts |
 

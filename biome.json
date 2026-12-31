@@ -3,5 +3,8 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**", "!vendor", "!dist", "!docs", "!sites/fallback/tm-ui", "!trials/*/cases.json"] },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
-  "linter": { "rules": { "preset": "recommended", "correctness": { "noUndeclaredVariables": "error" } } }
+  "linter": { "rules": { "preset": "recommended", "correctness": { "noUndeclaredVariables": "error" } } },
+  "overrides": [
+    { "includes": ["sites/fallback/index.html"], "linter": { "rules": { "a11y": { "noRedundantRoles": "off" } } } }
+  ]
 }

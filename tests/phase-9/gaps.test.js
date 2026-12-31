@@ -7,7 +7,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { scriptedModel } from "../../scripts/scripted-model.js";
 import { chooseNetwork, networkText } from "../../sites/fallback/network.js";
 import { missingParts } from "../../sites/fallback/runtime-parts.js";
-import { conclusion } from "../../sites/fallback/words.js";
+import { conclusion, shortConclusion } from "../../sites/fallback/words.js";
 import { challenge, headline, openPage, runSecondBackup } from "../support/page.js";
 import { editFile, editJson, launchBrowser, startSites } from "../support/sites.js";
 
@@ -66,6 +66,25 @@ describe("T9.29 a challenge ends in code's words, and never in a model's", () =>
       assert.doesNotMatch(about([need("x", status)]), /They say yes/);
     });
   }
+  test("T9.79 the short ending counts every need, and names none", () => {
+    const short = (...statuses) =>
+      shortConclusion(
+        {
+          note: "a note",
+          supplier: "b.example",
+          needs: statuses.map((status) => need("x9", status)),
+          replies: [{ reply: "Yes." }],
+        },
+        (host) => host,
+      );
+    assert.equal(short("no"), "They say no to this need.");
+    assert.equal(short("depends"), "This need is still open.");
+    assert.equal(short("no", "no"), "Of 2 needs, they say no to 2.");
+    assert.equal(
+      short("no", "nobody knows", "not asked", "says so", "yes"),
+      "Of 5 needs, they say no to 1, 2 are still open, 1 is for you to read and they say yes to 1. Get a yes in writing.",
+    );
+  });
   test("without a note or a reply it says so", () => {
     assert.match(about([], { note: "" }), /^You named no need/);
     assert.match(about([need("x", "no reply")], { replies: [{ reply: null }] }), /^Nobody replied/);
@@ -81,7 +100,7 @@ describe("T9.29 a challenge ends in code's words, and never in a model's", () =>
     assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     const text = await page.evaluate(() => document.querySelector("#drill").textContent);
     assert.ok(!text.includes("Good news"), "the page shows it");
-    assert.match(await page.textContent(".comes-to"), /Don't rely on/);
+    assert.match(await page.textContent(".comes-to"), /^What it comes toOf \d needs, they say no to \d/);
     const last = await page.locator("#ns-msgs .bot").last().textContent();
     assert.match(last, /^About the challenge: Don't rely on/);
     const remembered = await page.evaluate(() => window.__nsweb.engine.history.at(-1).content);

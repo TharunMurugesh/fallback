@@ -369,6 +369,39 @@ export function aboutNeed(need, name) {
 }
 
 /**
+ * The same end as `conclusion`, but short, for a place right under the needs. Naming each of them again there
+ * would say every "no" once more (FR-69).
+ * @param {{ note: string, supplier: string, needs: import("./needs.js").Need[], replies: { reply: string | null }[] }} challenge
+ * @param {(host: string) => string} name
+ */
+export function shortConclusion(challenge, name) {
+  const { note, supplier, needs, replies } = challenge;
+  if (!replies.some(({ reply }) => reply !== null)) return conclusion(challenge, name);
+  const named = needs.filter(isNeed);
+  const count = (...statuses) => named.filter(({ status }) => statuses.includes(status)).length;
+  const [yes, no, toRead] = [count("yes"), count("no"), count("says so")];
+  const open = named.length - yes - no - toRead;
+  const isOne = named.length === 1;
+  const which = (many) => (isOne ? "this need" : String(many));
+  const are = (many) => (isOne ? "this need is" : `${many} ${many === 1 ? "is" : "are"}`);
+  const counted = [
+    ...(no > 0 ? [`they say no to ${which(no)}`] : []),
+    ...(open > 0 ? [`${are(open)} still open`] : []),
+    ...(toRead > 0 ? [`${are(toRead)} for you to read`] : []),
+    ...(yes > 0 ? [`they say yes to ${which(yes)}`] : []),
+  ];
+  const text = `${isOne ? "" : `Of ${named.length} needs, `}${list(counted)}.`;
+  return [
+    ...(note === "" ? [noNeedNamed(name(supplier))] : []),
+    ...(counted.length > 0 ? [text[0].toUpperCase() + text.slice(1)] : []),
+    ...(yes > 0 ? ["Get a yes in writing."] : []),
+  ].join(" ");
+}
+
+const noNeedNamed = (asked) =>
+  `You named no need, so the first reply shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`;
+
+/**
  * What a challenge comes to, in code's words and never in a model's. It says no more than the list of needs
  * does, so it can't call a need met that isn't (FR-69). It is also what the chat remembers.
  * @param {{ note: string, supplier: string, needs: import("./needs.js").Need[], replies: { reply: string | null }[] }} challenge
@@ -382,11 +415,7 @@ export function conclusion({ note, supplier, needs, replies }, name) {
   const [yes, no, toRead] = ["yes", "no", "says so"].map((status) => named.filter((need) => need.status === status));
   const open = named.filter(({ status }) => !["yes", "no", "says so"].includes(status));
   return [
-    ...(note === ""
-      ? [
-          `You named no need, so the first reply shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`,
-        ]
-      : []),
+    ...(note === "" ? [noNeedNamed(asked)] : []),
     ...no.map((need) => `Don't rely on ${asked} for "${need.text}": ${name(need.by ?? supplier)} says no.`),
     ...(open.length > 0
       ? [`Still open: ${quoted(open)}. Settle ${open.length === 1 ? "it" : "each one"} before you rely on ${asked}.`]

@@ -395,7 +395,7 @@ test("nothing scrolls sideways from 320 to 1920 px, in any tab, with the side ba
   await page.locator("#assistant .ns-chat").waitFor();
   for (const width of [320, 360, 599, 759, 760, 980, 1160, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const tab of ["Drill", "Assistant", "How it works"]) {
+    for (const tab of ["About", "Drill", "Assistant", "How it works", "Proof"]) {
       await openTab(tab);
       const extra = await page.evaluate(() =>
         [document.documentElement, document.querySelector("#panel")].flatMap((box) =>

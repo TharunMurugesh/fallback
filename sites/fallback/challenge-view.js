@@ -6,9 +6,9 @@ import { suppliersToChallenge } from "./challenge-facts.js";
 import { hasQuestion } from "./challenges.js";
 import { COMPANIES } from "./companies.js";
 import { originOf } from "./core/host.js";
-import { el, goTo, isInAssistant } from "./dom.js";
+import { el, goTo, isInAssistant, stepMark } from "./dom.js";
 import { networkText } from "./network.js";
-import { aboutNeed, askYourself, conclusion, dateAndTime, isNeed, modelName, whyItStopped } from "./words.js";
+import { aboutNeed, askYourself, dateAndTime, isNeed, modelName, shortConclusion, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
   "We must be switched on within an hour", // First, because only asking finds its answer.
@@ -78,6 +78,9 @@ export class ChallengePanel {
     this.#shown = state;
   }
 
+  /** The challenges whose full replies the visitor opened or closed. The list is drawn again after every change. @type {Map<string | number, boolean>} */
+  #unfolded = new Map();
+
   /** Whether the site has a recorded challenge to play. */
   hasRecording = false;
 
@@ -139,14 +142,16 @@ export class ChallengePanel {
     ]);
     const form = el("form", { class: "challenge-form", id: "challenge-form" }, [
       ownNeeds,
-      choice,
-      el("div", { class: "actions" }, [start, play]),
-      whyNot,
-      el(
-        "p",
-        { class: "tm-body" },
-        "This part uses an AI model. Our agents read your note, and a question can repeat part of it. You see every question before it is sent.",
-      ),
+      el("div", { class: "send" }, [
+        choice,
+        el("div", { class: "actions" }, [start, play]),
+        whyNot,
+        el(
+          "p",
+          { class: "tm-body" },
+          "This part uses an AI model. Our agents read your note, and a question can repeat part of it. You see every question before it is sent.",
+        ),
+      ]),
     ]);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -161,6 +166,7 @@ export class ChallengePanel {
       "section",
       { class: "challenge tm-panel tm-glass", id: "challenge", "aria-labelledby": "challenge-title" },
       [
+        stepMark(4, "Challenge"),
         el("h2", { class: "tm-title", id: "challenge-title", tabindex: -1 }, "Challenge this verdict"),
         intro,
         now,
@@ -333,13 +339,26 @@ export class ChallengePanel {
         ...(isCurrent ? [] : [el("p", { class: "tm-tag" }, "About an earlier verdict")]),
         ...(entry.note ? [el("p", { class: "tm-body" }, `You said: "${entry.note}"`)] : []),
         ...needList(entry.needs, entry.leftOut, names),
-        ...(entry.replies.length > 0 ? [replyList(entry.replies, names)] : []),
+        ...(entry.replies.length > 0 ? [this.#fullReplies(entry, names)] : []),
         ...entry.notAsked.map((refused) => notAsked(refused, names)),
         ...(stopped ? [el("p", { class: "tm-body stopped" }, stopped), ...(help ? [this.#help(help)] : [])] : []),
         ...whatItComesTo(entry, names),
         ...(hasQuestion(entry) && isOnPage ? [this.#closing(entry, isOpen)] : []),
       ],
     );
+  }
+
+  /** Folded, because the needs above already have each company's words. Open where the page says to read them. */
+  #fullReplies({ id, needs, replies }, names) {
+    const isToRead = needs.some(({ status, isMisquoted }) => isMisquoted || status === "says so");
+    const count = { 1: "the full reply", 2: "both replies" }[replies.length] ?? `all ${replies.length} replies`;
+    const details = el("details", { class: "full-replies" }, [
+      el("summary", { class: "tm-label" }, `Read ${count}, word for word`),
+      replyList(replies, names),
+    ]);
+    details.open = this.#unfolded.get(id) ?? isToRead;
+    details.querySelector("summary").addEventListener("click", () => this.#unfolded.set(id, !details.open));
+    return details;
   }
 
   /** Only these buttons can close a doubt (FR-62). */
@@ -521,9 +540,9 @@ function whatItComesTo(entry, names) {
   return [
     el("div", { class: "comes-to" }, [
       el("h4", { class: "tm-label" }, "What it comes to"),
-      el("p", { class: "tm-body words" }, conclusion(entry, names)),
+      el("p", { class: "tm-body words" }, shortConclusion(entry, names)),
       el("p", { class: "tm-body" }, [
-        "This page wrote these lines from the statuses above, without an AI model. AI agents asked the questions and read the replies.",
+        "This page wrote these lines from the needs above, without an AI model. AI agents asked the questions and read the replies.",
         ...(entry.model ? [" Model: ", el("span", { class: "tm-code" }, modelName(entry.model, entry.company))] : []),
       ]),
     ]),

@@ -53,8 +53,8 @@ test("T6.5 the guide is reached from the page, covers every field, and its links
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  await page.goto(`${sites.url("fallback")}/#how`);
-  await page.locator("#how a", { hasText: "guide to the answer format" }).click();
+  await page.goto(`${sites.url("fallback")}/#about`);
+  await page.locator("#about a", { hasText: "guide to the answer format" }).click();
   await page.locator("h1", { hasText: "answers a drill" }).waitFor();
   assert.equal(page.url(), `${sites.url("fallback")}/format/`);
 

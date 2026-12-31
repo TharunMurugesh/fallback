@@ -111,6 +111,16 @@ describe("the note is split and nothing gets lost", () => {
     ];
     for (const [note, parts, wanted] of cases) assert.deepEqual(split(note, parts), wanted, note);
   });
+  test("T9.78 a need doesn't start with the word that joined it to the one before", () => {
+    const note = "We must be switched on within an hour, and we send 25,000 codes an hour";
+    const wanted = ["We must be switched on within an hour", "we send 25,000 codes an hour"];
+    assert.deepEqual(split(note, [wanted[0], "and we send 25,000 codes an hour"]), wanted);
+    assert.deepEqual(split(note, [...wanted, "and we send 25,000 codes an hour"]), wanted, "one need, asked twice");
+    assert.deepEqual(split("But only on Sundays", ["But only on Sundays"]), ["only on Sundays"]);
+    for (const kept of ["Android phones only", "so many codes that a telecom would notice"]) {
+      assert.deepEqual(split(kept, [kept]), [kept]);
+    }
+  });
   test("T9.66 who the visitor is, and 'if we switch', are never asked. The page shows them", () => {
     const cases = [
       ["We are Secret Bank Ltd, and it must stay in India. We send 9,000 codes an hour", ["We are Secret Bank Ltd"]],

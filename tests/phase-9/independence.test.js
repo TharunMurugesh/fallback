@@ -109,7 +109,7 @@ describe("T9.33 on the page", () => {
     assert.match(added.quote, /while Cloud X is down we do it by phone/);
     assert.match(await page.textContent(".doubt .need-list"), /sign-in runs on Cloud X/);
     assert.equal(await page.locator(".doubt .need").count(), 1, "the open question isn't a need");
-    assert.match(await page.textContent(".comes-to"), /Still open: "switch us on while Cloud X is down"/);
+    assert.match(await page.textContent(".comes-to"), /challenge it again\. This need is still open\./);
     assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     assert.match(await page.textContent("#causes"), /^Conditionally "switch us on while Cloud X is down"/);
     assert.equal(await page.locator("#verdict .shape use").getAttribute("href"), "#shape-not_known");

@@ -371,8 +371,13 @@ function splitNote(note, parts) {
     }
   }
   const textOf = ({ start, end }) => note.slice(start, end);
-  return { needs: needs.map(textOf), leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };
+  // The model sometimes copies the word that joined a need to the one before it.
+  const needTexts = needs.map((span) => textOf(span).replace(JOINS, ""));
+  return { needs: [...new Set(needTexts)], leftOut: clauses.filter((clause) => !isUsed(clause)).map(textOf) };
 }
+
+/** "And we send …". Not "or", which offers a choice, and "so" only before a clause of its own. */
+const JOINS = /^(?:(?:and|but|plus)\s+|so\s+(?=(?:we|our|it|they|the)\s))+(?=\S)/i;
 
 /** "We can add more if our telecom has room." */
 const ON_AMOUNTS = /\d|\b(?:more|add|extra|additional|higher|beyond|above|rest|room|capacity)\b/i;

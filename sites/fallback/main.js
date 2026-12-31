@@ -57,6 +57,7 @@ const view = new View(document, drill, {
 /** Draws what the assistant suggests. It loads with the assistant, because nobody else suggests a drill. */
 let suggestion = null;
 view.show(drill.state);
+shell.show(drill.state, challenges.state);
 bringBack();
 
 window.addEventListener("pagehide", keep); // For a note typed since the last change.

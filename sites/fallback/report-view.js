@@ -1,7 +1,7 @@
 // Draws what a visitor can take away: the report, and a message for each company that didn't answer.
 // Copying and printing happen on their computer. Nothing is sent.
 
-import { el } from "./dom.js";
+import { el, stepMark } from "./dom.js";
 import { messageTo, reportText, silentCompanies } from "./report.js";
 
 const guide = () => new URL("./format/", import.meta.url).href;
@@ -28,6 +28,7 @@ export function takeAway(finished, { doubts, entries }, keepBox) {
   };
   const silent = silentCompanies(finished);
   return el("section", { class: "take-away tm-panel tm-glass", "aria-labelledby": "report-title" }, [
+    stepMark(6, "Report"),
     el("h2", { class: "tm-title", id: "report-title" }, "Take it with you, or keep it here"),
     el(
       "p",

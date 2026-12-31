@@ -25,6 +25,10 @@ export function shape(verdict) {
   return svg;
 }
 
+/** The number and the name of a step, above its heading. The bar at the top has the same ones. */
+export const stepMark = (number, name) =>
+  el("p", { class: "step-mark" }, [el("span", { class: "step-no" }, String(number)), ` ${name}`]);
+
 /** The space that page.css leaves under what it scrolls to, in pixels. */
 const EDGE = 20;
 
@@ -39,13 +43,20 @@ export function goTo(title, block, buttons = title) {
   if (isInAssistant()) return;
   // After a reload nobody has touched the page yet, and the browser would draw a ring around the title.
   if (navigator.userActivation?.hasBeenActive ?? true) title.focus({ preventScroll: true });
+  // Where it ends up is worked out first, and then the page glides there. Two glides would cut each other short.
+  const panel = document.querySelector("#panel");
+  const from = panel.scrollTop;
   const { top, bottom } = title.getBoundingClientRect();
   // On a very low screen the bar scrolls away, so it can end above the top of the window.
   const visibleFrom = Math.max(0, document.querySelector(".bar").getBoundingClientRect().bottom);
   const isInView = top > visibleFrom && bottom < innerHeight * 0.5;
-  if (!isInView) block.scrollIntoView({ block: "start" });
+  if (!isInView) block.scrollIntoView({ block: "start", behavior: "instant" });
   // A long text above the title can push the buttons off a small screen. The title still matters more.
   const height = buttons.getBoundingClientRect().bottom - title.getBoundingClientRect().top;
-  const room = document.querySelector("#panel").getBoundingClientRect().bottom - visibleFrom;
-  if (height < room - EDGE) buttons.scrollIntoView({ block: "nearest" });
+  const room = panel.getBoundingClientRect().bottom - visibleFrom;
+  if (height < room - EDGE) buttons.scrollIntoView({ block: "nearest", behavior: "instant" });
+  const to = panel.scrollTop;
+  if (to === from) return;
+  panel.scrollTo({ top: from, behavior: "instant" });
+  panel.scrollTo({ top: to }); // Smoothly, unless the visitor asked for less motion (page.css).
 }

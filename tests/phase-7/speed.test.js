@@ -7,7 +7,13 @@ import { after, before, test } from "node:test";
 import { openPage, runDrill } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
-const PHONE = { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, hasTouch: true, isMobile: true };
+const PHONE = {
+  viewport: { width: 412, height: 823 },
+  deviceScaleFactor: 1.75,
+  hasTouch: true,
+  isMobile: true,
+  reducedMotion: "no-preference",
+};
 const SLOW_4G = { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 };
 const SLOWER_PROCESSOR = { rate: 4 };
 const RUNS = 3;

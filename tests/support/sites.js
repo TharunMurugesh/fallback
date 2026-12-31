@@ -91,7 +91,12 @@ export function editJson(path, change) {
 }
 
 /** BROWSER=chrome uses the installed Google Chrome, for a computer without Playwright's own. */
-export function launchBrowser(name = process.env.BROWSER ?? "chromium") {
-  if (name === "firefox") return firefox.launch();
-  return chromium.launch(name === "chrome" ? { channel: "chrome" } : {});
+export async function launchBrowser(name = process.env.BROWSER ?? "chromium") {
+  const browser = await (name === "firefox"
+    ? firefox.launch()
+    : chromium.launch(name === "chrome" ? { channel: "chrome" } : {}));
+  // The page glides to each new step, and a test that measures a place would catch it on its way there.
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = (options) => newContext({ reducedMotion: "reduce", ...options });
+  return browser;
 }

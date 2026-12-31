@@ -18,7 +18,7 @@ Three clicks to the first result. No account, no AI key.
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | See the proof for each judging criterion   | Read [the proof, on one page](docs/proof.md)                                                    |
 | Check your own two suppliers               | Choose "Use my own suppliers". None of them has to join first                                   |
-| Compare two contracts in a bank's register | Open "How it works", then "Compare two contracts". Nothing you paste leaves the page            |
+| Compare two contracts in a bank's register | Choose "Compare contracts" in the side bar. Nothing you paste leaves the page                   |
 | Let your company answer drills             | Follow the [kit](kit/README.md), or the [open format](https://fallback-drill.pages.dev/format/) |
 
 An entry for the Open Agentic Web Challenge. The five companies in the demo are made up. A drill compares what companies say: it isn't a test of their systems, and no real bank has tried it yet.

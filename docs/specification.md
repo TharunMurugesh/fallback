@@ -148,7 +148,7 @@ The [architecture](architecture.md) describes each part and the workflow in full
 | `reading-view.js` | The "Enter what you know" form | Send anything anywhere |
 | `challenge-view.js` | Draws the challenge panel under the verdict | Keep state of its own |
 | `dom.js` | Makes the page's elements, for every file that draws | Set anything as HTML |
-| `shell.js` | Opens tabs, closes the side bar, and repeats the verdict in the bar | Know how a drill works |
+| `shell.js` | Opens tabs, closes the side bar, marks the step on screen, and repeats the verdict in the bar | Know how a drill works |
 | `words.js` | Turns the verdict's codes into sentences | Leave a code without one |
 | `site-actions.js` | Gives the assistant its page actions: `read_result` and `run_drill` | Apply anything without a click |
 | `proposal.js` | Turns what the assistant asked for into a drill the page offers, and writes the sentence the assistant answers with | Pick the closest company when none matches |
@@ -387,9 +387,9 @@ The only automatic retry is one more try at opening a bridge, inside the same 20
 
 ## 11. Look, speed and accessibility
 
-- The page is a side bar and a panel, from edge to edge, with thin lines between them. The side bar runs from top to bottom and holds only the name and three tabs (Drill, Assistant, How it works). The bar over the panel has everything else, including the button that closes the side bar to icons. Below 760 px it is a row of tabs at the bottom.
-- The panel scrolls under a fixed bar, which is slightly see-through. On another tab the bar shows what the drill waits for, or its verdict, so the verdict always stands above the chat (FR-25). There are no accounts (QR-34), so the bar's right end holds the visitor's own AI key and the theme.
-- Inside the panel, the drill is one column from 320 px and two when there is room. It follows the panel's width, not the window's, because the side bar changes it.
+- The page is a side bar and a panel, from edge to edge, with thin lines between them. The side bar holds the name, five tabs (About, Drill, Assistant, How it works, Proof), two tools (Compare contracts, Your AI key) and, at the bottom, the button that closes it to icons. Below 760 px it is a row of the five tabs at the bottom, and the key moves to the bar.
+- The panel scrolls under a fixed bar, which is slightly see-through. On the Drill tab the bar shows the six steps, with a link to each one that is there (FR-103). On another tab it shows what the drill waits for, or its verdict, so the verdict always stands above the chat (FR-25). There are no accounts (QR-34).
+- Inside the panel, the drill is one path from top to bottom. Each step is a card as wide as the panel, with its parts side by side when there is room and below each other when there isn't. It follows the panel's width, not the window's, because the side bar changes it.
 - The page is plain `#FBFBFB` or `#121212`, with icons in the other one and the logo's orange as the accent.
 - The verdict is a heading with a word and a shape, never colour alone. It sits in a live region so that screen readers announce it.
 - Approval cards sit inside the page and take focus when they appear. Their title and buttons are then in view together, if the screen has room for both. They don't block the page, so the other tabs stay usable.

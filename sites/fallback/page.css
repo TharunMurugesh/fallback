@@ -6,12 +6,12 @@ body.tm-page::before {
   content: none;
 }
 
-/* The frame, from edge to edge: a side bar with the name and the tabs only, and beside it a panel that
-   scrolls on its own under a fixed bar. The bar has everything else. Thin lines part the three. */
+/* The frame, from edge to edge: a side bar with the name, the tabs and the tools, and beside it a panel that
+   scrolls on its own under a fixed bar. The bar has the steps of the drill. Thin lines part the three. */
 body.tm-page {
-  --side: clamp(232px, 21.5vw, 412px);
+  --side: clamp(216px, 15.5vw, 256px);
   --bar: 72px;
-  --side-inset: clamp(14px, 2.6vw, 50px);
+  --side-inset: 14px;
   display: grid;
   height: 100dvh;
   min-height: 0;
@@ -20,12 +20,12 @@ body.tm-page {
 }
 :root[data-sidebar="closed"] body.tm-page {
   --side: 74px;
-  --side-inset: 14px;
 }
 .panel {
   position: relative; /* Keeps hidden text for screen readers inside, or it would make the window scroll. */
   overflow: hidden auto;
   overscroll-behavior: contain;
+  scroll-behavior: smooth; /* The shared look switches it off for visitors who asked for less motion. */
   scroll-padding: calc(var(--bar) + 20px) 0 20px;
   scrollbar-color: var(--tm-line-field) transparent;
   scrollbar-width: thin;
@@ -38,16 +38,16 @@ body.tm-page {
   min-width: 0;
   overflow: hidden auto;
   flex-direction: column;
-  gap: clamp(28px, 8vh, 96px);
-  padding: 13px var(--side-inset);
+  gap: 22px;
+  padding: 0 var(--side-inset) 14px;
   border-right: 1px solid var(--tm-line);
   border-radius: 0;
   box-shadow: none;
   scrollbar-width: none;
-  transition: padding 0.25s ease;
 }
 .brand,
-.tabs a {
+.tabs :is(a, button),
+.collapse {
   display: flex;
   overflow: hidden;
   min-height: 46px;
@@ -63,10 +63,17 @@ body.tm-page {
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
+/* As high as the bar, so that one line runs under both. */
 .brand {
+  min-height: var(--bar);
+  justify-content: center;
   gap: 11px;
-  padding: 0 7px;
+  margin: 0 calc(-1 * var(--side-inset));
+  padding: 0;
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--tm-line);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -76,10 +83,20 @@ body.tm-page {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.tabs a:hover,
-.tabs a[aria-current] {
+.collapse {
+  margin-top: auto;
+}
+.tabs :is(a, button):hover,
+.tabs a[aria-current],
+.collapse:hover {
   background: var(--tm-hover);
+}
+.tabs a[aria-current] {
   font-weight: 700;
+}
+.tools {
+  padding-top: 22px;
+  border-top: 1px solid var(--tm-line);
 }
 .side .tm-icon,
 .bar .tm-icon {
@@ -96,6 +113,9 @@ body.tm-page {
 }
 :root[data-sidebar="closed"] .side .label {
   opacity: 0;
+}
+:root[data-sidebar="closed"] .brand .label {
+  display: none;
 }
 :root[data-sidebar="closed"] .arrow {
   transform: scaleX(-1);
@@ -132,8 +152,74 @@ body.tm-page {
 }
 [data-tab="drill"] .bar-verdict,
 .bar-logo,
-.jumps {
+.bar-key {
   display: none;
+}
+
+/* The steps: one line that shows how far the visitor is, and takes them to any part that is there. */
+.jumps {
+  min-width: 0;
+}
+body:not([data-tab="drill"]) .jumps {
+  display: none;
+}
+.jumps ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jumps a {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 7px;
+  border-radius: var(--tm-r-control);
+  color: var(--tm-muted);
+  font: 600 13.5px / 1.2 var(--tm-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.jumps a[href] {
+  color: var(--tm-ink);
+}
+.jumps a[href]:hover,
+.jumps a[aria-current] {
+  background: var(--tm-hover);
+}
+.step-no {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--tm-line-field);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  place-items: center;
+}
+.step-mark .step-no,
+.jumps a[aria-current] .step-no {
+  background: var(--tm-ink);
+  box-shadow: none;
+  color: var(--tm-paper);
+}
+.jumps a[data-done]:not([aria-current]) .step-no {
+  background: var(--tm-hover);
+}
+.step-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--tm-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .shapes {
@@ -163,9 +249,14 @@ body.tm-page {
   min-width: 0;
   gap: 24px;
 }
+.view > .tm-lead {
+  max-width: 78ch;
+}
 /* The assistant isn't a container, because its pop-ups must cover the whole window. */
 #drill,
-#how {
+#how,
+#proof,
+#about {
   container-type: inline-size;
 }
 .view :is(h1, h2):focus {
@@ -179,6 +270,10 @@ body.tm-page {
    On a phone, so must the way to your own suppliers (FR-88). */
 .intro .tm-lead {
   line-height: 1.55;
+}
+.intro-more {
+  display: grid;
+  gap: 8px;
 }
 @media (max-width: 480px) {
   .intro .tm-lead {
@@ -198,8 +293,8 @@ body.tm-page {
 }
 .drill {
   display: grid;
-  align-items: start;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 .drill > *,
 .stage > *,
@@ -230,6 +325,7 @@ body.tm-page {
 .fields {
   display: grid;
   min-width: 0;
+  align-items: start;
   gap: 18px;
   margin: 0;
   padding: 0;
@@ -237,6 +333,20 @@ body.tm-page {
 }
 .setup:not([data-open]) .fields {
   display: none;
+}
+.cell {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+fieldset.cell {
+  gap: 0;
+}
+#summary {
+  max-width: 70ch;
+}
+.setup .in-text.change {
+  justify-self: start;
 }
 fieldset.tm-field {
   min-width: 0;
@@ -252,8 +362,12 @@ fieldset.tm-field legend {
   display: flex;
 }
 .tm-segment button {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   padding: 0 6px;
+}
+/* As high as the lists beside them. */
+.fields .tm-segment button {
+  min-height: 40px;
 }
 #setup-error:empty,
 .own .tm-error:empty,
@@ -265,7 +379,6 @@ fieldset.tm-field legend {
   display: grid;
   min-width: 0;
   gap: 12px;
-  margin-top: -6px;
   padding-left: 14px;
   border-left: 3px solid var(--tm-highlight);
 }
@@ -282,8 +395,19 @@ fieldset.tm-field legend {
 }
 .stage {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   scroll-margin-top: 0;
+}
+/* The bar leads to these headings, and the number of the step stands above each. */
+#needs-title,
+#report-title {
+  scroll-margin-top: 72px;
+}
+.stage h2.tm-title {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.step-mark + :is(h2, .verdict-about) {
+  margin-top: -4px;
 }
 .stage h2:focus {
   outline: none;
@@ -316,6 +440,19 @@ fieldset.tm-field legend {
   font-size: 17px;
   font-weight: 600;
   line-height: 1.5;
+}
+/* The steps to come, before the first drill. */
+.ahead {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ahead > li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
 }
 .rows,
 .suppliers,
@@ -361,6 +498,10 @@ a.host {
   flex-wrap: wrap;
   gap: 10px;
 }
+.setup .actions {
+  align-items: center;
+  gap: 12px;
+}
 
 .company {
   display: flex;
@@ -391,8 +532,29 @@ a.host {
 
 .verdicts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 24px;
+}
+.verdict {
+  container-type: inline-size;
+}
+.verdict-parts {
+  display: grid;
+  gap: 22px;
+}
+.verdict-part {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+}
+.verdict-part .tm-lead {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.verdict .actions:empty {
+  display: none;
 }
 .verdict-about {
   display: flex;
@@ -413,10 +575,7 @@ a.host {
   color: var(--tm-bad);
 }
 .verdict .tm-display {
-  font-size: clamp(36px, 4.4vw, 60px);
-}
-.verdict .tm-button {
-  justify-self: start;
+  font-size: clamp(34px, 3.7vw, 54px);
 }
 /* These name a company, and a pasted one is as long as its address. */
 .verdict .tm-button,
@@ -441,11 +600,34 @@ a.host {
   list-style: none;
   overflow-wrap: anywhere;
 }
+.for-you strong[data-label] {
+  --label: var(--tm-ink);
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 10%, transparent);
+  color: var(--label);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .for-you strong[data-label="No"] {
-  color: var(--tm-bad);
+  --label: var(--tm-bad);
 }
 .for-you strong[data-label="Yes"] {
-  color: var(--tm-good);
+  --label: var(--tm-good);
+}
+.for-you .answer {
+  font-size: clamp(20px, 2vw, 26px);
+}
+.for-you .answer [data-label] {
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: inherit;
+  line-height: 1.35;
+}
+.for-you .causes li {
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 .stale {
   justify-self: start;
@@ -506,8 +688,11 @@ a.host {
 #assistant-status:empty {
   display: none;
 }
-.own-needs {
+.own-needs,
+.send {
   display: grid;
+  min-width: 0;
+  align-content: start;
   gap: 16px;
 }
 .own-needs[hidden] {
@@ -547,10 +732,15 @@ a.host {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 12px;
+  align-content: start;
   align-items: start;
 }
 .need > .tm-body {
   grid-column: 1 / -1;
+}
+/* Often the middle of the visitor's own sentence. The words themselves stay as they were written. */
+.need > .tm-lead::first-letter {
+  text-transform: uppercase;
 }
 .replies {
   display: grid;
@@ -605,12 +795,14 @@ a.host {
   align-items: center;
 }
 .others summary,
+.full-replies summary,
 .take-away summary,
 .source summary,
 .paste summary {
   cursor: pointer;
 }
-.others[open] summary {
+.others[open] > summary,
+.full-replies[open] > summary {
   margin-bottom: 14px;
 }
 .in-text {
@@ -901,13 +1093,20 @@ summary.tm-label::before {
 .steps .tm-body {
   margin-top: 8px;
 }
-.how .limits {
+.proof .limits {
   max-width: 80ch;
 }
 .assistant > .tm-body {
   max-width: 110ch;
 }
 .how-more {
+  margin-top: 8px;
+}
+a.go {
+  height: 100%;
+}
+.go .tm-body {
+  display: block;
   margin-top: 8px;
 }
 .about-assistant,
@@ -929,7 +1128,8 @@ summary.tm-label::before {
 .key > .tm-body {
   max-width: 90ch;
 }
-.key > .tm-button {
+.key > .tm-button,
+.about .join > .tm-button {
   justify-self: start;
 }
 
@@ -940,14 +1140,57 @@ summary.tm-label::before {
   .steps {
     grid-template-columns: repeat(3, 1fr);
   }
+  .steps.four {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .need-list:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 28px;
+  }
+  .rows.across {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+  }
+  .rows.across > li {
+    padding: 16px 18px;
+    border: 1px solid var(--tm-line);
+    border-radius: var(--tm-r-card);
+  }
   .replies:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
     gap: 28px;
   }
 }
 @container (min-width: 860px) {
-  .drill {
-    grid-template-columns: 330px minmax(0, 1fr);
+  .intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 8px 48px;
+  }
+  .intro h1 {
+    grid-column: 1 / -1;
+  }
+  .intro-more {
+    padding-top: 3px;
+  }
+  .steps.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ahead {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .ahead > li + li {
+    padding-left: 16px;
+    border-left: 1px solid var(--tm-line);
+  }
+  .challenge-form:has(.own-needs:not([hidden])) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px 40px;
+  }
+  .setup .register {
+    margin-left: auto;
   }
   .change {
     display: none;
@@ -955,20 +1198,30 @@ summary.tm-label::before {
   .setup:not([data-open]) .fields {
     display: grid;
   }
-  /* Only beside the verdict. In one column, the verdict would slide over it. And only where it fits, because
-     the end of a taller one would stay out of sight. A long address can still make it too tall, so it scrolls. */
-  @media (min-height: 940px) {
-    .setup {
-      position: sticky;
-      top: calc(var(--bar) + 20px);
-      overflow-y: auto;
-      max-height: calc(100dvh - var(--bar) - 64px);
-      scrollbar-width: thin;
-    }
+}
+/* Inside a verdict that has the whole width. Beside an earlier one, its parts stay in one column. */
+@container (min-width: 780px) {
+  .verdict-parts:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 22px 44px;
+  }
+  .verdict-part + .verdict-part {
+    padding-left: 22px;
+    border-left: 1px solid var(--tm-line);
+  }
+  .verdict-part:first-child:nth-last-child(3) {
+    grid-row: span 2;
+  }
+}
+@container (min-width: 980px) {
+  .fields {
+    grid-template-columns: 1fr 1.25fr 1fr 1fr 1.25fr;
+    gap: 16px;
   }
 }
 @container (min-width: 1000px) {
   .verdicts[data-count="2"] {
+    align-items: stretch;
     grid-template-columns: 1.15fr 1fr;
   }
   .verdicts > .challenge {
@@ -984,37 +1237,49 @@ summary.tm-label::before {
     font-size: 33px;
   }
 }
-@container (min-width: 1280px) {
-  .drill {
-    grid-template-columns: 380px minmax(0, 1fr);
-    gap: 28px;
+/* Too narrow for the title and the steps on one line. They get their own once there is somewhere to go. */
+@media (max-width: 1099px) {
+  .bar {
+    flex-wrap: wrap;
   }
-}
-@media (min-width: 1180px) {
-  [data-phase="done"][data-tab="drill"] .jumps {
-    display: flex;
-    gap: 22px;
-    margin-right: 12px;
+  .jumps {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  [data-phase="setup"] .jumps {
+    display: none;
+  }
+  body[data-tab="drill"]:not([data-phase="setup"]) .panel {
+    scroll-padding-top: calc(var(--bar) + 68px);
   }
 }
 
-/* A large screen has room for a taller bar and larger tabs. */
-@media (min-width: 1600px) and (min-height: 900px) {
-  body.tm-page {
-    --bar: 88px;
+/* Three columns are too tight on a phone, so each row becomes a block, with its question beside the answer. */
+@media (max-width: 599px) {
+  .stacks :is(tbody, tr, th, td) {
+    display: block;
   }
-  .side {
-    padding-block: 21px;
+  .stacks thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
-  .brand {
-    font-size: 26px;
+  .join > .stacks tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--tm-line);
   }
-  .tabs {
-    gap: 12px;
+  .join > .stacks :is(th[scope="row"], td) {
+    padding: 2px 0;
+    border-top: 0;
   }
-  .tabs a {
-    min-height: 56px;
-    font-size: 17px;
+  .join > .stacks th[scope="row"] {
+    font-weight: 600;
+  }
+  .stacks td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--tm-muted);
   }
 }
 
@@ -1037,12 +1302,13 @@ summary.tm-label::before {
     border-right: 0;
   }
   .brand,
+  .tools,
   .collapse {
     display: none;
   }
   .tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
   }
   .tabs a {
     min-height: 50px;
@@ -1051,6 +1317,10 @@ summary.tm-label::before {
     gap: 3px;
     padding: 0;
     font-size: 11px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
   .bar .bar-key .label {
     position: absolute;
@@ -1070,7 +1340,27 @@ summary.tm-label::before {
   .bar-logo {
     display: grid;
   }
+  /* All six steps fit when only the one on screen shows its name. The others keep theirs for a screen reader. */
+  .jumps ol {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .jumps a {
+    position: relative;
+    padding: 0 7px;
+  }
+  .jumps a[aria-current] {
+    padding-right: 12px;
+  }
+  .jumps a:not([aria-current]) .step-name {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
   .bar .bar-key {
+    display: inline-flex;
     width: 40px;
     padding: 0;
     box-shadow: none;
