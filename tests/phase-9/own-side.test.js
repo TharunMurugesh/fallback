@@ -44,6 +44,9 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
       await page.selectOption(`[name=${field}]`, { label: "Another supplier…" });
       await page.fill(`#${field}-address`, `${field}-of-mine.example`);
     }
+    await page.click("#run"); // Our made-up cloud can't fail for them, so now it asks what does.
+    await page.keyboard.type("Big Cloud");
+    await page.fill("#failure-address", "big-cloud.example");
     await runDrill(page);
     await page.locator("#nobody [data-list]").first().click();
     await page.click(".paste summary");
@@ -84,6 +87,18 @@ test("T9.44 after the answer format failed to load once, the next drill works wi
   assert.match(await problem(page).innerText(), /Something went wrong on this page/);
   await runDrill(page);
   assert.equal(await headline(page), "Don't count on it if Cloud X fails");
+});
+
+test("T9.44 when the code that asks companies failed to load once, the next drill loads it", async (t) => {
+  let fails = 1;
+  const page = await openPage(browser, sites.url("fallback"), {}, (opened) =>
+    opened.route("**/ask.js", (route) => (fails-- > 0 ? route.abort() : route.continue())),
+  );
+  t.after(() => page.context().close());
+  await page.waitForLoadState("load");
+  await runDrill(page);
+  assert.equal(await headline(page), "Don't count on it if Cloud X fails");
+  assert.ok(fails < 0, "it was asked for once only");
 });
 
 describe("T9.45 the free model is tried again soon after it was used up", () => {

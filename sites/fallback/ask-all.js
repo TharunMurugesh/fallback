@@ -1,5 +1,5 @@
-// Runs in the checker's browser, beside the page's own files. It asks one site many questions with the
-// same ask.js that a visitor's drill uses, and says what a drill would make of each answer.
+// Asks one site many questions with the same ask.js that a visitor's drill uses, and says what a drill would make
+// of each answer. It runs on the format's page, and in the browser that the checker's command opens.
 
 import { ask } from "./ask.js";
 import { answerProblem } from "./core/answer.js";

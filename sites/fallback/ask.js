@@ -3,6 +3,7 @@
 
 import { companyId, originOf } from "./core/host.js";
 import { chooseNetwork } from "./network.js";
+import { ownFetch } from "./own-fetch.js";
 import { createReplyChecker } from "./reply.js";
 import { ActionBridgeClient } from "./runtime/action-transport.js";
 import { Validator } from "./vendor/json-schema/index.js";
@@ -10,9 +11,6 @@ import { Validator } from "./vendor/json-schema/index.js";
 export const TIME_LIMIT_MS = 20_000;
 
 const ACTION = "answer_drill";
-// Kept from before the assistant loads. While our agents work, the page's fetch lets through only what they were
-// approved for, and a drill that ran meanwhile said that companies didn't answer when nobody had asked them.
-const ownFetch = globalThis.fetch.bind(globalThis);
 /** The site is there, but doesn't answer drills. `detail` is for the person who builds it. */
 const noFormat = (detail) => ({ missing: "no format", detail });
 const NO_ANSWER = { missing: "no answer" }; // Nothing came back in time.

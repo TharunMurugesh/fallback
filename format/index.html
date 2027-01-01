@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../palette.css">
     <link rel="stylesheet" href="guide.css">
     <script type="module" src="../tm-ui/tm-theme.js"></script>
+    <script type="module" src="../site-check.js"></script>
   </head>
   <body class="tm-page">
     <header class="tm-bar tm-glass bar">
@@ -159,7 +160,15 @@ export function registerActions(actions) {
 
       <section aria-labelledby="check">
         <h2 class="tm-title" id="check">Check it</h2>
-        <p class="tm-body">The checker asks your live site what a drill would ask, and names each answer that can't be used, why, and how to put it right. Add the companies you have answers about. It exits with an error code, so you can run it by itself after every change. It comes with <a href="https://github.com/TharunMurugesh/fallback">our code</a>: run this in your copy of it, after <code>npm ci</code>.</p>
+        <p class="tm-body">Put your site online, then check it here. This page asks it what a customer's drill would ask, and says which answers can't be used, why, and how to put them right. It asks your site only, and needs nothing installed.</p>
+        <form class="tm-card tm-glass check" id="site-check" novalidate>
+          <label class="tm-field">Your website's address<input class="tm-input" id="check-site" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="your-site.example" aria-describedby="check-status"></label>
+          <label class="tm-field">Companies you have answers about, with a comma between them<input class="tm-input" id="check-about" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1000" placeholder="cloud.example, telecom.example" aria-describedby="check-status"></label>
+          <button class="tm-button" type="submit" disabled>Check my site</button>
+          <p class="tm-body" id="check-status" role="status"></p>
+          <div id="check-result"></div>
+        </form>
+        <p class="tm-body"><strong>To check by itself after every change,</strong> use the command in <a href="https://github.com/TharunMurugesh/fallback">our code</a>: run it in your copy, after <code>npm ci</code>. It exits with an error code when an answer can't be used. It also catches a review date that comes from a clock, which this page can't.</p>
         <pre class="tm-panel tm-solid"><code>node checker/check.mjs https://your-site.example cloud.example</code></pre>
       </section>
 

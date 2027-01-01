@@ -181,6 +181,9 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
 
 test("T6.2 a site without the format and a site that is down get different messages", async (t) => {
   const page = await visit(t);
+  await page.selectOption("[name=failure]", { label: "Another company…" });
+  await page.fill("#failure-name", "Big Cloud");
+  await page.fill("#failure-address", "big-cloud.example");
   await paste(page, "main", sites.url("ordinary"));
   await paste(page, "backup", sites.url("down"));
   await runDrill(page);

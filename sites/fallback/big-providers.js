@@ -2,6 +2,7 @@
 // The web addresses of companies that many suppliers share. Two lists rarely write a name the same way: one says
 // "AWS", the other "Amazon Web Services EMEA SARL". The same company must get the same address on both, or nobody
 // would see that they share it. Our AI model gets most addresses right, but not every time, so code has these.
+// The page never offers or shows one of these names. It only knows them when the visitor types or pastes one (QR-58).
 
 /** How each name starts, without case, dots or legal endings. */
 const STARTS = {
@@ -45,14 +46,6 @@ const STARTS = {
   "zendesk.com": ["zendesk"],
   "openai.com": ["openai"],
 };
-
-/** What can fail for suppliers of the visitor's own. The made-up companies only fit the made-up suppliers (FR-89). */
-export const REAL_FAILURES = [
-  { host: "aws.amazon.com", name: "Amazon Web Services" },
-  { host: "microsoft.com", name: "Microsoft Azure" },
-  { host: "google.com", name: "Google Cloud" },
-  { host: "cloudflare.com", name: "Cloudflare" },
-];
 
 const inOrder = (name) =>
   name

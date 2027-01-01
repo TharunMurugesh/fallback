@@ -151,7 +151,7 @@ export class ChallengePanel {
         el(
           "p",
           { class: "tm-body" },
-          "This part uses an AI model. Our agents read your note, and a question can repeat part of it. You see every question before it is sent.",
+          "This part uses an AI model. It reads your note, and you see every question before it is sent.",
         ),
       ]),
     ]);
@@ -216,7 +216,7 @@ export class ChallengePanel {
       "Stop the challenge",
     );
     return el("div", { class: "running" }, [
-      ...(again ? [el("p", { class: "tm-body", id: "started-again" }, startedAgain(again))] : []),
+      ...(again ? [el("p", { class: "tm-body", id: "started-again" }, STARTED_AGAIN)] : []),
       ...needList(needs, leftOut, names),
       ...(replies.length > 0 ? [replyList(replies, names)] : []),
       card
@@ -227,7 +227,7 @@ export class ChallengePanel {
   }
 
   /** One company, one whole question. There is no "always" (FR-12). */
-  #card({ host, question, isFree, company }, isSecond, names, whichAssistant) {
+  #card({ host, question, isFree }, isSecond, names, whichAssistant) {
     const name = names(host);
     const answer = (approved) => () => this.#assistant.answerCard(approved);
     return el("section", { class: "tm-card tm-solid ask-card", id: "challenge-card", "aria-labelledby": "ask-title" }, [
@@ -250,7 +250,7 @@ export class ChallengePanel {
         "p",
         { class: "tm-body", id: "who-pays" },
         isFree
-          ? `Its assistant runs on this site's free AI allowance${company ? `, at ${company}` : ""}. It costs you nothing.`
+          ? "Its assistant runs on this site's free AI allowance. It costs you nothing."
           : "Its assistant runs on your own AI key, so you pay for its answer.",
       ),
       el("div", { class: "actions" }, [
@@ -399,7 +399,7 @@ export class ChallengePanel {
       }
       const isNewStart = running.again && running.again !== before.running?.again;
       const names = (host) => this.#drill.finished.names[host] ?? host;
-      say(isNewStart ? startedAgain(running.again) : doing(running.replies, names));
+      say(isNewStart ? STARTED_AGAIN : doing(running.replies, names));
       // The button that started it can be far below, under the doubts of an earlier challenge.
       if (!before.running) return goTo(now.querySelector("#stop-challenge"), now);
       if (running !== before.running && wasFocused && !document.activeElement?.closest("#challenge")) {
@@ -426,22 +426,18 @@ export class ChallengePanel {
 }
 
 function introduction({ result, backup }, name) {
-  const isGoodNews = result.verdict === "holds" || result.verdict === "not_needed";
-  const start = isGoodNews
-    ? "Staying up isn't the same as being able to take over."
-    : "A drill only covers whether they stay up.";
   const whose = result.verdict === "holds" && name === backup ? "the backup's" : `${name}'s`;
   const lowers = hasFailed({ result })
     ? "This backup already fails this drill, and our agents can't change that."
     : "What our agents find can lower this answer, but never raise it.";
-  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. ${lowers}`;
+  return `Two AI agents of ours take your note to ${whose} own assistant, and to the company behind it if the reply depends on one. ${lowers}`;
 }
 
 /** Whether the fixed rules alone say that this backup won't do. */
 const hasFailed = ({ result }) => result.verdict === "dont_count" || result.verdict === "fails_too";
 
-const startedAgain = ({ from, to }) =>
-  `The free AI at ${from} stopped, so our agents are starting again with the one at ${to}. You approve each question again.`;
+const STARTED_AGAIN =
+  "Our free AI stopped, so our agents are starting again with a backup one. You approve each question again.";
 
 /** What the agents are doing, worked out from what has come back. */
 function doing(replies, names) {
@@ -551,7 +547,7 @@ function whatItComesTo(entry, names) {
       el("p", { class: "tm-body words" }, shortConclusion(entry, names)),
       el("p", { class: "tm-body" }, [
         "This page wrote these lines from the needs above, without an AI model. AI agents asked the questions and read the replies.",
-        ...(entry.model ? [" Model: ", el("span", { class: "tm-code" }, modelName(entry.model, entry.company))] : []),
+        ...(entry.model ? [" Model: ", el("span", { class: "tm-code" }, modelName(entry.model))] : []),
       ]),
     ]),
   ];

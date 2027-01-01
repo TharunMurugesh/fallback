@@ -3,10 +3,10 @@
 
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { howToFix } from "../checker/fixes.js";
 import { answerDrill } from "../kit/answer-drill.js";
 import { answerProblem } from "../sites/fallback/core/answer.js";
 import { companyId, readAddress } from "../sites/fallback/core/host.js";
+import { howToFix } from "../sites/fallback/fixes.js";
 import { createReplyChecker } from "../sites/fallback/reply.js";
 import { answerInShort } from "../sites/fallback/words.js";
 import { Validator } from "../vendor/json-schema/index.js";

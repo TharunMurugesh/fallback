@@ -162,7 +162,7 @@ export function doubtsAbout(entries, number) {
     needs: openNeeds(withNeeds),
     open: open.filter((entry) => !hasNeeds(entry) && hasReply(entry)),
     settled: about.filter((entry) => entry.status === "settled"),
-    models: [...new Set(withNeeds.filter(({ model }) => model).map((entry) => modelName(entry.model, entry.company)))],
+    models: [...new Set(withNeeds.filter(({ model }) => model).map((entry) => modelName(entry.model)))],
     ruledOut: about.filter((entry) => entry.status === "ruled out" && hasQuestion(entry)),
     questions: about.filter((entry) => !(hasNeeds(entry) && hasReply(entry))).flatMap(openQuestions),
   };

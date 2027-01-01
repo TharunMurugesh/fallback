@@ -1,6 +1,7 @@
 // Lets the visitor use a company that isn't on our list: an extra choice in a drop-down, with a box
 // for its web address. Nobody is contacted here. The drill asks a company only after its card (FR-52).
 
+import { knownAddress } from "./big-providers.js";
 import { readAddress } from "./core/host.js";
 import { el } from "./dom.js";
 import { addressProblem } from "./words.js";
@@ -55,6 +56,8 @@ export class OwnCompany {
         "aria-describedby": `${id}-error`,
       });
     }
+    // Typing a well-known name is enough. The address is filled in where the visitor can see and change it.
+    this.#name?.addEventListener("change", () => this.#fillAddress());
     const accept = () => {
       if (this.commit()) moveOn();
     };
@@ -111,6 +114,7 @@ export class OwnCompany {
   show(host, name) {
     if (this.isOpen && host === this.#shown) return;
     this.#shown = host;
+    if (host === "") return this.open(); // Nothing fits, so the visitor has to type one.
     if (![...this.#select.options].some((option) => option.value === host)) {
       this.#select.lastElementChild.before(el("option", { value: host, "data-own": "true" }, name));
     }
@@ -123,6 +127,7 @@ export class OwnCompany {
     if (!this.isOpen) return true;
     const name = this.#name?.value.trim();
     if (name === "") return this.#complain("Type its name, as you know it.", this.#name);
+    this.#fillAddress();
     const { host, problem } = readAddress(this.#address.value);
     if (host) this.#address.value = host; // What it will be asked at, so the visitor sees it first.
     // The company that fails is never contacted, so its folder makes no difference.
@@ -140,6 +145,10 @@ export class OwnCompany {
     this.#address.value = "";
     if (this.#name) this.#name.value = "";
     this.#shown = "";
+  }
+
+  #fillAddress() {
+    if (this.#name && this.#address.value.trim() === "") this.#address.value = knownAddress(this.#name.value);
   }
 
   #complain(text, field = null) {

@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. Step E is done, 28 Dec. The new recording, the 20 challenges and T9.1 are open. **After the evaluation of 31 Dec:** step I, T9.81 to T9.84, 1 Jan. Step J, the faults found on the live site that day: T9.85 to T9.89, T3.8, T3.9 and T5.11 |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. Step E is done, 28 Dec. The new recording, the 20 challenges and T9.1 are open. **After the evaluation of 31 Dec:** step I, T9.81 to T9.84, 1 Jan. Step J, the faults found on the live site that day: T9.85 to T9.89, T3.8, T3.9 and T5.11. Step K, quality, 1 Jan: no real names on the site, two lists compared, less to read, more attack tests, and an easier start for suppliers: T9.90 to T9.95 |
 | [7. Quality](#phase-7-quality) | 3 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 5 Jan | Submitted by 6 Jan, 12:00 IST | Not started |
 
@@ -405,6 +405,12 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.86 | auto | J. A model's "no" doesn't stand on a sentence that offers enough. Too little, a delay or another kind of answer stays a "no" | FR-96, FR-99 |
 | T9.87 | auto | J. A sentence that decides another need, a repeat and "from day one" don't spoil a proved "yes". No mix of a supplier's sentences makes a false one | FR-96 |
 | T9.88 | auto | J. A need that the model left out of its report shows the sentence about it, or a "no" for a wait that is too long. Never a "yes" | FR-99 |
+| T9.90 | auto | K. No page names a real company, in its text, its links or its messages. What gets a visitor's words is one link away, before they type | QR-58 |
+| T9.91 | auto | K. With two suppliers of their own, the visitor types what fails. A well-known name is enough, and its address is filled in | FR-89, QR-58 |
+| T9.92 | auto | K. Two pasted lists show who is on both, with a message that gives nothing away. No company is contacted, and a name that isn't in the text never appears | FR-106 |
+| T9.93 | auto | K. 16 kinds of hostile reply, and two hostile lists, against an AI that obeys every order: none ends in a better answer | QR-57, QR-32 |
+| T9.94 | auto | K. The kit works on an ordinary website that already exists, added exactly as the kit's table says. That site's own page, script and frame rule stay as they were | FR-51 |
+| T9.95 | auto | K. On the format's page, a supplier checks its own site and gets the command's reasons and fixes. Nothing is asked before the click, or of anyone else | FR-54, FR-107 |
 | T9.89 | auto | J. Suppliers that don't reply aren't called ones that don't take part, and the page offers to ask again | FR-53, FR-74 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 

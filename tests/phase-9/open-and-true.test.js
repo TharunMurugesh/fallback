@@ -79,8 +79,6 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
     "Press Challenge this verdict": 'Press "Challenge this verdict"',
     "Written by an AI model, not by a person there. It can know more than Quillping's published facts":
       "Written by an AI model, not by a person there. It can know more than ",
-    "The free AI at Cloudflare stopped, so our agents are starting again with the one at Vaaya. You approve each question again":
-      " stopped, so our agents are starting again with the one at ",
     "Stays up if Cloud X fails, on Quillping's word": "`Stays up if $",
     "Stays up if Cloud X fails, as long as Cloud Y stays up": ", as long as $",
     "Stays up if Cloud X fails": "`Stays up if $",

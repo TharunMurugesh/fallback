@@ -303,7 +303,7 @@ describe("T9.69 what a visitor sees when a provider fails", () => {
   /** The models in the order they began. */
   const inOrder = (used) => used.filter((name, index) => name !== used[index - 1]);
 
-  test("the challenge starts again with the next company, says with whom, and asks for approval again", async (t) => {
+  test("the challenge starts again with the next company, says so, and asks for approval again", async (t) => {
     const { sites, page, used } = await visit(t, [GEMMA]);
     await runSecondBackup(page, sites);
     await page.fill("#note", "We send about 60,000 codes an hour");
@@ -324,14 +324,14 @@ describe("T9.69 what a visitor sees when a provider fails", () => {
     await page.click("#ask-yes");
     await page.locator("#challenge-form").waitFor();
     assert.deepEqual(notes[0], []);
-    assert.match(notes[1], /free AI allowance, at Cloudflare\./);
-    assert.match(notes[2].join(), /at Cloudflare stopped.*starting again with the one at Vaaya\. You approve each/);
-    assert.match(notes[3], /free AI allowance, at Vaaya\./);
+    assert.match(notes[1], /free AI allowance\./);
+    assert.match(notes[2].join(), /Our free AI stopped.*starting again with a backup one\. You approve each/);
+    assert.match(notes[3], /free AI allowance\./);
     assert.deepEqual(inOrder(used), [GEMMA, VAAYA]);
     const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem("fallback-drill")).entries);
     assert.equal(kept.length, 1, "the attempt that failed isn't kept as a challenge of its own");
     assert.deepEqual([kept[0].company, kept[0].stopped, kept[0].replies.length], ["Vaaya", null, 2]);
-    assert.match(await page.locator(".doubt").first().innerText(), /gemma-4-26b-a4b-it at Vaaya/);
+    assert.match(await page.locator(".doubt").first().innerText(), /Model: gemma-4-26b-a4b-it/);
     assert.doesNotMatch(JSON.stringify(sites.requests), /key-of-/, "a key was in a request to one of our sites");
   });
 

@@ -29,7 +29,9 @@ export function inWords(minutes) {
 export const dateAndTime = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 /** The whole set-up as one sentence. `name` turns "failure", "main" or "backup" into the company's name. */
-export function setupText({ lasts_minutes, accept_minutes }, name) {
+export function setupText({ failure, lasts_minutes, accept_minutes }, name) {
+  if (failure === "")
+    return `${name("main")} is the main supplier and ${name("backup")} is the backup. What could fail?`;
   return (
     `${name("failure")} fails for ${inWords(lasts_minutes)}. ${name("main")} is the main supplier and ` +
     `${name("backup")} is the backup. You can accept ${inWords(accept_minutes)} of downtime.`
@@ -781,10 +783,11 @@ export function setupProblemText(problem) {
 }
 const SETUP_PROBLEMS = {
   "choose two different suppliers": "The main supplier and the backup are the same. Choose two different companies.",
+  "nothing fails yet": "Type the company that fails.",
   "the failure is one of the suppliers":
     "The company that fails is also one of your suppliers, so it would be down anyway. Choose something that both could depend on.",
   "the failure is made up":
-    'That company is made up, and your suppliers are real. On the Drill tab, choose a real company under "What fails".',
+    'That company is made up, and your suppliers are real. On the Drill tab, type a real company under "What fails".',
 };
 
 const STOPS = {
@@ -837,11 +840,8 @@ export function askYourself(name) {
   ];
 }
 
-/** "google/gemma-4-26b-a4b-it:free" at Vaaya -> "gemma-4-26b-a4b-it at Vaaya". */
-export function modelName(id, company = "") {
-  const name = (id.split("/").at(-1) ?? id).replace(/:free$/, "");
-  return company ? `${name} at ${company}` : name;
-}
+/** "google/gemma-4-26b-a4b-it:free" -> "gemma-4-26b-a4b-it". The README says which company runs which (QR-58). */
+export const modelName = (id) => (id.split("/").at(-1) ?? id).replace(/:free$/, "");
 
 /**
  * Why an amount wasn't compared (FR-81). A short peak isn't an hour of traffic, so this shows the sum and leaves

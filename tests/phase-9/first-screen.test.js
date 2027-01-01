@@ -53,13 +53,9 @@ describe("T9.28 the first screen and the Assistant tab", () => {
       assert.ok(await isInView(page, "#run"), "the button that starts the drill is off the first screen");
     });
   }
-  test("the real case links to both sources, names no company, and doesn't say that anyone was asked", async (t) => {
+  test("the real case links to its sources, names no company, and doesn't say that anyone was asked", async (t) => {
     const page = await visit(t);
-    const links = page.locator("#it-happens a");
-    assert.deepEqual(await links.evaluateAll((links) => links.map((link) => new URL(link.href).hostname)), [
-      "status.twilio.com",
-      "sinch.com",
-    ]);
+    assert.match(await page.locator("#it-happens a").getAttribute("href"), /\/docs\/proof\.md#the-real-cases$/);
     const line = await page.innerText("#it-happens");
     assert.doesNotMatch(line, /twilio|sinch|amazon|aws|asked|replied|would (also )?have failed/i);
   });

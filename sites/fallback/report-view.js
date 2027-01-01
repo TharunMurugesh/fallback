@@ -30,11 +30,7 @@ export function takeAway(finished, { doubts, entries }, keepBox) {
   return el("section", { class: "take-away tm-panel tm-glass", "aria-labelledby": "report-title" }, [
     stepMark(6, "Report"),
     el("h2", { class: "tm-title", id: "report-title" }, "Take it with you, or keep it here"),
-    el(
-      "p",
-      { class: "tm-body" },
-      "The report has the drill, the date, every answer and whose word it is. It names your suppliers, so choose who gets it.",
-    ),
+    el("p", { class: "tm-body" }, "The report names your suppliers, so choose who gets it."),
     el("div", { class: "actions" }, [
       copyButton("Copy the report", "copy-report", text, () => {
         fill();
@@ -53,7 +49,7 @@ export function takeAway(finished, { doubts, entries }, keepBox) {
       keepBox,
       el("span", {}, [
         el("strong", {}, "Keep my suppliers on this computer"),
-        "What you entered, your notes and your last results stay in this browser, so don't use it on a shared one.",
+        "They stay in this browser, with your notes and last results. Don't use it on a shared one.",
       ]),
     ]),
   ]);
@@ -86,7 +82,7 @@ function messages(finished, silent) {
 }
 
 /** @param {() => HTMLElement} showInstead Where the visitor can select the text when the browser won't copy it. */
-function copyButton(label, id, text, showInstead) {
+export function copyButton(label, id, text, showInstead) {
   const said = el("span", { class: "tm-body", role: "status" });
   const copy = async () => {
     try {

@@ -76,7 +76,7 @@
             <p class="tm-lead" id="why-agents">Public lists show who your suppliers depend on, but not what happens to you when one fails. Our agents ask.</p>
             <div class="intro-more">
               <p class="tm-body" id="who-for">For anyone who pays for a backup supplier. Here, a bank's customers can't sign in without codes sent by text. Mottlecode sends them, and Brindletext is the backup.</p>
-              <p class="tm-body" id="it-happens">In October 2025, one cloud outage <a class="text-link" href="https://status.twilio.com/incidents/2mjg0mr2pf29" rel="noopener">disrupted login codes at a large supplier</a>. A rival <a class="text-link" href="https://sinch.com/legal/data-protection-agreement-sub-processors/" rel="noopener">lists the same cloud</a>.</p>
+              <p class="tm-body" id="it-happens">In October 2025, one cloud outage <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md#the-real-cases" rel="noopener">disrupted login codes at a large supplier</a>. A rival lists the same cloud.</p>
             </div>
           </div>
 
@@ -103,12 +103,13 @@
                 </fieldset>
               </fieldset>
               <p class="tm-error" id="setup-error" role="alert"></p>
-              <p class="tm-body" id="own-note" hidden>No real company we know of answers drills yet. You will get a list to fill in for each supplier, what both share, and a message to send them.</p>
+              <p class="tm-body" id="own-note" hidden>No real company we know of answers drills yet. You will get a list to fill in for each supplier, what both share, and a message to send them. <button class="in-text" type="button" data-lists>Comparing their public lists</button> is quicker.</p>
               <div class="actions">
                 <!-- Off until the script is ready. An early click would send the form, which goes nowhere. -->
                 <button class="tm-button" id="run" type="submit" disabled>Run this drill</button>
                 <button class="tm-button tm-button-quiet" id="use-own" type="button">Use my own suppliers</button>
-                <button class="in-text register" type="button" data-register>Compare contracts in your DORA register</button>
+                <button class="in-text register" type="button" data-lists>Compare two suppliers' public lists</button>
+                <button class="in-text" type="button" data-register>Compare contracts in your DORA register</button>
                 <button class="in-text" id="start-again" type="button" hidden>Clear everything and start over</button>
               </div>
             </form>
@@ -137,24 +138,24 @@
           <h2 class="tm-heading" id="proof-title" tabindex="-1">What is proven, and what isn't</h2>
           <div class="tm-card tm-glass join" id="real-case">
             <h3 class="tm-title">This has happened</h3>
-            <p class="tm-body">In July 2022, one carrier's outage took down Canada's Interac payment network, despite its "redundant networks". It then <a class="text-link" href="https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/" rel="noopener">added a second carrier</a>.</p>
-            <p class="tm-body">In October 2025, a cloud outage hit the main text supplier of Stytch, which sends login codes for other firms. <a class="text-link" href="https://status.stytch.com/cmgzdh3ty05sszejad6bwsml3" rel="noopener">Its own report</a> says it was "assessing whether it makes sense to switch to a backup provider". A drill asks that question before the outage.</p>
+            <p class="tm-body">In July 2022, one carrier's outage took down a country's payment network, despite its "redundant networks". It then added a second carrier.</p>
+            <p class="tm-body">In October 2025, a cloud outage hit the main text supplier of a firm that sends login codes for others. Its own report says it was "assessing whether it makes sense to switch to a backup provider". A drill asks that question before the outage.</p>
             <h3 class="tm-title">It can be found first</h3>
-            <p class="tm-body">A UK testing programme bought a critical item from two suppliers. Mapping showed that <a class="text-link" href="https://riskledger.com/resources/fourth-party-vendor-risk-management" rel="noopener">both relied on the same company</a>, so one of them changed provider.</p>
-            <p class="tm-body aside">Interac's were backup links, not a second supplier. Stytch's report doesn't say whether its backup would have been hit too. The UK pair never failed together, and Risk Ledger, which tells that story, sells a product in this area. Stytch's page read on 1 January 2027, the other two on 31 December 2026.</p>
+            <p class="tm-body">A UK testing programme bought a critical item from two suppliers. Mapping showed that both relied on the same company, so one of them changed provider.</p>
+            <p class="tm-body aside">The payment network had backup links, not a second supplier. The second report doesn't say whether the backup would have been hit too. The UK pair never failed together, and the firm that tells that story sells a product in this area. This site names no real company: <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md#the-real-cases" rel="noopener">who they are, with each source</a>.</p>
           </div>
           <div class="tm-card tm-glass join" id="self-test">
             <h3 class="tm-title">We tested ourselves</h3>
-            <p class="tm-body">We needed backup AI providers, so we tested four. Two looked independent, but both ran our model on <a class="text-link" href="https://openrouter.ai/google/gemma-4-26b-a4b-it:free" rel="noopener">the same Google service</a>. In the same test, one finished 1 of 5 challenges and the other 0 of 5. We dropped both.</p>
+            <p class="tm-body">We needed backup AI providers, so we tested four. Two looked independent, but both ran our model on the same company's service. In the same test, one finished 1 of 5 challenges and the other 0 of 5. We dropped both.</p>
             <table role="table" class="tm-table stacks">
               <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">If this fails</th><th role="columnheader" scope="col">Does our AI keep working?</th><th role="columnheader" scope="col">Why</th></tr></thead>
               <tbody role="rowgroup">
-                <tr role="row"><th role="rowheader" scope="row">Cloudflare's AI, or its daily limit</th><td role="cell" data-label="Does our AI keep working?">Yes</td><td role="cell">Vaaya, then Groq, take over, up to their own daily limits</td></tr>
-                <tr role="row"><th role="rowheader" scope="row">Google's AI service</th><td role="cell" data-label="Does our AI keep working?">Yes</td><td role="cell">None of our three providers runs our models on it, as far as we know</td></tr>
-                <tr role="row"><th role="rowheader" scope="row">All of Cloudflare</th><td role="cell" data-label="Does our AI keep working?"><strong>No</strong></td><td role="cell">This site and its link to the AI both run there</td></tr>
+                <tr role="row"><th role="rowheader" scope="row">Our main AI provider, or its daily limit</th><td role="cell" data-label="Does our AI keep working?">Yes</td><td role="cell">Two other companies take over, up to their own daily limits</td></tr>
+                <tr role="row"><th role="rowheader" scope="row">The service behind the two we dropped</th><td role="cell" data-label="Does our AI keep working?">Yes</td><td role="cell">None of our three providers runs our models on it, as far as we know</td></tr>
+                <tr role="row"><th role="rowheader" scope="row">The company that hosts this site</th><td role="cell" data-label="Does our AI keep working?"><strong>No</strong></td><td role="cell">This site, its link to the AI and our main AI all run there</td></tr>
               </tbody>
             </table>
-            <p class="tm-body aside">Our tests found the shared service, not Fallback. The two were busy, not down. Our backups share something too: Groq, and DeepInfra, which runs Vaaya's models, both list Google's cloud among the companies they use. If it fails, both could stop, and only the AI at Cloudflare would be left.</p>
+            <p class="tm-body aside">Our tests found the shared service, not Fallback. The two were busy, not down. Our backups share something too: behind both is a company that lists the same cloud. If that cloud fails, both could stop, and only our main provider would be left. <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md#our-own-case" rel="noopener">All the names and sources</a>.</p>
             <p class="tm-body">No outside company uses Fallback yet.</p>
           </div>
           <p class="tm-body limits">The companies here are made up. A drill compares what companies say, and doesn't test their systems. It needs no account, and we keep nothing from it.</p>
@@ -179,7 +180,8 @@
           <div class="tm-card tm-glass join">
             <h3 class="tm-title">Use it with your own suppliers</h3>
             <p class="tm-body">Under "Main supplier" and "Backup", choose "Another supplier" and paste its web address. We know of no real company that answers drills yet, so for now the verdict on your own suppliers is "not known" until you enter what you know from a contract or a call. The result then says that it rests on your reading.</p>
-            <p class="tm-body">You can get something sooner. Give Fallback the list that each supplier publishes of the companies it uses, or paste it for our AI agent to read. It shows which failures would hit both, and writes the message to send them. A list can only give bad news: a company that isn't on it may still matter.</p>
+            <p class="tm-body">You can get something sooner. Paste the list that each supplier publishes of the companies it uses. Our AI agent reads both, and the page shows who is on both and writes the message to send them. A list can only give bad news: a company that isn't on it may still matter.</p>
+            <button class="tm-button tm-button-quiet" type="button" data-lists>Compare two lists</button>
             <p class="tm-body">A bank in the EU has more than that already. Its register of information must list the subcontractors whose failure would disrupt a critical service. Paste those rows, and this page shows which companies, and which owners, are behind both contracts. The rows stay on this page.</p>
             <button class="tm-button tm-button-quiet" type="button" data-register>Compare two contracts</button>
           </div>
@@ -199,12 +201,12 @@
             <div data-ns-slot="agents"></div>
             <div class="about-assistant">
               <h3 class="tm-title">What it can do, and where your words go</h3>
-              <p class="tm-body">It can explain a verdict, and can't change one. The drill's verdict, shown at the top, is the one that counts. What you type, and the drill's result with anything you entered in it, go to a free AI model at Cloudflare. If that one can't answer, they go to Vaaya, which runs its models at DeepInfra, or to Groq instead, and the page names the one that answered a challenge. If you add a key, they go only to your own provider. We add up what each visitor uses in a day, under a scrambled address, and don't keep the text.</p>
+              <p class="tm-body">It can explain a verdict, and can't change one. The drill's verdict, shown at the top, is the one that counts. What you type, and the drill's result with anything you entered in it, go to a free AI model at another company. If that one can't answer, they go to one of two others instead. <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/README.md#who-gets-what-you-type" rel="noopener">See who they are and what they keep</a> before you type. If you add a key, they go only to your own provider. We add up what each visitor uses in a day, under a scrambled address, and don't keep the text.</p>
             </div>
             <div class="key" id="ai-key">
               <h3 class="tm-title">Your own AI key</h3>
               <p class="tm-body">You don't need one. A free model is included, with a daily limit, and drills never use a model. A key of your own has its own limits. It stays in this browser and goes only to the provider you choose. Give it a small spending limit, or use one with no billing.</p>
-              <p class="tm-body">Google allows its free keys to be used here only outside the EEA, Switzerland and the UK. There, use a paid one.</p>
+              <p class="tm-body">In the EEA, Switzerland and the UK, one provider doesn't allow its free keys here. <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/README.md#who-gets-what-you-type" rel="noopener">See which one</a>, or use a paid key there.</p>
               <div data-ns-slot="settings"></div>
               <p class="tm-error" id="local-model" role="alert" hidden></p>
               <button class="tm-button tm-button-quiet" id="delete-key" type="button" hidden>Delete my saved keys</button>

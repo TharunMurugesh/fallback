@@ -151,7 +151,8 @@ flowchart LR
 | `judge.js` | Works out the verdict and its reasons |
 | `drill.js` | Holds the only copy of the drill's state and is the only code that changes it |
 | `challenges.js` | The same for the note, the running challenge and its doubts. A doubt closes only through it, on the visitor's click |
-| `ask.js` | Asks one approved host, within 20 seconds |
+| `ask.js` | Asks one approved host, within 20 seconds. It loads once the page can be used, because nobody is asked before the first card |
+| `own-fetch.js` | Keeps the page's own `fetch` from before the assistant loads, for `ask.js` |
 | `view.js` | Draws the drill and turns clicks into commands |
 | `chain.js` | Draws the company behind both suppliers as a small picture, when it goes down and the backup says that it keeps working (FR-104) |
 | `own-company.js` | The box for pasting the address of a supplier, or of a company that fails |
@@ -184,9 +185,12 @@ flowchart LR
 | `keeping.js` | Keeps the visitor's work in the tab or, if they choose, on their computer (section 4.7) |
 | `guarded-turn.js` | Runs one turn of our agents under the guard, for a challenge or for a pasted list |
 | `pasted-list.js` | Decides which of the reader's companies the page may show |
+| `two-lists.js`, `two-lists-view.js` | Compares two pasted lists, and the form for it, which loads when somebody asks for it (section 4.11) |
 | `big-providers.js` | The web addresses of about 40 companies that many suppliers share |
 | `list-desk.js` | Where the reader's two tools meet the pasted list. Closed at any other time |
 | `local-model.js` | Says that the live site can't reach a model on the visitor's own computer |
+| `site-check.js` | The check of a supplier's own site, on the format's page. It loads nothing on the main page |
+| `ask-all.js`, `findings.js`, `fixes.js` | What the check and the checker's command share: the questions, what is wrong, and how to fix it |
 | `main.js` | Connects them all. It is the only file that knows every other one |
 
 Arrows show what each module may import. `main.js` imports them all and hands each one what it needs, so `drill.js` never imports `ask.js`. The core imports nothing outside itself, so Node tests, the checker and the page all run the same files. A test fails if that changes.
@@ -452,6 +456,16 @@ A bank in the EU must already keep a list of the companies behind its critical s
 
 **A register is confidential.** No model reads it, nothing is requested while it is open, and nothing is kept: T9.63 checks all three.
 
+### 4.11 Two public lists, side by side
+
+A drill on two suppliers that haven't joined took 27 to 31 actions, mostly typing addresses and ticking companies. This form takes five: open it, paste two lists, compare, and copy the message (FR-106).
+
+1. The reader agent (section 4.7) reads each list. Code drops every name that isn't in its text, as for a single list.
+2. `two-lists.js` matches the companies by address, or by name when there is none. It shows the ones on both lists, with what each supplier uses them for.
+3. The message asks a supplier what happens to it if they fail. It doesn't say that the visitor has another supplier.
+
+**It is no drill, and has no verdict.** A list shows who a supplier uses, not what would stop. So it only names whom to ask about, and a company on neither list may still be behind both. Nothing is kept after the form closes.
+
 ## 5. The core workflow: a challenge
 
 ```mermaid
@@ -570,7 +584,7 @@ On 1 January the same saved runs gave 8 "yes", up from 1, and none of them is fa
 | No supplier can be challenged | The button is off, with the reason |
 | This visitor's limit for the day is used up | "You've used today's free AI challenges.", the time at which the count starts again on their own clock, how to use a key, what to ask next (FR-65), and "Play a recorded challenge" (FR-66) |
 | No free provider has room | "The free AI is used up for everyone right now.", with no time, and the same ways on |
-| The provider fails or runs out in the middle of a challenge | "The free AI at Cloudflare stopped, so our agents are starting again with the one at Vaaya. You approve each question again." If none is left, the challenge stops with the reason, and replies already pinned stay. The proxy's message is never shown as a company's words |
+| The provider fails or runs out in the middle of a challenge | "Our free AI stopped, so our agents are starting again with a backup one. You approve each question again." If none is left, the challenge stops with the reason, and replies already pinned stay. The proxy's message is never shown as a company's words |
 
 **The recording.** `recordings/challenge.json` holds one real challenge run on the live sites: the drill, the set-up note, every agent's words, the model, the date, and a checksum of the `facts.json` of both companies asked. The page plays it as text, step by step, under the label "Recorded, not live". It belongs to the ready-made drill with the second backup. It plays in its own panel, which starts with that drill and its verdict, so it can be opened from any result and can't be mistaken for a comment on the one on screen. `npm run record` makes it: a script visits the live page as anyone would, approves both cards, and saves what the page has kept. It refuses a run that was stopped or where a company didn't reply, and it checks that the live facts are the ones in this repo. A person then reads it. Nobody edits it, and the build fails if the checksum no longer matches. It must be made again after step C, because it shows the earlier challenge. A visitor who then wants a live one presses Challenge on their own verdict. No key is needed.
 
@@ -586,7 +600,7 @@ On 1 January the same saved runs gave 8 "yes", up from 1, and none of them is fa
 - **A ticket for each challenge.** `POST /v1/challenge` sets 240 units aside at once and returns a random ticket. If the visitor has less left, there is no ticket, no challenge starts and no company is asked. The page's guard adds the ticket to each model call, and only to our own proxy. Calls with a ticket draw on it, whatever address they come from, because a browser can use IPv4 for one request and IPv6 for the next. It ends after 16 calls or 10 minutes, or when the page gives it back, and what is left returns to the visitor.
 - **A limit by cost.** The counter first holds the most a call could cost, at the published prices, counting each byte of the request as a token. It then corrects that with the usage the model reports. A call that reports nothing keeps the full charge. The largest call allowed, a 16 KB request with 500 tokens of output, holds 163 units. With 800 tokens, the cap until 27 December, it held 171 and was measured at 166.5. A challenge that asks two companies uses 100 to 145 units in about 11 calls. The rest of the 240 is there because the last calls are the longest, and each must be held in full before it starts.
 - **When it runs out,** it answers with a normal chat reply that says whose limit it is, as the organisers advise. In a challenge that reply could be mistaken for a company's words, so it also carries a header. The page's `fetch` guard sees the header and stops the challenge.
-- **If the model fails** before it has sent anything back, the proxy asks it once more. Then it counts as failed. A model that hasn't begun within 25 seconds is told to stop, so that it doesn't use units for a reply nobody reads. The page shows which model answered, and where.
+- **If the model fails** before it has sent anything back, the proxy asks it once more. Then it counts as failed. A model that hasn't begun within 25 seconds is told to stop, so that it doesn't use units for a reply nobody reads. The page shows which model answered, and the README says which company runs it (QR-58).
 - **Cost.** With no paid plan behind any of the three, it can't run up a bill.
 - **A visitor's own key** never goes to it. The runtime sends that to the visitor's own provider.
 - **If it is down,** drills still work, because they don't use it. The visitor can use their own key or play the recording.
@@ -873,6 +887,8 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-102 | `index.html`, `proxy/providers.js`, section 14 |
 | FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
 | FR-94 | `register.js`, `register-view.js`, section 4.10 |
+| FR-106 | `two-lists.js`, `two-lists-view.js`, `report.js`, section 4.11 |
+| FR-107 | `site-check.js`, `ask-all.js`, `findings.js`, `fixes.js`, the format's page |
 | FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
 | QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
 | QR-10 to QR-13 | Section 11, `view.js` |

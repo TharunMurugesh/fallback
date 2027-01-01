@@ -131,6 +131,11 @@ describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 
         await page.locator("#register-result").waitFor();
         await check("a bank's register");
         await page.press("#register", "Escape");
+        await page.locator("#about [data-lists]").click();
+        await page.click("#lists-sample");
+        await page.locator("#copy-lists").waitFor();
+        await check("two lists");
+        await page.press("#lists", "Escape");
         await page.context().close();
         assert.deepEqual(found, []);
       });
@@ -168,6 +173,12 @@ describe("T7.2 no serious accessibility findings on the other pages", { concurre
         `${sites.url("telecom-t")}/nothing`,
       ]) {
         await page.goto(address);
+        if (address.endsWith("/format/")) {
+          await page.fill("#check-site", sites.url("backup-one"));
+          await page.fill("#check-about", "cloud-x.example");
+          await page.press("#check-about", "Enter");
+          await page.locator("#check-result .found").first().waitFor();
+        }
         found.push(...(await findings(page, `${colorScheme} ${new URL(address).pathname}`)));
       }
       await context.close();

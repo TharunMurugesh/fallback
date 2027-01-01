@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkSite } from "../../checker/check.mjs";
-import { howToFix } from "../../checker/fixes.js";
 import { COMPANIES } from "../../scripts/hosts.js";
 import { makeSupplierSite } from "../../scripts/supplier.js";
+import { howToFix } from "../../sites/fallback/fixes.js";
 import { editFile, editJson, launchBrowser, startSites } from "../support/sites.js";
 
 const CHECKER = fileURLToPath(new URL("../../checker/check.mjs", import.meta.url));

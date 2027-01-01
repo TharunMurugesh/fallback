@@ -59,7 +59,6 @@ export class View {
    * @param {import("./drill.js").Drill} drill
    * @param {object} options
    * @param {{ host: string, name: string }[]} options.failures
-   * @param {{ host: string, name: string }[]} options.realFailures What can fail when both suppliers are the visitor's.
    * @param {{ host: string, name: string }[]} options.suppliers
    * @param {HTMLElement} options.panel The challenge panel, which goes under the verdict.
    * @param {(number: number) => object} options.doubtsAbout What challenges left open about one verdict.
@@ -72,7 +71,7 @@ export class View {
   constructor(
     page,
     drill,
-    { failures, realFailures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain, hasOwnKey },
+    { failures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain, hasOwnKey },
   ) {
     this.#drill = drill;
     this.#panel = panel;
@@ -82,7 +81,7 @@ export class View {
     this.#keeping = keeping;
     this.#hasOwnKey = hasOwnKey;
     this.#suppliers = suppliers;
-    this.#failures = { madeUp: failures, real: realFailures };
+    this.#failures = failures;
     this.#samples = new Map([...failures, ...suppliers].map(({ host, name }) => [host, name]));
     this.#setup = page.querySelector("#setup");
     this.#stage = page.querySelector("#stage");
@@ -151,7 +150,7 @@ export class View {
       failure: new OwnCompany(form.elements.failure, {
         choice: "Another company",
         use: "Use this company",
-        hint: "It is never contacted. Suppliers are asked about it by this address.",
+        hint: "Such as the cloud that both suppliers use. It is never contacted. Suppliers are asked about it by this address.",
         hasName: true,
         onChoose: ({ host, name }) => this.#drill.change({ failure: host, failure_name: name }),
         moveOn,
@@ -180,17 +179,18 @@ export class View {
       // first, because a mistake in one of them gets the focus.
       const owns = Object.values(this.#owns);
       if (owns.some((own) => own.isOpen)) this.#openFields(true);
-      if (owns.every((own) => own.commit())) this.#drill.start();
+      const areTaken = () => owns.every((own) => own.commit());
+      // A second supplier of the visitor's own opens the box for what fails. The second look finds it, and says so.
+      if (areTaken() && areTaken()) this.#drill.start();
     });
   }
 
-  /** Asks for the addresses of the visitor's own suppliers (FR-88). */
+  /** Asks what fails, and for the addresses of the visitor's own suppliers (FR-88). */
   #useOwnSuppliers() {
     this.#openFields(true);
-    this.#owns.main.open();
-    this.#owns.backup.open();
+    for (const own of Object.values(this.#owns)) own.open();
     this.#showProblem(this.#drill.state);
-    this.#owns.main.focus();
+    this.#owns.failure.focus();
   }
 
   /** Whether neither supplier is one of our made-up ones. */
@@ -230,7 +230,7 @@ export class View {
     const name = (field) => this.#nameOf(setup[field], setup);
     const areBothOwn = this.#areBothOwn(setup);
     form.querySelector("#use-own").hidden = areBothOwn;
-    this.#owns.failure.offer(areBothOwn ? this.#failures.real : this.#failures.madeUp);
+    this.#owns.failure.offer(areBothOwn ? [] : this.#failures); // No real company is ever offered (QR-58).
     for (const [field, own] of Object.entries(this.#owns)) own.show(setup[field], name(field));
     for (const field of Object.keys(LENGTHS)) {
       for (const button of form.querySelectorAll(`[data-setting="${field}"] button`)) {
@@ -496,12 +496,13 @@ export class View {
     return el("section", { class: "tm-panel tm-glass", id: "nobody", "aria-labelledby": "nobody-title" }, [
       el("h2", { class: "tm-title", id: "nobody-title" }, title),
       el("p", { class: "tm-body" }, `${why} You can still find out what they share:`),
-      el("ol", { class: "tm-body points" }, [
-        el("li", {}, "List the companies each one can't run without, from its contract or its public list."),
-        el("li", {}, "See which failures would hit both. You type each list once, and it counts for every failure."),
-        el("li", {}, "Send each supplier the message at the bottom of this page. It asks about those failures."),
+      el("ul", { class: "tm-body points" }, [
+        el("li", {}, "Quickest: paste both suppliers' public lists, and see who is on both."),
+        el("li", {}, "Or list what each one can't run without, and see which failures would hit both."),
+        el("li", {}, "Then send each supplier the message at the bottom of this page."),
       ]),
       el("div", { class: "actions" }, [
+        el("button", { class: "tm-button tm-button-quiet", type: "button", "data-lists": "" }, "Compare their lists"),
         button(main),
         button(backup),
         ...(silent.length > 0 ? [el("button", { ...again, onclick: () => this.#drill.start() }, "Ask again")] : []),
@@ -554,13 +555,18 @@ export class View {
     const isFromLists = Object.keys(onlyLists(finished)).length > 0;
     return [
       el("section", { class: "tm-panel tm-glass", "aria-labelledby": "next-title" }, [
-        el("h2", { class: "tm-title", id: "next-title" }, "Failures to check next"),
-        el(
-          "p",
-          { class: "tm-body" },
-          `Worked out from ${isFromLists ? "the lists you entered" : "the companies' own lists"}, without contacting anyone. A failure that isn't listed here can still hit you.`,
-        ),
-        el("ul", { class: "rows across", id: "next-failures" }, this.#failureRows(finished, next)),
+        // Folded for the demo, where it isn't the next step. What the visitor typed a list for stays open.
+        el("details", { class: "next", ...(isFromLists && { open: "open" }) }, [
+          el("summary", {}, [
+            el("h2", { class: "tm-title", id: "next-title" }, `Failures to check next: ${next.length}`),
+          ]),
+          el(
+            "p",
+            { class: "tm-body" },
+            `From ${isFromLists ? "the lists you entered" : "the companies' own lists"}. A failure that isn't listed here can still hit you.`,
+          ),
+          el("ul", { class: "rows across", id: "next-failures" }, this.#failureRows(finished, next)),
+        ]),
       ]),
     ];
   }
@@ -686,7 +692,7 @@ export class View {
         el(
           "p",
           { class: "tm-body limits" },
-          `This is based on what the companies say${finished.result.readings_used.length > 0 ? " and what you entered" : ""}. It isn't a test of their systems. Fixed rules on this page work out whether the backup stays up, without an AI model. What our agents find can lower the answer for you, but never raise it.${models.length > 0 ? ` They used ${list(models)}, and another model can find other things.` : ""}`,
+          `Fixed rules work this out from what the companies say${finished.result.readings_used.length > 0 ? " and what you entered" : ""}, without an AI model. It isn't a test of their systems.${models.length > 0 ? ` Our agents used ${list(models)}, and another model can find other things.` : ""}`,
         ),
       ],
     );

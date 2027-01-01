@@ -285,6 +285,9 @@ describe("step D on the page", { concurrency: 3 }, () => {
   }
   /** Two suppliers of the visitor's own, neither of which answers drills. */
   async function withTwoOwn(page) {
+    await page.selectOption("[name=failure]", { label: "Another company…" });
+    await page.fill("#failure-name", "Big Cloud");
+    await page.fill("#failure-address", "big-cloud.example");
     for (const [field, site] of [
       ["main", "alpha"],
       ["backup", "beta"],

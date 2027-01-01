@@ -3,7 +3,6 @@
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { REAL_FAILURES } from "../../sites/fallback/big-providers.js";
 import { Drill } from "../../sites/fallback/drill.js";
 import { headline, openPage, runDrill } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
@@ -39,6 +38,9 @@ const focused = (page) => page.evaluate(() => document.activeElement.id);
 /** Types both addresses, each accepted with Enter. */
 async function useOwn(page) {
   await page.click("#use-own");
+  await page.fill("#failure-name", "Big Cloud");
+  await page.fill("#failure-address", "big-cloud.example");
+  await page.press("#failure-address", "Enter");
   await page.fill("#main-address", sites.url("mine"));
   await page.press("#main-address", "Enter");
   await page.fill("#backup-address", sites.url("spare"));
@@ -70,13 +72,17 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     assert.ok(await isInView(page, "#use-own"), "it is off the first view");
     await runDrill(page);
     await page.click("#own-next");
-    assert.equal(await focused(page), "main-address");
-    assert.ok(await page.isVisible("#backup-address"));
+    assert.equal(await focused(page), "failure-name");
+    for (const field of ["#main-address", "#backup-address"]) assert.ok(await page.isVisible(field), field);
   });
 
   test(`T9.50 on a ${size}, Enter accepts an address and starts nothing`, async (t) => {
     const page = await visit(t, viewport);
     await page.click("#use-own");
+    await page.fill("#failure-name", "Big Cloud");
+    await page.fill("#failure-address", "big-cloud.example");
+    await page.press("#failure-address", "Enter");
+    assert.equal(await focused(page), "main-address", "the supplier isn't next");
     await page.fill("#main-address", "not an address");
     await page.press("#main-address", "Enter");
     assert.match(await page.textContent("#main-address-error"), /web address/);
@@ -95,9 +101,9 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   test(`T9.49 on a ${size}, two real suppliers never meet a made-up failure, and what they share comes first`, async (t) => {
     const page = await visit(t, viewport);
     await useOwn(page);
-    assert.match(await page.textContent("#summary"), /^Amazon Web Services fails/);
+    assert.match(await page.textContent("#summary"), /^Big Cloud fails/);
     const offered = await page.locator("[name=failure] option").allTextContents();
-    assert.deepEqual(offered, [...REAL_FAILURES.map(({ name }) => name), "Another company…"]);
+    assert.deepEqual(offered, ["Big Cloud", "Another company…"]);
     await runDrill(page);
     assert.equal(await page.locator("#hits-both").count(), 0, "it names a shared company before any list");
     await enterList(page, "mine", [
@@ -121,17 +127,20 @@ describe("T9.49 what fails goes with the suppliers", () => {
   const names = { [CLOUD.host]: CLOUD.name, "a.example": "A", "b.example": "B" };
   const newDrill = () =>
     new Drill({
-      ...{ ask: async () => ({}), names, realFailures: REAL_FAILURES, today: () => "2026-12-28", newId: () => "d" },
+      ...{ ask: async () => ({}), names, asksWhatFails: true, today: () => "2026-12-28", newId: () => "d" },
       setup: { failure: CLOUD.host, lasts_minutes: 240, accept_minutes: 60, main: "a.example", backup: "b.example" },
     });
   const failureOf = (drill) => drill.state.setup.failure_name;
 
-  test("one supplier of your own keeps the demo's failure, two don't, and going back brings it back", () => {
+  test("T9.91 one supplier of your own keeps the demo's failure, two need one that you type, and going back brings it back", () => {
     const drill = newDrill();
     drill.change({ backup: "mine.test" });
     assert.equal(failureOf(drill), "Cloud X");
     drill.change({ main: "other.test" });
-    assert.equal(failureOf(drill), "Amazon Web Services");
+    assert.equal(failureOf(drill), "");
+    assert.equal(drill.problem, "nothing fails yet");
+    drill.start();
+    assert.equal(drill.state.phase, "setup", "it started without anything that fails");
     drill.change({ main: "a.example", backup: "b.example" });
     assert.equal(failureOf(drill), "Cloud X");
   });
@@ -147,6 +156,32 @@ describe("T9.49 what fails goes with the suppliers", () => {
     assert.equal(drill.propose({ failure: CLOUD.host }, {}), "the failure is made up");
     assert.equal(drill.state.proposal, null);
     assert.equal(drill.propose({ failure: CLOUD.host, main: "a.example" }, {}), null);
+  });
+});
+
+describe("T9.91 typing what fails", () => {
+  test("a well-known name is enough, and its address shows and can be changed", async (t) => {
+    const page = await visit(t, SIZES.laptop);
+    await page.click("#use-own");
+    await page.fill("#failure-name", "AWS");
+    await page.press("#failure-name", "Tab");
+    assert.equal(await page.inputValue("#failure-address"), "aws.amazon.com");
+    await page.press("#failure-address", "Enter");
+    assert.match(await page.textContent("#summary"), /^AWS fails/);
+    await page.selectOption("[name=failure]", { label: "Another company…" });
+    await page.fill("#failure-name", "Nobody Knows It");
+    await page.press("#failure-name", "Enter");
+    assert.match(await page.textContent("#failure-address-error"), /web address/);
+  });
+  test("without one, the drill doesn't start, and the page says what to type", async (t) => {
+    const page = await visit(t, SIZES.phone);
+    await page.click("#use-own");
+    await page.fill("#main-address", sites.url("mine"));
+    await page.fill("#backup-address", sites.url("spare"));
+    await page.click("#run");
+    assert.equal(await page.locator("#card").count(), 0);
+    assert.match(await page.textContent("#failure-address-error"), /Type its name/);
+    assert.equal(await focused(page), "failure-name");
   });
 });
 

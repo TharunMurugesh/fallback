@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { liveHosts } from "../scripts/hosts.js";
 import { readAddress } from "../sites/fallback/core/host.js";
-import { addressProblem, duration, list } from "../sites/fallback/words.js";
-import { howToFix } from "./fixes.js";
+import { findingsIn, inLines } from "../sites/fallback/findings.js";
+import { addressProblem } from "../sites/fallback/words.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 24 * 60 * 60 * 1000;
@@ -24,17 +24,6 @@ const LOCAL = /^[a-z][a-z-]*\.localhost(:\d+)?$/;
 /** Where the browser finds each of the page's folders. Anything else is in sites/fallback. */
 const FOLDERS = { "/runtime/": "vendor/runtime/", "/vendor/": "vendor/", "/format/": "format/" };
 const TYPES = { ".js": "text/javascript", ".json": "application/json" };
-
-const WARNINGS = {
-  "contradicts its own list":
-    "You list this company as one you can't run without, and say you stay up when it fails. A drill won't believe that. Add the company that takes over to the same any_of, or change the answer.",
-  "lists no company":
-    "You don't say which companies you need. That is fine for a company that only others need. As someone's supplier, your answer would count as not known.",
-  "leaves out companies it needs":
-    "You say that your list isn't complete. That is honest, but no drill can end in a good result about you as a supplier. Name the others when you can.",
-  "doesn't say where it runs":
-    'You don\'t say where you run, so every good result about you carries a warning. Add hosting: "own" or "listed".',
-};
 
 /**
  * @param {string} address The company's site.
@@ -59,18 +48,9 @@ export async function checkSite(address, { about = [], browser, now = new Date()
       today,
     });
     const moving = await dateThatMoves(page, host, checked, now);
-    const wrong = [...checked, ...(moving ? [moving] : [])].filter(({ problem }) => problem);
-    return {
-      host,
-      checked,
-      problems: grouped(wrong, ({ problem }) => problem.detail).map(([why, questions]) => ({
-        ...{ questions, why },
-        fix: howToFix(questions[0].problem),
-      })),
-      warnings: Object.entries(WARNINGS)
-        .map(([code, text]) => ({ text, questions: checked.filter((one) => one.warnings.includes(code)) }))
-        .filter(({ questions }) => questions.length > 0),
-    };
+    const { warnings } = findingsIn(checked);
+    const { problems } = findingsIn([...checked, ...(moving ? [moving] : [])]);
+    return { host, checked, problems, warnings };
   } finally {
     await context.close();
     if (!browser) await own.close();
@@ -121,7 +101,6 @@ async function openAskingPage(context, isLocal) {
 }
 
 function fileFor(pathname) {
-  if (pathname === "/ask-all.js") return join(ROOT, "checker/ask-all.js");
   const folder = Object.keys(FOLDERS).find((start) => pathname.startsWith(start));
   return folder ? join(ROOT, FOLDERS[folder], pathname.slice(folder.length)) : join(ROOT, "sites/fallback", pathname);
 }
@@ -149,49 +128,16 @@ function hostOf(address) {
 
 const dayOf = (date) => date.toISOString().slice(0, 10);
 
-/** @returns {[string, any[]][]} */
-const grouped = (items, keyOf) => Object.entries(Object.groupBy(items, keyOf));
-
 /** Something the person who ran the command can put right. */
 class Mistake extends Error {}
 
-/** "If cloud.example fails for 30 min or 4 h", and the same for each other failure. */
-function whenAsked(questions) {
-  return grouped(questions, ({ failure }) => failure)
-    .map(([failure, asked]) => {
-      const lengths = [...new Set(asked.map(({ lasts_minutes }) => duration(lasts_minutes)))];
-      return `If ${failure} fails for ${list(lengths)}`;
-    })
-    .join("\n   ");
-}
-
-function report({ host, checked, problems, warnings }) {
-  const isSilent = ["no format", "no answer"].includes(checked[0].problem?.missing);
-  const lines = isSilent ? [] : [`What ${host} says:`];
-  if (!isSilent) {
-    for (const [, asked] of grouped(checked, ({ failure, says }) => `${failure} ${says}`)) {
-      lines.push(`   ${whenAsked(asked)}: ${asked[0].says}`);
-    }
+function report(result) {
+  const { says, blocks, summary } = inLines(result);
+  const lines = says.length > 0 ? [`What ${result.host} says:`, ...says.map((line) => `   ${line}`)] : [];
+  for (const { title, lines: about } of blocks) {
+    lines.push("", title.toUpperCase(), ...about.map((line) => `   ${line}`));
   }
-  const blocks = [
-    ...problems.map(({ questions, why, fix }) => [
-      "PROBLEM",
-      isSilent ? "" : whenAsked(questions),
-      `Why: ${why}`,
-      `Fix: ${fix}`,
-    ]),
-    ...warnings.map(({ questions, text }) => ["WARNING", whenAsked(questions), text]),
-  ];
-  for (const [title, ...rest] of blocks) lines.push("", title, ...rest.filter(Boolean).map((line) => `   ${line}`));
-  if (!isSilent && checked.every(({ says }) => says === "Doesn't know")) {
-    lines.push(
-      "",
-      "It doesn't know about any of these companies. Name one you have an answer about after the address.",
-    );
-  }
-  const count = problems.length;
-  lines.push("", count === 0 ? "Every answer can be used." : `${count} problem${count === 1 ? "" : "s"} to fix.`);
-  return lines.join("\n");
+  return [...lines, "", summary].join("\n");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

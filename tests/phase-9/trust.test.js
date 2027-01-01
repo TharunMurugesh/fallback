@@ -109,6 +109,7 @@ describe("T9.8 the failures to check next", () => {
     await runDrill(page, "#try-another");
     contacted.clear();
 
+    await page.click(".next > summary"); // Folded, because it isn't the demo's next step.
     const [first] = await page.locator("#next-failures > li").allInnerTexts();
     assert.match(
       first,

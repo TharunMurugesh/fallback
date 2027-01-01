@@ -122,8 +122,8 @@ The agents take 10 to 35 seconds in all, not counting the time you spend on the 
 
 - A. The first asks about volume. The second asks the telecom how much it can add, and doesn't name Quillping.
 - B. No: 10,000 and 20,000 make 30,000, half of what you need. If the agents give another total, or a company says "I don't know", write down the exact words.
-- C. The first line, on whether it stays up. It is larger and comes first, and the text says that our agents can lower the answer under it but never raise it.
-- D. The verdict says "Fixed rules on this page work out whether the backup stays up, without an AI model." The challenge says "This part uses an AI model."
+- C. The first line, on whether it stays up. It is larger and comes first, and the text above the note says that our agents can lower the answer but never raise it.
+- D. The verdict says "Fixed rules work this out from what the companies say, without an AI model." The challenge says "This part uses an AI model."
 - E. Yes. It gives your doubt as the reason.
 - F. No.
 
@@ -156,6 +156,7 @@ Use a normal window, not the phone size. Start with "Clear everything and start 
 | 3.11 | Choose **Enter what you know about example.com**, then **Use this in the drill** without filling anything in | "Say what happens to example.com." |
 | 3.12 | Choose **It keeps working**, tick **Umberfell Telecom**, choose **In a contract** and today's date. Then **Use this in the drill**, and approve Umberfell | **On your own reading, it would stay up if Cloud X fails.** It says "would stay up", never "stays up" |
 | 3.13 | Clear. Set "What fails" to **Another company…**, with the name `Payment X` and the address `payments.example`. Choose **Use this company**, run and approve | **Not known.** Both suppliers say they don't know. Nobody guesses "works" |
+| 3.13a | Clear. Choose **Compare two suppliers' public lists**, then **Try two made-up lists** | "2 companies are on both lists": Tolverne Telecom and Cloud X, and a message to copy. No company is asked |
 
 ### The assistant
 

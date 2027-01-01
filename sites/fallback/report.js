@@ -67,7 +67,14 @@ export function messageTo(host, drill, guide) {
       .filter(({ failure, isThisDrill }) => own.has(failure) && !isThisDrill)
       .map(({ failure }) => ({ name: names[failure] ?? failure, host: failure })),
   ].slice(0, MOST_FAILURES);
-  const length = inWords(question.lasts_minutes);
+  return messageAbout({ failures, length: inWords(question.lasts_minutes), isSupplier, guide });
+}
+
+/**
+ * The same questions for any company. A failure without an address is there by name alone.
+ * @param {{ failures: { name: string, host: string }[], length: string, isSupplier: boolean, guide: string }} about
+ */
+export function messageAbout({ failures, length, isSupplier, guide }) {
   return [
     "Subject: Would your service keep working if another company fails?",
     "",
@@ -78,7 +85,7 @@ export function messageTo(host, drill, guide) {
       : "We are checking which services would keep working if another company fails.",
     "",
     `Would your service still work if one of these fails for ${length}?`,
-    ...failures.map((failure) => `- ${failure.name} (${failure.host})`),
+    ...failures.map(({ name, host }) => (host ? `- ${name} (${host})` : `- ${name}`)),
     "",
     "For each one, please give one of these answers:",
     "- it keeps working",

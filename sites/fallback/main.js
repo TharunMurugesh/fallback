@@ -1,9 +1,7 @@
 // Starts the page and connects its parts: the drill, its challenges, and the assistant, which loads
 // once the page is usable. This is the only file that knows all of them.
 
-import { ask, recheck } from "./ask.js";
 import { Assistant } from "./assistant.js";
-import { REAL_FAILURES } from "./big-providers.js";
 import { challengeFacts, whoToChallenge } from "./challenge-facts.js";
 import { ChallengePanel } from "./challenge-view.js";
 import { Challenges, doubtsAbout } from "./challenges.js";
@@ -12,6 +10,7 @@ import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
 import { firstDrill, LENGTHS } from "./first-drill.js";
 import { Keeping } from "./keeping.js";
+import "./own-fetch.js"; // Before anything can replace the page's fetch.
 import { setResult } from "./result-store.js";
 import { Shell } from "./shell.js";
 import { View } from "./view.js";
@@ -31,18 +30,29 @@ let ownKey = /** @type {typeof import("./own-key.js") | null} */ (null);
 const challenges = new Challenges({ onChange: showChallenges });
 const assistant = new Assistant(document, { challenges, onChange: () => panel.show(drill.state) });
 const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording?.play() });
+/**
+ * What asks a company brings the challenge's runtime and the format's checker, a third of the page's code. Nobody
+ * is asked before the first card, so the button doesn't wait for it (QR-10).
+ */
+let asking = /** @type {Promise<typeof import("./ask.js")> | null} */ (null);
+const loadAsk = () => {
+  asking ??= import("./ask.js").catch((error) => {
+    asking = null; // So that the next drill tries again.
+    throw error;
+  });
+  return asking;
+};
 const drill = new Drill({
-  ask,
+  ask: async (...request) => (await loadAsk()).ask(...request),
   setup: firstDrill({ CLOUD_X, COMPANIES }),
   names,
-  realFailures: REAL_FAILURES,
+  asksWhatFails: true,
   today: () => new Date().toISOString().slice(0, 10),
   newId: () => crypto.randomUUID(),
   onChange: showDrill,
 });
 const view = new View(document, drill, {
   failures: FAILURES,
-  realFailures: REAL_FAILURES,
   suppliers: SUPPLIERS,
   panel: panel.element,
   doubtsAbout: (number) => doubtsAbout(challenges.state.entries, number),
@@ -145,7 +155,7 @@ function keep() {
 /** After a sign-in or a saved key, the page loads again with the same drill (FR-42). */
 async function bringBack() {
   try {
-    const saved = await keeping.bringBack(recheck);
+    const saved = await keeping.bringBack(async (...kept) => (await loadAsk()).recheck(...kept));
     if (!saved || drill.state.phase !== "setup") return;
     challenges.restore(saved);
     drill.restore(saved);
@@ -161,7 +171,15 @@ for (const button of document.querySelectorAll("[data-register]")) {
   button.addEventListener("click", async () => (await import("./register-view.js")).openRegister());
 }
 
+/** The way in to both lists is also in a verdict, which is drawn later. */
+document.addEventListener("click", async (event) => {
+  if (!(event.target instanceof Element && event.target.closest("[data-lists]"))) return;
+  const { openTwoLists } = await import("./two-lists-view.js");
+  openTwoLists((...request) => assistant.readList(...request));
+});
+
 function loadTheRest() {
+  loadAsk().catch(console.error); // First. The next click is likely to need it.
   // Every card shows web addresses in this font. If it came with the card, a long one could wrap again
   // and push the buttons away.
   document.fonts.load('1em "Kerf Mono"').catch(console.error);

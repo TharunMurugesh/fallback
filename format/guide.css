@@ -44,7 +44,7 @@ body.tm-page::before {
 .intro {
   gap: 14px;
 }
-.guide section {
+.guide :is(section, [id]) {
   scroll-margin-top: 84px;
 }
 .guide a {
@@ -124,6 +124,30 @@ thead th {
   .two {
     grid-template-columns: 1fr 1fr;
   }
+}
+.check {
+  display: grid;
+  gap: 14px;
+}
+.check .tm-button {
+  justify-self: start;
+}
+#check-result {
+  display: grid;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+#check-result:empty {
+  display: none;
+}
+.found {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tm-line);
+}
+.found h3 {
+  margin: 0;
 }
 @media print {
   .bar {

@@ -90,14 +90,18 @@ To change an answer later, edit your facts, build into a new folder and upload a
 
 If your site sends `X-Frame-Options` or `frame-ancestors` on every page, take it away for `/bridge/*` only. Fallback opens that page in a hidden frame.
 
+A test follows this table on an ordinary website with its own script and frame rule, in the `_headers` format. We haven't tried it on a company's real website, or with the settings of other web servers.
+
 ## 4. Check it
+
+Open [the check on our page](https://fallback-drill.pages.dev/format/#check), type your address, and name the companies you have answers about. It asks your live site what a visitor's drill would ask. For each answer that can't be used, it says why and how to fix it.
+
+To check by itself after every upload, use the command. It asks the same questions, and exits with an error code when something is wrong. It also catches a review date that comes from a clock, which the page can't:
 
 ```sh
 npx playwright install chromium    # once, unless you have Chrome or Edge
 node checker/check.mjs https://your-site.example cloud.example telecom.example
 ```
-
-It asks your live site what a visitor's drill would ask, in a real browser. After your own address, name the companies you have answers about. For each answer that can't be used, it says why and how to fix it, and it exits with an error code. So you can also run it by itself after every upload.
 
 Then try it for real: on [Fallback](https://fallback-drill.pages.dev), choose "Another supplier" and paste your address.
 

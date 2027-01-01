@@ -65,7 +65,7 @@ export function partsOf(text) {
  * @param {unknown} suggested The model's list of `{ name, used_for, web_address }`.
  * @param {{ host: string, name: string }[]} known Companies this drill already has. The same one must get the same
  *   address on both suppliers' lists, or nobody could see that they share it.
- * @param {string} supplier Whose list it is. It can't need itself.
+ * @param {string | null} supplier The address of the one whose list it is, when it is known. It can't need itself.
  * @returns {Suggested[]}
  */
 export function acceptedCompanies(text, suggested, known, supplier) {

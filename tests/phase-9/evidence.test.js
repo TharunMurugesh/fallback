@@ -57,23 +57,27 @@ describe("T9.53 the real cases on 'Proof'", () => {
     await sites?.close();
   });
 
-  test("they name their sources and dates, and say what they don't show", async (t) => {
+  test("they have their dates, say what they don't show, and name nobody. The proof page does", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#proof"]');
     const text = await page.innerText("#real-case");
-    assert.match(text, /In July 2022, one carrier's outage took down Canada's Interac payment network/);
-    assert.match(text, /Interac's were backup links, not a second supplier\./);
+    assert.match(text, /In July 2022, one carrier's outage took down a country's payment network/);
+    assert.match(text, /The payment network had backup links, not a second supplier\./);
     assert.match(text, /The UK pair never failed together/);
-    assert.match(text, /Risk Ledger, which tells that story, sells a product in this area/);
-    assert.match(text, /Stytch's report doesn't say whether its backup would have been hit too/);
-    assert.match(text, /Stytch's page read on 1 January 2027, the other two on 31 December 2026/);
-    const links = await page.locator("#real-case a").evaluateAll((all) => all.map((link) => link.href));
-    assert.deepEqual(links, [
+    assert.match(text, /the firm that tells that story sells a product in this area/);
+    assert.match(text, /The second report doesn't say whether the backup would have been hit too/);
+    assert.match(await page.locator("#real-case a").getAttribute("href"), /\/docs\/proof\.md#the-real-cases$/);
+    const proof = read("docs/proof.md");
+    assert.match(proof, /^### The real cases$/m);
+    for (const source of [
       "https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/",
       "https://status.stytch.com/cmgzdh3ty05sszejad6bwsml3",
       "https://riskledger.com/resources/fourth-party-vendor-risk-management",
-    ]);
+      "https://status.twilio.com/incidents/2mjg0mr2pf29",
+    ]) {
+      assert.ok(proof.includes(source), source);
+    }
   });
 
   test("test numbers are on the proof page, one link away, and not here", async (t) => {
@@ -118,13 +122,16 @@ describe("T9.72 our own case on 'Proof'", () => {
     assert.deepEqual(
       rows.map(([failure, answer]) => [failure, answer]),
       [
-        ["Cloudflare's AI, or its daily limit", "Yes"],
-        ["Google's AI service", "Yes"],
-        ["All of Cloudflare", "No"],
+        ["Our main AI provider, or its daily limit", "Yes"],
+        ["The service behind the two we dropped", "Yes"],
+        ["The company that hosts this site", "No"],
       ],
     );
     const backups = PROVIDERS.filter(({ company }) => company !== "Cloudflare").map(({ company }) => company);
-    assert.ok(rows[0][2].startsWith(`${backups.join(", then ")}, take over`), rows[0][2]);
+    assert.match(rows[0][2], /^Two other companies take over/);
+    assert.equal(new Set(backups).size, 2);
+    const named = tableAfter(read("docs/proof.md"), "### Our own case").join("\n");
+    for (const company of PROVIDERS.map((provider) => provider.company)) assert.ok(named.includes(company), company);
     for (const { address = "" } of PROVIDERS) assert.doesNotMatch(address, /google|openrouter/);
     const fits = await page.locator("#self-test").evaluate((card) => card.scrollWidth <= card.clientWidth);
     assert.ok(fits, "the table is wider than its card");
@@ -145,16 +152,19 @@ describe("T9.72 our own case on 'Proof'", () => {
     await page.click('#tabs a[href="#proof"]');
     const text = await page.innerText("#self-test");
     assert.match(text, /Our tests found the shared service, not Fallback\. The two were busy, not down\./);
-    assert.match(text, /both list Google's cloud among the companies they use/);
+    assert.match(text, /behind both is a company that lists the same cloud/);
     assert.match(text, /No outside company uses Fallback yet\./);
   });
 
-  test("whoever reads a visitor's words is named before they type", async (t) => {
+  test("T9.90 whoever reads a visitor's words is one link away before they type", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#assistant-section"]');
-    const text = await page.innerText(".about-assistant");
-    for (const name of [...PROVIDERS.map(({ company }) => company), "DeepInfra"]) assert.ok(text.includes(name), name);
+    assert.match(await page.innerText(".about-assistant"), /go to a free AI model at another company/);
+    const link = page.locator(".about-assistant").getByRole("link", { name: "See who they are and what they keep" });
+    assert.match(await link.getAttribute("href"), /\/README\.md#who-gets-what-you-type$/);
+    const named = tableAfter(read("README.md"), "## Who gets what you type").join("\n");
+    for (const name of [...PROVIDERS.map(({ company }) => company), "DeepInfra"]) assert.ok(named.includes(name), name);
   });
 });
 

@@ -19,7 +19,7 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 - On a smaller model it was clearly better: 91 against our 77.
 - What agents add is asking: a company can say what it hasn't published.
 
-**About "yes" in a challenge:** code accepts it only for an amount, a wait or a time that it can compare, in a sentence of the company that it has read word by word. For everything else, such as "data must stay in India", the page shows the sentence and says "Read it yourself". A company can still say something false. A challenge can lower the answer to "Will this backup work for you?", and never raise it. It can't change whether the drill says that the backup stays up. Another model can find other things, so the page names the one it used.
+**About "yes" in a challenge:** code accepts it only for an amount, a wait or a time that it can compare, in a sentence of the company that it has read word by word. For everything else, such as "data must stay in India", the page shows the sentence and says "Read it yourself". A company can still say something false. A challenge can lower the answer to "Will this backup work for you?", and never raise it. It can't change whether the drill says that the backup stays up. Another model can find other things, so the page says which model it used.
 
 ## Design
 
@@ -42,8 +42,29 @@ The fastest check is the site itself: open [fallback-drill.pages.dev](https://fa
 | Many suppliers share the companies behind them | [Risk Ledger](https://www.riskledger.com/communities/financial-services-insurance) reports 776 companies behind 98 direct suppliers of 8 financial firms, and 92 possible concentration risks, 62 of them beyond the direct suppliers. On 20 October 2025, [Connect Rocket](https://status.connectrocket.com/upcoming/202510) said that "several of our key telephony partners" were disrupted by one Amazon outage | **How often a backup shares one with the main supplier. We found no count of that.** Risk Ledger sells a product in this area, and "possible" is its word. Connect Rocket doesn't say which partner was a backup |
 | An outage is expensive | 57% of the data centre operators asked said that their last major outage cost more than $100,000 ([Uptime Institute, May 2026](https://uptimeinstitute.com/about-ui/press-releases/uptime-announces-annual-outage-analysis-report-2026)) | What a failed backup costs. It is a survey of data centre operators, not of banks |
 | A main and a backup supplier do fail together | [Okta's status page](https://status.okta.com/), incident I-11899 of 28 October 2026. Many phones in China got no login code. A phone network behind the main text supplier had begun to block its messages, and in the same days the backup had trouble with a company behind it. The switch didn't start by itself, because the main supplier had accepted each message | A shared cause. Okta gave a different one for each supplier, and Fallback would have said "not known" |
-| One firm can use it before any supplier joins | Choose "Use my own suppliers" and paste two lists, or choose "Compare contracts" and compare two from a register | It finds companies that both name. Whether one of them would stop both is still a question to ask. We tried three pairs of real suppliers' public lists, and each ended in a shared cloud company that nobody typed ([T9.26](test-results.md)). A model on our computer read them, not the live one, and a script chose what to tick |
-| A supplier can join without us | [The kit](../kit/README.md), and [the open format](https://fallback-drill.pages.dev/format/) for a site built any other way. One was written from the guide alone, and it works ([T9.59](test-results.md)) | No real supplier has joined. An AI coding agent wrote that site, so we don't know how long a person needs |
+| One firm can use it before any supplier joins | Choose "Compare two suppliers' public lists" and paste both: five steps, or two clicks with made-up lists. Or choose "Compare contracts", for two in a bank's register | It finds companies that both name. Whether one of them would stop both is still a question to ask. We tried three pairs of real suppliers' public lists, and each ended in a shared cloud company that nobody typed ([T9.26](test-results.md)). A model on our computer read them, not the live one, and a script chose what to tick |
+| A supplier can join without us | [The kit](../kit/README.md), which a test adds to an ordinary website as its guide says, [a check](https://fallback-drill.pages.dev/format/#check) that needs nothing installed, and [the open format](https://fallback-drill.pages.dev/format/) for a site built any other way. One was written from the guide alone, and it works ([T9.59](test-results.md)) | No real supplier has joined. An AI coding agent wrote that site, so we don't know how long a person needs |
+
+### The real cases
+
+The site tells these without names (QR-58). Here they are, each read on the date given.
+
+| On the site | Who | Read on |
+| --- | --- | --- |
+| One cloud outage disrupted login codes at a large supplier, October 2025 | Twilio, in [its status report](https://status.twilio.com/incidents/2mjg0mr2pf29) of 20 October 2025, which blames an AWS incident | December 2026 |
+| A rival lists the same cloud | Sinch, in [its list of subprocessors](https://sinch.com/legal/data-protection-agreement-sub-processors/). A list shows use, not what would stop | December 2026 |
+| One carrier's outage took down a country's payment network, July 2022 | [Interac](https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/), Canada. The carrier was Rogers | 31 December 2026 |
+| A cloud outage hit the main text supplier of a firm that sends login codes for others, October 2025 | [Stytch](https://status.stytch.com/cmgzdh3ty05sszejad6bwsml3) | 1 January 2027 |
+| A UK testing programme found that two suppliers relied on the same company | Told by [Risk Ledger](https://riskledger.com/resources/fourth-party-vendor-risk-management), which doesn't name the programme's suppliers and sells a product in this area | 31 December 2026 |
+
+### Our own case
+
+| On the site | Who |
+| --- | --- |
+| Our main AI provider, and the company that hosts this site | Cloudflare, for both |
+| Two other companies take over | [Vaaya](https://vaaya.ai/free-llm-api), then Groq |
+| The two we dropped, and the service behind them | OpenRouter's [free Gemma](https://openrouter.ai/google/gemma-4-26b-a4b-it:free) and Google AI Studio itself. Both ran on Google AI Studio |
+| Behind both backups is a company that lists the same cloud | [Groq](https://trust.groq.com/subprocessors) and [DeepInfra](https://trust.deepinfra.com/subprocessors), which runs Vaaya's models, both list Google's cloud |
 
 ## Quality of the Idea
 

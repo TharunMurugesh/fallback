@@ -409,6 +409,15 @@ fieldset.tm-field legend {
 .step-mark + :is(h2, .verdict-about) {
   margin-top: -4px;
 }
+.next > summary {
+  cursor: pointer;
+}
+.next > summary > h2 {
+  display: inline;
+}
+.next > :not(summary) {
+  margin-top: 14px;
+}
 .stage h2:focus {
   outline: none;
 }

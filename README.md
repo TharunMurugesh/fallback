@@ -20,6 +20,7 @@ Three clicks to the first result. No account, no AI key.
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | See the proof for each judging criterion   | Read [the proof, on one page](docs/proof.md)                                                    |
 | Check your own two suppliers               | Choose "Use my own suppliers". None of them has to join first                                   |
+| Compare two suppliers' public lists        | Choose "Compare two suppliers' public lists" and paste both. An AI model reads them             |
 | Compare two contracts in a bank's register | Choose "Compare contracts" in the side bar. Nothing you paste leaves the page                   |
 | Let your company answer drills             | Follow the [kit](kit/README.md), or the [open format](https://fallback-drill.pages.dev/format/) |
 
@@ -31,6 +32,19 @@ An entry for the Open Agentic Web Challenge. The five companies in the demo are 
 - **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
 - **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
 - **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 110 of Cloudflare's units or so in eight runs on the live site on 31 December 2026, and 72 on average in 60 shorter trial runs on 28 December. The free plan has 10,000 units a day, so about 90 challenges for everyone together. When they are gone, free plans at Vaaya and Groq take over, for about 25 more. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0012, on top of $5 a month.
+
+## Who gets what you type
+
+The site names no real company, so the names are here. Drills send nothing to an AI model. When you chat, start a challenge or have a list read, the text goes to one of these:
+
+| When                     | Company                                   | What it says it keeps                                                                                                                                                       |
+| ------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First                    | Cloudflare                                | No inputs or outputs of a normal request                                                                                                                                    |
+| If that one can't answer | Vaaya, which runs its models at DeepInfra | [Vaaya](https://vaaya.ai/privacy): no requests, but a short start of the first message with personal details removed. [DeepInfra](https://deepinfra.com/docs/data): nothing |
+| If that one can't either | Groq                                      | [None by default](https://console.groq.com/docs/your-data), and up to 30 days to look into a failure or abuse                                                               |
+| With a key of your own   | Only the provider you choose              | Its own terms. Google doesn't allow its free keys here in the EEA, Switzerland and the UK, so use a paid one there                                                          |
+
+We keep no text. [More on privacy](docs/architecture.md#8-trust-and-privacy).
 
 ## Run it on your computer
 
@@ -91,6 +105,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-**Types:** 41 of our 97 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 43 of our 102 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).
