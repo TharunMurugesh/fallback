@@ -106,10 +106,9 @@ describe("on the page", () => {
     const from = sites.requests.length;
     await page.click("#setup .actions [data-lists]");
     await page.click("#lists-sample");
-    assert.match(await page.innerText("#lists-status"), /These companies are made up/);
     assert.match(
       await page.innerText("#lists-result"),
-      /2 companies are on both lists[\s\S]*Tolverne Telecom[\s\S]*Cloud X/,
+      /2 companies are on both lists[\s\S]*Tolverne Telecom[\s\S]*Cloud X[\s\S]*The companies in it are made up\.$/,
     );
     assert.deepEqual(
       sites.requests.slice(from).filter(({ path }) => path.startsWith("/v1/")),

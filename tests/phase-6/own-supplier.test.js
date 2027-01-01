@@ -76,7 +76,7 @@ describe("a pasted supplier built from the kit works in a drill after approval",
     await page.click(".own:not([hidden]) button");
     assert.equal(await page.inputValue("[name=backup]"), sites.host("theirs"));
     assert.ok((await page.textContent("#summary")).includes(`${sites.host("theirs")} is the backup`));
-    assert.equal(await page.isVisible("#made-up"), false, "a real company was called made up");
+    assert.ok(!(await page.innerText("#made-up")).includes("theirs"), "a real company was called made up");
     await page.click("#run");
     await page.locator("#card").waitFor();
     assert.ok(!contacted.has("theirs"));

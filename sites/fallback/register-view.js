@@ -1,6 +1,7 @@
 import { compareContracts, directProvider, readRegister } from "./core/register.js";
 import { el } from "./dom.js";
 import { SAMPLE_CHAINS, SAMPLE_PROVIDERS } from "./register-sample.js";
+import { exampleNote } from "./report-view.js";
 import { list } from "./words.js";
 
 const MOST_PROBLEMS = 8;
@@ -28,6 +29,7 @@ export function openRegister() {
     result.replaceChildren(
       ...(pair.hidden ? [] : resultOf(register, main.value, backup.value)),
       ...problemsIn(register.problems),
+      ...(chains.value === SAMPLE_CHAINS && !pair.hidden ? [exampleNote("register")] : []),
     );
   };
   for (const input of [chains, providers, main, backup]) input.addEventListener("input", compare);
@@ -68,7 +70,7 @@ export function openRegister() {
           result,
         ]),
         el("div", { class: "actions" }, [
-          button("Try a made-up register", "register-sample", sample),
+          button("Try an example register", "register-sample", sample),
           button("Close", "register-close", () => dialog.close()),
         ]),
       ]),

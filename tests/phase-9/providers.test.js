@@ -337,7 +337,7 @@ describe("what a visitor sees when a provider fails", () => {
     assert.deepEqual(inOrder(used), [GEMMA, VAAYA, GROQ, GLM]);
     assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
     await page.locator("#play-recording").click();
-    await page.getByText("Recorded, not live").first().waitFor();
+    await page.locator("#recording-note").waitFor();
     await page.keyboard.press("Escape");
     await runDrill(page);
     assert.match(await headline(page), /Stays up/);

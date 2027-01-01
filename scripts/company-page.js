@@ -22,8 +22,9 @@ export function pageWords({ brand, facts, names, isMadeUp }) {
   return {
     brand: asHtml(brand),
     service: asHtml(facts.service),
+    note_mark: isMadeUp ? '<a class="note-mark" href="#made-up" aria-label="Note about this company">*</a>' : "",
     made_up: isMadeUp
-      ? '<p class="made-up">This company is made up. It belongs to the demo of Fallback, which finds out whether a backup supplier would fail too.</p>'
+      ? `<p class="made-up" id="made-up" role="note"><span aria-hidden="true">*</span> ${asHtml(brand)} is a made-up company in the demo of Fallback, which finds out whether a backup supplier would fail too. It is made up so that we never speak for a real one. The site works: its answers and its assistant are live, so you can test them.</p>`
       : "",
     terms: termsSection(facts.agent_facts ?? []),
     more: facts.on_request?.length > 0 ? "<p>Not all our terms are on this page. Ask us about yours.</p>" : "",

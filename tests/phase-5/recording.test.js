@@ -141,13 +141,21 @@ describe("on the page", () => {
     const from = sites.requests.length;
     await page.click("#play-recording");
     const dialog = page.locator("#recording");
-    assert.match(await dialog.textContent(), /Recorded, not live/);
+    const note = dialog.locator("#recording-note");
+    assert.match(await note.textContent(), /^\* Recorded on /);
+    assert.ok((await note.textContent()).includes(kept.entries[0].date));
+    assert.ok(
+      await note.evaluate((element) => {
+        const [part, whole] = [element, element.closest("dialog")].map((one) => one.getBoundingClientRect());
+        return part.height > 0 && part.top >= whole.top && part.bottom <= whole.bottom;
+      }),
+      "the note is off the screen",
+    );
     assert.match(await dialog.textContent(), /This is about that drill, not the one on your page/);
     assert.ok(
       (await dialog.locator(".facts").textContent()).includes("Stays up if Cloud X fails, on Quillping's word"),
       "its own drill's verdict",
     );
-    assert.ok((await dialog.locator(".facts").textContent()).includes(kept.entries[0].date));
 
     assert.equal(await visible(page).count(), 1);
     await page.click("#next-step");
@@ -167,13 +175,13 @@ describe("on the page", () => {
     assert.deepEqual(sites.requests.slice(from), []);
   });
 
-  test("on a phone, its label and its buttons are in view at every step", async (t) => {
+  test("on a phone, its note and its buttons are in view at every step", async (t) => {
     const page = await openWith(t, recording(), { viewport: { width: 360, height: 740 } });
     await runDrill(page);
     await page.click("#play-recording");
     const next = page.locator("#next-step");
     while (await next.isVisible()) {
-      for (const part of ["#recording .tm-tag", "#next-step", "#close-recording"]) {
+      for (const part of ["#recording-note", "#next-step", "#close-recording"]) {
         const box = await page.locator(part).boundingBox();
         assert.ok(box.y >= 0 && box.y + box.height <= 740, `${part} is at ${box.y}`);
       }

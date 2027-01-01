@@ -42,14 +42,25 @@ describe("the first screen and the Assistant tab", () => {
       const intro = await page.innerText(".intro");
       assert.match(intro, /anyone who pays for a backup supplier/);
       assert.match(intro, /a bank's customers can't sign in without codes sent by text/);
-      assert.match(intro, /Mottlecode sends them, and Brindletext is the backup/);
-      assert.match(await page.innerText("#made-up"), /made-up companies/i);
+      assert.match(intro, /Mottlecode\* sends them\. Brindletext is the backup/);
+      assert.ok(await isInView(page, ".intro .note-mark"), "nothing points to the note about the companies");
       assert.match(intro, /not what happens to you when one fails\. Our agents ask\./);
       assert.match(intro, /In October 2025, one cloud outage disrupted login codes at a large supplier/);
       assert.ok(await isInView(page, ".intro"));
       assert.ok(await isInView(page, "#run"), "the button that starts the drill is off the first screen");
     });
   }
+  test("the asterisk leads to the note that the companies are made up, and the note leads back", async (t) => {
+    const page = await visit(t);
+    await page.click(".intro .note-mark");
+    await page.waitForFunction(() => {
+      const note = document.querySelector("#made-up").getBoundingClientRect();
+      return note.top >= 0 && note.bottom <= innerHeight;
+    });
+    assert.match(await page.innerText("#made-up"), /The companies in this demo.* are made up\./);
+    await page.click("#made-up a");
+    await page.waitForFunction(() => document.querySelector("#who-for").getBoundingClientRect().top >= 0);
+  });
   test("the real case links to its sources, names no company, and doesn't say that anyone was asked", async (t) => {
     const page = await visit(t);
     assert.match(await page.locator("#it-happens a").getAttribute("href"), /\/docs\/proof\.md#the-real-cases$/);

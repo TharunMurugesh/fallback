@@ -138,7 +138,9 @@ test("QR-25 each of our companies has a look of its own, and says that it is mad
   const out = join(folder, "looks");
   build({ out, hosts: liveHosts() });
   const looks = COMPANIES.map((site) => {
-    assert.ok(readFileSync(join(out, site, "index.html"), "utf8").includes("This company is made up."), site);
+    const html = readFileSync(join(out, site, "index.html"), "utf8");
+    assert.match(html, /class="service">[^<]*<a class="note-mark" href="#made-up"/, site);
+    assert.match(html, /id="made-up"[^\n]* is a made-up company in the demo of Fallback/, site);
     const css = readFileSync(join(out, site, "brand.css"), "utf8");
     return ["paper", "accent", "text-font"].map((setting) => css.match(new RegExp(`--${setting}: (.*);`))?.[1]);
   });

@@ -12,10 +12,9 @@
   <body>
     <header>
       <h1>{{brand}}</h1>
-      <p class="service">{{service}}</p>
+      <p class="service">{{service}}{{note_mark}}</p>
     </header>
     <main>
-      {{made_up}}
       {{terms}}
       <section class="outages">
         <h2>If another company goes down</h2>
@@ -35,6 +34,7 @@
           <div data-ns-slot="settings"></div>
         </div>
       </section>
+      {{made_up}}
     </main>
   </body>
 </html>

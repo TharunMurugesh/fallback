@@ -74,7 +74,7 @@
             <h1 class="tm-heading" tabindex="-1">Will your backup <span class="tm-accent">fail too?</span></h1>
             <p class="tm-lead" id="why-agents">Public lists show who your suppliers depend on, but not what happens to you when one fails. Our agents ask.</p>
             <div class="intro-more">
-              <p class="tm-body" id="who-for">For anyone who pays for a backup supplier. Here, a bank's customers can't sign in without codes sent by text. Mottlecode sends them, and Brindletext is the backup.</p>
+              <p class="tm-body" id="who-for">For anyone who pays for a backup supplier. Here, a bank's customers can't sign in without codes sent by text. Mottlecode<a class="note-mark" href="#made-up" aria-label="Note about these companies">*</a> sends them. Brindletext is the backup.</p>
               <p class="tm-body" id="it-happens">In October 2025, one cloud outage <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md#the-real-cases" rel="noopener">disrupted login codes at a large supplier</a>. A rival lists the same cloud.</p>
             </div>
           </div>
@@ -83,7 +83,6 @@
             <form class="setup tm-panel tm-glass" id="setup" aria-labelledby="setup-title">
               <div class="setup-head">
                 <h2 class="step-mark" id="setup-title"><span class="step-no">1</span> Set up</h2>
-                <span class="tm-tag" id="made-up">Made-up companies</span>
               </div>
               <p class="tm-title" id="summary">{{first_drill}}</p>
               <button class="in-text change" id="change" type="button" aria-expanded="false" aria-controls="fields">Change the drill</button>
@@ -114,6 +113,7 @@
 
             <div class="stage" id="stage"></div>
           </div>
+          <p class="tm-body footnote" id="made-up" role="note"><span aria-hidden="true">*</span> The companies in this demo, such as Mottlecode and Cloud X, are made up. We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. The drill itself works: each supplier answers from its own website, and the same rules judge your own suppliers. <a class="text-link" href="#who-for">Back to the top</a></p>
         </section>
 
         <section class="view how" id="how" data-view="How it works" aria-labelledby="how-title" hidden>

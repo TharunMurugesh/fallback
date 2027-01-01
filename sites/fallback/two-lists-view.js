@@ -1,7 +1,7 @@
 import { el } from "./dom.js";
 import { listProblem } from "./pasted-list.js";
 import { messageAbout } from "./report.js";
-import { copyButton } from "./report-view.js";
+import { copyButton, exampleNote } from "./report-view.js";
 import { compareLists, SAMPLE } from "./two-lists.js";
 
 const guide = () => new URL("./format/", import.meta.url).href;
@@ -49,7 +49,8 @@ export function openTwoLists(readList) {
   const sample = () => {
     boxes[0].value = SAMPLE.main.text;
     boxes[1].value = SAMPLE.backup.text;
-    show(SAMPLE.main, SAMPLE.backup, "These companies are made up. ");
+    show(SAMPLE.main, SAMPLE.backup);
+    result.append(exampleNote("comparison"));
   };
   const quiet = { class: "tm-button tm-button-quiet", type: "button" };
   const start = el("button", { class: "tm-button", type: "button", id: "lists-compare", onclick: compare }, "Compare");
@@ -71,7 +72,7 @@ export function openTwoLists(readList) {
       ]),
       el("div", { class: "actions" }, [
         start,
-        el("button", { ...quiet, id: "lists-sample", onclick: sample }, "Try two made-up lists"),
+        el("button", { ...quiet, id: "lists-sample", onclick: sample }, "Try example lists"),
         el("button", { ...quiet, id: "lists-close", onclick: () => dialog.close() }, "Close"),
       ]),
     ]),

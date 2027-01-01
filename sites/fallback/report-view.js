@@ -78,6 +78,10 @@ function messages(finished, silent) {
   ]);
 }
 
+/** @param {string} what */
+export const exampleNote = (what) =>
+  el("p", { class: "tm-body footnote", role: "note" }, `This is an example ${what}. The companies in it are made up.`);
+
 /** @param {() => HTMLElement} showInstead */
 export function copyButton(label, id, text, showInstead) {
   const said = el("span", { class: "tm-body", role: "status" });

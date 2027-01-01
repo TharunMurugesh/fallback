@@ -219,8 +219,6 @@ export class View {
     }
     form.querySelector("#summary").textContent = setupText(setup, name);
 
-    const isAllMadeUp = [setup.failure, setup.main, setup.backup].every((host) => this.#samples.has(host));
-    form.querySelector("#made-up").hidden = !isAllMadeUp;
     this.#showProblem(state);
     form.querySelector("#fields").disabled = this.#drill.isBusy;
     form.querySelector("#use-own").disabled = this.#drill.isBusy;

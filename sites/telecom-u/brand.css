@@ -31,9 +31,6 @@ main > section {
   padding-block: 1.5rem;
   border-top: 2px solid var(--ink);
 }
-.made-up {
-  padding-bottom: 1.5rem;
-}
 @media (min-width: 800px) {
   :is(.terms, .outages) {
     display: grid;

@@ -64,11 +64,18 @@ export class Recording {
     const close = el("button", { class: "tm-button tm-button-quiet", type: "button", id: "close-recording" }, "Close");
     const dialog = el(
       "dialog",
-      { class: "tm-dialog tm-glass recording", id: "recording", "aria-labelledby": "recording-title" },
+      {
+        class: "tm-dialog tm-glass recording",
+        id: "recording",
+        "aria-labelledby": "recording-title",
+        "aria-describedby": "recording-note",
+      },
       [
         el("header", {}, [
-          el("p", { class: "tm-tag", "data-state": "active" }, "Recorded, not live"),
-          el("h2", { class: "tm-title", id: "recording-title", tabindex: -1 }, "A real challenge from this site"),
+          el("h2", { class: "tm-title", id: "recording-title", tabindex: -1 }, [
+            "A real challenge from this site",
+            el("span", { "aria-hidden": "true" }, "*"),
+          ]),
         ]),
         el("div", { class: "played", tabindex: 0, role: "group", "aria-label": "The recorded challenge" }, [
           el("dl", { class: "facts tm-body" }, [
@@ -77,7 +84,6 @@ export class Recording {
               `${setting}. ${names(drill.main)} is the main supplier and ${names(drill.backup)} is the backup.`,
             ),
             fact("Before the challenge", headline),
-            fact("Recorded on", el("span", { class: "tm-num" }, challenge.date)),
             fact("AI model", el("span", { class: "tm-code" }, modelName(challenge.model))),
           ]),
           el(
@@ -86,6 +92,12 @@ export class Recording {
             "This is about that drill, not the one on your page. What our agents find can lower an answer, but never raise it.",
           ),
           el("ol", { class: "steps-played", "aria-live": "polite" }, steps),
+        ]),
+        el("p", { class: "tm-body footnote", id: "recording-note", role: "note" }, [
+          el("span", { "aria-hidden": "true" }, "* "),
+          "Recorded on ",
+          el("span", { class: "tm-num" }, challenge.date),
+          ", so you can see one even when the free AI is used up. To run a live one, close this and write your own note.",
         ]),
         el("div", { class: "actions" }, [next, all, close]),
       ],
