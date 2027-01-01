@@ -1,6 +1,3 @@
-// Draws what a visitor can take away: the report, and a message for each company that didn't answer.
-// Copying and printing happen on their computer. Nothing is sent.
-
 import { el, stepMark } from "./dom.js";
 import { messageTo, reportText, silentCompanies } from "./report.js";
 
@@ -9,7 +6,7 @@ const guide = () => new URL("./format/", import.meta.url).href;
 /**
  * @param {any} finished
  * @param {{ doubts: any, entries: any[] }} challenged
- * @param {HTMLInputElement} keepBox Whether the work stays on this computer (FR-73).
+ * @param {HTMLInputElement} keepBox
  */
 export function takeAway(finished, { doubts, entries }, keepBox) {
   const text = () => reportText(finished, { doubts, entries, madeOn: new Date().toISOString() });
@@ -81,7 +78,7 @@ function messages(finished, silent) {
   ]);
 }
 
-/** @param {() => HTMLElement} showInstead Where the visitor can select the text when the browser won't copy it. */
+/** @param {() => HTMLElement} showInstead */
 export function copyButton(label, id, text, showInstead) {
   const said = el("span", { class: "tm-body", role: "status" });
   const copy = async () => {

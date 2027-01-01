@@ -1,7 +1,3 @@
-// Plays the one recorded challenge, for visitors when no live one can run, or who want to see one
-// first (FR-66). It opens in its own panel and says which drill it belongs to, so it can't be taken
-// for a comment on the verdict on the page.
-
 import { doubtsAbout } from "./challenges.js";
 import { judge } from "./core/judge.js";
 import { el } from "./dom.js";
@@ -15,7 +11,7 @@ export class Recording {
     this.#page = page;
   }
 
-  /** @returns {Promise<boolean>} Whether this site has one. A site built before the first live run doesn't. */
+  /** @returns {Promise<boolean>} */
   async load() {
     try {
       const response = await fetch(new URL("./recording.json", import.meta.url));
@@ -70,7 +66,6 @@ export class Recording {
       "dialog",
       { class: "tm-dialog tm-glass recording", id: "recording", "aria-labelledby": "recording-title" },
       [
-        // The label and the buttons stay in view, and only the part between them scrolls.
         el("header", {}, [
           el("p", { class: "tm-tag", "data-state": "active" }, "Recorded, not live"),
           el("h2", { class: "tm-title", id: "recording-title", tabindex: -1 }, "A real challenge from this site"),
@@ -103,10 +98,7 @@ export class Recording {
 
 const fact = (term, value) => el("div", {}, [el("dt", {}, term), el("dd", {}, value)]);
 
-/**
- * The questions, the replies and the findings, in the order they came.
- * @param {string[]} [label] The label that the page gives after it, with its causes.
- */
+/** @param {string[]} [label] */
 export function stepsOf(challenge, names, label = []) {
   const { note, handover, replies, needs = [] } = challenge;
   const spoken = (who, text, isCompany = false) => (text ? [{ who, text, isCompany }] : []);

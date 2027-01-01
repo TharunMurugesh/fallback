@@ -1,21 +1,12 @@
 # Fallback: product requirements
 
-Version 2.0, 2026-12-27. Status: design approved, wording still a draft. Earlier versions answered five hostile reviews of the documents and the organisers' two published Q&As (section 10.2). Version 2.0 answers the first full review of the **working build**, on 26 December. That review found that:
-- outsiders couldn't get the kit, the checker or the code
-- the agents could drop part of what the user said, and still say that the need was met
-- a backup could bring its own false telecom and earn a "holds"
-- a firm whose suppliers haven't joined got back little more than it typed in
-- nothing measured whether the agents do better than a simpler design
-
-The new and changed requirements are listed in [section 15](#15-what-version-20-changed).
-
-This document says what Fallback must do and how we will prove it. The design choices behind it are listed in section 12, the [specification](specification.md) says what it is built with, and the [architecture](architecture.md) shows how the parts work together. The [problem statement](problem-statement.md) has the wording for the submission.
+This document says what Fallback must do, and how each part is checked. The [architecture](architecture.md) shows how the parts work together and gives the reasons behind the design. The [problem statement](problem-statement.md) is the short version.
 
 **How to read it.** Each requirement has a permanent ID, a priority and a check.
-- **Must:** we don't submit without it. **Should:** built once every Must passes. **Could:** only if time is left.
+- **Must:** the product isn't complete without it. **Should:** built once every Must passes. **Could:** nice to have.
 - Checks: **auto** (a script or test), **manual** (a written walkthrough), **review** (someone reads it).
 - **Needed company:** an outside company that a supplier's service can't run without, such as its telecom company.
-- The structure follows ISO/IEC/IEEE 29148 (requirements) and ISO/IEC 25010 (quality areas), scaled down to a 19-day project.
+- The structure follows ISO/IEC/IEEE 29148 (requirements) and ISO/IEC 25010 (quality areas), scaled down to a small project.
 
 ## 1. Product in brief
 
@@ -32,7 +23,6 @@ This document says what Fallback must do and how we will prove it. The design ch
 | **Resilience lead** at a mid-sized bank or insurer (main user) | Find failures that would take down both suppliers, before they happen | Sends each supplier a separate questionnaire and compares the answers by hand |
 | **Supplier's assurance team** | Answer once, in one format, and stay in control of what is shared | Answers "multiple requests in varying formats" |
 | **Site builder** | Make a supplier's site able to answer drills | No shared format found |
-| **Challenge judge** | Understand and try the product in a few minutes, possibly without a model key | Not applicable |
 
 We have not interviewed these users. The first two rows come from the published sources below, except two details that are **our assumptions, with no source:** that the bank or insurer is mid-sized, and that it compares the answers by hand.
 
@@ -130,7 +120,7 @@ Large suppliers have less reason to join, and we don't assume they will.
 - **Listing it isn't a dead end.** The honest supplier's result reads "Not known. Holds if Cloud Y stays up", not a bare "not known" (BR-15).
 - **Leaving it out must be said out loud.** Every supplier states whether it runs on its own servers or on a company in its list. If it says neither, every "holds" carries the warning "This supplier doesn't say where it runs" (BR-16). A supplier can still lie, but then the false statement is on its own site with a date.
 
-**What if almost nobody answers?** That is the likely start, so we measured it. This is the share of drills that end in something better than "not known", in invented worlds where every answer is true ([method and limits](architecture.md#14-what-has-been-tried-and-what-hasnt)):
+**What if almost nobody answers?** That is the likely start, so we measured it. This is the share of drills that end in something better than "not known", in invented worlds where every answer is true ([method and limits](architecture.md#12-what-has-been-tried-and-what-hasnt)):
 
 | Who answers for themselves | The firm enters nothing | It knows half of the rest | It knows all of the rest |
 |---|---|---|---|
@@ -170,8 +160,8 @@ Read in the rules themselves on 28 December 2026. **Fallback doesn't make a bank
 
 | Check | Result |
 |---|---|
-| **Data.** Can it read what a bank already holds? | Yes, for a made-up register in the EU's layout. It shows the shared companies and owners, and nothing is sent (T9.62, T9.63). We haven't seen a real bank's register |
-| **Real lists.** Does it find something that nobody typed? | Yes, in three pairs of three: a shared cloud company each time (T9.26) |
+| **Data.** Can it read what a bank already holds? | Yes, for a made-up register in the EU's layout. It shows the shared companies and owners, and nothing is sent. We haven't seen a real bank's register |
+| **Real lists.** Does it find something that nobody typed? | Yes, in three pairs of three: a shared cloud company each time |
 | **A real event.** What would it have said before Okta's outage in October 2026? | "Not known", with a question for each supplier. It wouldn't have named the phone network, because neither supplier's list does |
 | **Duty.** Which duties does it help with? | Parts of those in the table above. It covers none of them in full |
 
@@ -186,7 +176,7 @@ So a bank has the duty, and an EU bank has the lists. **Whether one would choose
 | The verdict can be trusted (**main measure**) | Correct verdicts on the known-answer set (QR-01) | 100%, with no false "holds" |
 | A newcomer understands it fast | Clicks from opening the site to the first verdict, without a key | 3, counting both approval cards |
 | Others can join without us | Time to add a new supplier in a clean folder, using only the kit's README | 30 minutes or less |
-| A firm gains something with nobody on board | With two suppliers that don't answer, the user ends with a failure or a question they didn't type in (T9.26) | In all three trials with real public lists |
+| A firm gains something with nobody on board | With two suppliers that don't answer, the user ends with a failure or a question they didn't type in | In all three trials with real public lists |
 | The agents don't give false comfort (**second main measure**) | Needs called "yes" although a published fact rules them out, on cases that played no part in building (QR-06) | 0 of 60 runs |
 | It meets the challenge's Stage 1 rules | `check_site.mjs` result on every site we publish | PASS on all |
 
@@ -299,12 +289,12 @@ Checked in the challenge repo on 23 December 2026: the spec, the linking guide, 
 | FR-54 | A checker shall tell a builder which answers are invalid, why, and how to fix them. It shares the page's own checking code | Must | auto |
 | FR-107 | A supplier shall be able to check its live site on the format's page, with nothing to install. It shall get the same reasons and fixes as from the checker's command (FR-54). Nothing shall be asked before the click, and then only that site | Should | auto |
 | FR-55 | A supplier shall be able to run the built-in failures against its own site and see its own gaps, without a customer | Could | manual |
-| FR-56 | The site shall offer other agentic sites two read-only actions: list the failures it supports, and explain the answer format. This is the second Should to build | Should | auto |
+| FR-56 | The site shall offer other agentic sites two read-only actions: list the failures it supports, and explain the answer format. | Should | auto |
 | FR-57 | Every site built from the kit shall say in its public manifest that it answers drills, in which format version, and where its facts are. Starting from Fallback's public files alone, a program shall be able to find a supplier that answers and the companies it says it needs | Must | auto |
 | FR-58 | For any company without a usable answer, the user shall be able to enter their own reading: works, stops or back after a time, the companies it needs, where they read it, and the date. They shall also be able to name a failed company of their own. A real answer from the company always wins. The result shall be marked "on your own reading", shall read "would hold" and never plain "holds", and shall never be sent to a company or to us | Must | auto |
 | FR-59 | Pasting shall also be tested with a supplier that wrote its own code for the format. The checker shall fail a review date that moves when the clock moves | Should | auto |
 | FR-77 | A needed company shall be able to list, in an optional field of its answer, customers that agreed to be named. When that list names the supplier, the page says that both confirm the link. Fallback never tells a needed company who listed it | Should | auto |
-| FR-78 | The entry's sites shall be on the challenge's own list of sites, so that other agents can find them. Decided on 1 January 2027: not yet, and the submission doesn't need it | Should | review |
+| FR-78 | The entry's sites shall be on the challenge's own list of sites, so that other agents can find them. Planned | Should | review |
 
 ### 7.7 Challenge the verdict
 
@@ -366,7 +356,7 @@ This is every real firm today, so it must end in something the firm didn't type 
 
 ## 8. Verdict rules
 
-These are product rules. The code must follow them. The reasons are in [section 15 of the architecture](architecture.md#15-decisions-and-reasons).
+These are product rules. The code must follow them. The reasons are in [section 13 of the architecture](architecture.md#13-decisions-and-reasons).
 
 **Terms**
 - **Usable answer:** follows the format, answers this drill's question, covers the user's plan if they gave one (FR-08), is in date, and is not "doesn't know" or "won't say". A company that is itself the failed one can't usably claim to be up.
@@ -428,14 +418,14 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 
 | ID | Requirement | Priority | Check |
 |---|---|---|---|
-| QR-01 | A published set of at least 50 made-up cases with known answers shall cover every row and rule in section 8 and every area listed in [section 16 of the architecture](architecture.md#16-cases-the-tests-must-include). All shall pass, with no false "holds". At least 100,000 random drills shall also be compared with a simulation that knows the real outcome. Every published error rate shall stand beside that of a plain reference, which believes the two suppliers and asks nobody else, in the same worlds. Those shall include worlds where companies are mistaken, where lists leave a company out, and where each company knows only its own list. The known limits shall be in the set, marked as such | Must | auto |
+| QR-01 | A published set of at least 50 made-up cases with known answers shall cover every row and rule in section 8 and every area listed in [section 14 of the architecture](architecture.md#14-cases-the-tests-must-include). All shall pass, with no false "holds". At least 100,000 random drills shall also be compared with a simulation that knows the real outcome. Every published error rate shall stand beside that of a plain reference, which believes the two suppliers and asks nobody else, in the same worlds. Those shall include worlds where companies are mistaken, where lists leave a company out, and where each company knows only its own list. The known limits shall be in the set, marked as such | Must | auto |
 | QR-02 | After any change to the agents, 20 challenges in a row with the default model shall repeat the four practice notes, five times each: load, weekend switching, sender names, and one that no company's facts cover. At least 19 shall finish, and none shall show a wrong verdict or a false "yes". This only shows that nothing broke. The notes were known while the agents were built, so QR-06 is the real test | Must | manual |
 | QR-03 | If the assistant fails to load, the page's own controls, sample drill and explanations shall still work | Must | auto |
-| QR-04 | All sites shall stay up and free to use, during judging and after it, with an uptime check at least every 15 minutes. No public text shall name a day on which they close. Judging ends on 19 January, 06:30 IST, and winners are announced on or around the same day, 21:30 IST | Must | auto |
-| QR-09 | The practice cases shall also run on the second model, which takes over when the first one fails. The scores are published beside the first model's. A false "yes" is fixed before the submission | Must | manual |
+| QR-04 | All sites shall stay up and free to use, with an uptime check at least every 15 minutes. No public text shall name a day on which they close. | Must | auto |
+| QR-09 | The practice cases shall also run on the second model, which takes over when the first one fails. The scores are published beside the first model's. A false "yes" is fixed before anything else | Must | manual |
 | QR-05 | Five challenges shall also be run on one small open model (about 4B) and one larger model that a free key can run. The results are published as they are, with no pass mark | Should | manual |
 | QR-06 | **Sealed cases.** At least 30 cases shall be written and committed before the agents' instructions change, and not used while changing them. At least 12 have two or more needs, 5 have a supplier with several needed companies, 4 can't be answered from any facts, and 5 come from other trades than text messages. Each has a key that code can check. Each runs twice on the default model. **Pass marks, set on 27 December:** no false "yes" in 60 runs, every need accounted for in all 60, the right status for at least 80% of needs, and the right second company in at least 80% of the runs that need one. If it fails, the results are published, the fault is fixed on the practice cases, and a **new** sealed set is written | Must | manual |
-| QR-07 | **Simpler designs.** The same cases shall run on two of them: one model that reads both companies' public facts, and the user's note sent straight to both companies' agents. The number of right statuses and false "yes" shall be published for all three, whichever is best. If a simpler one does as well, the submission shall say so, and shall not claim that several agents are more accurate | Must | manual |
+| QR-07 | **Simpler designs.** The same cases shall run on two of them: one model that reads both companies' public facts, and the user's note sent straight to both companies' agents. The number of right statuses and false "yes" shall be published for all three, whichever is best. If a simpler one does as well, the documents shall say so, and shall not claim that several agents are more accurate | Must | manual |
 | QR-08 | Every run behind QR-06 and QR-07 shall be in the repository in full: the note, each question and reply, the findings, the model and the time. A script shall work out the published scores from those files alone | Must | auto |
 
 ### Speed
@@ -480,7 +470,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 
 | ID | Requirement | Priority | Check |
 |---|---|---|---|
-| QR-40 | Code, format, kit and test cases shall be public under an open-source licence, with third-party licences kept. Every link on the live sites shall open for someone who isn't signed in. Due on 28 December, because the shared tools can't count while nobody can open them | Must | review |
+| QR-40 | Code, format, kit and test cases shall be public under an open-source licence, with third-party licences kept. Every link on the live sites shall open for someone who isn't signed in. | Must | review |
 | QR-41 | Every push shall run the tests, the known-answer set and the file checks. The type check shall cover every file that is marked for one, the proxy, the guard and the challenge among them | Must | auto |
 | QR-42 | A new developer shall be able to run all six sites locally from the README within 15 minutes | Should | manual |
 | QR-43 | The README shall say what to change before someone puts their own copy online. A deploy shall refuse to run with our host names on another account | Should | manual |
@@ -499,84 +489,23 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-58 | No page shall name a real company, whether as a supplier, as what fails, in a story or as evidence. The README and the documents shall name them, with sources, one link away. That goes for the AI companies that get a visitor's words too: the page shall say that another company gets them, and link to who it is, before anything is typed. Two exceptions: what the visitor types or pastes, and the challenge runtime's own form for an AI key, which has to name the providers | Must | auto |
 | QR-49 | A second sealed set shall have amounts in other units of time, other words for "if" and other words for the same thing. It is written after the rules are fixed, and committed before the first run. All three designs run on it twice, and every run is published | Must | manual |
 
-## 10. Challenge requirements
-
-| ID | Requirement | Priority | Check |
-|---|---|---|---|
-| CR-01 | Each of the six sites shall publish an agent manifest and network file that pass the challenge's checker, including one real model request on the final version. Fallback's manifest shall list the five company sites as peers, although its policy is open | Must | auto |
-| CR-02 | Fallback's network shall have at least two agents with different jobs, the lead and the challenger, and use at least one of the page's own actions. A challenge shall involve the agents of up to three sites: ours, the supplier's and its telecom's | Must | auto |
-| CR-03 | The live site shall behave as the video and description show | Must | manual |
-| CR-04 | The video shall be under 2 minutes, public on YouTube, show the site in a browser and be explained by the entrant in their own voice. It shall have no third-party trademarks or unlicensed music | Must | review |
-| CR-05 | The video shall follow the script in section 10.1, with the first verdict on screen within 30 seconds | Must | review |
-| CR-06 | The submission shall include the site URL, English description, at least one screenshot, and links to the format, kit and checker as shared tools. The description shall take the four criteria one by one, and say what each partner site does, how we keep a hostile supplier out, which models we tested, and which are too small. It shall give the results of QR-06 and QR-07 with their failures, and say what a firm gets when no supplier has joined | Must | review |
-| CR-07 | The submission shall say that all companies are made up, and keep to the limits in "What we can't claim". Every claim on the site and in the submission shall have a source, or be worded as an assumption | Must | review |
-| CR-08 | If Otari is used, the submission shall include the account email and a short note on a problem met and how to improve it | Must | review |
-| CR-09 | The entry shall be submitted by 6 January 2027, 12:00 IST, which leaves over five days before the deadline of 11 January, 21:30 IST | Must | review |
-
-### 10.1 The two-minute video
-
-| Time | On screen | Point made |
-|---|---|---|
-| 0:00 | The home page, with its "Made-up companies" tag | A bank pays for a backup for its login codes. Will one outage take both? The companies are made up |
-| 0:12 | The ready-made drill: Cloud X is down for 4 hours. Two suppliers approved, then the telecom behind them. **Don't count on it if Cloud X fails**, with the picture of Cloud X, the telecom and both suppliers | Each company answers from its own site. The backup says that it keeps working. The company behind it says that it won't. Fixed rules decide, not AI |
-| 0:35 | "Try Quillping as the backup": both verdicts side by side. **Stays up if Cloud X fails, on Quillping's word** | This one stays up, on its own word. Can it take the bank on? |
-| 0:45 | "Let our agents check them", with "We must be switched on within an hour". One approval, then **Will this backup work for you? No**, and beside it "Not in its published answers. Its assistant told us." | What agents add: they ask for what isn't published. Two hours' wait, and a sign-in that runs on Cloud X. They can lower the answer, and never raise it |
-| 1:15 | "Compare contracts" with the made-up register | It works today, before any supplier joins. EU banks already keep this list |
-| 1:32 | One plain card with two numbers | In simulated drills where companies can be mistaken or leave one off their list, 33% of the "stays up" answers were wrong when we believed the two suppliers, and 6% with Fallback. It says "not known" more often: 22% against 3% |
-| 1:42 | The format, the kit, the checker and the address | Open tools. No real bank yet. Three clicks, and no key |
-| 1:53 | End. Waiting is cut, with a "sped up" label where it is | |
-
-The video shows no real company's name, and the entrant explains it in their own words and voice. It never says that the agents are more accurate, that no "yes" can be false, that a fact is published nowhere, or that this makes anyone compliant.
-
-A judge who opens the site sees the same first steps without a key: 3 clicks to the first verdict, 3 more to compare the second backup, counting every approval. They can then run a live challenge with no key (FR-67). The recorded one (FR-66) is one click from either verdict.
-
-### 10.2 What the organisers have said
-
-From their published Q&As of [24 November](https://cognizant-agenticweb.devpost.com/updates/47965-office-hour-nov-24-9am-pt-q-a-summary) and [17 December](https://cognizant-agenticweb.devpost.com/updates/48335-office-hour-dec-17-summary-faq) 2026. Where these differ from the rules, the rules apply.
-
-| They said | What we do |
-|---|---|
-| "Show a problem agents solve that the plain site can't" | The challenge starts at 0:46 of the video, with that sentence in plain words. QR-07 measures it |
-| Judges read the submission form first, then watch the video, then try the site | CR-06 sets what the description must cover |
-| Unique entries earn extra points, and entries are grouped by use case | Section 3.1 says what is different, in one sentence we can reuse |
-| Your own partner sites and synthetic data are fine, if labelled | Six sites of ours, labelled as made up (CR-07) |
-| List partner sites in the manifest, and say what each one does | CR-01, CR-06 |
-| Security and resistance to injected instructions "matter a lot" | QR-30 to QR-36, and a paragraph in the description |
-| Sending a visitor's key to your own server disqualifies an entry | QR-30. Our proxy never receives one, and a test checks it |
-| Judges bring their own key, from Otari or another provider | They don't need one here (FR-67), but FR-42 accepts any provider with an OpenAI-compatible address |
-| Test on small and large models, and say if a small one isn't enough | QR-05, CR-06 |
-| In November: a site "shouldn't supply tokens at all". In December: "You can offer a default model for a smoother experience, but bots may use it too" | We follow the newer answer. FR-67 and QR-38 have daily limits against bots, and the recording and visitors' own keys behind it |
-
-**How the requirements serve the judging criteria** (equal weight; ties are broken in this order)
-
-| Criterion | Carried mainly by |
-|---|---|
-| Technological Implementation | FR-10 to FR-17, FR-52, FR-60 to FR-69, QR-01, QR-06 to QR-08, QR-32, QR-37, QR-38, QR-41, CR-01, CR-02 |
-| Design | FR-01, FR-30, FR-36, FR-40, FR-62, FR-75, QR-20 to QR-29 |
-| Potential Impact | Section 3, FR-34, FR-50 to FR-58, FR-70 to FR-74, QR-40, CR-06 |
-| Quality of the Idea | FR-14 (refusal is an answer), FR-17 and FR-24 (a backup's own supplier can contradict it), FR-22, FR-71, FR-76, QR-07, section 8 |
-
-Consent cards, working without a key, asking several sites and "code decides, the model explains" already appear in several listed sites. We need them, but they won't set us apart. Section 3.1 says what does.
-
-## 11. How we prove it without users
+## 10. How we prove it without users
 
 | Question | Proof | Limit to state openly |
 |---|---|---|
 | Is the problem real? | Section 3 | Shows a duty and a pattern, not demand |
 | Is the verdict right? | Known-answer set and simulation (QR-01), beside a plain reference, published with the code | The cases and worlds are ours. A supplier can still leave a company out, and we publish what that costs |
-| Is the demo rigged? | The judge changes the failure or the backup (FR-30, FR-33), or pastes another site (FR-52). Each backup fails in at least one of the three failures | Sample suppliers are made up |
-| Can others join? | Starting signed out, from the live guide alone: get the public kit, build a new supplier, put it on another host, run the checker and a drill (T9.1). Timed and recorded | Done by us, not by an outsider |
-| Is it useful before any supplier joins? | The table in section 3.2, whose code is in the repo with the simulator. Also three real suppliers' public lists of the companies they use, entered through FR-58 or FR-72, in pairs (T9.26). We record what came out that nobody typed, how many actions it took, and what the form couldn't hold. Company names stay out of the site and the video | The table comes from invented worlds, so it shows the pattern, not real rates. We already read two such lists (Twilio and Sinch). Both name the same cloud and neither says what would stop, so the result is a shared company to ask about, not a verdict |
+| Is the demo rigged? | Anyone can change the failure or the backup (FR-30, FR-33), or paste another site (FR-52). Each backup fails in at least one of the three failures | Sample suppliers are made up |
+| Can others join? | A supplier site written from the format guide alone answers a drill (QR-56), and a test adds the kit to an ordinary website as its guide says | Done by us, not by an outsider |
+| Is it useful before any supplier joins? | The table in section 3.2, whose code is in the repo with the simulator. Also three real suppliers' public lists of the companies they use, entered through FR-58 or FR-72, in pairs. Each pair ended in a shared cloud company that nobody typed | The table comes from invented worlds, so it shows the pattern, not real rates. We already read two such lists (Twilio and Sinch). Both name the same cloud and neither says what would stop, so the result is a shared company to ask about, not a verdict |
 | Do the agents do more than print a planted fact? | Sealed cases with other companies, other trades and new notes (QR-06), with every run published (QR-08) | We still wrote every company's facts. No false "yes" in 60 runs would still allow a true rate of up to about 5% |
-| Do several agents beat one? | The same cases on two simpler designs (QR-07) | One model, one kind of task. The answer may be no, and we say so if it is. What agents then still do is reach a fact that a company gives only to those who ask (FR-80, T9.37). We wrote that fact, and it stands in a public file, so this shows what asking can do and not how often it matters |
+| Do several agents beat one? | The same cases on two simpler designs (QR-07) | One model, one kind of task. **The answer is no** ([the trials](../trials/README.md)). What agents still do is reach a fact that a company gives only to those who ask (FR-80). We wrote that fact, and it stands in a public file, so this shows what asking can do and not how often it matters |
 | Has it met a real case? | Our own. We needed backup AI providers, and two that looked separate ran our model on one Google service. The page shows what stops our AI, with a "No" for all of Cloudflare (FR-102) | One case, and ours. We found the shared service by testing and reading, not with Fallback |
 | Does it cope with sites we don't control? | Paste a site from the challenge's public list and get the FR-53 message | Shows safe handling, not adoption |
 
-If someone from the challenge community adds a supplier, that is a bonus. The plan doesn't depend on it.
+## 11. Design decisions
 
-## 12. Design decisions
-
-D-1 to D-6 were settled on 23 December 2026, and D-7 to D-10 on 27 December. Section 15 of the [architecture](architecture.md) gives the reasons and the options we turned down.
+Section 13 of the [architecture](architecture.md) gives the reasons and the options we turned down.
 
 | ID | Question | Decision in short | Reasons |
 |---|---|---|---|
@@ -590,95 +519,3 @@ D-1 to D-6 were settled on 23 December 2026, and D-7 to D-10 on 27 December. Sec
 | D-8 | How far can a supplier's witness be trusted? | It counts, unless it borrows a name or sits on the supplier's own host. A one-sided link is always shown | [D-8](architecture.md#d-8-how-far-a-suppliers-witness-is-trusted) |
 | D-9 | What does a firm get when nobody has joined? | Lists typed once, every failure behind both suppliers, and a message to send | [D-9](architecture.md#d-9-what-a-firm-gets-when-nobody-has-joined) |
 | D-10 | How is the free allowance shared fairly? | By cost, and set aside for a whole challenge at once | [D-10](architecture.md#d-10-how-the-free-allowance-is-shared) |
-
-## 13. Order of work
-
-The [implementation plan](implementation-plan.md) has the tasks and tests of each phase.
-
-Phases 0 to 6 are done, ahead of their dates. The rest is phase 9, which answers the review of the working build, then phases 7 and 8.
-
-| By | Gate | If it fails |
-|---|---|---|
-| 28 Dec | **Open.** The repository is public, every link works signed out, and the documents match the product | Nothing else starts. This is the cheapest gain there is |
-| 30 Dec | **Trust.** A false telecom can't earn a "holds". A challenge that starts can finish. The sealed cases are committed | Fix it. QR-37 can't be cut |
-| 2 Jan | **Agents.** No need is dropped, the right second company is asked, and the finding stands under the headline | Make cut 1 |
-| 3 Jan | **Alone.** With no supplier on board, a firm gets the failures behind both, and keeps its work | Make cut 2 |
-| 3 Jan | **Evidence.** The sealed cases and the simpler designs have run, and every run is published | Publish what there is, failures included. Claim only that |
-| 3 Jan | **Quality.** Section 9 and CR-01 pass again on the live sites | Take out any unfinished Should, then fix. No new features after this date |
-| 5 Jan | **Submission** saved as a draft, with the video uploaded | Use 6 January morning. Five days are left after that |
-
-**Order of the Shoulds:** a needed company that confirms the link (FR-77), and small and large models (QR-05). The pasted list (FR-72), the question about independence (FR-76) and the message about local models (FR-44) became Musts on 27 December, because each one answers a finding. The guide for running a copy (QR-43) is built. We won't build what-ifs (FR-31, FR-32, FR-35) or plans (FR-08) for this entry. Nothing in the review asked for them, and what-ifs still have a known fault.
-
-**What we cut, in this order.** A cut turns a Must into a Should, with the date and reason written here. All the Shoulds go before the first cut.
-
-| Cut | What goes | What the visitor still has |
-|---|---|---|
-| 1 | Choosing among several needed companies (part of FR-61) | The page names the company to ask, and says that it didn't ask it |
-| 2 | Keeping work on the computer (FR-73) | It stays in the tab, and the report can be saved |
-| 3 | The second simpler design in QR-07 | One comparison, with the model that reads both companies' facts |
-
-The cuts planned on 23 December (the second question, challenging other companies, the checker) are no longer needed, because all three are built.
-
-**Never cut:** the public repository, the ready-made drill, the second backup, the verdict rules and their tests, QR-37, the challenge with its list of needs (FR-68, FR-69), the user's own reading with its list of needed companies, FR-71, the sealed cases, the security rules, and section 10.
-
-**Time.** Building stops on 3 January. The video is on 4 January, and the submission by 6 January. We have no slack for a second idea, so nothing outside phase 9 starts.
-
-**Main risks**
-
-| Risk | Response |
-|---|---|
-| 13 days is tight for the new Musts | The cut order above. Cut features before quality |
-| Judges ask why this needs agents | The challenger (section 7.7) must find something real in the demo and the video, and QR-07 gives a measured answer |
-| A simpler design turns out as good as ours | Say so. What is left is still true: each company speaks from its own site, after the visitor's approval, and nobody has to hand its facts to us |
-| The longer challenge is slower, or hits 90 seconds more often | Measure it on the first day of that work. FR-69 keeps a run that is cut short useful. If half take over 60 seconds, drop the lead's closing summary |
-| Changing the agents breaks what works | QR-02 runs again after every change, and the recording is made again |
-| Judges mark down drills that use cross-site actions, which the spec calls an extension | The challenger uses the spec's basic way of linking sites (C-13), across three sites |
-| Real suppliers may never answer | Say so on the page (FR-74), with the numbers in section 3.2. One firm still gets the failures behind both suppliers from two lists (FR-71), and the public answer asks for little |
-| The free model allowance is drained by bots or a busy day | Daily limits by cost (QR-38): at most 1,500 units for each visitor, or 15% of Cloudflare's 10,000, and the largest call holds 163. A challenge that asks two companies uses 100 to 145, so Cloudflare's day has room for 70 to 100. Seven IPv4 addresses or three large IPv6 networks could use that up. Then Vaaya and Groq have room for about 25 more (FR-100). No paid plan behind it so no bill, then the visitor's own key or the recording (FR-67) |
-| The free model is retired or moved to a paid plan before judging ends | Three other ways to run a challenge that the proxy switches to by itself (FR-100), and a check of the provider's notices on 2, 8 and 15 January |
-| Vaaya decides that a public demo isn't what its free allowance is for. Its terms don't allow "sharing" it | It is a backup only. Deleting one secret switches it off at once, and Groq is next |
-| A reader takes "holds" as a guarantee | FR-22, FR-26, BR-1 |
-
-## 14. Definition of done
-
-- Every Must has passed its check, with the result recorded in the repo. A Must that was cut is listed in section 13 with its date and reason.
-- The checker gives PASS on all six live sites.
-- The known-answer set passes on the version that is live.
-- Every claim in the video and description matches something the live site does.
-- Someone who isn't signed in can open every link on the live sites.
-- The results of QR-06 and QR-07 are published with every run, whatever they say.
-
-## 15. What version 2.0 changed
-
-| Finding of the 26 December review | What answers it | Step in the [plan](implementation-plan.md#phase-9-answers-to-the-review) |
-|---|---|---|
-| The repository, kit and checker can't be opened | QR-40, brought forward | A |
-| The kit accepts out-of-date facts. Documents and product disagree | FR-51, QR-44 | A |
-| The type check skips the riskiest files. No guide for running a copy | QR-41, QR-43 | A |
-| Suppliers that answer can't be found from public files | FR-57, FR-78 | A |
-| A supplier can bring a false telecom and get "holds" | BR-2, BR-17, BR-18, FR-27, FR-77, QR-37 | B |
-| The simulation has no reference, and incomplete lists aren't measured | QR-01 | B |
-| A challenge can start and then run out of allowance. The limit ignores cost | FR-67, QR-38 | B |
-| The company behind both suppliers is played down | FR-36 | B |
-| A pasted address with a folder asks the wrong site. A company that wasn't asked is shown as asked | FR-18, FR-23 | B |
-| Part of a note is dropped, and the need is called met | FR-68, FR-69 | C |
-| The second question can go to the wrong company | FR-61 | C |
-| The finding isn't on the main card, and the tick stays | FR-62 | C |
-| A challenge that is cut short ends with nothing | FR-69 | C |
-| AI-written replies look like a company's own words. The card doesn't say who pays | FR-75 | C |
-| The agents don't touch the main idea | FR-76 | D |
-| With no supplier on board, a firm gets back what it typed, and loses it when the failure changes | FR-34, FR-70 to FR-74 | D |
-| The live tests are narrow, and nobody can score them again | QR-06, QR-08 | E |
-| No simpler design was compared | QR-07 | E |
-| The first screen doesn't say who it's for. The Assistant tab reads like a test tool | FR-01, QR-29 | D |
-| Local models are blocked without saying so | FR-44 | D |
-| Our agents' own closing words can say that a need is met when the list says it isn't | FR-69 | F |
-| The second model, which takes over when the first fails, was never tried again | QR-09 | F |
-| We use private parts of the runtime, with no plan for an update | QR-45 | F |
-| The simulator has no world where each company knows only its own list, which is where asking further pays off most | QR-01 | F |
-| When a site has several assistants, one is asked without saying which | FR-79 | F |
-| A challenge's replies show no address or time | FR-23, FR-62 | F |
-
-The last six were missed when this table was first written on 27 December, and were added after all five evaluations were read again the same day.
-
-**What we don't answer.** Nobody outside the project has used it, and all five companies are ours. We ruled out field work, so we say this openly instead (section 11).

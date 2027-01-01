@@ -1,5 +1,3 @@
-// What goes wrong on our own side is never told as something a company did or said.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { Counter, REST_AFTER_FAILURE, TRY_AGAIN_AFTER } from "../../proxy/counter.js";
@@ -13,7 +11,6 @@ import { launchBrowser, startSites } from "../support/sites.js";
 let browser;
 let sites;
 const isReader = ({ tools = [] }) => tools.some((tool) => tool.function.name === "website_read_pasted_list");
-/** The reader's model never answers, so a list stays half read. */
 const change = (normal, input) => (isReader(input) ? new Promise(() => {}) : normal);
 before(async () => {
   [browser, sites] = await Promise.all([launchBrowser(), startSites({ ai: scriptedModel({ change }) })]);
@@ -29,7 +26,7 @@ async function visit(t) {
 }
 const problem = (page) => page.locator("#stage [role=alert]");
 
-describe("T9.43 a drill doesn't depend on the assistant, and offline is our side", () => {
+describe("a drill doesn't depend on the assistant, and offline is our side", () => {
   test("a drill asks the companies while the assistant's guard holds the page's fetch", async (t) => {
     const page = await visit(t);
     await page.evaluate(() => {
@@ -44,7 +41,7 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
       await page.selectOption(`[name=${field}]`, { label: "Another supplier…" });
       await page.fill(`#${field}-address`, `${field}-of-mine.example`);
     }
-    await page.click("#run"); // Our made-up cloud can't fail for them, so now it asks what does.
+    await page.click("#run");
     await page.keyboard.type("Big Cloud");
     await page.fill("#failure-address", "big-cloud.example");
     await runDrill(page);
@@ -75,7 +72,7 @@ describe("T9.43 a drill doesn't depend on the assistant, and offline is our side
   });
 });
 
-test("T9.44 after the answer format failed to load once, the next drill works without a reload", async (t) => {
+test("after the answer format failed to load once, the next drill works without a reload", async (t) => {
   const page = await visit(t);
   let fails = 1;
   await page.route("**/fallback-answer-1.schema.json", (route) =>
@@ -89,7 +86,7 @@ test("T9.44 after the answer format failed to load once, the next drill works wi
   assert.equal(await headline(page), "Don't count on it if Cloud X fails");
 });
 
-test("T9.44 when the code that asks companies failed to load once, the next drill loads it", async (t) => {
+test("when the code that asks companies failed to load once, the next drill loads it", async (t) => {
   let fails = 1;
   const page = await openPage(browser, sites.url("fallback"), {}, (opened) =>
     opened.route("**/ask.js", (route) => (fails-- > 0 ? route.abort() : route.continue())),
@@ -101,7 +98,7 @@ test("T9.44 when the code that asks companies failed to load once, the next dril
   assert.ok(fails < 0, "it was asked for once only");
 });
 
-describe("T9.45 the free model is tried again soon after it was used up", () => {
+describe("the free model is tried again soon after it was used up", () => {
   const SITE = "https://fallback.example";
   const GONE = "4006: you have used up your daily free allocation of 10,000 neurons";
   function setUp(error) {
@@ -167,7 +164,7 @@ describe("T9.45 the free model is tried again soon after it was used up", () => 
     assert.equal((await chat()).stopped, null);
     assert.equal(calls.length, 5, "both models failed twice, then the first one worked");
   });
-  test("T9.46 the proxy promises no time", async () => {
+  test("the proxy promises no time", async () => {
     const { text } = await setUp(GONE).chat();
     assert.match(text, /used up for everyone right now/);
     assert.doesNotMatch(text, /\d:\d\d|UTC|midnight|within a day/);

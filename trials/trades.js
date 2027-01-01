@@ -1,11 +1,4 @@
-// The trades that the trial cases are set in. Each one says how its suppliers and the companies behind them
-// put their terms. The sentences are only a start: another model rewords them (write-cases.js).
-
-/**
- * What a customer may need beyond an amount and a time. `yes`, `no`, `if` and `contract` are the supplier's
- * sentences, and `behindYes` and `behindNo` those of the company that it depends on.
- * @typedef {{ word: string, need: string, yes: string, no: string, if: string, contract: string, behindYes: string, behindNo: string }} Special
- */
+/** @typedef {{ word: string, need: string, yes: string, no: string, if: string, contract: string, behindYes: string, behindNo: string }} Special */
 
 export const TRADES = {
   texts: {
@@ -110,10 +103,6 @@ export const TRADES = {
   },
 };
 
-/**
- * For the mixed sets (QR-49). The visitor counts in one unit of time and the supplier in another, and the supplier may
- * use another common word for the same thing. `fits` is how many of the shorter unit fit in the longer one.
- */
 export const MIXED = {
   texts: { need: "codes a second", offer: "codes an hour", fits: 3600, from: 2, to: 30, other: ["codes", "messages"] },
   storage: { need: "pallets a day", offer: "pallets an hour", fits: 24, from: 40, to: 400, other: null },
@@ -127,10 +116,8 @@ export const MIXED = {
   },
   calls: { need: "calls a minute", offer: "calls an hour", fits: 60, from: 2, to: 15, other: ["calls", "phone calls"] },
 };
-/** Other ways to say "if". */
 export const IFS = ["if", "provided", "as long as", "once"];
 
-/** Needs that no company's facts say anything about. */
 export const NOBODY_KNOWS = [
   { word: "audit report", need: "Before we rely on anyone, we must see their latest audit report." },
   { word: "Switzerland", need: "All our data has to stay in Switzerland." },
@@ -138,7 +125,6 @@ export const NOBODY_KNOWS = [
   { word: "insurance", need: "Our insurance only covers suppliers that are insured for 5 million euros." },
 ];
 
-/** True, and of no use to any need. A company's facts have one or two of them. */
 export const BESIDE_THE_POINT = [
   "During an outage we post an update every 30 minutes.",
   "Invoices go out on the first working day of each month.",

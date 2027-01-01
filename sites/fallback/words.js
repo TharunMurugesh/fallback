@@ -1,6 +1,4 @@
 // @ts-check
-// Turns a finished drill into plain sentences. No page and no model, so every sentence can be tested
-// in Node. A code from judge.js that has no sentence here is an error, never an empty line.
 
 import { answerProblem } from "./core/answer.js";
 import { knownAnswers } from "./core/reading.js";
@@ -12,23 +10,19 @@ import { isCondition, isUnfinished, LABELS, labelOf, overallLabel } from "./labe
 
 const MINUTES_IN_HOUR = 60;
 
-/** 250 -> "4 h 10 min". For times that are compared with each other. */
 export function duration(minutes) {
   const hours = Math.floor(minutes / MINUTES_IN_HOUR);
   const rest = minutes % MINUTES_IN_HOUR;
   return [hours > 0 && `${hours} h`, (rest > 0 || hours === 0) && `${rest} min`].filter(Boolean).join(" ");
 }
 
-/** 240 -> "4 hours". For the drill's own settings, which are read as a sentence. */
 export function inWords(minutes) {
   const [count, unit] = minutes % MINUTES_IN_HOUR === 0 ? [minutes / MINUTES_IN_HOUR, "hour"] : [minutes, "minute"];
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
-/** In the visitor's own time zone. */
 export const dateAndTime = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-/** The whole set-up as one sentence. `name` turns "failure", "main" or "backup" into the company's name. */
 export function setupText({ failure, lasts_minutes, accept_minutes }, name) {
   if (failure === "")
     return `${name("main")} is the main supplier and ${name("backup")} is the backup. What could fail?`;
@@ -47,10 +41,8 @@ const SETTINGS = {
 };
 
 /**
- * What the card says about a drill that the assistant suggests: the drill as a sentence, what it would
- * change, and each length that was asked for and isn't offered (FR-04).
  * @param {{ setup: any, asked: Record<string, number> }} proposal
- * @param {any} before The set-up on the page now.
+ * @param {any} before
  * @param {(setup: any, field: string) => string} nameOf
  */
 export function proposalText({ setup, asked }, before, nameOf) {
@@ -67,15 +59,11 @@ export function proposalText({ setup, asked }, before, nameOf) {
   };
 }
 
-/** The question every company gets. */
 export function questionText({ failure_name, failure, lasts_minutes }) {
   return `If ${failure_name} (${failure}) fails for ${inWords(lasts_minutes)}, do you still work?`;
 }
 
-/**
- * One company's answer in a few words. `state` is for the mark beside it, which only repeats the words.
- * @returns {{ text: string, state: "good" | "bad" | "none" }}
- */
+/** @returns {{ text: string, state: "good" | "bad" | "none" }} */
 export function answerInShort(answer, question, host) {
   const problem = answerProblem(answer, question, host);
   if (problem) return { text: pick(PROBLEMS_IN_SHORT, problem), state: "none" };
@@ -87,8 +75,8 @@ export function answerInShort(answer, question, host) {
 }
 
 /**
- * Why no supplier could be used: neither takes part, neither replied, or one of each.
- * @param {string[]} names Both suppliers. @param {boolean[]} isSilent Whether each one didn't reply.
+ * @param {string[]} names
+ * @param {boolean[]} isSilent
  */
 export function whyNobody(names, isSilent) {
   const normal = "We know of no real company that does, so this is normal.";
@@ -125,7 +113,6 @@ const PROBLEMS_IN_SHORT = {
   "failed company says it is up": "Is the company that fails, so it can't say it keeps working",
 };
 
-/** Whether the backup stays up. Fixed rules decide that, and nothing said in a challenge is in it. */
 const TITLES = {
   holds: (failure) => `Stays up if ${failure} fails`,
   not_needed: () => "Backup not needed",
@@ -135,7 +122,6 @@ const TITLES = {
   contradicted: (failure) => `Don't count on it if ${failure} fails`,
   not_known: () => "Not known",
 };
-/** When the verdict rests on something the user entered, it says so first, and never plainly "stays up" (FR-58). */
 const ON_A_READING = "On your own reading, ";
 const TITLES_ON_A_READING = {
   holds: (failure) => `it would stay up if ${failure} fails`,
@@ -149,7 +135,6 @@ const TITLES_ON_A_READING = {
 const CONDITIONS = { holds: "It stays up", not_needed: "The backup isn't needed" };
 const CONDITIONS_ON_A_READING = { holds: "It would stay up", not_needed: "The backup wouldn't be needed" };
 
-/** Which title fits. When both go down, that says more than how late the backup is back. */
 function outcomeOf({ backup, answers, result }) {
   const { verdict, reasons: why } = result;
   if (verdict === "fails_too") return "goes down too";
@@ -160,12 +145,9 @@ function outcomeOf({ backup, answers, result }) {
 
 const NO_DOUBTS = { needs: [], open: [], ruledOut: [], settled: [], questions: [], models: [] };
 
-/** One reason for the label, with the label it leads to. @typedef {{ label: import("./label.js").Label, text: string }} Cause */
+/** @typedef {{ label: import("./label.js").Label, text: string }} Cause */
 
 /**
- * Everything the page says about a drill, in two parts. `title` says whether the backup stays up, and only fixed
- * rules decide it. `label` says whether it will work for this visitor, with every cause. What our agents found
- * can lower it and never raise it (FR-99). The doubts come from challenges.js.
  * @param {Finished} drill
  * @param {{ needs: import("./challenges.js").FoundNeed[], open: any[], ruledOut: any[], settled: any[], questions: { host: string, question: string, hasReply: boolean }[], models: string[] }} [doubts]
  */
@@ -175,7 +157,6 @@ export function explain(drill, doubts = NO_DOUBTS) {
   const { verdict } = result;
   const say = sentences(finished);
   const isOnAReading = result.readings_used.length > 0;
-  // A main supplier that was challenged says nothing about the backup.
   const isAboutBackup = ({ supplier }) => supplier === backup && verdict !== "not_needed";
   const needs = doubts.needs.filter(isAboutBackup);
   const causes = inOrder([
@@ -194,7 +175,6 @@ export function explain(drill, doubts = NO_DOUBTS) {
     ...doubts.needs.filter((need) => !isAboutBackup(need) && need.status !== "yes").map((need) => needText(need, say)),
     ...doubts.open.map((entry) => `${say.name(entry.supplier)} was asked: "${firstQuestion(entry)}"`),
   ];
-  // Only a supplier that stays up can be turned down. One that fails is no choice anyway.
   const staysUp = { holds: backup, not_needed: main }[verdict];
   const isRuledOut = doubts.ruledOut.some((entry) => entry.supplier === staysUp);
   const plain = isOnAReading
@@ -223,7 +203,6 @@ export function explain(drill, doubts = NO_DOUBTS) {
     headline: [title, condition].filter(Boolean).join(". "),
     label,
     forYou: aboutTheLabel({ verdict, label, isSettled, needs, open: doubts.open }, backup, say),
-    /** Whether our agents still have needs to check, so that the page can offer it. */
     canCheck: verdict === "holds" && label === null && !isSettled,
     causes,
     others,
@@ -242,22 +221,24 @@ export function explain(drill, doubts = NO_DOUBTS) {
   };
 }
 
-/** @param {import("./label.js").Label} label @param {string} text @returns {Cause} */
+/**
+ * @param {import("./label.js").Label} label
+ * @param {string} text
+ * @returns {Cause}
+ */
 const cause = (label, text) => ({ label, text });
-/** The worst first, and otherwise as they came. @param {Cause[]} causes */
+/** @param {Cause[]} causes */
 const inOrder = (causes) => LABELS.flatMap((label) => causes.filter((one) => one.label === label));
 
-/** The question that the label answers, and the same words on the page, in the report and in the recording. */
 export const FOR_YOU = "Will this backup work for you?";
 
-/** One line for places without room for a list. A label never stands there without its causes. @param {ReturnType<typeof explain>} said */
+/** @param {ReturnType<typeof explain>} said */
 export const labelLines = ({ label, forYou, causes }) => [
   ...(label ? [`${FOR_YOU} ${label}.`] : []),
   ...(forYou ? [forYou] : []),
   ...causes.map((one) => `${one.label}: ${one.text}`),
 ];
 
-/** What stands beside the label, or in its place while there is none. */
 function aboutTheLabel({ verdict, label, isSettled, needs, open }, backup, say) {
   const count = open.length > 0 ? `${open.length} open doubt${open.length === 1 ? "" : "s"}.` : "";
   const word = list([...new Set([backup, ...needs.map(({ by }) => by).filter(Boolean)])].map(say.name));
@@ -268,7 +249,6 @@ function aboutTheLabel({ verdict, label, isSettled, needs, open }, backup, say) 
   return [first, count].filter(Boolean).join(" ");
 }
 
-/** The shape beside the setting. A tick says that all is well, so nothing open may stand under one (FR-62). */
 function markOf({ verdict, label, isRuledOut, isUnsettled }) {
   if (isRuledOut) return "ruled_out";
   if (verdict !== "holds" && verdict !== "not_needed") return verdict;
@@ -276,7 +256,7 @@ function markOf({ verdict, label, isRuledOut, isUnsettled }) {
   return isUnsettled ? "not_known" : verdict;
 }
 
-/** What the drill itself says for the label. @returns {Cause[]} */
+/** @returns {Cause[]} */
 function causesInDrill({ question, backup, answers, result }, say) {
   const { verdict, reasons: why, readings_used } = result;
   const onReadings = readings_used.map((host) =>
@@ -309,7 +289,6 @@ function causesInDrill({ question, backup, answers, result }, say) {
   ];
 }
 
-/** One need with how far it got, whose word that is, and the company's own sentence. */
 function needText(need, say) {
   const { said, quote, note } = aboutNeed(need, say.name);
   return `"${need.text}": ${said}.${quote && ` "${quote}"`}${note && ` ${note}`}`;
@@ -325,13 +304,11 @@ const NOT_FINISHED = {
   user: "the challenge was stopped",
   error: "the AI failed",
 };
-/** Why a need has no finding, when it is our side that stopped. No company is blamed for it. */
 const notFinished = (needs) =>
   [...new Set(needs.filter((need) => need.stopped && isUnfinished(need)).map(({ stopped }) => stopped))].map(
     (stopped) => `Not finished: ${pick(NOT_FINISHED, stopped)}.`,
   );
 
-/** What the visitor turned a company down over: the needs it doesn't meet, or else the question it was asked. */
 function whyRuledOut(entry, say) {
   const over = entry.needs.filter((need) => isNeed(need) && need.status !== "yes").map(({ text }) => `"${text}"`);
   return over.length > 0
@@ -341,13 +318,11 @@ function whyRuledOut(entry, say) {
 
 const isGood = ({ verdict }) => verdict === "holds" || verdict === "not_needed";
 
-/** Good news on a link that no other company has confirmed says whose word it is (BR-18). */
 const onItsWord = ({ main, backup, result }, say) =>
   isGood(result) && result.one_sided.length > 0
     ? `, on ${say.name(result.verdict === "holds" ? backup : main)}'s word`
     : "";
 
-/** Good news that hangs on a company that said nothing (BR-21). */
 const silent = (result) => (isGood(result) ? result.if_up : []);
 const holdsIf = ({ result }, say) => {
   const companies = silent(result);
@@ -356,14 +331,11 @@ const holdsIf = ({ result }, say) => {
     : `, as long as ${list(companies.map(say.name))} ${companies.length === 1 ? "stays" : "stay"} up`;
 };
 
-/** Beside a finding that only asking could give. Code decides when, in published.js (FR-101). */
 const UNPUBLISHED = "Not in its published answers. Its assistant told us.";
 
-/** Its assistant didn't know, and code found it in the published facts (FR-108). */
 const PUBLISHED = "Its assistant didn't tell us this. It is in its published answers.";
 
 /**
- * Why it is still open. Only a company that hasn't been asked about it "can settle this".
  * @param {import("./needs.js").Need} need
  * @param {string} who
  */
@@ -373,7 +345,6 @@ function unsettled({ quote, isMisquoted }, who) {
 }
 
 /**
- * How far a need got, in words, with the company's own sentence where there is one.
  * @param {import("./needs.js").Need} need
  * @param {(host: string) => string} name
  * @returns {{ label: string, said: string, quote: string, note: string }}
@@ -401,8 +372,6 @@ export function aboutNeed(need, name) {
 }
 
 /**
- * The same end as `conclusion`, but short, for a place right under the needs. Naming each of them again there
- * would say every "no" once more (FR-69).
  * @param {{ note: string, supplier: string, needs: import("./needs.js").Need[], replies: { reply: string | null }[] }} challenge
  * @param {(host: string) => string} name
  */
@@ -434,8 +403,6 @@ const noNeedNamed = (asked) =>
   `You named no need, so the first reply shows only what most often stops a new customer of ${asked}. Write how much you send and when, and challenge it again.`;
 
 /**
- * What a challenge comes to, in code's words and never in a model's. It says no more than the list of needs
- * does, so it can't call a need met that isn't (FR-69). It is also what the chat remembers.
  * @param {{ note: string, supplier: string, needs: import("./needs.js").Need[], replies: { reply: string | null }[] }} challenge
  * @param {(host: string) => string} name
  */
@@ -461,14 +428,13 @@ export function conclusion({ note, supplier, needs, replies }, name) {
 
 /** @param {import("./needs.js").Need} need */
 function needToSettle({ text, status, by, isMisquoted }, say) {
-  if (status === "no") return ""; // They have said no, so there is nothing left to ask.
+  if (status === "no") return "";
   if (status === "says so") return `Read what ${say.name(by)} said about "${text}". If it is enough, get it in writing`;
   if (isMisquoted) return `Read what ${say.name(by)} said about "${text}". If it isn't clear, ask them yourself`;
   if (status === "yes") return `Get this in writing from ${say.name(by)}: "${text}"`;
   return by === null ? `Ask about this yourself: "${text}"` : `Ask ${say.name(by)} yourself: "${text}"`;
 }
 
-/** The first question of a challenge names the gap. A second one only follows it up. */
 const firstQuestion = ({ replies, notAsked }) => [...replies, ...notAsked][0].question;
 
 const toSettle = ({ host, question, hasReply }, say) =>
@@ -476,7 +442,6 @@ const toSettle = ({ host, question, hasReply }, say) =>
     ? `Get this in writing from ${say.name(host)}: "${question}"`
     : `Ask ${say.name(host)} yourself: "${question}"`;
 
-/** What else the drill found, beside the causes of the label. */
 function reasons({ question, main, backup, result }, say) {
   const { main: mainSide, backup: backupSide } = result.reasons;
   const accepted = inWords(question.accept_minutes);
@@ -504,10 +469,9 @@ function reasons({ question, main, backup, result }, say) {
 }
 
 /**
- * One other failure that would hit a supplier, and whose word that is (FR-36).
  * @param {import("./core/next-failures.js").NextFailure} next
  * @param {(host: string) => string} nameOf
- * @param {(host: string) => boolean} isRead Whether the user entered a company's list.
+ * @param {(host: string) => boolean} isRead
  */
 export function nextFailureText({ hits, because }, nameOf, isRead) {
   const everyoneWhoSpoke = because.flatMap(({ supplier, through }) => [supplier, ...through]);
@@ -532,7 +496,6 @@ export function nextFailureText({ hits, because }, nameOf, isRead) {
   return { effect: `Would hit ${whom}`, why: `${why.join(" ")}${byReading}${ask}` };
 }
 
-/** Whose word good news rests on besides the supplier's, and who says that they work together (FR-27). */
 function restsOn({ question, main, backup, result }, say) {
   const { verdict, based_on, one_sided } = result;
   if (verdict !== "holds" && verdict !== "not_needed") return "";
@@ -542,7 +505,6 @@ function restsOn({ question, main, backup, result }, say) {
   const start = `Rests on ${list(others.map((company) => `${say.name(company)} (${company})`))}.`;
   if (one_sided.length === 0)
     return `${start} Both sites say so. We can't tell who runs them, so check that this address is really theirs.`;
-  // Never "only the backup uses it": both suppliers can need it, and a line below says so (FR-91).
   const whom = list(one_sided.map(say.name));
   if (say.isRead(supplier)) return `${start} You say that it uses ${whom}, and nobody has confirmed that.`;
   const who = say.name(supplier);
@@ -550,10 +512,8 @@ function restsOn({ question, main, backup, result }, say) {
   return `${start} ${who} says it uses ${whom}, and ${whom} ${isOne ? "hasn't" : "haven't"} confirmed that ${who} is ${isOne ? "its" : "their"} customer.`;
 }
 
-/** What the verdict rests on, what it leaves out, and any warning. */
 function notes({ question, main, backup, result }, say) {
   const isGoodNews = result.verdict === "holds" || result.verdict === "not_needed";
-  // The failed company is never asked. The drill itself says how long it is down.
   const whoSpoke = result.based_on.filter((company) => company !== question.failure);
   const restsOnTheFailure = whoSpoke.length < result.based_on.length;
   const settledBy = result.verdict === "holds" ? backup : main;
@@ -580,15 +540,12 @@ function notes({ question, main, backup, result }, say) {
   ];
 }
 
-/** The building blocks, with this drill's names filled in. */
 function sentences({ question, answers, names }) {
   const name = (id) => (id === question.failure ? question.failure_name : (names[id] ?? id));
   const failure = `${question.failure_name} fails for ${inWords(question.lasts_minutes)}`;
 
-  /** Whether it is the user who says so, and not the company. */
   const isRead = (id) => answers[id]?.from === "user";
 
-  /** What a company with a usable answer says about itself, or what the user read about it. */
   const claim = (id) => {
     const { answer, back_after_minutes } = answers[id];
     if (isRead(id)) {
@@ -622,7 +579,6 @@ function sentences({ question, answers, names }) {
     if (side.reason === "a needed company is not confirmed") {
       return `${claim(id)}, but we couldn't confirm every company it needs.`;
     }
-    // The other reasons all say who disagrees, except a switch between companies that is too slow.
     const known = ["contradicted", "doesn't add up", "says it is up before something it needs"];
     if (!known.includes(side.reason)) throw new Error(`No sentence for "${side.reason}"`);
     if (side.disagrees.length === 0)
@@ -657,12 +613,10 @@ function sentences({ question, answers, names }) {
   };
 
   const askNext = ({ company, reason, needed_by }) => pick(NEXT_STEPS, reason)(name(company), failure, name(needed_by));
-  /** A company that the backup needs, and why its word is missing. */
   const gap = ({ company, reason, needed_by }) => pick(NEEDED_PROBLEMS, reason)(name(company), name(needed_by));
   return { name, isRead, claim, disagreement, unclear, warning, askNext, gap };
 }
 
-/** The same for a company that a supplier needs. */
 const NEEDED_PROBLEMS = {
   "not asked": (name, supplier) => `You didn't ask ${name}, which ${supplier} needs.`,
   "no answer": (name, supplier) => `${name}, which ${supplier} needs, didn't answer.`,
@@ -686,7 +640,6 @@ const NEEDED_PROBLEMS = {
     `${name} is on ${supplier}'s own site, so it can't back up what ${supplier} says.`,
 };
 
-/** A supplier whose answer can't be used at all. */
 const SUPPLIER_PROBLEMS = {
   "not asked": (name) => `You chose not to ask ${name}.`,
   "no answer": (name) => `${name} didn't answer.`,
@@ -705,7 +658,6 @@ const SUPPLIER_PROBLEMS = {
 const askDirectly = (name, failure) => `Ask ${name} directly what happens to its service if ${failure}.`;
 const askHowItCopes = (name) => `Ask ${name} how it stays up when a company it needs is down.`;
 const askForAFix = (name) => `Tell ${name} that its drill answer can't be used, and ask for a corrected one.`;
-/** What to do about each gap (BR-3). */
 const NEXT_STEPS = {
   "not asked": (name) => `Run the drill again and ask ${name}.`,
   "no answer": askDirectly,
@@ -739,12 +691,10 @@ function pick(table, code) {
   return table[code];
 }
 
-/** "A", "A and B", "A, B and C". */
 export function list(items) {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-/** Where the visitor read something. The keys are SOURCES in core/reading.js. */
 export const SOURCES_IN_WORDS = {
   contract: "In a contract",
   call: "In a call or an email",
@@ -752,7 +702,6 @@ export const SOURCES_IN_WORDS = {
   other: "Somewhere else",
 };
 
-/** Why a typed web address can't be used. */
 export function addressProblem(problem) {
   return pick(ADDRESS_PROBLEMS, problem);
 }
@@ -765,7 +714,7 @@ const ADDRESS_PROBLEMS = {
   "not public": "Only a public website can be used, not an IP address, a port or a name on a private network.",
 };
 
-/** What to say when a run failed on this page's side. No company is blamed for it. @param {"offline" | "error"} kind */
+/** @param {"offline" | "error"} kind */
 export function ownFault(kind) {
   return pick(OWN_FAULTS, kind);
 }
@@ -780,7 +729,6 @@ const OWN_FAULTS = {
   },
 };
 
-/** Why the drill as set up can't start. */
 export function setupProblemText(problem) {
   return problem ? pick(SETUP_PROBLEMS, problem) : "";
 }
@@ -810,7 +758,6 @@ const KEY_PROBLEMS = {
 };
 
 /**
- * Why a challenge ended early, and what helps. Both are empty when it ended by itself.
  * @param {{ stopped: string | null, error: { status?: number, message: string } | null }} outcome
  * @returns {{ text: string, help: "" | "free model" | "own key" }}
  */
@@ -823,19 +770,16 @@ export function whyItStopped({ stopped, error }) {
       help: known ? "own key" : "free model",
     };
   }
-  // Only the visitor's own count has a time, because it is ours. A provider's allowance can come back late (QR-47).
   const text = `${pick(STOPS, stopped)}${stopped === "visitor" ? ` You get more at ${startOfDay()}.` : ""}`;
   return { text, help: ["allowance", "visitor", "model", "unreachable"].includes(stopped) ? "free model" : "" };
 }
 
-/** When the visitor's own count starts again, which is at 00:00 UTC (proxy/counter.js), on the visitor's clock. */
 export function startOfDay(timeZone = undefined) {
   const midnight = new Date();
   midnight.setUTCHours(24, 0, 0, 0);
   return midnight.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });
 }
 
-/** What to ask by hand when no agent can (FR-65). The format has no field for either one. */
 export function askYourself(name) {
   return [
     `Ask ${name} how much a new standby customer can use on the first day.`,
@@ -843,14 +787,9 @@ export function askYourself(name) {
   ];
 }
 
-/** "google/gemma-4-26b-a4b-it:free" -> "gemma-4-26b-a4b-it". The README says which company runs which (QR-58). */
 export const modelName = (id) => (id.split("/").at(-1) ?? id).replace(/:free$/, "");
 
-/**
- * Why an amount wasn't compared (FR-81). A short peak isn't an hour of traffic, so this shows the sum and leaves
- * the answer open.
- * @param {{ needed: number, per: string, converted: number, offered: number, offeredPer: string }} units
- */
+/** @param {{ needed: number, per: string, converted: number, offered: number, offeredPer: string }} units */
 export function unitsDiffer({ needed, per, converted, offered, offeredPer }) {
   const rate = (value, unit) =>
     `${Number(value.toPrecision(3)).toLocaleString("en-US")} ${unit === "hour" ? "an" : "a"} ${unit}`;
@@ -861,17 +800,12 @@ export function unitsDiffer({ needed, per, converted, offered, offeredPer }) {
   return `The units differ: ${sum}. They say ${rate(offered, offeredPer)}. Ask which limit applies to you.`;
 }
 
-/**
- * Why the amounts of two companies weren't added (FR-98).
- * @param {{ offered: number, added: number }} amounts The supplier's own, and what the company behind it can add.
- */
+/** @param {{ offered: number, added: number }} amounts */
 export function mayOverlap({ offered, added }) {
   const [own, more] = [offered, added].map((value) => value.toLocaleString("en-US"));
   return `Nobody said that their ${own} is separate from the ${more} that the company behind them can add. If it is part of that, there isn't enough. Ask whether it is already set aside for them.`;
 }
 
-/** What our agents ask when the visitor wrote no note. */
 export const WITHOUT_A_NOTE = "What most often stops a new standby customer";
 
-/** Whether a line is something the firm needs, and not the open question that stands in for a missing note. */
 export const isNeed = ({ text }) => text !== WITHOUT_A_NOTE;

@@ -16,7 +16,7 @@ const question = {
 };
 const setup = { question, main: "main.example", backup: "backup.example" };
 
-describe("T2.3 a drill can't start with a missing or invalid set-up", () => {
+describe("a drill can't start with a missing or invalid set-up", () => {
   const broken = {
     "no failure": { question: { ...question, failure: "" } },
     "a length of zero": { question: { ...question, lasts_minutes: 0 } },
@@ -40,7 +40,7 @@ describe("T2.3 a drill can't start with a missing or invalid set-up", () => {
   });
 });
 
-describe("T2.5 who to ask next", () => {
+describe("who to ask next", () => {
   const needing = (answer, ...groups) => ({
     format: "fallback-answer/1",
     question: { drill: "d1", failure: "cloud-x.example", lasts_minutes: 240 },
@@ -85,7 +85,7 @@ describe("T2.5 who to ask next", () => {
   });
 });
 
-describe("T2.9 company IDs and names", () => {
+describe("company IDs and names", () => {
   const cases = [
     ["Telecom-T.Example", "telecom-t.example"],
     ["telecom-t.example.", "telecom-t.example"],
@@ -129,7 +129,7 @@ describe("T2.9 company IDs and names", () => {
   });
 });
 
-test("T2.10 the core imports only itself and uses no clock, network, page or chance", () => {
+test("the core imports only itself and uses no clock, network, page or chance", () => {
   const folder = new URL("../../sites/fallback/core/", import.meta.url);
   const forbidden =
     /\b(fetch|document|window|localStorage|sessionStorage|XMLHttpRequest|setTimeout|process|require)\b|Date\.now|new Date\(\)|Math\.random|import\(/;
@@ -153,7 +153,7 @@ test("T2.10 the core imports only itself and uses no clock, network, page or cha
   }
 });
 
-describe("T2.11 the kit turns facts into answers", () => {
+describe("the kit turns facts into answers", () => {
   const facts = {
     service: "Codes",
     plan: "Enterprise",

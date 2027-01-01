@@ -1,5 +1,3 @@
-// The first minute: what the first screen and the Assistant tab tell someone who has never seen Fallback.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { whyOutOfReach } from "../../sites/fallback/local-model.js";
@@ -26,14 +24,13 @@ async function visit(t, viewport = LAPTOP) {
   return page;
 }
 
-/** Whether all of an element shows inside the page's panel, which is what scrolls. */
 const isInView = (page, selector) =>
   page.evaluate((selector) => {
     const [part, panel] = [selector, "#panel"].map((id) => document.querySelector(id).getBoundingClientRect());
     return part.height > 0 && part.top >= panel.top && part.bottom <= panel.bottom;
   }, selector);
 
-describe("T9.28 the first screen and the Assistant tab", () => {
+describe("the first screen and the Assistant tab", () => {
   for (const [name, viewport] of Object.entries({
     phone: PHONE,
     "small phone": { width: 360, height: 740 },
@@ -81,7 +78,7 @@ describe("T9.28 the first screen and the Assistant tab", () => {
   });
 });
 
-describe("T9.35 a model on the visitor's own computer", () => {
+describe("a model on the visitor's own computer", () => {
   test("the live site says that it can't reach one, whatever the address looks like", () => {
     for (const address of [
       "http://localhost:11434/v1",
@@ -106,7 +103,6 @@ describe("T9.35 a model on the visitor's own computer", () => {
     const sent = [];
     page.on("request", (request) => sent.push(request.url()));
     await page.click("a[href='#ai-key']");
-    // The test's own copy is on http, where a local model works. The live site is on https.
     await page.evaluate(async () => {
       const { watchModelAddress } = await import("/local-model.js");
       const [panel, line] = ["#assistant", "#local-model"].map((id) => document.querySelector(id));

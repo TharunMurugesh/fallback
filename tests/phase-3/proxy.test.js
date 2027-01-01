@@ -9,12 +9,10 @@ import { MODELS, memorySql } from "../../scripts/local-proxy.js";
 const SITE = "https://fallback.example";
 const MODEL = MODELS.default;
 const STAND_IN = MODELS.standIn;
-const COST = 10; // Units, as the made-up model reports them.
+const COST = 10;
 const CHAT = { model: MODEL, messages: [{ role: "user", content: "Hello" }] };
-/** What the proxy sets aside before a call like CHAT. */
 const HELD = mostItCanCost([MODEL, STAND_IN], JSON.stringify({ messages: CHAT.messages }).length, MAX_OUTPUT_TOKENS);
 
-/** Failing models by name; every other one says "Hi". */
 function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026, 11, 27, 12) } = {}) {
   const calls = [];
   const sql = memorySql();
@@ -44,9 +42,7 @@ function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026,
       services,
     );
   const chat = (options = {}) => send("chat/completions", { method: "POST", body: CHAT, ...options });
-  /** Sends one, and reads the reply to its end, as the page does. */
   const talk = async (options) => (await chat(options)).text();
-  /** What each visitor has used today. */
   const spent = () =>
     sql
       .exec("SELECT units FROM spent")
@@ -57,7 +53,7 @@ function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026,
 
 const fails = (message) => () => Promise.reject(new Error(message));
 
-test("T3.1 another site is refused, and no model runs", async () => {
+test("another site is refused, and no model runs", async () => {
   const { chat, calls } = setUp();
   for (const origin of ["https://other.example", "https://fallback.example.other.example", "null", ""]) {
     const response = await chat({ origin });
@@ -79,7 +75,7 @@ test("QR-04 an uptime check from anywhere gets an answer, and uses nothing", asy
   assert.deepEqual(spent(), []);
 });
 
-test("T3.1 only the one model is offered, the stand-in included", async () => {
+test("only the one model is offered, the stand-in included", async () => {
   const { chat, calls } = setUp();
   for (const model of ["costly-model", STAND_IN, undefined]) {
     assert.equal((await chat({ body: { ...CHAT, model } })).status, 400);
@@ -87,7 +83,7 @@ test("T3.1 only the one model is offered, the stand-in included", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("T3.1 a request over the size limit is refused, whatever length it claims", async () => {
+test("a request over the size limit is refused, whatever length it claims", async () => {
   const { chat, calls } = setUp();
   const body = { ...CHAT, messages: [{ role: "user", content: "x".repeat(MAX_REQUEST_BYTES) }] };
   assert.equal((await chat({ body })).status, 413);
@@ -95,7 +91,7 @@ test("T3.1 a request over the size limit is refused, whatever length it claims",
   assert.equal(calls.length, 0);
 });
 
-test("T3.1 broken requests are refused before they cost anything", async () => {
+test("broken requests are refused before they cost anything", async () => {
   const { chat, spent } = setUp();
   for (const body of ["{", "null", { model: MODEL }, { model: MODEL, messages: [] }, { ...CHAT, tools: "all" }]) {
     assert.equal((await chat({ body })).status, 400);
@@ -103,7 +99,7 @@ test("T3.1 broken requests are refused before they cost anything", async () => {
   assert.deepEqual(spent(), []);
 });
 
-test("T3.8 only text from the four known roles reaches a model", async () => {
+test("only text from the four known roles reaches a model", async () => {
   const { chat, calls, spent } = setUp();
   const user = (content) => [{ role: "user", content }];
   const picture = { type: "image_url", image_url: { url: "https://elsewhere.example/a.png" } };
@@ -132,7 +128,7 @@ test("T3.8 only text from the four known roles reaches a model", async () => {
   assert.deepEqual(calls[0].input.messages, messages);
 });
 
-test("T3.1 a visitor's key and their own options never reach the model", async () => {
+test("a visitor's key and their own options never reach the model", async () => {
   const { chat, calls } = setUp();
   const body = { ...CHAT, max_completion_tokens: 99_999, max_tokens: 99_999, n: 8, user: "someone" };
   await chat({ body, headers: { Authorization: "Bearer visitor-key" } });
@@ -141,21 +137,20 @@ test("T3.1 a visitor's key and their own options never reach the model", async (
   assert.equal(calls[0].input.n, undefined);
 });
 
-test("T3.1 the browser's permission check allows our site, and doesn't allow a key", async () => {
+test("the browser's permission check allows our site, and doesn't allow a key", async () => {
   const response = await setUp().send("chat/completions", { method: "OPTIONS" });
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), SITE);
   assert.equal(response.headers.get("Access-Control-Allow-Headers"), "Content-Type, X-Fallback-Ticket");
 });
 
-test("T3.2 each visitor has their own limit, and it runs out", async () => {
-  // After two calls, one unit too few is left for the most that a third one could cost.
+test("each visitor has their own limit, and it runs out", async () => {
   const { chat, calls } = setUp({ unitsPerVisitor: 2 * COST + HELD - 1 });
   const first = await chat();
   assert.equal(first.headers.get(MODEL_HEADER), MODEL);
   assert.match(await first.text(), /Hi/);
   await (await chat()).text();
   const third = await chat();
-  assert.equal(third.status, 200); // The challenge's checker takes a 429 for a broken router.
+  assert.equal(third.status, 200);
   assert.equal(third.headers.get(STOPPED_HEADER), "visitor");
   assert.match(
     await third.text(),
@@ -165,13 +160,13 @@ test("T3.2 each visitor has their own limit, and it runs out", async () => {
   assert.equal((await chat({ address: "203.0.113.8" })).headers.get(MODEL_HEADER), MODEL);
 });
 
-test("T3.2 calls made at the same time can't share the last units", async () => {
+test("calls made at the same time can't share the last units", async () => {
   const { chat, calls } = setUp({ unitsPerVisitor: 3 * HELD });
   await Promise.all(Array.from({ length: 10 }, () => chat()));
   assert.equal(calls.length, 3);
 });
 
-test("T3.2 it sets a whole challenge aside, or says that too little is left", async () => {
+test("it sets a whole challenge aside, or says that too little is left", async () => {
   const { send, talk } = setUp({ unitsPerVisitor: CHALLENGE.units + COST });
   const open = async () => (await (await send("challenge", { method: "POST" })).json()).ticket;
   await talk();
@@ -183,7 +178,7 @@ test("T3.2 it sets a whole challenge aside, or says that too little is left", as
   await talk({ address: "203.0.113.8" });
 });
 
-test("T3.2 the count starts again at 00:00 UTC, when the plan's units return", async () => {
+test("the count starts again at 00:00 UTC, when the plan's units return", async () => {
   let time = Date.UTC(2026, 11, 27, 23, 59);
   const { talk, spent } = setUp({ now: () => time });
   await talk();
@@ -194,7 +189,7 @@ test("T3.2 the count starts again at 00:00 UTC, when the plan's units return", a
   assert.deepEqual(spent(), [COST]);
 });
 
-test("T3.2 one IPv6 network counts as one visitor, however its address is written", async () => {
+test("one IPv6 network counts as one visitor, however its address is written", async () => {
   const { chat, talk } = setUp({ unitsPerVisitor: HELD + COST });
   const isFull = async (address) => (await chat({ address })).headers.get(STOPPED_HEADER) === "visitor";
   await talk({ address: "2001:db8:1:2:aaaa::1" });
@@ -203,7 +198,7 @@ test("T3.2 one IPv6 network counts as one visitor, however its address is writte
   assert.equal(await isFull("2001:db8:1:3::9"), false);
 });
 
-test("T3.8 one large IPv6 network gets what three visitors get, whatever its addresses", async () => {
+test("one large IPv6 network gets what three visitors get, whatever its addresses", async () => {
   const { send } = setUp({ unitsPerVisitor: 1500 });
   const open = async (address) => (await (await send("challenge", { method: "POST", address })).json()).ticket;
   const from = (network) => Array.from({ length: 40 }, (_, at) => `2001:db8:${network}:${at.toString(16)}::1`);
@@ -212,12 +207,11 @@ test("T3.8 one large IPv6 network gets what three visitors get, whatever its add
   assert.equal(opened.filter(Boolean).length, Math.floor((3 * 1500) / CHALLENGE.units));
   assert.ok(await open("2001:db8:2::1"), "the next network has its own");
   assert.ok(await open("203.0.113.9"));
-  // What a challenge didn't use comes back to the whole network too.
   await send("challenge", { method: "DELETE", headers: { "X-Fallback-Ticket": opened[0] } });
   assert.ok(await open("2001:db8:1:ffff::1"));
 });
 
-test("T3.9 a model that starts too late is told to stop, and its reply isn't read", async (t) => {
+test("a model that starts too late is told to stop, and its reply isn't read", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let signal;
   let isCancelled = false;
@@ -248,7 +242,7 @@ test("T3.9 a model that starts too late is told to stop, and its reply isn't rea
   assert.equal(spent().length, 1);
 });
 
-test("T3.2 the store holds no readable address and no chat text", async () => {
+test("the store holds no readable address and no chat text", async () => {
   const { chat, send, sql } = setUp();
   await send("challenge", { method: "POST" });
   await chat();
@@ -256,7 +250,7 @@ test("T3.2 the store holds no readable address and no chat text", async () => {
   assert.doesNotMatch(stored, /203\.0\.113|Hello/);
 });
 
-test("T3.2 a chat message goes to the second model when the first is refused twice or sends nothing", async () => {
+test("a chat message goes to the second model when the first is refused twice or sends nothing", async () => {
   const empty = () => Promise.resolve(new Response("").body);
   for (const failure of [fails("5028: deprecated"), fails("3040: Capacity temporarily exceeded"), empty]) {
     const { chat, calls } = setUp({ failing: { [MODEL]: failure } });
@@ -270,7 +264,7 @@ test("T3.2 a chat message goes to the second model when the first is refused twi
   }
 });
 
-test("T3.2 when both models fail, the reply is marked and says so", async () => {
+test("when both models fail, the reply is marked and says so", async () => {
   const broken = { [MODEL]: fails("5007"), [STAND_IN]: fails("5007: secret detail") };
   const { chat, calls, spent } = setUp({ failing: broken });
   const response = await chat();
@@ -281,7 +275,7 @@ test("T3.2 when both models fail, the reply is marked and says so", async () => 
   assert.deepEqual(spent(), [0], "a visitor paid for a call that failed");
 });
 
-test("T3.2 when the plan's units are gone, everyone is told, and the second model isn't tried", async () => {
+test("when the plan's units are gone, everyone is told, and the second model isn't tried", async () => {
   const gone = fails("3036: You have used up your daily free allocation of 10,000 neurons.");
   const { chat, send, calls } = setUp({ failing: { [MODEL]: gone } });
   assert.equal((await chat()).headers.get(STOPPED_HEADER), "allowance");

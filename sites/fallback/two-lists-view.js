@@ -1,6 +1,3 @@
-// The form where a visitor pastes what two suppliers publish, and sees who is on both lists (FR-106). It needs no
-// web address, no drill and no tick. Closing it forgets everything.
-
 import { el } from "./dom.js";
 import { listProblem } from "./pasted-list.js";
 import { messageAbout } from "./report.js";
@@ -9,15 +6,13 @@ import { compareLists, SAMPLE } from "./two-lists.js";
 
 const guide = () => new URL("./format/", import.meta.url).href;
 
-/**
- * @param {(text: string, onPart: (part: number, parts: number) => void, signal: AbortSignal) => Promise<{ companies: object[], problem: string }>} readList
- */
+/** @param {(text: string, onPart: (part: number, parts: number) => void, signal: AbortSignal) => Promise<{ companies: object[], problem: string }>} readList */
 export function openTwoLists(readList) {
   const box = (id) => el("textarea", { class: "tm-input", id, rows: 5, spellcheck: "false", autocomplete: "off" });
   const boxes = [box("list-main"), box("list-backup")];
   const status = el("p", { class: "tm-body", id: "lists-status", role: "status" });
   const result = el("div", { class: "register-result", id: "lists-result" });
-  const closed = new AbortController(); // Closing the form also stops the agent that reads for it.
+  const closed = new AbortController();
 
   const show = (main, backup, before = "") => {
     const { shared, counts } = compareLists(main, backup);

@@ -14,7 +14,7 @@ const SECOND_REPLY =
 let browser;
 let sites;
 let page;
-let changeReply; // Lets one test make the scripted model misbehave.
+let changeReply;
 let model;
 
 before(async () => {
@@ -47,10 +47,8 @@ async function runDrill(on = page, from = sites) {
 }
 const verdict = (on = page) => on.textContent("#verdict-title");
 const chatHistory = () => page.evaluate(() => window.__nsweb.engine.history.map((entry) => entry.content));
-/** A message in the chat, sent as the runtime's own panel would. */
 const sayInChat = (text) => page.evaluate((message) => window.__nsweb.engine.runTurn(message), text);
 
-/** Answers each card in turn. No company may be contacted before its own card is answered. */
 function challenge(decisions, on = page, from = sites) {
   const start = from.requests.length;
   return challengeOn(on, decisions, {
@@ -65,7 +63,7 @@ const replies = (outcome) => outcome.replies.map((entry) => entry.reply);
 const isFor = (input, tool) => (input.tools ?? []).some((entry) => entry.function.name === tool);
 const hasResult = (input, tool) => input.messages.some((message) => message.role === "tool" && message.name === tool);
 
-test("T3.4 it asks the backup, then its telecom, each after its own card", async () => {
+test("it asks the backup, then its telecom, each after its own card", async () => {
   await runDrill();
   const from = sites.requests.length;
   const { cards, outcome } = await challenge([true, true]);
@@ -84,7 +82,7 @@ test("T3.4 it asks the backup, then its telecom, each after its own card", async
   assert.equal(await verdict(), "Stays up if Cloud X fails, on Quillping's word");
 });
 
-test("T3.4 a company hears only the needs that the visitor saw on the card", async () => {
+test("a company hears only the needs that the visitor saw on the card", async () => {
   await runDrill();
   await page.fill("#note", "We are Secret Bank Ltd. We send 60,000 codes an hour");
   changeReply = (normal, input) =>
@@ -101,7 +99,7 @@ test("T3.4 a company hears only the needs that the visitor saw on the card", asy
   assert.deepEqual(outcome.leftOut, ["We are Secret Bank Ltd"]);
 });
 
-describe("T3.4 what the visitor refuses isn't asked", () => {
+describe("what the visitor refuses isn't asked", () => {
   test("the first card: nobody is asked", async () => {
     await runDrill();
     const { outcome } = await challenge([false]);
@@ -119,8 +117,7 @@ describe("T3.4 what the visitor refuses isn't asked", () => {
   });
 });
 
-describe("T3.4 the page overrules its own agents", () => {
-  /** The challenger's reply at the step after `done`, replaced. */
+describe("the page overrules its own agents", () => {
   const at = (done, reply) => {
     changeReply = (normal, input) => {
       const isDone = hasResult(input, "company_behind") || hasResult(input, "website_report_findings");
@@ -183,7 +180,7 @@ describe("T3.4 the page overrules its own agents", () => {
   });
 });
 
-test("T3.4 outside a challenge the chat can't reach any company, even after one", async () => {
+test("outside a challenge the chat can't reach any company, even after one", async () => {
   await runDrill();
   await challenge([true, true]);
   const state = await page.evaluate(() => ({
@@ -206,7 +203,7 @@ test("T3.4 outside a challenge the chat can't reach any company, even after one"
   assert.equal(await page.locator("#challenge-card").count(), 0);
 });
 
-test("T3.4 a visitor who takes two minutes to read a card loses no time", async () => {
+test("a visitor who takes two minutes to read a card loses no time", async () => {
   await page.clock.install();
   await runDrill();
   await page.click("#start-challenge");
@@ -219,7 +216,7 @@ test("T3.4 a visitor who takes two minutes to read a card loses no time", async 
   assert.equal((await newest(page)).stopped, null);
 });
 
-test("T3.4 stopping ends it at once, and the abandoned turn stays blocked", async () => {
+test("stopping ends it at once, and the abandoned turn stays blocked", async () => {
   await runDrill();
   await sayInChat("Why?");
   await page.click("#start-challenge");
@@ -236,11 +233,11 @@ test("T3.4 stopping ends it at once, and the abandoned turn stays blocked", asyn
   assert.equal(history.length, 2);
   assert.equal(history[0], "Why?");
 
-  const { outcome: next } = await challenge([true, true]); // Everything is back to normal.
+  const { outcome: next } = await challenge([true, true]);
   assert.deepEqual(replies(next), [FIRST_REPLY, SECOND_REPLY]);
 });
 
-test("T3.4 the chat keeps its history and gains the summary", async () => {
+test("the chat keeps its history and gains the summary", async () => {
   await runDrill();
   await sayInChat("Why?");
   await challenge([true, true]);
@@ -250,7 +247,7 @@ test("T3.4 the chat keeps its history and gains the summary", async () => {
   assert.match(history[3], /^You named no need/);
 });
 
-test("T3.4 with too little allowance left, no challenge starts and no company is asked", async () => {
+test("with too little allowance left, no challenge starts and no company is asked", async () => {
   const own = await startSites({ unitsPerVisitor: 199 });
   const opened = await openPage(own);
   try {
@@ -269,7 +266,7 @@ test("T3.4 with too little allowance left, no challenge starts and no company is
   }
 });
 
-test("T3.4 when the plan's units run out in the middle, no company gets the proxy's words", async () => {
+test("when the plan's units run out in the middle, no company gets the proxy's words", async () => {
   await runDrill();
   changeReply = (normal, input) => {
     if (!input.tools) throw new Error("3036: You have used up your daily free allocation of 10,000 neurons.");

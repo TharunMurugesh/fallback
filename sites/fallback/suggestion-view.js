@@ -1,6 +1,3 @@
-// Draws the drill that the assistant suggests, with the button that starts it. It sits above the chat,
-// because that is where the visitor is.
-
 import { el } from "./dom.js";
 import { proposalText } from "./words.js";
 
@@ -15,7 +12,6 @@ export class SuggestionCard {
   /**
    * @param {Document} page
    * @param {{ nameOf: (setup: import("./drill.js").Setup, field: string) => string, accept: () => void, decline: () => void }} options
-   *   `accept` and `decline` are what the two buttons do.
    */
   constructor(page, { nameOf, accept, decline }) {
     this.#page = page;
@@ -25,14 +21,14 @@ export class SuggestionCard {
     this.#decline = decline;
   }
 
-  /** @param {{ proposal: object | null, setup: import("./drill.js").Setup }} state The drill's. */
+  /** @param {{ proposal: object | null, setup: import("./drill.js").Setup }} state */
   show({ proposal, setup }) {
     if (proposal === this.#shown) return;
     this.#shown = proposal;
     this.#box.replaceChildren(...(proposal ? [this.#card(proposalText(proposal, setup, this.#nameOf))] : []));
     const title = this.#box.querySelector("h3");
     title?.focus({ preventScroll: true });
-    if (title) this.#box.scrollIntoView({ block: "start" }); // Its button must fit on a phone as well.
+    if (title) this.#box.scrollIntoView({ block: "start" });
   }
 
   #card({ drill, changes, notes }) {

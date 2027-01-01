@@ -1,5 +1,3 @@
-// A supplier can join with the website it already has, and can check its answers without our code (FR-51, FR-107).
-
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,7 +16,6 @@ const FACTS = {
   needs: [{ for: "hosting", any_of: [{ host: "cloud.example", name: "Our cloud" }] }],
   answers: { "cloud.example": { answer: "recovers", restart_minutes: 20 } },
 };
-/** An ordinary website, with a script in its page and a rule that no one may put it in a frame. */
 const THEIR_PAGE = `<!doctype html><html lang="en"><title>Old Firm</title><h1>Old Firm</h1>
 <script>document.querySelector("h1").textContent += ", since 1998";</script></html>`;
 const THEIR_RULES = `/*
@@ -33,7 +30,6 @@ const THEIR_RULES_EDITED = `${THEIR_RULES}/agent-manifest.json
   Access-Control-Allow-Origin: *
 `;
 
-/** What the guide's table says to do with each file: { "bridge": "Copy", ... }. So the test follows the guide itself. */
 function whatTheGuideSays() {
   const guide = readFileSync(join(ROOT, "kit/README.md"), "utf8");
   const rows = guide.slice(guide.indexOf("### If you already have")).matchAll(/^\| (`.+?) +\| (.+?) +\|$/gm);
@@ -44,7 +40,6 @@ function whatTheGuideSays() {
   );
 }
 
-/** The rules the guide says to add, taken from the kit's own _headers. */
 function rulesToAdd() {
   const blocks = readFileSync(join(ROOT, "kit/_headers"), "utf8").split(/\n(?=\/)/);
   const wanted = ["/bridge/*", "/bridge/action-bridge*", "/runtime/sandbox-worker.js"];
@@ -52,12 +47,10 @@ function rulesToAdd() {
     const block = blocks.find((text) => text.split("\n")[0] === path);
     assert.ok(block, path);
     const lines = block.split("\n").filter((line) => line && !line.startsWith("#"));
-    // The one rule of their own that the guide says to take away here.
     return path === "/bridge/*" ? [lines[0], "  ! X-Frame-Options", ...lines.slice(1)] : lines;
   });
 }
 
-/** Adds the kit to a website that exists, as the guide's table says. */
 function addToTheirSite(folder, { rules = rulesToAdd() } = {}) {
   const built = join(mkdtempSync(join(tmpdir(), "kit-")), "my-site");
   makeSupplierSite({ brand: "Old Firm", facts: FACTS, out: built, today: TODAY });
@@ -68,7 +61,6 @@ function addToTheirSite(folder, { rules = rulesToAdd() } = {}) {
   writeFileSync(join(folder, "404.html"), "Not here");
   writeFileSync(join(folder, ".well-known/security.txt"), "Contact: mailto:us@old-firm.example");
   for (const name of readdirSync(built)) {
-    // "The two files named after your company"
     const todo = says[name] ?? (name.startsWith("old_firm_assistant") ? "Copy" : undefined);
     assert.ok(todo, `the guide doesn't say what to do with ${name}`);
     if (todo === "Copy" || todo === "Add") cpSync(join(built, name), join(folder, name), { recursive: true });
@@ -105,7 +97,7 @@ after(async () => {
   await sites?.close();
 });
 
-describe("T9.94 the kit works on a website that already exists, added as the guide says", () => {
+describe("the kit works on a website that already exists, added as the guide says", () => {
   test("every answer can be used, and it is the one in the facts", async () => {
     const { problems, checked } = await checkSite(sites.url("old-firm"), { browser, about: ["cloud.example"] });
     assert.deepEqual(problems, []);
@@ -129,7 +121,7 @@ describe("T9.94 the kit works on a website that already exists, added as the gui
   });
 });
 
-describe("T9.95 a supplier checks its site on the format's page, without our code", () => {
+describe("a supplier checks its site on the format's page, without our code", () => {
   const openCheck = async (t, options = {}) => {
     const context = await browser.newContext(options);
     t.after(() => context.close());
@@ -178,7 +170,6 @@ describe("T9.95 a supplier checks its site on the format's page, without our cod
     const page = await openCheck(t);
     await check(page, sites.url("backup-one").replace("backup-one", "shop"), "cloud.example");
     await ended(page);
-    // "shop" has no answers to check, so only the first question is asked.
     assert.match(await page.innerText("#check-status"), /1 problem to fix/);
     assert.match(await page.innerText("#check-result"), /Serve agent-manifest\.json from the root/);
   });

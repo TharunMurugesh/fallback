@@ -1,6 +1,4 @@
 // @ts-check
-// What the assistant may know about the drill on the page. The page writes it, and the agents' only
-// tool reads it. Both import this one file, so they share it.
 
 const NOTHING = {
   state: "no drill yet",
@@ -8,7 +6,7 @@ const NOTHING = {
 };
 let current = /** @type {object} */ (NOTHING);
 
-/** @param {object | null} result Short facts only. The page has already cut any company's text. */
+/** @param {object | null} result */
 export function setResult(result) {
   current = result ?? NOTHING;
 }

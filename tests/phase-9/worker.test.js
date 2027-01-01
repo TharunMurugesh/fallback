@@ -1,5 +1,3 @@
-// The proxy in Cloudflare's own runtime. Node accepts things that this runtime refuses, and the other tests run in Node.
-
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
@@ -17,18 +15,16 @@ const REPLY =
 
 let worker;
 let asked;
-let answers; // By address. Everything outside goes through this, so no test reaches a real company.
+let answers;
 
 before(async () => {
   const files = readdirSync(PROXY).filter((name) => name.endsWith(".js"));
-  // The Worker's own file has to be the first.
   files.sort((a, b) => Number(b === "worker.js") - Number(a === "worker.js"));
   const options = convertV4MiniflareOptions({
     modulesRoot: fileURLToPath(PROXY),
     modules: files.map((name) => ({ type: "ESModule", path: fileURLToPath(new URL(name, PROXY)) })),
     compatibilityDate: settings.match(/"compatibility_date": "([\d-]+)"/)?.[1],
     durableObjects: { VISITORS: { className: "VisitorCounter", useSQLite: true } },
-    // There is no Cloudflare model here, so the first provider fails and the others have to take over.
     bindings: {
       ...{ ALLOWED_ORIGINS: SITE, MODEL: PROVIDERS[0].model, UNITS_PER_VISITOR: "1500" },
       ...{ VAAYA_API_KEY: "key-of-vaaya", GROQ_API_KEY: "key-of-groq" },
@@ -55,7 +51,7 @@ async function ask() {
   return { model: response.headers.get(MODEL_HEADER), text: await response.text() };
 }
 
-describe("T9.75 in Cloudflare's own runtime, the other companies take over", () => {
+describe("in Cloudflare's own runtime, the other companies take over", () => {
   test("Vaaya answers, and when it sends us elsewhere, its key doesn't go along and Groq answers", async () => {
     const reply = () => new Response(REPLY, { headers: { "Content-Type": "text/event-stream" } });
     answers = { [VAAYA.address]: reply, [GROQ.address]: reply };

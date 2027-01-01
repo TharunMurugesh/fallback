@@ -1,6 +1,4 @@
 // @ts-check
-// A made-up register, in the official layout, so that anyone can try the comparison without a real one.
-// The first two contracts are the page's own demo: their suppliers share a telecom, and a cloud behind it.
 
 const [MOTTLECODE, BRINDLETEXT, QUILLPING] = ["MOTTLECODE", "BRINDLETEXT", "QUILLPING"].map(madeUpCode);
 const [TOLVERNE, CLOUD_X, UMBERFELL, UMBERFELL_WEST] = ["TOLVERNE", "CLOUDX", "UMBERFELL", "UMBERFELLWEST"].map(
@@ -8,7 +6,7 @@ const [TOLVERNE, CLOUD_X, UMBERFELL, UMBERFELL_WEST] = ["TOLVERNE", "CLOUDX", "U
 );
 
 function madeUpCode(name) {
-  return `XX${name}`.padEnd(18, "0").concat("01"); // As long as a real LEI, and no company has it.
+  return `XX${name}`.padEnd(18, "0").concat("01");
 }
 
 const table = (rows) => rows.map((row) => row.join("\t")).join("\n");

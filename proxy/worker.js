@@ -1,5 +1,3 @@
-// Connects the proxy to Cloudflare. The rules are in proxy.js and counter.js.
-
 import { DurableObject } from "cloudflare:workers";
 import { Counter } from "./counter.js";
 import { connect } from "./providers.js";

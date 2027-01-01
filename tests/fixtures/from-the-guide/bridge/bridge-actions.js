@@ -1,6 +1,5 @@
 import { answerDrill } from "../drill-answers.js";
 
-// The runtime hides an action from other sites unless it says "bridge" and names its callers.
 export function registerActions(actions) {
   actions.register({
     name: "answer_drill",

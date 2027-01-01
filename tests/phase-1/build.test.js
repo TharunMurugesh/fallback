@@ -11,7 +11,7 @@ const out = mkdtempSync(join(tmpdir(), "fallback-build-"));
 after(() => rmSync(out, { recursive: true, force: true }));
 const read = (path) => readFileSync(join(out, path), "utf8");
 
-describe("T1.6 the build fills in every host", () => {
+describe("the build fills in every host", () => {
   const live = Object.fromEntries([...SITES, "proxy", "cloud-x"].map((site) => [site, `${site}-demo.pages.dev`]));
 
   test("a live build names only live hosts, and accepts no local one", () => {
@@ -37,7 +37,7 @@ describe("T1.6 the build fills in every host", () => {
   });
 });
 
-test("T1.6 local headers follow Cloudflare's rules", () => {
+test("local headers follow Cloudflare's rules", () => {
   const rules = parseHeaders("/*\n  X-One: a\n  X-Two: b\n/bridge/*\n  ! X-One\n  X-Two: c\n");
   assert.deepEqual(headersFor(rules, "/"), { "x-one": "a", "x-two": "b" });
   assert.deepEqual(headersFor(rules, "/bridge/x.html"), { "x-two": "b, c" });

@@ -1,5 +1,3 @@
-// What the visitor already knows about a company that gave no usable answer (FR-58).
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP, TELECOM_U } from "../../cases/sample-world.js";
@@ -15,8 +13,7 @@ import { launchBrowser, startSites } from "../support/sites.js";
 const TODAY = "2026-12-25";
 const works = { answer: "works", needs: [TELECOM_U], source: "contract", reviewed_on: "2026-12-01" };
 
-describe("T6.4 a reading in the drill's own state", () => {
-  /** Companies answer truthfully, except the ones in `silent`. The log says who was asked. */
+describe("a reading in the drill's own state", () => {
   function start(silent, setup = {}) {
     const asked = [];
     let lastId = 0;
@@ -152,7 +149,6 @@ describe("T6.4 a reading in the drill's own state", () => {
   });
 
   test("a challenge never tells another company's agent about it", async () => {
-    // Everything the challenger reads can end up in a question to a supplier.
     const { drill, finish, run } = start(new Set([MAIN]));
     await run();
     drill.enterReading(MAIN, { ...works, answer: "stops", needs: [{ host: "secret.example", name: "Secret Ltd" }] });
@@ -202,7 +198,7 @@ describe("T6.4 a reading in the drill's own state", () => {
   });
 });
 
-describe("T6.4 the form on the page", { concurrency: 3 }, () => {
+describe("the form on the page", { concurrency: 3 }, () => {
   let sites;
   let browser;
   before(async () => {
@@ -216,7 +212,6 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
     await sites?.close();
   });
 
-  /** A finished drill whose backup is a site that doesn't answer drills. */
   async function withAGap(t, options = { viewport: { width: 1366, height: 900 } }) {
     const page = await openPage(browser, sites.url("fallback"), options);
     t.after(() => page.context().close());
@@ -242,7 +237,6 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
     const from = bodies.length;
     await page.click("#save-reading");
 
-    // The company on it is asked only after its own card, and the visitor says no.
     await page.locator("#card").waitFor();
     assert.match(await page.innerText("#card"), /Hush Telecom[\s\S]*hush\.example/);
     await page.locator("#card input").uncheck();
@@ -250,7 +244,6 @@ describe("T6.4 the form on the page", { concurrency: 3 }, () => {
     await page.locator("#verdict").waitFor();
     assert.match(await headline(page), /^On your own reading, still not known/);
 
-    // Its card's answer is a gap too, so that one can be filled as well.
     await page.click("#fill-gap");
     await page.check("#reading [value=works]");
     await page.fill("#reading-date", await page.getAttribute("#reading-date", "max"));

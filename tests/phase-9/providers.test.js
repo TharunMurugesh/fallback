@@ -1,5 +1,3 @@
-// When a free AI provider fails or runs out, the next one takes over, and nothing mixes two of them.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { CHALLENGE, Counter } from "../../proxy/counter.js";
@@ -21,7 +19,6 @@ const TOOL_RESULT = [
   { role: "tool", content: "A result" },
 ];
 
-/** `failing` gives a problem for each model: a message for Cloudflare's, a Response for the others. */
 function setUp({ failing = {}, keys = KEYS, tokens = 100 } = {}) {
   const at = { time: Date.UTC(2026, 11, 30, 9), failing };
   const calls = [];
@@ -58,7 +55,6 @@ function setUp({ failing = {}, keys = KEYS, tokens = 100 } = {}) {
       }),
       services,
     );
-  /** Sends one call, and says who answered it, or why nobody did. */
   const call = async (options) => {
     const response = await send("POST", "chat/completions", options);
     const text = await response.text();
@@ -74,7 +70,7 @@ const refuses =
   () =>
     new Response('{"error":{"code":"nope","message":"key-of-vaaya key-of-groq secret detail"}}', { status, headers });
 
-describe("T9.69 a chat message goes to the next provider, in the agreed order", () => {
+describe("a chat message goes to the next provider, in the agreed order", () => {
   test("Gemma at Cloudflare, Gemma at Vaaya, Qwen at Groq, then GLM at Cloudflare", async () => {
     const failing = {};
     const order = [
@@ -148,7 +144,7 @@ describe("T9.69 a chat message goes to the next provider, in the agreed order", 
   });
 });
 
-describe("T9.69 no message and no challenge mixes two providers", () => {
+describe("no message and no challenge mixes two providers", () => {
   test("the later calls of a message stay where it began, also when the first provider is back", async () => {
     const { at, call } = setUp({ failing: { [GEMMA]: "5007: broken" } });
     assert.equal((await call()).model, VAAYA);
@@ -177,7 +173,7 @@ describe("T9.69 no message and no challenge mixes two providers", () => {
     assert.ok(!asked().includes(VAAYA));
     await close(first.ticket);
     at.failing = {};
-    at.time += MINUTE; // Cloudflare works again, but it has already failed this challenge.
+    at.time += MINUTE;
     const second = await open({ skip: "gemma" });
     assert.equal(second.company, "Vaaya");
     for (let i = 0; i < 9; i++) assert.equal((await call({ ticket: second.ticket })).model, VAAYA);
@@ -200,11 +196,11 @@ describe("T9.69 no message and no challenge mixes two providers", () => {
   });
 });
 
-describe("T9.69 nothing starts where there is no room for all of it", () => {
+describe("nothing starts where there is no room for all of it", () => {
   const address = (number) => `203.0.113.${number}`;
   test("three starts a minute at Vaaya and one challenge at a time at Groq. Then it says so", async () => {
     const { at, call, open, close } = setUp({ failing: { [GEMMA]: GONE } });
-    await call({ address: address(1) }); // This shows that Cloudflare's units are gone, and is the first at Vaaya.
+    await call({ address: address(1) });
     const opened = [];
     for (let number = 2; number <= 5; number++) opened.push(await open({ address: address(number) }));
     assert.deepEqual(
@@ -269,14 +265,13 @@ describe("T9.69 nothing starts where there is no room for all of it", () => {
   });
 });
 
-describe("T9.69 what a visitor sees when a provider fails", () => {
+describe("what a visitor sees when a provider fails", () => {
   let browser;
   before(async () => {
     browser = await launchBrowser();
   });
   after(() => browser?.close());
 
-  /** The six sites with all providers. A model named in `broken` fails when a company's own agent has to answer. */
   async function visit(t, broken, when = (input) => !input.tools) {
     const model = scriptedModel();
     const used = [];
@@ -300,7 +295,6 @@ describe("T9.69 what a visitor sees when a provider fails", () => {
     t.after(() => page.context().close());
     return { sites, page, used };
   }
-  /** The models in the order they began. */
   const inOrder = (used) => used.filter((name, index) => name !== used[index - 1]);
 
   test("the challenge starts again with the next company, says so, and asks for approval again", async (t) => {

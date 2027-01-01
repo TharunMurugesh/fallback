@@ -1,6 +1,3 @@
-// A bank's own register of information, pasted (FR-94). Every company and code here is made up. The layout is that of
-// Commission Implementing Regulation (EU) 2024/2956, templates B_05.01 and B_05.02.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { compareContracts, readRegister } from "../../sites/fallback/core/register.js";
@@ -25,7 +22,7 @@ const summary = (register, main, backup) => {
   };
 };
 
-describe("T9.62 what two contracts share", () => {
+describe("what two contracts share", () => {
   const sample = readRegister(SAMPLE_CHAINS, SAMPLE_PROVIDERS);
 
   test("a company at any depth of both, the deepest first", () => {
@@ -54,7 +51,7 @@ describe("T9.62 what two contracts share", () => {
   });
 });
 
-describe("T9.62 the layouts that a register comes in", () => {
+describe("the layouts that a register comes in", () => {
   const rows = [
     ["A", "S15", "ONE", "LEI", "1", "", ""],
     ["A", "S17", "CLOUD", "LEI", "2", "ONE", "LEI"],
@@ -92,7 +89,7 @@ describe("T9.62 the layouts that a register comes in", () => {
   });
 });
 
-describe("T9.62 no row is left out in silence", () => {
+describe("no row is left out in silence", () => {
   const problemsOf = (rows) =>
     readRegister(`${OFFICIAL}\n${rows}`, "").problems.map(({ line, text, isCounted }) => [line, text, isCounted]);
 
@@ -128,7 +125,7 @@ describe("T9.62 no row is left out in silence", () => {
   });
 });
 
-describe("T9.63 the register on the page", () => {
+describe("the register on the page", () => {
   let browser;
   let sites;
   before(async () => {

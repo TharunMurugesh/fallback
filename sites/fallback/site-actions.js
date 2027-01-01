@@ -1,6 +1,3 @@
-// What Fallback's agents can do on this page: read the result, suggest a drill, and, while a challenge runs,
-// work through the visitor's needs. None of it starts or changes a drill, because only the visitor can.
-
 import { followUp, reportFindings, splitNote } from "./challenge-desk.js";
 import { readPastedList, suggestCompanies } from "./list-desk.js";
 import { UNCHANGED } from "./proposal.js";
@@ -15,7 +12,6 @@ const company = (description) => ({
   description: `${description} Pass "${UNCHANGED}" if they don't say.`,
 });
 
-/** The challenge runtime calls this when it loads the page's own agents. */
 export function registerActions(actions) {
   actions.register({
     name: "read_result",
@@ -25,9 +21,6 @@ export function registerActions(actions) {
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: readResult,
   });
-  // No company is named here. When they were, our lead credited one with what another had said, in 1 of 5
-  // real challenges. The visitor types the names, and proposal.js checks them. The three companies are
-  // required, because the model put the one that fails under a supplier when it could leave a field out.
   actions.register({
     name: "run_drill",
     description:
@@ -54,7 +47,6 @@ export function registerActions(actions) {
   registerListActions(actions);
 }
 
-/** Each reply says what to do next. Told once at the start, the free model skipped steps. */
 function registerChallengeActions(actions) {
   const list = (items, description) => ({ type: "array", maxItems: 12, items, description });
   const need = { type: "integer", minimum: 1, maximum: 99, description: "Its number." };
@@ -62,7 +54,7 @@ function registerChallengeActions(actions) {
     actions.register({
       name,
       description,
-      effect: "read", // It only writes on the page's own list, for this one challenge.
+      effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties },
       execute,
     });
@@ -103,7 +95,6 @@ function registerChallengeActions(actions) {
   );
 }
 
-/** For our reader agent alone. The page checks every name against the text, and the visitor ticks what applies. */
 function registerListActions(actions) {
   actions.register({
     name: "read_pasted_list",

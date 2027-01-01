@@ -1,5 +1,3 @@
-// What Fallback shares with other agentic sites: two read-only actions, and nothing about a visitor (FR-56).
-
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
@@ -13,14 +11,13 @@ before(async () => {
     response.writeHead(200, { "Content-Type": "text/html" }).end("<!doctype html>");
   [sites, browser] = await Promise.all([startSites({ handlers: { stranger } }), launchBrowser()]);
   page = await browser.newPage();
-  await page.goto(sites.url("stranger")); // A site that we know nothing about.
+  await page.goto(sites.url("stranger"));
 });
 after(async () => {
   await browser?.close();
   await sites?.close();
 });
 
-/** Asks Fallback's bridge, as another site's agents would. */
 const askBridge = (requests) =>
   page.evaluate(
     async ({ fallback, list }) => {
@@ -41,7 +38,7 @@ const askBridge = (requests) =>
     { fallback: sites.url("fallback"), list: requests },
   );
 
-test("T6.8 another site gets the two read-only actions, and none that belong to the visitor", async () => {
+test("another site gets the two read-only actions, and none that belong to the visitor", async () => {
   const [catalog, read, run] = await askBridge([["catalog"], ["execute", "read_result"], ["execute", "run_drill"]]);
   assert.deepEqual(
     catalog.map(({ name, effect }) => [name, effect]),
@@ -53,7 +50,7 @@ test("T6.8 another site gets the two read-only actions, and none that belong to 
   for (const refused of [read, run]) assert.match(refused.error, /not exposed/);
 });
 
-test("T6.8 they say what the page and the guide say", async (t) => {
+test("they say what the page and the guide say", async (t) => {
   const [failures, format] = await askBridge([
     ["execute", "list_failures"],
     ["execute", "explain_format"],
@@ -65,7 +62,7 @@ test("T6.8 they say what the page and the guide say", async (t) => {
   const offered = await visitor
     .locator("[name=failure] option")
     .evaluateAll((options) => options.map(({ value, textContent }) => ({ host: value, name: textContent })));
-  assert.deepEqual(failures.failures, offered.slice(0, -1)); // The last choice is a company of the visitor's own.
+  assert.deepEqual(failures.failures, offered.slice(0, -1));
   assert.equal(failures.failures[0].name, NAMES["cloud-x"]);
   const lengths = visitor.locator('[data-setting="lasts_minutes"] button');
   assert.deepEqual(

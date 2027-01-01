@@ -1,5 +1,3 @@
-// A supplier whose list isn't complete can say so. It then takes part, and no result calls it safe (FR-92).
-
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,7 +29,7 @@ const factsWith = (groups, more = {}) => ({
   ...more,
 });
 
-describe("T9.52 the rules", () => {
+describe("the rules", () => {
   test("in 4,000 random worlds the mark never gives good news, and never hides bad news", () => {
     const random = createRandom(52);
     const counts = {};
@@ -56,7 +54,7 @@ describe("T9.52 the rules", () => {
   });
 });
 
-describe("T9.52 the kit", () => {
+describe("the kit", () => {
   test("a seventh group is refused, and the fix says how to take part", () => {
     const [{ problem, fix }] = tryFacts(factsWith(9), TODAY);
     assert.match(problem, /too many items \(9 > 6\)/);
@@ -83,7 +81,7 @@ describe("T9.52 the kit", () => {
   });
 });
 
-describe("T9.52 on the page", () => {
+describe("on the page", () => {
   let browser;
   let sites;
   before(async () => {

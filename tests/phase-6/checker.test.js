@@ -1,5 +1,3 @@
-// The command that tells a supplier what is wrong with its answers, and how to put it right (FR-54).
-
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { join } from "node:path";
@@ -13,14 +11,12 @@ import { editFile, editJson, launchBrowser, startSites } from "../support/sites.
 
 const CHECKER = fileURLToPath(new URL("../../checker/check.mjs", import.meta.url));
 
-/** The second telecom's kind of site, with its drill answer changed by this code. */
 const answering = (code) => (folder) =>
   editFile(join(folder, "bridge/bridge-actions.js"), (text) => {
     const from = "answerDrill(await readFacts(), question)";
     assert.ok(text.includes(from));
     return text.replace(from, `(${code})(${from}, question)`);
   });
-/** What the code makes of an answer, then the reason and the fix that the checker must give. */
 const MISTAKES = {
   "no-date": [
     "({ reviewed_on, ...answer }) => answer",
@@ -77,7 +73,6 @@ before(async () => {
       },
       handlers: { ordinary: (_, response) => response.writeHead(200).end("A shop") },
     }),
-    // The command itself uses Chromium, or the Chrome or Edge that is already there.
     launchBrowser(process.env.BROWSER === "firefox" ? "chromium" : undefined),
   ]);
 });
@@ -87,7 +82,6 @@ after(async () => {
 });
 
 const check = (site, options) => checkSite(sites.url(site), { browser, ...options });
-/** Runs the command itself, as a supplier would. */
 const run = (...args) =>
   new Promise((resolve) => {
     execFile(process.execPath, [CHECKER, ...args], (error, stdout, stderr) =>
@@ -95,7 +89,7 @@ const run = (...args) =>
     );
   });
 
-describe("T6.3 the checker names each invalid answer, why, and the fix", { concurrency: 3 }, () => {
+describe("the checker names each invalid answer, why, and the fix", { concurrency: 3 }, () => {
   for (const [site, [, why, fix]] of Object.entries(MISTAKES)) {
     test(site, async () => {
       const { problems } = await check(site);
@@ -142,7 +136,7 @@ describe("T6.3 the checker names each invalid answer, why, and the fix", { concu
   });
 });
 
-describe("T6.3 the command exits with an error code", { concurrency: true }, () => {
+describe("the command exits with an error code", { concurrency: true }, () => {
   test("0 when every answer can be used", async () => {
     const { code, output } = await run(sites.url("backup-two"));
     assert.match(output, /cloud-x\.example fails for 30 min, 4 h and 24 h: Keeps working/);
@@ -171,7 +165,7 @@ describe("T6.3 the command exits with an error code", { concurrency: true }, () 
   });
 });
 
-test("T6.3 the kit's own builder gives the same fixes", () => {
+test("the kit's own builder gives the same fixes", () => {
   const facts = {
     ...{ service: "Codes", plan: "All", basis: { type: "statement" }, reviewed_on: "2026-12-01" },
     needs: [{ for: "texts", any_of: [{ host: "https://telecom.example", name: "T" }] }],
@@ -184,7 +178,7 @@ test("T6.3 the kit's own builder gives the same fixes", () => {
   );
 });
 
-test("T6.3 every reason has a fix of its own", () => {
+test("every reason has a fix of its own", () => {
   const general = howToFix({ missing: "invalid", detail: "?" });
   for (const reason of [
     "no answer",

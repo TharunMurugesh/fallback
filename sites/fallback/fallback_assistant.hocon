@@ -1,7 +1,3 @@
-# Fallback's three agents. The lead talks to the visitor. The challenger asks up to two companies. The reader
-# picks the companies out of a list that the visitor pasted, and can reach nobody.
-# "supplier" and "company_behind" are link slots. The page fills the first when a challenge starts, and the
-# second when website_follow_up names a company. It empties both when the challenge ends.
 {
     "metadata": {
         "description": "Explains a drill's result, and challenges it by asking the companies' own assistants.",

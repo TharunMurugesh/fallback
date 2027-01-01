@@ -1,8 +1,4 @@
 // @ts-check
-// How often two suppliers that could be each other's backup name the same host on their own public lists.
-// The lists are in shared-hosts.json, each with its address, its date and what it says. No model and no network here.
-//
-//   node trials/shared-hosts.js
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -25,7 +21,6 @@ export function countPairs(suppliers) {
     suppliers: suppliers.length,
     pairs: pairs.length,
     sameHost: pairs.filter((pair) => shared(pair).length > 0).length,
-    /** One of the two carries messages through the other. */
     oneUsesTheOther: pairs.filter(isOneOnTheOther).length,
     either: pairs.filter((pair) => shared(pair).length > 0 || isOneOnTheOther(pair)).length,
     suppliersOf,

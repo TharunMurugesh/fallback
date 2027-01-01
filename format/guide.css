@@ -1,6 +1,3 @@
-/* Layout only. The look comes from tm-ui.css and the colours from palette.css. */
-
-/* As on the main page: exactly the palette's white or black, without the shared grain and lights. */
 body.tm-page::before {
   content: none;
 }
@@ -31,7 +28,6 @@ body.tm-page::before {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
-/* Icons are plain black or white, as on the main page. */
 :root[data-theme="dark"] .bar .tm-sun {
   color: var(--tm-ink);
 }
@@ -115,7 +111,6 @@ thead th {
   table {
     font-size: 13px;
   }
-  /* A long field name breaks, so that the text beside it keeps most of the width. */
   #fields ~ .table th {
     width: 34%;
   }

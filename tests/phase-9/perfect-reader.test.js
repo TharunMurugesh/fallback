@@ -1,4 +1,3 @@
-// Many made-up challenges with a model that never misreads. What still comes out wrong is a fault in our own rules.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { Needs } from "../../sites/fallback/needs.js";
@@ -8,7 +7,6 @@ import { plainCases } from "../../trials/write-cases.js";
 const BESIDE_THE_POINT = /^(?:During|Invoices|We have been|Every customer|We review)/;
 const SENTENCE = { amount: /up to|can add/, time: /switch new customers|desk is open/ };
 
-/** The sentence of a company that settles this kind of need. */
 function quoteFor(kind, facts) {
   if (kind !== "special") return facts.find((fact) => SENTENCE[kind].test(fact)) ?? "";
   const isOther = (fact) => BESIDE_THE_POINT.test(fact) || Object.values(SENTENCE).some((one) => one.test(fact));
@@ -42,7 +40,7 @@ function play({ note, supplier, behind, key }) {
   return key.needs.map((one) => markNeed(one, needs.list));
 }
 
-describe("T9.66 with a model that reads everything right, code gets the needs right too", () => {
+describe("with a model that reads everything right, code gets the needs right too", () => {
   for (const [kind, isMixed] of [
     ["the same units", false],
     ["other units, and other words for 'if'", true],

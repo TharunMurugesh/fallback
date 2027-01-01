@@ -10,7 +10,6 @@ let page;
 
 const json = (response, content, headers = {}) =>
   response.writeHead(200, { "access-control-allow-origin": "*", ...headers }).end(JSON.stringify(content));
-/** Telecom T's site, with its drill answer replaced by this code. `question` is what it was sent. */
 const answering = (code) => (folder) =>
   editFile(join(folder, "bridge/bridge-actions.js"), (text) =>
     text.replace(
@@ -61,7 +60,6 @@ after(async () => {
   await sites?.close();
 });
 
-/** Asks from inside the Fallback page, as the product does. */
 function ask(site, { approved = [site], failure = "cloud-x" } = {}) {
   const question = {
     drill: `d-${site}`,
@@ -87,7 +85,7 @@ function ask(site, { approved = [site], failure = "cloud-x" } = {}) {
 }
 const requestsTo = (site) => sites.requests.filter((request) => request.host === sites.host(site));
 
-test("T1.1 five companies answer the same question, each from its own origin and files", async () => {
+test("five companies answer the same question, each from its own origin and files", async () => {
   const answers = {};
   for (const site of COMPANIES) {
     const { answer, framesLeft } = await ask(site);
@@ -108,11 +106,11 @@ test("T1.1 five companies answer the same question, each from its own origin and
   });
 });
 
-test("T1.1 a company is told only the drill, the failure and its length", async () => {
+test("a company is told only the drill, the failure and its length", async () => {
   assert.equal((await ask("echoes")).answer.note, "drill,failure,lasts_minutes");
 });
 
-describe("T1.3 every silent or unfinished site gets a named reason", { concurrency: true }, () => {
+describe("every silent or unfinished site gets a named reason", { concurrency: true }, () => {
   for (const site of ["hangs", "bridge-hangs"]) {
     test(`${site}: no answer after 20 seconds`, async () => {
       const { answer, seconds } = await ask(site);
@@ -138,7 +136,7 @@ describe("T1.3 every silent or unfinished site gets a named reason", { concurren
   }
 });
 
-describe("T1.4 nobody is asked without approval, and no answer comes from somewhere else", () => {
+describe("nobody is asked without approval, and no answer comes from somewhere else", () => {
   test("a company that wasn't approved is refused before anything is sent", async () => {
     const earlier = requestsTo("telecom-u").length;
     await assert.rejects(ask("telecom-u", { approved: ["telecom-t"] }), /wasn't approved/);
@@ -166,7 +164,7 @@ describe("T1.4 nobody is asked without approval, and no answer comes from somewh
   });
 });
 
-describe("T1.5 a bad reply is rejected with the reason", () => {
+describe("a bad reply is rejected with the reason", () => {
   const expected = {
     "too-big": ["invalid", /bytes\. The limit is 8192/],
     malformed: ["invalid", /answer/],

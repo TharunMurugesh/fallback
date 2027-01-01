@@ -1,23 +1,13 @@
 // @ts-check
-// Works out the scores of a trial from its saved runs and the key, and from nothing else (QR-08).
-// The same code scores all three designs, so none of them marks its own work.
-//
-//   node trials/score.js practice           the scores
-//   node trials/score.js practice --checked the simpler designs' "yes" goes through our page's own check first
-//   node trials/score.js practice --show    each need that wasn't right. Never on a sealed set you may still tune for
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { proofOf } from "../sites/fallback/proof.js";
 
-/**
- * "says so" is a sentence that reads as a yes and that code couldn't check. It counts as a "yes" here, both when that
- * is right and when it is false, so the pass marks mean what they did before there was such a status.
- */
 const asMarked = (status) => (status === "says so" ? "yes" : status);
 
-/** `or` is a second right answer (QR-49). @typedef {{ words: string[], status: string, or?: string, decided_by: string | null }} KeyNeed */
+/** @typedef {{ words: string[], status: string, or?: string, decided_by: string | null }} KeyNeed */
 /** @typedef {{ text: string, status: string, by?: string | null, quote?: string }} Found */
 /** @typedef {{ case: string, seconds: number, units: number, stopped: string | null, needs: Found[], calls: { to: string }[] }} Run */
 /** @typedef {{ id: string, key: { needs: KeyNeed[], second: string | null } }} Case */
@@ -27,26 +17,17 @@ export const DESIGNS = {
   reader: "One model reads all the facts",
   straight: "The note goes straight to every company",
 };
-/** The same designs on the model that takes over when the first one fails (`run.js --second`). */
 const ON_SECOND = Object.fromEntries(
   Object.entries(DESIGNS).map(([design, name]) => [`${design}-second`, `${name}, second model`]),
 );
-/** And on a smaller model on our own computer (`run.js --at computer`). It says nothing about the live site. */
 const ON_COMPUTER = Object.fromEntries(
   Object.entries(DESIGNS).map(([design, name]) => [`${design}-computer`, `${name}, Gemma 4 12B`]),
 );
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
 
-/**
- * Other forms of a word in the key. One note says "Our insurance only covers suppliers that are insured for 5 million
- * euros", and the key looks for "insurance". A design that took the second half as the need was marked as having
- * dropped it. Found on 28 December, after both sealed sets had run, and corrected for every design alike.
- */
 const OTHER_FORMS = { insurance: ["insured", "5 million"] };
 
 /**
- * What a run said about one need of the key. A run can cut a note differently, so several of its needs can
- * be about this one. The need is right only if all of them are, and one "yes" too many makes it a false one.
  * @param {KeyNeed} need
  * @param {Found[]} found
  */
@@ -55,7 +36,6 @@ export function markNeed(need, found) {
   const has = (one, word) =>
     [word, ...(OTHER_FORMS[text(word)] ?? [])].some((form) => text(one.text).includes(text(form)));
   const about = found.filter((one) => need.words.some((word) => has(one, word)));
-  // The key's words can be spread over several needs, such as "Thursday" and "morning". All must be there.
   const isAccountedFor = need.words.every((word) => about.some((one) => has(one, word)));
   const said = about.map(({ status }) => asMarked(status));
   const right = [need.status, need.or];
@@ -68,7 +48,10 @@ export function markNeed(need, found) {
   };
 }
 
-/** @param {Case[]} cases @param {Run[]} runs */
+/**
+ * @param {Case[]} cases
+ * @param {Run[]} runs
+ */
 export function score(cases, runs) {
   const caseOf = new Map(cases.map((one) => [one.id, one]));
   const marked = runs.map((run) => {
@@ -96,18 +79,25 @@ export function score(cases, runs) {
   };
 }
 
-/** @param {string} set @param {string} design @returns {Run[] | null} */
+/**
+ * @param {string} set
+ * @param {string} design
+ * @returns {Run[] | null}
+ */
 export function readRuns(set, design) {
   const path = join(FOLDER, set, "runs", `${design}.json`);
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }
 
-/** @param {string} set @returns {any[]} */
+/**
+ * @param {string} set
+ * @returns {any[]}
+ */
 export const readCases = (set) => JSON.parse(readFileSync(join(FOLDER, set, "cases.json"), "utf8")).cases;
 
 /**
- * The simpler designs mark their own needs, and ours go through code. This puts the same check behind theirs.
- * @param {Run[]} runs @returns {Run[]}
+ * @param {Run[]} runs
+ * @returns {Run[]}
  */
 const checked = (runs) =>
   runs.map((run) => ({

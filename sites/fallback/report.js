@@ -1,6 +1,4 @@
 // @ts-check
-// Writes the two texts a visitor takes away: a report of the drill, and a message for each company that
-// didn't answer (FR-34). No page and no model, so every line can be tested in Node.
 
 import { answerProblem } from "./core/answer.js";
 import { companyId, originOf } from "./core/host.js";
@@ -23,18 +21,14 @@ import {
 const KIT = "https://github.com/TharunMurugesh/fallback/tree/main/kit";
 const MOST_FAILURES = 4;
 
-/** @typedef {any} Finished A finished drill, with its result. */
+/** @typedef {any} Finished */
 
-/** Whether neither supplier's site answers drills, which is every real supplier today (FR-74). @param {Finished} drill */
+/** @param {Finished} drill */
 export function nobodyJoined({ main, backup, answers }) {
   return [main, backup].every((host) => ["no format", "no answer"].includes(answers[host]?.missing));
 }
 
-/**
- * The companies this verdict is about: both suppliers and all they need. The drill also keeps the answers of a
- * backup that was swapped out, so that it isn't asked again (FR-33), but those say nothing about this one.
- * @param {Finished} drill
- */
+/** @param {Finished} drill */
 function companiesInDrill(drill) {
   const known = { ...knownAnswers(drill), ...onlyLists(drill) };
   const found = new Set([drill.main, drill.backup]);
@@ -42,7 +36,7 @@ function companiesInDrill(drill) {
   return Object.keys(drill.answers).filter((host) => found.has(host));
 }
 
-/** The companies that were asked, or could have been, and gave no answer that counts. @param {Finished} drill */
+/** @param {Finished} drill */
 export function silentCompanies(drill) {
   const { question, answers } = drill;
   const failed = companyId(question.failure);
@@ -50,16 +44,13 @@ export function silentCompanies(drill) {
 }
 
 /**
- * What to send a company that didn't answer. It names no other supplier, and doesn't tell a company behind one
- * who relies on it (QR-33). The visitor sends it. The page never does.
  * @param {string} host
  * @param {Finished} drill
- * @param {string} guide Where the guide to the format is.
+ * @param {string} guide
  */
 export function messageTo(host, drill, guide) {
   const { question, main, backup, names, result } = drill;
   const isSupplier = host === main || host === backup;
-  // Only failures on this company's own list. One from the other's would say who the other relies on.
   const own = new Set(companiesOn({ ...knownAnswers(drill), ...onlyLists(drill) }[host]).map(({ id }) => id));
   const failures = [
     { name: question.failure_name, host: question.failure },
@@ -70,10 +61,7 @@ export function messageTo(host, drill, guide) {
   return messageAbout({ failures, length: inWords(question.lasts_minutes), isSupplier, guide });
 }
 
-/**
- * The same questions for any company. A failure without an address is there by name alone.
- * @param {{ failures: { name: string, host: string }[], length: string, isSupplier: boolean, guide: string }} about
- */
+/** @param {{ failures: { name: string, host: string }[], length: string, isSupplier: boolean, guide: string }} about */
 export function messageAbout({ failures, length, isSupplier, guide }) {
   return [
     "Subject: Would your service keep working if another company fails?",
@@ -105,12 +93,11 @@ export function messageAbout({ failures, length, isSupplier, guide }) {
 }
 
 /**
- * The whole drill as plain text. It says whose word each line is, because a report travels further than the page.
  * @param {Finished} drill
  * @param {object} more
- * @param {any} more.doubts What challenges left open, from challenges.js.
- * @param {any[]} more.entries The challenges about this verdict.
- * @param {string} more.madeOn An ISO time.
+ * @param {any} more.doubts
+ * @param {any[]} more.entries
+ * @param {string} more.madeOn
  */
 export function reportText(drill, { doubts, entries, madeOn }) {
   const { question, main, backup, answers, asked, names, readings, result } = drill;

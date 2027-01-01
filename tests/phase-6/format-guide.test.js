@@ -1,5 +1,3 @@
-// The format is published for anyone to use: its schema, its guide and one example of each answer (FR-50).
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
@@ -18,17 +16,16 @@ after(async () => {
   await sites?.close();
 });
 
-/** Fetches from inside the page, because Node doesn't know *.localhost names. */
 const fetchFrom = (page, url) =>
   page.evaluate(async (address) => {
     const response = await fetch(address);
     return { status: response.status, headers: Object.fromEntries(response.headers), text: await response.text() };
   }, url);
 
-test("T6.5 the schema and one example of each answer are at their addresses, open to every site", async (t) => {
+test("the schema and one example of each answer are at their addresses, open to every site", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
-  await page.goto(sites.url("telecom-u")); // Another site, as a stranger's program would be.
+  await page.goto(sites.url("telecom-u"));
   const read = async (path) => {
     const { status, headers, text } = await fetchFrom(page, `${sites.url("fallback")}/format/${path}`);
     assert.equal(status, 200, path);
@@ -46,7 +43,7 @@ test("T6.5 the schema and one example of each answer are at their addresses, ope
   }
 });
 
-test("T6.5 the guide is reached from the page, covers every field, and its links work", async (t) => {
+test("the guide is reached from the page, covers every field, and its links work", async (t) => {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -70,7 +67,6 @@ test("T6.5 the guide is reached from the page, covers every field, and its links
   ]) {
     assert.ok(text.includes(field), `the guide doesn't explain ${field}`);
   }
-  // QR-36. What a supplier must not give away.
   for (const word of ["normally use", "Locations", "versions", "contact", "Spare capacity", "maintenance"]) {
     assert.ok(text.includes(word), word);
   }

@@ -1,6 +1,3 @@
-// What a challenge leaves behind, with no page: its doubts, how they read in the verdict's words, and
-// what survives a full reload of the page.
-
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP } from "../../cases/sample-world.js";
@@ -39,7 +36,6 @@ beforeEach(() => {
   challenges = new Challenges({ onChange: () => changes++ });
 });
 
-/** Runs a drill to its end, with every company telling the truth. */
 async function runDrill(backup) {
   let lastDrill = 0;
   const drill = new Drill({
@@ -72,7 +68,6 @@ test("a challenge that was cleared can't bring its note or its replies back", ()
   challenges.clear();
   assert.equal(ended("old"), false);
   assert.deepEqual([entries(), challenges.state.running, challenges.state.problem], [[], null, null]);
-  // Nor can it end the one that came after it.
   challenges.begin({ id: "new", ...about });
   assert.equal(ended("old"), false);
   assert.equal(challenges.state.running.id, "new");
@@ -83,7 +78,7 @@ test("a challenge that was cleared can't bring its note or its replies back", ()
   );
 });
 
-describe("T5.2 an open doubt stands under the headline, and only a click can close it", () => {
+describe("an open doubt stands under the headline, and only a click can close it", () => {
   test("open, settled, open again", async () => {
     const finished = await runDrill(SECOND_BACKUP);
     assert.equal(words(finished).headline, "Stays up if Cloud X fails, on Second's word");
@@ -172,7 +167,7 @@ describe("what is kept", () => {
   });
 });
 
-describe("T5.6 what a reload brings back is checked like any other input", () => {
+describe("what a reload brings back is checked like any other input", () => {
   const storage = () => {
     const items = new Map();
     return {
@@ -182,7 +177,6 @@ describe("T5.6 what a reload brings back is checked like any other input", () =>
     };
   };
   const trust = async (answer) => answer;
-  /** Saves a good drill, lets the test spoil the stored text, and loads it again. */
   async function reload(spoil = () => {}, recheck = trust) {
     const [first, second] = [await runDrill(FIRST_BACKUP), await runDrill(SECOND_BACKUP)];
     finish({ replies: [REPLY] });
@@ -294,7 +288,7 @@ test("whom a challenge can ask: the one the verdict turns on comes first", async
   assert.deepEqual(suppliersToChallenge(notNeeded), [MAIN, SECOND_BACKUP]);
 });
 
-test("T5.4 every reason to stop has a sentence, and a way on when there is one", () => {
+test("every reason to stop has a sentence, and a way on when there is one", () => {
   const help = (stopped, error = null) => {
     const { text, help: way } = whyItStopped({ stopped, error });
     assert.ok(text.length > 20 && !/undefined|null|\[object/.test(text), `${stopped}: ${text}`);

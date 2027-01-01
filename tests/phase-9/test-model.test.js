@@ -1,5 +1,3 @@
-// The adapter that lets trials use the live site's model without its visitors' units. Google is played by a function.
-
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -28,7 +26,7 @@ function setUp(answer) {
 }
 const fine = () => new Response("data: [DONE]\n\n");
 
-describe("T9.58 trials on the test model stay in its limits and never show the key", () => {
+describe("trials on the test model stay in its limits and never show the key", () => {
   test("no minute has more requests or tokens than the plan allows", async () => {
     const { ai, sent } = setUp(fine);
     const long = { ...input, messages: [{ role: "user", content: "word ".repeat(4000) }] };

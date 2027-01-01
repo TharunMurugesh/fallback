@@ -1,19 +1,15 @@
 // @ts-check
-// Whether something an assistant told us is also in its company's published facts. Code compares the two, and no
-// model takes part. "Not published" is a claim about a company, so when in doubt the page makes none (FR-101).
 
 import { keyWords, measuresIn, sentencesOf } from "./terms.js";
 
-// Kept from before any challenge, because the runtime's turns run behind a guard that replaces it.
 const ownFetch = globalThis.fetch.bind(globalThis);
 const TIME_LIMIT_MS = 3000;
 const MAX_FACTS = 60;
 
 /**
- * Whether a company's sentence says something that its published facts don't. It must have an amount, a length of
- * time, a day or an hour that is neither published nor from our own question. A sentence that mostly has the words
- * of one published fact counts as that fact in other words: "within a day" for "the same day".
- * @param {string} quote @param {string[]} published @param {string} asked
+ * @param {string} quote
+ * @param {string[]} published
+ * @param {string} asked
  */
 export function isUnpublished(quote, published, asked) {
   const known = new Set(published.flatMap(measuresIn));
@@ -29,8 +25,6 @@ export function isUnpublished(quote, published, asked) {
 }
 
 /**
- * Marks the needs whose quoted sentence isn't in the published facts of the company that said it. Only a company
- * that the visitor let us ask has one. If its facts can't be read, nothing is marked.
  * @param {import("./needs.js").Need[]} needs
  * @param {{ host: string, question: string }[]} replies
  * @param {(host: string) => string} originOf
@@ -50,16 +44,16 @@ export async function markUnpublished(needs, replies, originOf, signal) {
 }
 
 /**
- * The facts that a company publishes for its own assistant, or none when they can't be read in time. Only for a
- * company that the visitor let us ask.
- * @param {string} origin @param {AbortSignal} signal @returns {Promise<string[]>}
+ * @param {string} origin
+ * @param {AbortSignal} signal
+ * @returns {Promise<string[]>}
  */
 export async function agentFacts(origin, signal) {
   const facts = await factsAt(origin, AbortSignal.any([signal, AbortSignal.timeout(TIME_LIMIT_MS)]));
   return (facts?.agent_facts ?? []).filter((fact) => typeof fact === "string").slice(0, MAX_FACTS);
 }
 
-/** Everything in a company's facts.json, or null when it has none in the kit's shape. @returns {Promise<string[] | null>} */
+/** @returns {Promise<string[] | null>} */
 async function publishedFacts(origin, signal) {
   const facts = await factsAt(origin, signal);
   return facts && textsIn(facts);
@@ -72,11 +66,14 @@ async function factsAt(origin, signal) {
     const facts = response.ok ? await response.json() : null;
     return Array.isArray(facts?.agent_facts) ? facts : null;
   } catch {
-    return null; // Not reachable, not JSON or too slow. The page then says nothing about what is published.
+    return null;
   }
 }
 
-/** @param {unknown} value @returns {string[]} Every text, and every number of minutes as one. */
+/**
+ * @param {unknown} value
+ * @returns {string[]}
+ */
 function textsIn(value, key = "") {
   if (typeof value === "string") return [value];
   if (typeof value === "number") return [key.endsWith("_minutes") ? `${value} minutes` : String(value)];

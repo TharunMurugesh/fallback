@@ -1,5 +1,3 @@
-// Every result has a full set of plain sentences. Wording lives in one file, so it is tested in one.
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { CASES } from "../../cases/known-answers.js";
@@ -20,7 +18,6 @@ const HEADLINES = {
   not_known: /^Not known(\. (It stays up|The backup isn't needed) if .+ stays? up)?$/,
 };
 
-/** The same, when the verdict rests on something the user entered. It never plainly "stays up" (FR-58). */
 const HEADLINES_ON_A_READING = {
   holds: new RegExp(`^On your own reading, it would stay up if .+ fails${UNLESS}$`),
   not_needed: new RegExp(`^On your own reading, the backup wouldn't be needed${UNLESS}$`),
@@ -30,10 +27,8 @@ const HEADLINES_ON_A_READING = {
     /^On your own reading, still not known(\. (It would stay up|The backup wouldn't be needed) if .+ stays? up)?$/,
 };
 
-/** Without anything from a challenge, the label can only come from the drill. */
 const LABELS = { holds: null, not_needed: null, fails_too: "No", dont_count: "No", not_known: "Unknown" };
 
-/** What must be true of the words for any result at all. */
 function checkWords(finished, about) {
   const words = explain(finished);
   const causes = words.causes.map(({ text }) => text);
@@ -58,11 +53,10 @@ function checkWords(finished, about) {
     assert.ok(
       words.notes.some((note) => /doesn't cover how much load/.test(note)),
       about,
-    ); // FR-22
+    );
   }
   if (["holds", "not_needed"].includes(words.verdict)) {
     const basis = words.notes.find((note) => note.startsWith("This rests on "));
-    // FR-27. The failed company is named too, but it never said anything.
     const { failure, failure_name } = finished.question;
     for (const host of finished.result.based_on) {
       const expected = host === failure ? `on ${failure_name} being back after` : (finished.names[host] ?? host);
@@ -75,13 +69,13 @@ function checkWords(finished, about) {
   return words;
 }
 
-describe("T4.6 every known answer has its words", () => {
+describe("every known answer has its words", () => {
   for (const { name, drill } of CASES) {
     test(name, () => checkWords({ ...drill, names: {}, result: judge(drill) }, name));
   }
 });
 
-test("T4.6 so do 20,000 random drills, with silent, unsure and out-of-date companies", () => {
+test("so do 20,000 random drills, with silent, unsure and out-of-date companies", () => {
   const random = createRandom(4);
   const verdicts = new Set();
   const reasons = new Set();
@@ -102,7 +96,7 @@ test("T4.6 so do 20,000 random drills, with silent, unsure and out-of-date compa
   assert.ok(reasons.size >= 9, `only ${[...reasons]}`);
 });
 
-describe("T4.6 the demo's own sentences", () => {
+describe("the demo's own sentences", () => {
   const names = {
     [MAIN]: NAMES["main-supplier"],
     [FIRST_BACKUP]: NAMES["backup-one"],
@@ -144,7 +138,7 @@ describe("T4.6 the demo's own sentences", () => {
   });
 });
 
-test("T4.6 a code with no sentence is an error, not an empty line", () => {
+test("a code with no sentence is an error, not an empty line", () => {
   const [{ drill }] = CASES;
   const result = { ...judge(drill), warnings: [{ code: "a new one", company: drill.backup }] };
   assert.throws(() => explain({ ...drill, names: {}, result }), /No sentence for "a new one"/);

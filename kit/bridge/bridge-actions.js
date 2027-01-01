@@ -1,10 +1,7 @@
-// Shares this company's drill answers with any site that asks. Edit facts.json, not this file.
-
 import { answerDrill } from "../answer-drill.js";
 
 const FACTS = new URL("../facts.json", import.meta.url);
 
-/** The challenge runtime calls this inside the bridge page. */
 export function registerActions(actions) {
   actions.register({
     name: "answer_drill",
@@ -13,7 +10,7 @@ export function registerActions(actions) {
       "The answer follows the format fallback-answer/1.",
     effect: "read",
     availability: "bridge",
-    callerOrigins: ["*"], // The facts are public files, so nothing here is private.
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       additionalProperties: false,

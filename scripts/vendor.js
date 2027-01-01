@@ -1,6 +1,3 @@
-// Records or checks the checksums of vendor/, which is never edited.
-//   node scripts/vendor.js record      after copying in a new version on purpose
-
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -9,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const FOLDER = fileURLToPath(new URL("../vendor/", import.meta.url));
 const RECORD = "checksums.json";
 
-/** The checksum of every file in vendor/, by path. */
 export function currentChecksums() {
   const files = readdirSync(FOLDER, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())

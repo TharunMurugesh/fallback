@@ -1,6 +1,3 @@
-/* Dresses the challenge runtime's chat panel in this page's colours. We never edit the runtime's own
-   files, so this uses its settings (--ns-…), and overrides the few colours it has no setting for. */
-
 #assistant {
   --ns-font: var(--tm-sans);
   --ns-fg: var(--tm-ink);
@@ -35,7 +32,6 @@
   min-height: 40px;
   font-family: var(--tm-sans);
 }
-/* The runtime writes these in white, which can't be read on the light accent of dark mode. */
 #assistant
   :is(.ns-inputbar, .ns-consent-actions, .ns-linker-form, .ns-settings-body, .ns-widget)
   button:not(.ghost, .ns-w-choice, .ns-devtoggle) {
@@ -45,11 +41,9 @@
   background: var(--tm-surface);
   color: var(--tm-ink);
 }
-/* It leaves the key working in this tab. The page's own button removes every copy. */
 #assistant #ns-delete-profile {
   display: none;
 }
-/* The place to type must show without scrolling, so the chat is no taller than it needs (QR-29). */
 #assistant .ns-chat {
   height: clamp(260px, 42vh, 480px);
   min-height: 0;
@@ -58,14 +52,12 @@
   height: auto;
   min-height: 0;
 }
-/* "LLM configured, awaiting verification" means nothing to a visitor. A problem still shows. */
 #assistant .ns-llmbadge.pending {
   display: none;
 }
 #assistant .ns-llmbadge.pending ~ .ns-devtoggle {
   margin-left: auto;
 }
-/* After the first reply the model's name joins this row, which is then too wide for a phone. */
 #assistant .ns-header {
   flex-wrap: wrap;
 }

@@ -1,5 +1,3 @@
-// What a sentence is worth as proof for a need. No model takes part: each row plays one that says "yes".
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { Needs } from "../../sites/fallback/needs.js";
@@ -8,7 +6,6 @@ import { aboutNeed } from "../../sites/fallback/words.js";
 const SUPPLIER = "backup.example";
 const TELECOM = "telecom.example";
 
-/** The status and the page's note of the first need, when the model reads the reply as a plain "yes". */
 function readAsYes(need, reply, names = []) {
   const needs = new Needs(need, "", names);
   needs.split([need]);
@@ -19,7 +16,7 @@ function readAsYes(need, reply, names = []) {
 }
 const statusOf = (...given) => readAsYes(...given).status;
 
-describe("T9.38 an amount is covered only in the same unit of time", () => {
+describe("an amount is covered only in the same unit of time", () => {
   for (const [need, reply] of [
     ["we send 25 messages a second", "You can send up to 60,000 messages an hour."],
     ["we send 60,000 messages an hour", "You can send up to 100,000 messages a day."],
@@ -61,7 +58,7 @@ describe("T9.38 an amount is covered only in the same unit of time", () => {
   });
 });
 
-describe("T9.38 numbers are read as people write them, and unclear ones are never a yes", () => {
+describe("numbers are read as people write them, and unclear ones are never a yes", () => {
   for (const [need, reply, status] of [
     ["1,50,000 codes an hour", "You can send up to 200,000 codes an hour.", "yes"],
     ["1,50,000 codes an hour", "You can send up to 100,000 codes an hour.", "depends"],
@@ -82,7 +79,7 @@ describe("T9.38 numbers are read as people write them, and unclear ones are neve
   }
 });
 
-describe("T9.39 a sentence with a condition or a doubt is never a yes", () => {
+describe("a sentence with a condition or a doubt is never a yes", () => {
   const need = "8,000 codes an hour";
   const plain = "You can send 10,000 codes an hour";
   test("without one it is", () => assert.equal(statusOf(need, `${plain}.`), "yes"));
@@ -119,7 +116,7 @@ describe("T9.39 a sentence with a condition or a doubt is never a yes", () => {
   });
 });
 
-describe("T9.41 other words for the same thing count, and shared units or names don't", () => {
+describe("other words for the same thing count, and shared units or names don't", () => {
   for (const [need, reply] of [
     ["2000 reminder sms per day", "New customers can send up to 5,000 texts a day."],
     ["8,000 OTPs an hour", "New customers can send up to 10,000 codes an hour."],

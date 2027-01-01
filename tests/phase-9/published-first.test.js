@@ -1,7 +1,3 @@
-// A company's assistant can say "I don't know" about something that the company publishes. Then code uses the
-// published sentence, when it can compare it, and never as a plain "yes" (FR-108). And a clear "yes" isn't held
-// back by a doubt about another need (FR-96).
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { labelOf } from "../../sites/fallback/label.js";
@@ -14,7 +10,6 @@ const SUPPLIER = "backup.example";
 const TELECOM = "telecom.example";
 const JOB = "Marworth Telecom text delivery";
 
-/** One need, one company. `found` is what the model made of the reply. */
 function ask(note, reply, found, facts) {
   const needs = new Needs(note);
   needs.asked(SUPPLIER, needs.question);
@@ -27,7 +22,7 @@ const UNKNOWN = { status: "nobody knows", quote: "I don't know." };
 const MONDAY = "We will switch on a Monday morning";
 const HOURS = "We onboard new customers between 08:00 and 18:00, Monday through Friday only.";
 
-describe("T9.96 what a company publishes counts when its assistant doesn't know it", () => {
+describe("what a company publishes counts when its assistant doesn't know it", () => {
   test("opening hours, an amount and a wait are compared by code", () => {
     for (const [note, fact, status] of [
       [MONDAY, HOURS, "says so"],
@@ -80,7 +75,7 @@ describe("T9.96 what a company publishes counts when its assistant doesn't know 
   });
 });
 
-describe("T9.96 two companies, and too little from both", () => {
+describe("two companies, and too little from both", () => {
   const NOTE = "We take 85 payments a minute";
   function both(own, added, found) {
     const needs = new Needs(NOTE);
@@ -123,7 +118,7 @@ describe("T9.96 two companies, and too little from both", () => {
   });
 });
 
-describe("T9.97 a clear yes isn't held back by a doubt about another need", () => {
+describe("a clear yes isn't held back by a doubt about another need", () => {
   const AMOUNT = "We take 620 payments a minute";
   const NOTE = `${AMOUNT}. All data must remain within Switzerland`;
   const YES = "A new standby customer can process up to 805 payments a minute from day one.";
@@ -185,7 +180,7 @@ describe("T9.97 a clear yes isn't held back by a doubt about another need", () =
   });
 });
 
-describe("T9.96 on the page", () => {
+describe("on the page", () => {
   let browser;
   before(async () => {
     browser = await launchBrowser();

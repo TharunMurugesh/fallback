@@ -1,5 +1,3 @@
-// Step B of phase 9: a challenge that starts can finish, and nobody can use up everyone's day.
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { CostReader, mostItCanCost } from "../../proxy/cost.js";
@@ -10,9 +8,8 @@ import { UNITS_PER_VISITOR as LIMIT, MODELS, memorySql } from "../../scripts/loc
 import { TICKET_HEADER as ON_THE_PAGE } from "../../sites/fallback/guard.js";
 
 const SITE = "https://fallback.example";
-const DAY = 10_000; // The plan's units for everyone.
+const DAY = 10_000;
 
-/** `cost` gives the units of one call, from its bytes. Null when the model doesn't say. */
 function setUp({ cost = () => 7, now = () => Date.UTC(2026, 11, 28, 9) } = {}) {
   let used = 0;
   const ai = {
@@ -40,7 +37,6 @@ function setUp({ cost = () => 7, now = () => Date.UTC(2026, 11, 28, 9) } = {}) {
       }),
       { ...services, model: MODELS.default },
     );
-  /** Whether the model answered. It reads the whole reply, as the page does. */
   const call = async (options) => {
     const response = await send("POST", "chat/completions", options);
     await response.text();
@@ -51,7 +47,7 @@ function setUp({ cost = () => 7, now = () => Date.UTC(2026, 11, 28, 9) } = {}) {
   return { call, open, close, used: () => used };
 }
 
-describe("T9.11 a challenge that has started can finish", () => {
+describe("a challenge that has started can finish", () => {
   test("its calls come from another address, whose own allowance is gone", async () => {
     const { call, open } = setUp({ cost: () => 12 });
     while (await call({ address: "2001:db8::1" }));
@@ -90,7 +86,7 @@ describe("T9.11 a challenge that has started can finish", () => {
   });
 
   test("a visitor gets at least ten challenges a day, at what a live one costs", async () => {
-    const { call, open, close } = setUp({ cost: () => 12 }); // 120 units in 10 calls.
+    const { call, open, close } = setUp({ cost: () => 12 });
     let challenges = 0;
     for (let ticket = await open(); ticket; ticket = await open()) {
       for (let number = 0; number < 10; number++) assert.ok(await call({ ticket, text: "x".repeat(4000) }));
@@ -103,9 +99,9 @@ describe("T9.11 a challenge that has started can finish", () => {
   test("the page and the proxy call the ticket by the same name", () => assert.equal(ON_THE_PAGE, TICKET_HEADER));
 });
 
-describe("T9.12 one visitor gets at most 15% of a day's units", () => {
+describe("one visitor gets at most 15% of a day's units", () => {
   const most = (bytes) => mostItCanCost([MODELS.default, MODELS.standIn], bytes, MAX_OUTPUT_TOKENS);
-  const largest = "7".repeat(MAX_REQUEST_BYTES - 200); // Each digit is a token of its own.
+  const largest = "7".repeat(MAX_REQUEST_BYTES - 200);
 
   test("with the largest calls, one after another or all at once, with tickets or without", async () => {
     for (const withTickets of [false, true]) {
@@ -128,7 +124,7 @@ describe("T9.12 one visitor gets at most 15% of a day's units", () => {
   test("the largest call fits in a challenge", () => assert.ok(most(MAX_REQUEST_BYTES) < CHALLENGE.units));
 });
 
-test("T9.12 the cost is read from the reply, however it is cut into pieces", () => {
+test("the cost is read from the reply, however it is cut into pieces", () => {
   const read = (text, size) => {
     const reader = new CostReader(MODELS.default);
     const bytes = new TextEncoder().encode(text);

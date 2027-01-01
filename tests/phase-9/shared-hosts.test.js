@@ -1,6 +1,3 @@
-// Our own count of suppliers that share a host (section 3 of the requirements). The documents and the page say what
-// the saved lists give, and the page names no company.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -10,7 +7,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const { suppliers, left_out } = readLists();
 const count = countPairs(suppliers);
 
-describe("T9.98 the count of shared hosts", () => {
+describe("the count of shared hosts", () => {
   test("counts a pair once, however many hosts it shares, and a supplier behind the other one", () => {
     const one = (name, hosts, uses = []) => ({ name, list: "", dated: null, says: "", hosts, suppliers_it_uses: uses });
     const all = [one("a", ["x", "y"]), one("b", ["x", "y"]), one("c", ["z"], ["a", "b"]), one("d", [])];

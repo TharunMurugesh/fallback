@@ -14,7 +14,6 @@
     "supplier": "node scripts/supplier.js",
     "test": "node --test --test-concurrency=5 \"tests/**/!(speed).test.js\" && node --test tests/phase-7/speed.test.js",
     "check": "biome check . && tsc",
-    "gate": "node scripts/gate.js",
     "live": "node scripts/live.js",
     "record": "node scripts/live.js --record",
     "simulate": "node cases/simulate.js",

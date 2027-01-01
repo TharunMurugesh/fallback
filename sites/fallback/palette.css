@@ -1,7 +1,3 @@
-/* Fallback's colours, loaded after tm-ui.css. White or black, with the orange of the logo. */
-
-/* Shown until Kerf arrives. Arial, or its twin on Linux, scaled to Kerf's width and height, so lines
-   break in the same places and nothing jumps. The system's own font can be a quarter wider. */
 @font-face {
   font-family: "Kerf stand-in";
   src: local("Arial"), local("Liberation Sans");

@@ -1,6 +1,3 @@
-// What a first-time visitor sees and presses: the link behind both suppliers as a picture, one main button at each
-// step, and no step that undoes itself.
-
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -22,14 +19,13 @@ const question = {
   accept_minutes: 60,
   today: "2026-12-25",
 };
-/** The ready-made drill, with what `change` does to each company's answer. */
 function drillWith(backup = FIRST_BACKUP, change = (answer) => answer) {
   const setup = { question, main: MAIN, backup };
   const { answers, result } = runCase(setup, (host) => change(answerDrill(FACTS[host], question), host));
   return { ...setup, answers, result, names: { [TELECOM_T.host]: TELECOM_T.name }, readings: {} };
 }
 
-describe("T9.81 the company behind both suppliers is shown as a picture", () => {
+describe("the company behind both suppliers is shown as a picture", () => {
   test("from their own answers: what fails, who goes down with it, and both suppliers", () => {
     assert.deepEqual(chainIn(drillWith()), {
       failed: CLOUD_X.host,
@@ -94,7 +90,7 @@ describe("T9.81 the company behind both suppliers is shown as a picture", () => 
   });
 });
 
-test("T9.81 the sentence under the No says that the company behind it relies on the one that fails", () => {
+test("the sentence under the No says that the company behind it relies on the one that fails", () => {
   const { causes, because } = explain(drillWith());
   assert.match(
     causes[0].text,
@@ -126,7 +122,7 @@ describe("on the page", () => {
     { width: 390, height: 844 },
     { width: 320, height: 640 },
   ]) {
-    test(`T9.81 the picture fits at ${viewport.width}, and a screen reader hears it as one sentence`, async (t) => {
+    test(`the picture fits at ${viewport.width}, and a screen reader hears it as one sentence`, async (t) => {
       const page = await visit(t, viewport);
       await runDrill(page);
       const picture = page.locator("#verdict .chain");
@@ -157,7 +153,7 @@ describe("on the page", () => {
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
-    test(`T9.82 a double-click on "Ask 2 companies" at ${viewport.width} doesn't cancel the drill`, async (t) => {
+    test(`a double-click on "Ask 2 companies" at ${viewport.width} doesn't cancel the drill`, async (t) => {
       const page = await visit(t, viewport);
       await page.click("#run");
       await page.locator("#card").waitFor();
@@ -166,7 +162,7 @@ describe("on the page", () => {
       assert.equal(await page.locator("#waiting-title").count(), 0, "the second click cancelled the drill");
     });
   }
-  test("T9.82 it can still be cancelled a moment later", async (t) => {
+  test("it can still be cancelled a moment later", async (t) => {
     const slow = await startSites({
       changes: { "backup-one": (folder) => editJson(join(folder, "agent-manifest.json"), (manifest) => manifest) },
     });
@@ -182,7 +178,7 @@ describe("on the page", () => {
     await page.locator("#waiting-title").waitFor();
   });
 
-  test("T9.83 under a No, trying another backup is the main button. Under the next verdict, our agents are", async (t) => {
+  test("under a No, trying another backup is the main button. Under the next verdict, our agents are", async (t) => {
     const page = await visit(t);
     await runDrill(page);
     await page.locator("#start-challenge:enabled").waitFor();
@@ -200,7 +196,7 @@ describe("on the page", () => {
     assert.equal(new URL(page.url()).hash, "#challenge");
   });
 
-  test("T9.84 before a drill with the visitor's own suppliers, it says what they will get", async (t) => {
+  test("before a drill with the visitor's own suppliers, it says what they will get", async (t) => {
     const page = await visit(t);
     assert.equal(await page.locator("#own-note").isVisible(), false);
     await page.click("#use-own");

@@ -1,6 +1,3 @@
-// Step B of phase 9: no false witness earns good news, each answer says whose word it is and when it was
-// given, and the page says which failures to check next.
-
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -37,7 +34,7 @@ const contactsOf = (page) => {
   return names;
 };
 
-describe("T9.6 a false witness never earns a holds, and a one-sided link says so", () => {
+describe("a false witness never earns a holds, and a one-sided link says so", () => {
   const attacks = CASES.filter(({ area, warns }) => area === "False witnesses" && warns);
   test("each false witness that decides the verdict is named, with both addresses for a borrowed name", () => {
     assert.ok(attacks.length >= 5);
@@ -56,7 +53,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
   test("on the page: a backup that lists another site under a real telecom's name gets no holds", async (t) => {
     const borrowed = (folder) =>
       editJson(join(folder, "facts.json"), (facts) => {
-        facts.needs[0].any_of[0].name = NAMES["telecom-t"]; // At Telecom U's address.
+        facts.needs[0].any_of[0].name = NAMES["telecom-t"];
         return facts;
       });
     const own = await startSites({ changes: { "backup-two": borrowed } });
@@ -71,7 +68,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
     assert.equal(await page.locator("#verdict .rests").count(), 0);
   });
 
-  test("T9.47 on the page: the line under the headline says whose word the link is", async (t) => {
+  test("on the page: the line under the headline says whose word the link is", async (t) => {
     const names = await startSites({
       changes: {
         "telecom-u": (folder, host) =>
@@ -101,7 +98,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
   });
 });
 
-describe("T9.8 the failures to check next", () => {
+describe("the failures to check next", () => {
   test("after the second backup, Umberfell Telecom is first, and one click starts it", async (t) => {
     const page = await visit(t);
     await runDrill(page);
@@ -109,7 +106,7 @@ describe("T9.8 the failures to check next", () => {
     await runDrill(page, "#try-another");
     contacted.clear();
 
-    await page.click(".next > summary"); // Folded, because it isn't the demo's next step.
+    await page.click(".next > summary");
     const [first] = await page.locator("#next-failures > li").allInnerTexts();
     assert.match(
       first,
@@ -123,7 +120,6 @@ describe("T9.8 the failures to check next", () => {
     assert.equal(await page.textContent("#verdict-title"), "Goes down too if Umberfell Telecom fails");
   });
 
-  // Section 16 of the architecture.
   const question = {
     ...{ drill: "d1", failure: "x.example", failure_name: "Cloud X", lasts_minutes: 240 },
     ...{ accept_minutes: 60, today: "2026-12-27" },
@@ -180,13 +176,13 @@ describe("T9.8 the failures to check next", () => {
   });
 });
 
-test("T9.9 a company that wasn't asked says so, and every answer shows when it was asked", async (t) => {
+test("a company that wasn't asked says so, and every answer shows when it was asked", async (t) => {
   const page = await visit(t);
   await page.clock.setFixedTime(new Date("2026-12-27T14:05:00"));
   await page.click("#run");
   await page.click("#ask");
   await page.locator("#so-far").waitFor();
-  await page.locator("#card input").uncheck(); // The telecom.
+  await page.locator("#card input").uncheck();
   await page.click("#ask");
   await page.locator("#evidence").waitFor();
   await openSources(page);
@@ -197,7 +193,6 @@ test("T9.9 a company that wasn't asked says so, and every answer shows when it w
   assert.match(rows[2], /Address/);
   assert.doesNotMatch(rows[2], /Asked (at|on)/);
 
-  // The time survives a sign-in, which loads the page again.
   await page.clock.setFixedTime(new Date("2026-12-27T18:00:00"));
   await page.reload();
   await page.locator("#evidence").waitFor();
@@ -205,7 +200,7 @@ test("T9.9 a company that wasn't asked says so, and every answer shows when it w
   assert.match(await page.locator("#evidence > li").first().innerText(), /27 Dec 2026, 14:05/);
 });
 
-test("T9.10 an address with a folder gets its message before anyone is contacted", async (t) => {
+test("an address with a folder gets its message before anyone is contacted", async (t) => {
   assert.deepEqual(readAddress("name.github.io/shop"), { host: "name.github.io", problem: "has a folder" });
   assert.deepEqual(readAddress("https://name.github.io/"), { host: "name.github.io", problem: null });
 
@@ -219,7 +214,7 @@ test("T9.10 an address with a folder gets its message before anyone is contacted
   assert.equal(await page.locator("#card").count(), 0);
   assert.deepEqual([...contacted], []);
 
-  await page.click("#run"); // The visitor agrees to the root.
+  await page.click("#run");
   await page.locator("#card").waitFor();
   assert.equal(await page.locator(`#card input[value="${sites.host("backup-two")}"]`).count(), 1);
 });

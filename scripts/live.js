@@ -1,11 +1,3 @@
-// Runs real challenges on the page, just as a visitor would, and prints what was said.
-//   npm run live                                 two challenges on the live site
-//   npm run live -- --runs 3 --note "Our busiest time is Saturday night"
-//   npm run record                               one challenge, kept as the recording (FR-66)
-//
-// It uses the real model. A challenge takes 85 to 145 units, and a visitor gets 1,500 a day, so more than
-// ten need a deploy with --trial.
-
 import { deepStrictEqual } from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,14 +10,11 @@ import { fillHosts, liveHosts } from "./hosts.js";
 import { recordingFrom } from "./recording.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-/** Only asking finds the answer to this one (FR-101). It asks one company. */
 const NOTE = "We must be switched on within an hour";
-/** The recording has to show both companies, so it needs an amount too. */
 export const NOTE_TO_RECORD = `${NOTE}, and we send 25,000 codes an hour`;
-const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't count.
+const LONGEST = 120_000;
 
 /**
- * One visitor: the drill with the second backup, a note, and every card approved.
  * @param {import("playwright").Browser} browser
  * @param {{ url: string, hosts: Record<string, string>, note?: string }} options
  */
@@ -54,22 +43,19 @@ export async function runChallenge(browser, { url, hosts, note = NOTE }) {
 }
 
 /**
- * Counts what this page's model calls cost, from the replies themselves.
  * @param {import("playwright").Page} page
- * @returns {() => number} The units so far.
+ * @returns {() => number}
  */
 export function unitsUsed(page) {
   let units = 0;
   page.on("response", async (response) => {
     if (!response.url().endsWith("/chat/completions")) return;
     const text = await response.text().catch(() => "");
-    // Each piece of a reply has its own count, and the last one has the total.
     units += Number([...text.matchAll(/"neurons":([\d.]+)/g)].at(-1)?.[1] ?? 0);
   });
   return () => units;
 }
 
-/** The recording must show what the companies say today, so their live facts must be the repo's. */
 export async function checkLiveFacts(hosts, sites) {
   for (const site of sites) {
     const response = await fetch(`https://${hosts[site]}/facts.json`, { cache: "no-store" });
@@ -110,7 +96,6 @@ async function main() {
   const browser = await launchBrowser();
   try {
     const runs = values.record ? 1 : Number(values.runs);
-    // Five seconds apart, because the free model takes a limited number of calls at once.
     const each = Array.from({ length: runs }, async (_, i) => {
       await new Promise((resolve) => setTimeout(resolve, i * 5000));
       return runChallenge(browser, visit).catch((error) => ({ note, failed: String(error) }));

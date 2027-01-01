@@ -1,15 +1,3 @@
-// Writes trial cases for the challenge (QR-06): what the user needs, what each company says about itself,
-// and a key that code worked out. A seed decides the companies, numbers and needs. A model that we don't
-// ship then rewords the sentences, and code checks that no number, day or condition was lost.
-//
-//   node trials/write-cases.js practice 12 7001     the cases that anyone may read and tune on
-//   node trials/write-cases.js sealed-1 30 <seed>   never read them until the scores are in
-//     --mixed   other units of time, other words for the same thing, and other words for "if" (QR-49)
-//     --at-computer   a small model in Ollama on this computer does the rewording. It isn't one that runs a challenge
-//     --plain   without the new wording, so without a model. Only for trying something out
-//
-// It prints counts, never a case, and refuses to replace a set that exists.
-
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +8,7 @@ import { MAX_NOTE } from "../sites/fallback/challenges.js";
 import { BESIDE_THE_POINT, IFS, MIXED, NOBODY_KNOWS, TRADES } from "./trades.js";
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
-const REWORDER = "@cf/openai/gpt-oss-20b"; // Neither of the models that run a challenge.
+const REWORDER = "@cf/openai/gpt-oss-20b";
 const AT_COMPUTER = { address: "http://localhost:11434/api/generate", model: "qwen3-vl:4b" };
 const TRIES = 3;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -28,23 +16,21 @@ const PARTS = ["morning", "afternoon", "night"];
 const STARTS = ["Ald", "Bren", "Cor", "Dun", "Els", "Fen", "Gar", "Hol", "Ing", "Kest", "Lor", "Mar", "Nor", "Pell"];
 const ENDS = ["wick", "mere", "ford", "stow", "ley", "combe", "gate", "holm", "worth", "by"];
 
-/** @typedef {"yes" | "no" | "depends" | "nobody knows"} Status What a careful reader of every fact would say. */
+/** @typedef {"yes" | "no" | "depends" | "nobody knows"} Status */
 /**
  * @typedef {object} Need
  * @property {string} kind
- * @property {string[]} words In the note, so that a finding can be matched to its need.
+ * @property {string[]} words
  * @property {Status} status
- * @property {Status} [or] Another status that a careful reader could give, when two units can't be compared for sure.
- * @property {string | null} decided_by The company whose words settle it.
+ * @property {Status} [or]
+ * @property {string | null} decided_by
  */
 
-/** How each set is made up. The shares are those of QR-06, or more. */
 function planFor(count, random) {
   const share = (part) => Math.ceil(count * part);
   const slots = Array.from({ length: count }, (_, index) => ({
     needs: index < share(0.14) ? 1 : index < share(0.4) ? 1 : index < share(0.86) ? 2 : 3,
     isUnanswerable: index < share(0.14),
-    // Half of the cases are about texts, like our own sample. The others never are.
     trade: index % 2 === 0 ? "texts" : random.pick(Object.keys(TRADES).filter((trade) => trade !== "texts")),
     companiesBehind: index % 3 === 0 ? 1 : index % 3 === 1 ? 2 : 3,
   }));
@@ -62,7 +48,6 @@ function writeCase(
   const trade = TRADES[tradeName];
   const company = (suffix) => `${names.next()} ${suffix}`;
   const supplier = { id: "supplier", name: company("Services"), service: trade.service, facts: [] };
-  // The first kind is the one that the supplier's special terms name, so it is always there.
   const kinds = [trade.behind[0], ...shuffled(trade.behind.slice(1), random)].slice(0, companiesBehind);
   const behind = shuffled(kinds, random).map((kind, at) => ({
     ...{ id: `behind-${at + 1}`, name: company(kind.names), service: kind.service },
@@ -101,13 +86,9 @@ function writeCase(
   };
 }
 
-/**
- * An amount in another unit of time than the offer. Too little by the sum is a "no". Enough by the sum is a "yes" to
- * most readers. To a careful one it can also depend, because "a day" doesn't say what the busiest hour is.
- */
 function otherUnit({ need: unit, offer, fits, from, to }, trade, random) {
   const needed = from + random.below(to - from + 1);
-  const isNeedLonger = unit.endsWith("day"); // A day needs a 24th in each hour. A second needs 3,600 times as much.
+  const isNeedLonger = unit.endsWith("day");
   const enough = isNeedLonger ? needed / fits : needed * fits;
   const isEnough = random.chance(0.4);
   const exact = enough * (isEnough ? 1.3 + random.below(8) / 10 : 0.3 + random.below(4) / 10);
@@ -122,7 +103,6 @@ function otherUnit({ need: unit, offer, fits, from, to }, trade, random) {
   };
 }
 
-/** The company's side says "provided" for "if", and "packages" for "parcels". The visitor's own words stay. */
 function withOtherWords(written, other, random) {
   const [word, instead] = other && random.chance(0.5) ? other : [null, null];
   const change = (fact) => {
@@ -134,7 +114,6 @@ function withOtherWords(written, other, random) {
   return { ...written, supplierFact: change(written.supplierFact), behindFact: change(written.behindFact) };
 }
 
-/** One need, with the sentences that settle it. Code works out the status from the same numbers. */
 const WRITERS = {
   amount({ trade, random, decider }) {
     const { unit, from, to, step } = trade.amount;
@@ -154,7 +133,6 @@ const WRITERS = {
     const extra = isEnough
       ? needed - own + step
       : Math.max(step / 2, Math.round(((needed - own) * 0.4) / (step / 2)) * (step / 2));
-    // The two amounts count together only when the supplier says that its own is set aside there (FR-98).
     const isSetAside = random.chance(0.5);
     const setAside = isSetAside ? ` That is already set aside for us at our ${decider.noun}.` : "";
     const isOpen = own + extra >= needed && extra < needed && !isSetAside;
@@ -218,7 +196,6 @@ function shuffled(items, random) {
   return Array.from({ length: items.length }, () => left.splice(random.below(left.length), 1)[0]);
 }
 
-/** Made-up names, none used twice in a case. */
 function createNames(random) {
   const used = new Set();
   return {
@@ -233,8 +210,6 @@ function createNames(random) {
   };
 }
 
-// --- Rewording -----------------------------------------------------------------------------------
-
 const EXACT = /\d[\d,.:]*\d|\d|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:morning|afternoon|night)\b|\bif\b/gi;
 const CONDITION = /\b(?:if|provided|providing|as long as|so long as|once|unless|until|subject to|as soon as|when)\b/i;
 const UNITS = /\b(?:second|minute|hour|day|week|month|year)s?\b/gi;
@@ -243,7 +218,6 @@ const exactParts = (text) => (text.match(EXACT) ?? []).map((part) => part.toLowe
 const unitsOf = (text) =>
   [...new Set((text.match(UNITS) ?? []).map((unit) => unit.toLowerCase().replace(/s$/, "")))].sort();
 
-/** Whether a new sentence still says what the old one did, as far as code can tell. */
 export function keepsTheMeaning(before, after, words = [], longest = 2 * before.length + 40) {
   return (
     after.length <= longest &&
@@ -285,7 +259,6 @@ async function reworded(one, count, askForNewWords) {
   count.kept += left.length;
 }
 
-/** The company that a condition names, and the special need, must still be called the same. */
 function wordsToKeep(fact, { trade, behind }) {
   return [TRADES[trade].special.word, ...behind.map(({ noun }) => noun), "desk", "contract", "room"].filter((word) =>
     fact.includes(word),
@@ -317,9 +290,6 @@ async function askCloudflare(ai, left) {
   }
 }
 
-// --- The set -------------------------------------------------------------------------------------
-
-/** The cases before any model has touched them. The same seed always gives the same ones. */
 export function plainCases(count, seed, isMixed = false) {
   const random = createRandom(seed);
   const plan = planFor(count, random);
@@ -351,7 +321,6 @@ async function main([name, countText, seedText, ...options]) {
   console.log(name, { cases: cases.length, sentences: words });
 }
 
-/** One text at a time. A model this small loses count in a list. */
 async function rewordHere(cases) {
   const words = { reworded: 0, kept: 0 };
   const askAll = async (left) => {
@@ -363,7 +332,6 @@ async function rewordHere(cases) {
   return words;
 }
 
-/** This model reasons at length even when told not to. An empty thought in front of its answer stops that. */
 async function askTheSmallModel(text) {
   const system =
     'You reword one sentence, or a few, the way another person in business would say it. Use different words and another order where you can. Keep every number, unit of time, weekday, time of day and name of a thing exactly. Keep every condition, such as "if", "once", "provided" or "as long as". Keep "not", "only" and "can\'t". Don\'t add or drop a fact. Answer with the new text only.';

@@ -1,7 +1,3 @@
-// Serves the six built sites on one local port. Each has its own *.localhost name, so the browser
-// treats them as separate sites, as it does live.
-//   npm run dev
-
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
@@ -24,10 +20,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
-/**
- * @param {{ root: string, handlers?: Record<string, import("node:http").RequestListener> }} options
- *   `handlers` answer for extra site names. Tests use them for broken and hostile sites.
- */
+/** @param {{ root: string, handlers?: Record<string, import("node:http").RequestListener> }} options */
 export function createSiteServer({ root, handlers = {} }) {
   return createServer((request, response) => {
     const site = (request.headers.host ?? "").replace(/\.localhost(:\d+)?$/, "");
@@ -46,11 +39,9 @@ function sendFile(folder, path, response, canUnzip) {
   const file = findFile(folder, path);
   const rules = parseHeaders(readFileSync(join(folder, "_headers"), "utf8"));
   const headers = headersFor(rules, path);
-  // The live policy allows only https. Local sites have no certificate.
   const policy = headers["content-security-policy"]?.replaceAll("https:", "https: http:");
   const found = file ?? join(folder, "404.html");
   const type = TYPES[extname(found)] ?? "application/octet-stream";
-  // As Cloudflare does, or the page would look slower here than it is.
   const isZipped = canUnzip && /text|json|svg/.test(type);
   response.writeHead(file ? 200 : 404, {
     ...headers,
@@ -63,7 +54,6 @@ function sendFile(folder, path, response, canUnzip) {
   response.end(isZipped ? gzipSync(body) : body);
 }
 
-/** The file for a path, or null. A path can't lead out of the site's own folder. */
 function findFile(folder, path) {
   let name;
   try {
@@ -81,7 +71,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("../dist/", import.meta.url));
   const hosts = localHosts(DEFAULT_PORT);
   build({ out: root, hosts, localHosts: Object.values(hosts).filter((host) => host.includes(".localhost")) });
-  // Only this computer can reach it.
   const origins = SITES.map((site) => `http://${hosts[site]}`);
   const proxy = localProxy({ ai: scriptedModel(), origins: () => origins });
   createSiteServer({ root, handlers: { proxy } }).listen(DEFAULT_PORT, "127.0.0.1", () => {

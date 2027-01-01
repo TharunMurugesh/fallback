@@ -1,13 +1,10 @@
 // @ts-check
-// What a check of one company's answers found, in words. The checker's command and the check on the format's page
-// both use it, so a builder gets the same advice from either.
 
 import { howToFix } from "./fixes.js";
 import { duration, list } from "./words.js";
 
 /** @typedef {import("./ask-all.js").Checked} Checked */
 
-/** Whether the site didn't answer at all. There is then one record, and nothing else was asked. */
 const isSilent = (/** @type {Checked[]} */ checked) =>
   ["no format", "no answer"].includes(checked[0].problem?.missing ?? "");
 
@@ -24,7 +21,6 @@ const WARNINGS = {
 };
 
 /**
- * Puts answers with the same fault together, so that one mistake is one thing to fix.
  * @param {Checked[]} checked
  * @returns {{ problems: { questions: Checked[], why: string, fix: string }[], warnings: { questions: Checked[], text: string }[] }}
  */
@@ -43,8 +39,7 @@ export function findingsIn(checked) {
 
 /**
  * @param {{ checked: Checked[] } & ReturnType<typeof findingsIn>} result
- * @returns {{ says: string[], blocks: { title: string, lines: string[] }[], summary: string }} `says` is what the
- *   site answered, one line for each different answer.
+ * @returns {{ says: string[], blocks: { title: string, lines: string[] }[], summary: string }}
  */
 export function inLines({ checked, problems, warnings }) {
   const noReply = isSilent(checked);
@@ -71,7 +66,6 @@ function summaryOf(/** @type {Checked[]} */ checked, /** @type {number} */ count
     : "Every answer can be used.";
 }
 
-/** "If cloud.example fails for 30 min or 4 h", once for each failure. */
 function whenAsked(/** @type {Checked[]} */ questions) {
   return grouped(questions, ({ failure }) => failure).map(([failure, asked]) => {
     const lengths = [...new Set(asked.map(({ lasts_minutes }) => duration(lasts_minutes)))];

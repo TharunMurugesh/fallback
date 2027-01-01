@@ -1,8 +1,3 @@
-// Draws the drill, and passes the visitor's clicks on to it. It keeps no state of its own: every
-// change goes through drill.js, and `show` draws whatever comes back.
-//
-// Text from a company is only ever set as text, never as markup (QR-31).
-
 import { drawChain } from "./chain.js";
 import { originOf } from "./core/host.js";
 import { isOpenToReading, knownAnswers, onlyLists } from "./core/reading.js";
@@ -29,15 +24,12 @@ import {
   whyNobody,
 } from "./words.js";
 
-/** As long as a slow double-click. Cancel stands where "Ask" was, so the second click would end the drill. */
 const DOUBLE_CLICK_MS = 600;
 
 export class View {
   #drill;
   #suppliers;
-  /** What can fail, for our made-up suppliers and for two of the visitor's own. */
   #failures;
-  /** The names of our own made-up companies. Anyone else is one the visitor added. */
   #samples;
   #owns;
   #setup;
@@ -51,7 +43,6 @@ export class View {
   #hasOwnKey;
   #keepBox;
   #shown = null;
-  /** When the companies were last approved. */
   #askedAt = 0;
 
   /**
@@ -60,13 +51,13 @@ export class View {
    * @param {object} options
    * @param {{ host: string, name: string }[]} options.failures
    * @param {{ host: string, name: string }[]} options.suppliers
-   * @param {HTMLElement} options.panel The challenge panel, which goes under the verdict.
-   * @param {(number: number) => object} options.doubtsAbout What challenges left open about one verdict.
-   * @param {(number: number) => any[]} options.entriesAbout The challenges about one verdict, for the report.
-   * @param {(text: string) => Promise<any>} options.readList Lets our reader agent pick the companies out of a pasted list.
+   * @param {HTMLElement} options.panel
+   * @param {(number: number) => object} options.doubtsAbout
+   * @param {(number: number) => any[]} options.entriesAbout
+   * @param {(text: string) => Promise<any>} options.readList
    * @param {{ isOn: () => boolean, choose: (isOn: boolean) => void }} options.keeping
    * @param {() => void} options.startAgain
-   * @param {() => boolean} options.hasOwnKey Whether the visitor's own AI key is in this browser. Starting again deletes it.
+   * @param {() => boolean} options.hasOwnKey
    */
   constructor(
     page,
@@ -91,7 +82,6 @@ export class View {
       for (const own of Object.values(this.#owns)) own.clear();
       startAgain();
     });
-    // At the end of a result. In the set-up form it pushed the verdict down as it appeared.
     this.#keepBox = el("input", { type: "checkbox", name: "keep" });
     this.#keepBox.addEventListener("change", () => {
       this.#keeping.choose(this.#keepBox.checked);
@@ -100,7 +90,6 @@ export class View {
   }
 
   show(state) {
-    // A reading can change the verdict without any step in between.
     const isNewStep =
       this.#shown !== null && ["phase", "card", "finished"].some((part) => this.#shown[part] !== state[part]);
     const wasFocused = document.activeElement;
@@ -112,17 +101,14 @@ export class View {
     this.#shown = state;
     if (isNewStep || state.failed) this.#goToStage();
     else if (!wasFocused?.isConnected) this.#stage.querySelector("h2, button")?.focus({ preventScroll: true });
-    else if (wasFocused !== document.activeElement) wasFocused.focus({ preventScroll: true }); // It was moved.
+    else if (wasFocused !== document.activeElement) wasFocused.focus({ preventScroll: true });
   }
 
-  /** Draws the verdicts again after a doubt has changed, and leaves everything else alone. */
   showDoubts() {
     if (this.#shown?.phase !== "done") return;
     for (const verdict of this.#verdicts(this.#shown)) this.#stage.querySelector(`#${verdict.id}`).replaceWith(verdict);
     this.#stage.querySelector(".take-away").replaceWith(this.#takeAway(this.#shown.finished));
   }
-
-  // --- Set-up ----------------------------------------------------------------------------------
 
   #buildSetup(options) {
     const form = this.#setup;
@@ -175,17 +161,13 @@ export class View {
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      // What is typed but not used yet belongs to the drill that is about to start. The fields open
-      // first, because a mistake in one of them gets the focus.
       const owns = Object.values(this.#owns);
       if (owns.some((own) => own.isOpen)) this.#openFields(true);
       const areTaken = () => owns.every((own) => own.commit());
-      // A second supplier of the visitor's own opens the box for what fails. The second look finds it, and says so.
       if (areTaken() && areTaken()) this.#drill.start();
     });
   }
 
-  /** Asks what fails, and for the addresses of the visitor's own suppliers (FR-88). */
   #useOwnSuppliers() {
     this.#openFields(true);
     for (const own of Object.values(this.#owns)) own.open();
@@ -193,12 +175,10 @@ export class View {
     this.#owns.failure.focus();
   }
 
-  /** Whether neither supplier is one of our made-up ones. */
   #areBothOwn({ main, backup }) {
     return ![main, backup].some((host) => this.#samples.has(host));
   }
 
-  /** On a phone the fields are folded away until they are needed. */
   #openFields(isOpen) {
     this.#setup.toggleAttribute("data-open", isOpen);
     this.#setup.querySelector("#change").setAttribute("aria-expanded", String(isOpen));
@@ -221,7 +201,7 @@ export class View {
     run.disabled = isBusy || text !== "";
     const isShown = Boolean(finished) && isAbout(finished, setup) && !isTyping;
     run.textContent = !finished ? "Run this drill" : isShown ? "Run it again" : "Run with these changes";
-    run.classList.toggle("tm-button-quiet", isShown); // The next step is then to challenge the verdict.
+    run.classList.toggle("tm-button-quiet", isShown);
   }
 
   #showSetup(state) {
@@ -230,7 +210,7 @@ export class View {
     const name = (field) => this.#nameOf(setup[field], setup);
     const areBothOwn = this.#areBothOwn(setup);
     form.querySelector("#use-own").hidden = areBothOwn;
-    this.#owns.failure.offer(areBothOwn ? [] : this.#failures); // No real company is ever offered (QR-58).
+    this.#owns.failure.offer(areBothOwn ? [] : this.#failures);
     for (const [field, own] of Object.entries(this.#owns)) own.show(setup[field], name(field));
     for (const field of Object.keys(LENGTHS)) {
       for (const button of form.querySelectorAll(`[data-setting="${field}"] button`)) {
@@ -248,7 +228,6 @@ export class View {
     if (this.#drill.isBusy) this.#openFields(false);
   }
 
-  /** Off until the visitor chooses it, because the list of a firm's suppliers is private (FR-73). */
   showKeeping({ finished } = this.#drill.state) {
     const isOn = this.#keeping.isOn();
     const isIdle = Boolean(finished) && !this.#drill.isBusy;
@@ -261,8 +240,6 @@ export class View {
       : "Forget everything, on this computer too";
     startAgain.textContent = isOn ? forget : clear;
   }
-
-  // --- The stage: what happens now -------------------------------------------------------------
 
   #stageFor(state) {
     const problem = state.failed
@@ -285,7 +262,6 @@ export class View {
     }
   }
 
-  /** Before the first drill: the steps that follow, for someone who has never seen one. */
   #waiting({ setup }) {
     const [main, backup] = [setup.main, setup.backup].map((host) => this.#nameOf(host, setup));
     const steps = [
@@ -310,7 +286,6 @@ export class View {
     ]);
   }
 
-  /** Who would be asked, what, and why. Nobody has been contacted yet (FR-12). */
   #card({ card, working }) {
     const role = { [working.main]: "Your main supplier", [working.backup]: "Your backup" };
     const nameOf = (host) => working.names[host] ?? host;
@@ -355,7 +330,6 @@ export class View {
                 boxes[index],
                 el("span", {}, [
                   el("strong", {}, [el("bdi", {}, company.name)]),
-                  // We know nothing about a pasted company but its address.
                   ...(company.name === company.host ? [] : [el("span", { class: "tm-code host" }, company.host)]),
                   el("span", { class: "tm-body" }, why(company)),
                 ]),
@@ -418,7 +392,6 @@ export class View {
     ];
   }
 
-  /** This step is drawn again after each answer, so the time counts from the approval. */
   #cancelAfterADoubleClick() {
     const button = this.#cancelButton();
     const left = this.#askedAt + DOUBLE_CLICK_MS - Date.now();
@@ -436,16 +409,13 @@ export class View {
     );
   }
 
-  // --- The result ------------------------------------------------------------------------------
-
   #result(state) {
     const { finished } = state;
     const verdicts = this.#verdicts(state);
     return [
       ...this.#hitsBoth(finished),
       ...(nobodyJoined(finished)
-        ? // No challenge can start, so what still helps comes first.
-          [
+        ? [
             el("div", { class: "verdicts", "data-count": verdicts.length }, verdicts),
             this.#nobodyJoined(finished),
             ...this.#nextFailures(finished),
@@ -468,14 +438,9 @@ export class View {
     );
   }
 
-  /**
-   * Every real firm's drill ends here today, so it says so, and what the firm can still get (FR-74). A site that didn't
-   * reply isn't one that doesn't take part, and trying again can help there (FR-53).
-   */
   #nobodyJoined(finished) {
     const { main, backup, names, readings, answers } = finished;
     const silent = [main, backup].filter((host) => answers[host]?.missing === "no answer");
-    // Our own suppliers do answer drills, so something between them and the visitor is in the way.
     if ([main, backup].some((host) => this.#samples.has(host))) return this.#demoIsBlocked();
     const button = (host) =>
       el(
@@ -523,10 +488,6 @@ export class View {
     ]);
   }
 
-  /**
-   * "Not known" is all that a drill can say about suppliers that don't answer. What their lists share is worth
-   * more, so it comes first (FR-89). It is still no verdict.
-   */
   #hitsBoth(finished) {
     const shared = sharedOnLists(finished);
     if (shared.length === 0) return [];
@@ -547,15 +508,13 @@ export class View {
     ];
   }
 
-  /** Other failures that the lists say would hit a supplier, each one a click away (FR-36). */
   #nextFailures(finished) {
     const first = sharedOnLists(finished);
     const next = finished.result.next_failures.filter((entry) => !first.includes(entry));
-    if (next.length === 0) return []; // Never "nothing else can hit you": a list can't say that (BR-19).
+    if (next.length === 0) return [];
     const isFromLists = Object.keys(onlyLists(finished)).length > 0;
     return [
       el("section", { class: "tm-panel tm-glass", "aria-labelledby": "next-title" }, [
-        // Folded for the demo, where it isn't the next step. What the visitor typed a list for stays open.
         el("details", { class: "next", ...(isFromLists && { open: "open" }) }, [
           el("summary", {}, [
             el("h2", { class: "tm-title", id: "next-title" }, `Failures to check next: ${next.length}`),
@@ -599,7 +558,6 @@ export class View {
     });
   }
 
-  /** main.js has fetched the form by now, unless this is the visitor's first second on the page. */
   async #enterReading(finished, host, isOnlyList = false) {
     const { openReadingForm } = await import("./reading-view.js");
     openReadingForm(finished, host, {
@@ -618,7 +576,6 @@ export class View {
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
     const { mark, setting, title, label, because, notes, askNext, models } = said;
-    // Our made-up suppliers say nothing about a drill with the visitor's own.
     const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
     const another = isOwn
       ? null
@@ -677,7 +634,6 @@ export class View {
                 ),
               ]
             : []),
-          // After a "No" the next step is another backup. One main button at a time.
           ...(canSuggest && another
             ? [
                 (label === "No" && isCurrent ? button : quiet)(
@@ -698,7 +654,6 @@ export class View {
     );
   }
 
-  /** The verdict on the backup before this one, to compare (FR-33). */
   #earlierVerdict(earlier) {
     const said = explain(earlier, this.#doubtsAbout(earlier.number));
     const { mark, setting, title, because } = said;
@@ -724,8 +679,6 @@ export class View {
     );
   }
 
-  // --- Focus and announcements -----------------------------------------------------------------
-
   #announce({ phase, asking, working }) {
     if (phase !== "asking") {
       this.#status.textContent = "";
@@ -735,25 +688,21 @@ export class View {
     this.#status.textContent = names.length > 0 ? `Waiting for ${list(names)}.` : "Everyone has answered.";
   }
 
-  /** Takes the visitor to the new step, unless they are busy with the assistant. */
   #goToStage() {
     goTo(this.#stage.querySelector("h2"), this.#stage, this.#stage.querySelector("#card .actions") ?? undefined);
   }
 }
 
-/** The failures that would hit both suppliers by what the visitor entered, when that is all there is to say. */
 function sharedOnLists({ readings, result }) {
   if (result.verdict !== "not_known" || Object.keys(readings).length === 0) return [];
   return result.next_failures.filter(({ hits }) => hits === "both");
 }
 
-/** A verdict that was kept is worked out again, but the answers under it are as old as the drill. */
 function fromAnotherDay({ question }) {
   if (question.today === new Date().toISOString().slice(0, 10)) return [];
   return [el("p", { class: "tm-tag stale from-before" }, `From ${question.today}. Run it again for today's answers`)];
 }
 
-/** What the title depends on, the label with every cause of it (FR-99), and whose word it rests on (FR-27). */
 function underTheHeadline({ condition, label, forYou, canCheck, causes, others, rests }, isCurrent = false) {
   const item = ({ label: leadsTo, text }) =>
     el("li", {}, [el("strong", { "data-label": leadsTo }, leadsTo), " ", el("span", {}, text)]);
@@ -774,7 +723,6 @@ function underTheHeadline({ condition, label, forYou, canCheck, causes, others, 
   ];
 }
 
-/** Both suppliers with the companies each one needs, and what each of those said (FR-24). */
 function whoNeedsWhom(finished) {
   const { question, main, backup, names, result } = finished;
   const lists = onlyLists(finished);
@@ -817,10 +765,6 @@ function whoNeedsWhom(finished) {
   ]);
 }
 
-/**
- * Every answer, with its source, basis and date (FR-23). What the visitor entered stands beside what
- * the company said, and never in place of it.
- */
 function whoSaidWhat(finished, titleId, enterReading) {
   const { question, answers, names, asked, readings } = finished;
   const known = knownAnswers(finished);
@@ -855,9 +799,7 @@ function whoSaidWhat(finished, titleId, enterReading) {
       ...(basis ? [["Based on", basis.type === "test" ? `A test on ${basis.tested_on}` : "Its own statement"]] : []),
       ...(reviewed_on ? [["Last reviewed", el("span", { class: "tm-num" }, reviewed_on)]] : []),
     ];
-    // Why a site has no answers at all only helps the person who builds it. The checker tells them.
     const isBroken = detail && answer.missing !== "no format";
-    // Folded, because every company has these. A company's note or a fault can be a warning, so it never is (FR-91).
     const open = [
       ...(note ? [["Its note", el("bdi", { dir: "auto" }, note)]] : []),
       ...(isBroken ? [["What was wrong", el("bdi", {}, detail)]] : []),
@@ -909,7 +851,6 @@ const listOf = (id, items) =>
     items.map((item) => el("li", {}, item)),
   );
 
-/** A finished drill still answers the set-up on screen when nothing in it has changed since. */
 function isAbout({ question, main, backup }, setup) {
   return (
     question.failure === setup.failure &&
@@ -921,7 +862,6 @@ function isAbout({ question, main, backup }, setup) {
   );
 }
 
-/** Which backup a verdict is about, so two side by side can't be mixed up. */
 function about({ backup, names }, setting) {
   return el("span", {}, [`${setting}, with `, el("bdi", {}, names[backup] ?? backup), " as the backup"]);
 }

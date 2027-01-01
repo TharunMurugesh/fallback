@@ -1,6 +1,3 @@
-// Step J of phase 9: faults that made a right answer look unclear, or a wrong one look certain. No model takes part
-// here, so these tests play what a model said.
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { labelOf, worstOf } from "../../sites/fallback/label.js";
@@ -12,7 +9,6 @@ const TELECOM = "telecom.example";
 const SOON = "We must be switched on within an hour";
 const LOAD = "we send 25,000 codes an hour";
 
-/** What the page makes of a model's reading. `said` has a status and a quotation for each need. */
 function read({ needs: parts, replies: [first, second], said, passedOn = [], failure = "" }) {
   const needs = new Needs(parts.join(", and "), failure);
   needs.split(parts);
@@ -29,7 +25,7 @@ function read({ needs: parts, replies: [first, second], said, passedOn = [], fai
   return needs.list;
 }
 
-describe("T9.85 an outage is no condition, because every drill is about one", () => {
+describe("an outage is no condition, because every drill is about one", () => {
   const WAITS = "a new one waits about two hours";
   for (const sentence of [
     `If an outage hits many firms at once, we switch customers on in turn, so ${WAITS}.`,
@@ -60,7 +56,7 @@ describe("T9.85 an outage is no condition, because every drill is about one", ()
   });
 });
 
-describe("T9.86 a model's no doesn't stand on a sentence that offers enough", () => {
+describe("a model's no doesn't stand on a sentence that offers enough", () => {
   const one = (need, reply, quote = reply) => read({ needs: [need], replies: [reply], said: [["no", quote]] })[0];
   test("code can compare it, so the visitor reads it for themselves", () => {
     assert.equal(one(LOAD, "You can send 30,000 codes an hour.").status, "says so");
@@ -93,7 +89,7 @@ describe("T9.86 a model's no doesn't stand on a sentence that offers enough", ()
   });
 });
 
-describe("T9.87 a sentence that decides another need doesn't spoil this one", () => {
+describe("a sentence that decides another need doesn't spoil this one", () => {
   const OFFER = "A new standby customer may send up to 54,000 codes an hour from day one.";
   const DESK = "New customers can be switched on at any hour if our telecom's desk is open.";
   const NIGHT = "we switch on a Saturday night";
@@ -182,7 +178,7 @@ describe("T9.87 a sentence that decides another need doesn't spoil this one", ()
   });
 });
 
-describe("T9.88 a need that the model forgot is read by code, and never as a yes", () => {
+describe("a need that the model forgot is read by code, and never as a yes", () => {
   const PHONE = "If Cloud X is down, we switch you on by phone, but only on working days from 09:00 to 18:00.";
   const LONGEST = "The longest wait for a new customer is about two hours when an outage hits many firms at once.";
   const reply = `You can be switched on at any hour. ${PHONE} ${LONGEST}`;

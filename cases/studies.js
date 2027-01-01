@@ -1,6 +1,3 @@
-// The questions the simulator answers. Each study runs drills from one seed and returns counts,
-// so results from several seeds can be added up.
-
 import { judge } from "../sites/fallback/core/judge.js";
 import {
   createRandom,
@@ -15,14 +12,11 @@ import {
 } from "./random-world.js";
 import { runDrill } from "./run-drill.js";
 
-// Short and odd times on purpose: they hit the boundaries of the rules.
 const HARD_TIMES = { lasts: [5, 30, 55, 240], accepts: [0, 10, 60, 120] };
-// The times the page offers.
 const PAGE_TIMES = { lasts: [30, 240, 1440], accepts: [15, 60, 240] };
 const NO_ANSWER = { missing: "no answer" };
 const GOOD_NEWS = ["holds", "not_needed"];
 
-/** Is any verdict wrong, does order matter, and does asking less ever earn good news? */
 export function truthStudy({ seed, drills, hopefulShare = 0 }) {
   const random = createRandom(seed);
   const count = createCounter();
@@ -50,10 +44,6 @@ export function truthStudy({ seed, drills, hopefulShare = 0 }) {
   return count.totals;
 }
 
-/**
- * How often are we wrong beside a plain reference, in the same worlds with the same answers? The reference
- * believes the two suppliers and asks nobody else (QR-01).
- */
 export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare = 0, isShortSighted = false }) {
   const random = createRandom(seed);
   const count = createCounter();
@@ -78,7 +68,6 @@ export function referenceStudy({ seed, drills, hopefulShare = 0, forgetfulShare 
   return count.totals;
 }
 
-/** The reference: what a firm knows after it has asked only its two suppliers. */
 function believeTheSuppliers({ question, main, backup }, answers) {
   const saysItIsUp = (host) =>
     answers[host].missing
@@ -91,7 +80,6 @@ function believeTheSuppliers({ question, main, backup }, answers) {
   return mainIsUp === null ? "dont_count" : "fails_too";
 }
 
-/** When a "not known" says "holds if Cloud Y stays up" and Cloud Y does, is that right? */
 export function conditionStudy({ seed, drills, silentShare }) {
   const random = createRandom(seed);
   const count = createCounter();
@@ -115,7 +103,6 @@ export function conditionStudy({ seed, drills, silentShare }) {
   return count.totals;
 }
 
-/** How often is a drill useful when companies stay silent, given what the firm already knows? */
 export function silenceStudy({ seed, drills, silentSuppliers, silentShare, knownShare }) {
   const random = createRandom(seed);
   const count = createCounter();
@@ -137,7 +124,6 @@ export function silenceStudy({ seed, drills, silentSuppliers, silentShare, known
   return count.totals;
 }
 
-/** With circles and false answers, does a "holds" ever rest on companies that only vouch for each other? */
 export function circleStudy({ seed, drills }) {
   const random = createRandom(seed);
   const count = createCounter();
@@ -154,7 +140,6 @@ export function circleStudy({ seed, drills }) {
   return count.totals;
 }
 
-/** Answers that needn't be true, from companies that may need each other in circles. */
 function randomClaims(random, { question, main, backup }) {
   const hosts = ["x", "a", "b", "c", "d"].map((name) => `${name}.world.example`);
   const everyone = [...hosts, main, backup];
@@ -180,7 +165,6 @@ function randomClaims(random, { question, main, backup }) {
   return answers;
 }
 
-/** Counts up from companies that rest on nothing unproven, and checks that the supplier is reached. */
 function isReachedWithoutCircles(supplier, answers, { question }) {
   const proven = new Set([question.failure]);
   const canStand = ([host, answer]) => {

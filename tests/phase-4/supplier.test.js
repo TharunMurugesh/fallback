@@ -1,5 +1,3 @@
-// The kit builds any supplier's site from its facts alone (FR-51).
-
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,8 +27,8 @@ test("FR-51 facts alone give the second backup's site, file for file, but for it
     readdirSync(join(folder, site), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name).slice(join(folder, site).length + 1));
-  const agentFiles = /assistant|manifest|links|agent-mcp|well-known/; // Named after the company, and who pays for its model.
-  const looks = /^(index\.html|brand\.css)$/; // Ours has its own colours, and says that it is made up.
+  const agentFiles = /assistant|manifest|links|agent-mcp|well-known/;
+  const looks = /^(index\.html|brand\.css)$/;
   const [ours, theirs] = [files("ours/backup-two"), files("theirs")].map((list) =>
     list.filter((name) => !agentFiles.test(name)).sort(),
   );
@@ -97,7 +95,6 @@ describe("a company's own page", () => {
   test("says in words what it answers to a drill", () => {
     const page = pageOf("words")("index.html");
     assert.ok(page.includes("<dt>cloud.example</dt><dd>We keep working.</dd>"));
-    // It needs this one, so its facts have a name for it.
     assert.ok(
       page.includes("<dt>Example Telecom</dt><dd>We stop, and are back 10 minutes after the outage ends.</dd>"),
     );

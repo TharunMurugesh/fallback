@@ -1,14 +1,8 @@
-// The recorded challenge (FR-66). It is one real run on the live sites, saved by
-// scripts/live.js and never edited. A company's facts can change after it was recorded, and it
-// would then show an answer the company no longer gives, so the build stops. A fact added at the end
-// changes no answer that was given, so that is allowed, in either list.
-
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMPANIES } from "./hosts.js";
 
-/** A checksum of a company's facts. Spacing in the file makes no difference. */
 export function factsChecksum(site, root) {
   return checksum(readFacts(site, root));
 }
@@ -16,7 +10,6 @@ export function factsChecksum(site, root) {
 const readFacts = (site, root) => JSON.parse(readFileSync(join(root, "sites", site, "facts.json"), "utf8"));
 const checksum = (facts) => createHash("sha256").update(JSON.stringify(facts)).digest("hex");
 
-/** Whether the company still says all that it said then: the same facts, or the same with more at the end. */
 function stillSays(recorded, facts) {
   const { on_request = [], ...others } = facts;
   const { agent_facts = [] } = others;
@@ -31,8 +24,8 @@ function stillSays(recorded, facts) {
 
 /**
  * @param {string} path
- * @param {string} root The folder with `sites/` in it.
- * @returns {object | null} What the page needs of it, or null when nothing has been recorded yet.
+ * @param {string} root
+ * @returns {object | null}
  */
 export function checkedRecording(path, root) {
   if (!existsSync(path)) return null;
@@ -50,9 +43,8 @@ export function checkedRecording(path, root) {
 }
 
 /**
- * Turns what the page keeps about a finished challenge into the file that the build checks.
- * @param {{ finished: any, entries: any[] }} saved What the page has in this tab's storage.
- * @param {Record<string, string>} hosts Which host each site had.
+ * @param {{ finished: any, entries: any[] }} saved
+ * @param {Record<string, string>} hosts
  * @param {string} root
  */
 export function recordingFrom({ finished, entries }, hosts, root) {
@@ -64,7 +56,6 @@ export function recordingFrom({ finished, entries }, hosts, root) {
   return { facts: Object.fromEntries(facts), drill: finished, challenge };
 }
 
-/** The recording stands in for a live run, so it has to show a whole one. */
 function whyNotWorthKeeping(drill, challenge) {
   if (!challenge) return "nobody was asked";
   if (challenge.number !== drill.number) return "it is about another drill";

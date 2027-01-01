@@ -1,17 +1,13 @@
-// T9.7: our error rates beside those of a plain reference, which believes the two suppliers and asks nobody
-// else. The numbers that the architecture publishes must come out again, so nobody can change one alone.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { REFERENCE_WORLDS, runStudy, sideBySide } from "../../cases/simulate.js";
 
-const DRILLS = 40_000; // Half of the published run. A share then moves by about half a point by chance.
+const DRILLS = 40_000;
 const TOLERANCE = 1.5;
 
 const architecture = readFileSync(new URL("../../docs/architecture.md", import.meta.url), "utf8");
 
-/** The published row: ours, then the reference's, for each of the four shares. */
 function publishedFor(world) {
   const row = architecture.split("\n").find((line) => line.startsWith(`| ${world} |`));
   assert.ok(row, `the architecture has no row for "${world}"`);
@@ -20,7 +16,7 @@ function publishedFor(world) {
   return pairs;
 }
 
-describe("T9.7 the numbers beside the plain reference come out as published", () => {
+describe("the numbers beside the plain reference come out as published", () => {
   for (const [world, options] of Object.entries(REFERENCE_WORLDS)) {
     test(world, async () => {
       const totals = await runStudy({ study: "referenceStudy", drills: DRILLS, options });
@@ -34,7 +30,6 @@ describe("T9.7 the numbers beside the plain reference come out as published", ()
           assert.ok(Math.abs(now - share) <= TOLERANCE, `${name}: published ${share}, now ${now}`);
         }
       }
-      // With true answers a wrong verdict is a fault in the rules, so there is no tolerance for one.
       if (world === "Everyone tells the truth") assert.deepEqual([measured[0][0], measured[1][0]], [0, 0]);
     });
   }

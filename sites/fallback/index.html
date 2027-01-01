@@ -19,7 +19,6 @@
     {{scripts}}
   </head>
   <body class="tm-page" data-phase="setup">
-    <!-- One shape for each verdict, so none of them relies on colour. -->
     <svg width="0" height="0" class="shapes" aria-hidden="true">
       <symbol id="shape-holds" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></symbol>
       <symbol id="shape-not_needed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></symbol>
@@ -105,7 +104,6 @@
               <p class="tm-error" id="setup-error" role="alert"></p>
               <p class="tm-body" id="own-note" hidden>No real company we know of answers drills yet. You will get a list to fill in for each supplier, what both share, and a message to send them. <button class="in-text" type="button" data-lists>Comparing their public lists</button> is quicker.</p>
               <div class="actions">
-                <!-- Off until the script is ready. An early click would send the form, which goes nowhere. -->
                 <button class="tm-button" id="run" type="submit" disabled>Run this drill</button>
                 <button class="tm-button tm-button-quiet" id="use-own" type="button">Use my own suppliers</button>
                 <button class="in-text register" type="button" data-lists>Compare two suppliers' public lists</button>
@@ -219,7 +217,6 @@
           </div>
         </section>
         <noscript><p class="tm-lead">Fallback needs JavaScript, because every answer is fetched and compared in your browser.</p></noscript>
-        <!-- Outside the tabs, so it is read out whichever one is open. -->
         <p class="tm-sr" id="status" role="status"></p>
       </main>
     </div>

@@ -1,6 +1,3 @@
-// "Not in its published answers. Its assistant told us." is a claim about a company. Code makes it, by comparing
-// the company's sentence with its own facts.json, and makes none when it isn't sure (FR-101).
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
@@ -15,7 +12,6 @@ const { on_request, ...PUBLISHED } = JSON.parse(
 );
 const TWO_HOURS = on_request[0];
 
-// The module keeps the browser's fetch from when it loads, so the test's own must be there first.
 const realFetch = globalThis.fetch;
 let answerWith = /** @type {(url: string) => any} */ (() => Response.json(PUBLISHED));
 const fetched = [];
@@ -28,7 +24,7 @@ globalThis.fetch = realFetch;
 
 const ASKED = new Needs(NOTE, "Cloud X").question;
 
-describe("T9.70 what is and isn't in the published facts", () => {
+describe("what is and isn't in the published facts", () => {
   test("the wait that only the assistant gives isn't, however it is worded", () => {
     for (const said of [
       TWO_HOURS,
@@ -58,7 +54,7 @@ describe("T9.70 what is and isn't in the published facts", () => {
   });
 });
 
-describe("T9.70 reading a company's facts", () => {
+describe("reading a company's facts", () => {
   const need = (by, quote) => ({ text: NOTE, status: /** @type {const} */ ("no"), by, quote });
   const replies = [{ host: "backup.example", question: ASKED }];
   const mark = (needs, signal = new AbortController().signal) =>
@@ -92,7 +88,7 @@ describe("T9.70 reading a company's facts", () => {
   });
 });
 
-describe("T9.70 the first question asks for the longest wait", () => {
+describe("the first question asks for the longest wait", () => {
   const question = (note) => new Needs(note, "Cloud X", [], true).question;
   test("only when a need says how soon the customer must be switched on", () => {
     for (const note of [NOTE, "We need to be live in 30 minutes", "Onboarding within two days"])
@@ -112,7 +108,7 @@ describe("T9.70 the first question asks for the longest wait", () => {
   });
 });
 
-describe("T9.70 on the page", () => {
+describe("on the page", () => {
   let browser;
   let sites;
   before(async () => {

@@ -21,7 +21,7 @@ function setUp({ reply = () => new Response("ok"), timeLimit } = {}) {
   return { guard, sent, stops };
 }
 
-test("T3.3 only our site, the model and approved companies can be reached", async () => {
+test("only our site, the model and approved companies can be reached", async () => {
   const { guard, sent } = setUp();
   await guard.fetch("/agent-manifest.json");
   await guard.fetch("https://fallback.example/links.json");
@@ -41,7 +41,7 @@ test("T3.3 only our site, the model and approved companies can be reached", asyn
   guard.finish();
 });
 
-test("T3.3 an approved company can't pass a request on to another", async () => {
+test("an approved company can't pass a request on to another", async () => {
   const { guard, sent } = setUp();
   guard.approve("https://backup.example");
   await guard.fetch("https://backup.example/x", { redirect: "follow" });
@@ -53,7 +53,7 @@ test("T3.3 an approved company can't pass a request on to another", async () => 
   guard.finish();
 });
 
-test("T3.3 it stops at 16 model calls, and then refuses everything", async () => {
+test("it stops at 16 model calls, and then refuses everything", async () => {
   const { guard, sent, stops } = setUp();
   for (let call = 0; call < MAX_MODEL_CALLS; call++) await guard.fetch(MODEL);
   assert.deepEqual(stops, []);
@@ -63,7 +63,7 @@ test("T3.3 it stops at 16 model calls, and then refuses everything", async () =>
   assert.deepEqual(stops, ["calls"]);
 });
 
-test("T3.3 a company's assistant can't send a visitor's own model more than a challenge needs", async () => {
+test("a company's assistant can't send a visitor's own model more than a challenge needs", async () => {
   const { guard, sent, stops } = setUp();
   const post = (body) => ({ method: "POST", body });
   await guard.fetch(MODEL, post("x".repeat(MAX_MODEL_BYTES)));
@@ -77,7 +77,7 @@ test("T3.3 a company's assistant can't send a visitor's own model more than a ch
   guard.finish();
 });
 
-test("T3.3 it stops at the time limit and ends what is still open", async () => {
+test("it stops at the time limit and ends what is still open", async () => {
   assert.equal(TIME_LIMIT_MS, 90_000);
   const never = ({ signal }) =>
     new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
@@ -86,7 +86,7 @@ test("T3.3 it stops at the time limit and ends what is still open", async () => 
   assert.deepEqual(stops, ["time"]);
 });
 
-test("T3.3 time spent reading a card doesn't count", async () => {
+test("time spent reading a card doesn't count", async () => {
   const { guard, stops } = setUp({ timeLimit: 300 });
   guard.pause();
   await wait(500);
@@ -96,7 +96,7 @@ test("T3.3 time spent reading a card doesn't count", async () => {
   assert.deepEqual(stops, ["time"]);
 });
 
-test("T3.3 the proxy's own message stops the challenge and is never passed on", async () => {
+test("the proxy's own message stops the challenge and is never passed on", async () => {
   const cases = { allowance: "allowance", visitor: "visitor", calls: "calls", model: "model", anything: "model" };
   for (const [header, reason] of Object.entries(cases)) {
     const { guard, stops } = setUp({
@@ -107,7 +107,7 @@ test("T3.3 the proxy's own message stops the challenge and is never passed on", 
   }
 });
 
-test("T3.3 once the findings are in, the page answers the last model calls itself", async () => {
+test("once the findings are in, the page answers the last model calls itself", async () => {
   const { guard, sent } = setUp();
   await guard.fetch(MODEL);
   guard.conclude();

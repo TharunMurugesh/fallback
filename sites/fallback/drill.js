@@ -1,9 +1,3 @@
-// Holds the only copy of the drill's state, and is the only code that changes it. The states are
-// section 4.1 of docs/architecture.md, and what a change does is section 4.5.
-//
-// A new run works on a copy. The finished drill is replaced only when the new one is done, so
-// cancelling always brings the earlier verdict back.
-
 import { judge, setupProblem } from "./core/judge.js";
 import { nextFailures } from "./core/next-failures.js";
 import { nextToAsk } from "./core/plan.js";
@@ -14,15 +8,11 @@ const NOT_ASKED = { missing: "not asked" };
 
 /**
  * @typedef {{ failure: string, failure_name: string, lasts_minutes: number, accept_minutes: number, main: string, backup: string }} Setup
- * @typedef {{ host: string, name: string, neededBy: string[] }} Offered A company on an approval card.
+ * @typedef {{ host: string, name: string, neededBy: string[] }} Offered
  * @typedef {{ question: object, main: string, backup: string, answers: Record<string, any>, names: Record<string, string>, networks: Record<string, import("./network.js").Network>, asked: Record<string, string>, readings: Record<string, import("./core/reading.js").Reading> }} Run
- *   `answers` holds only what the companies said. `networks` has which of each company's agent
- *   networks a later challenge would ask. `asked` says when each company was asked.
  * @typedef {Record<string, { needs: { host: string, name: string, for?: string }[], source: string, reviewed_on: string }>} Known
- *   What the user knows about a company, whatever fails. It is typed once (FR-70).
  */
 
-/** The most companies the page remembers a list of. */
 export const MAX_KNOWN = 20;
 
 export class Drill {
@@ -34,19 +24,13 @@ export class Drill {
   #onChange;
   #firstSetup;
   #asksWhatFails;
-  /** Goes up with every start and cancel. A reply from an earlier run is dropped (FR-28). */
   #run = 0;
-  /** Every verdict gets its own, so a doubt can't move to another one. */
   #lastNumber = 0;
-  /** @type {Run | null} The run in progress. */
+  /** @type {Run | null} */
   #working = null;
   #state;
 
-  /**
-   * @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: import("./network.js").Network) => void) => Promise<object>, setup: Setup, names: Record<string, string>, asksWhatFails?: boolean, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options
-   *   `names` are the companies we know. A supplier can name others, but can't rename these. With
-   *   `asksWhatFails`, two suppliers of the visitor's own need a failure that the visitor types (FR-89).
-   */
+  /** @param {{ ask: (host: string, question: object, approved: string[], foundNetwork: (network: import("./network.js").Network) => void) => Promise<object>, setup: Setup, names: Record<string, string>, asksWhatFails?: boolean, today: () => string, now?: () => Date, newId: () => string, onChange?: (state: object) => void }} options */
   constructor({ ask, setup, names, asksWhatFails = false, today, now = () => new Date(), newId, onChange = () => {} }) {
     this.#ask = ask;
     this.#today = today;
@@ -69,7 +53,6 @@ export class Drill {
     };
   }
 
-  /** What the page shows. Read it, never change it. */
   get state() {
     return this.#state;
   }
@@ -78,7 +61,6 @@ export class Drill {
     return this.#state.phase === "card" || this.#state.phase === "asking";
   }
 
-  /** Why this set-up can't start, or null when it can. */
   get problem() {
     return this.#problemWith(this.#state.setup);
   }
@@ -86,24 +68,19 @@ export class Drill {
   #problemWith(setup) {
     const { main, backup, failure } = setup;
     if (failure === "") return "nothing fails yet";
-    // It would be down by definition, so asking it whether it keeps working makes no sense.
     if (failure === main || failure === backup) return "the failure is one of the suppliers";
     return setupProblem({ question: this.#question("check", setup), main, backup });
   }
 
-  /** Changes the set-up. Nobody is asked until `start`. Refused while a run is in progress. */
   change(part) {
     if (this.isBusy) return;
     this.#set({ setup: this.#withOurName(this.#withAFittingFailure({ ...this.#state.setup, ...part }, part)) });
   }
 
-  /** How many of the two suppliers are ours, made up for the demo. */
   #madeUp({ main, backup }) {
     return [main, backup].filter((host) => Object.hasOwn(this.#knownNames, host)).length;
   }
 
-  /** A made-up cloud can't fail for two real suppliers, and we name no real one, so the visitor has to. A failure
-   * that they typed stays. One supplier of each kind is somebody trying the kit, so nothing changes then. */
   #withAFittingFailure(setup, part) {
     if (part.failure || !(part.main || part.backup) || !this.#asksWhatFails) return setup;
     const { failure, failure_name } = this.#firstSetup;
@@ -113,11 +90,9 @@ export class Drill {
   }
 
   /**
-   * Keeps a drill that the assistant suggests, until the visitor accepts it (FR-07). Nothing else changes.
-   * Anything else that happens to the drill drops it, because it was a change to the drill before that.
    * @param {Partial<Setup>} part
-   * @param {Record<string, number>} asked Each length that was asked for and isn't offered.
-   * @returns {string | null} Why it can't be suggested, or null when the visitor now sees it.
+   * @param {Record<string, number>} asked
+   * @returns {string | null}
    */
   propose(part, asked) {
     if (this.isBusy) return "busy";
@@ -128,7 +103,6 @@ export class Drill {
     return problem;
   }
 
-  /** The visitor's click on it: sets the drill up and starts it. */
   acceptProposal() {
     const { proposal } = this.#state;
     if (!proposal) return;
@@ -140,22 +114,16 @@ export class Drill {
     this.#set({ proposal: null });
   }
 
-  /** The visitor can name a failed company of their own, but not rename one that we know. */
   #withOurName(setup) {
     return { ...setup, failure_name: this.#knownNames[setup.failure] ?? setup.failure_name };
   }
 
-  /**
-   * Starts a drill, or runs it again. If only the backup or the accepted downtime changed, the
-   * companies would get the same question, so the answers they already gave are kept (FR-33).
-   */
   start() {
     if (this.isBusy || this.problem) return;
     const { setup, finished } = this.#state;
     const isSameQuestion =
       finished?.question.failure === setup.failure && finished.question.lasts_minutes === setup.lasts_minutes;
     const keepsAnswers = isSameQuestion && !isSameSetup(finished, setup);
-    // What happens to a company was said about one failure of one length. Its list holds for every one.
     const readings = { ...this.#state.known, ...(isSameQuestion && finished.readings) };
 
     this.#run++;
@@ -170,7 +138,6 @@ export class Drill {
       names: {
         ...namesInReadings(readings, finished?.question),
         ...(keepsAnswers && finished.names),
-        // We know nothing about a pasted supplier but its address, and another company can't name it.
         [setup.main]: setup.main,
         [setup.backup]: setup.backup,
         ...this.#knownNames,
@@ -180,8 +147,6 @@ export class Drill {
   }
 
   /**
-   * Fills in what a company didn't say with what the user knows, and judges the same drill again
-   * (FR-58). Companies on the reading that weren't asked yet get a card first.
    * @param {string} host
    * @param {import("./core/reading.js").Reading} reading
    */
@@ -190,14 +155,12 @@ export class Drill {
     if (phase !== "done" || !isOpenToReading(finished, host)) return;
     const { needs, source, reviewed_on } = reading;
     const { [host]: _, ...others } = this.#state.known;
-    // The newest last, so that the oldest go when there are too many.
     const known = Object.fromEntries(
       [...Object.entries(others), [host, { needs, source, reviewed_on }]].slice(-MAX_KNOWN),
     );
     this.#judgeAgain({ ...finished.readings, [host]: reading }, known);
   }
 
-  /** Runs the finished drill again with another failure, from the list under its verdict (FR-36). */
   runNext(failure) {
     const { phase, finished } = this.#state;
     if (phase !== "done") return;
@@ -213,10 +176,6 @@ export class Drill {
     this.#judgeAgain(others, known);
   }
 
-  /**
-   * Answers the card: asks the companies in `hosts`, and records the others on it as not asked.
-   * The promise settles when every one of them has answered or run out of time. It never rejects.
-   */
   async approve(hosts) {
     if (this.#state.phase !== "card") return;
     const run = this.#run;
@@ -239,7 +198,6 @@ export class Drill {
       await Promise.all(approved.map(askOne));
       if (run !== this.#run) return;
 
-      // They answered in any order. From here on nothing may depend on who was fastest.
       working.answers = movedToEnd(working.answers, offered);
       for (const host of approved) working.names = { ...namesIn(working.answers[host]), ...working.names };
       this.#planNext();
@@ -249,12 +207,10 @@ export class Drill {
     }
   }
 
-  /** Throws the run away, and goes back to the earlier verdict if there is one. */
   cancel() {
     if (this.isBusy) this.#stop();
   }
 
-  /** Puts back what saved.js has already checked. The verdicts are worked out again, never trusted. */
   restore({ finished, earlier, known = {} }) {
     if (this.#run > 0 || this.#state.phase !== "setup") return;
     const withResult = (drill) =>
@@ -269,7 +225,6 @@ export class Drill {
     });
   }
 
-  /** Forgets every verdict and goes back to the ready-made drill. */
   reset() {
     this.#run++;
     this.#working = null;
@@ -314,11 +269,9 @@ export class Drill {
 
   #finish() {
     const { answers, readings } = this.#working;
-    // Lists of companies that aren't in this drill say nothing about it.
     const ours = Object.fromEntries(Object.entries(readings).filter(([host]) => Object.hasOwn(answers, host)));
     const drill = { ...this.#working, readings: ours };
     const finished = { ...drill, number: ++this.#lastNumber, result: this.#judge(drill) };
-    // After a reading, the verdict before it was about the same backup. The one to compare stays.
     const { finished: previous, earlier } = this.#state;
     const other = [previous, earlier].find((drill) => drill && differsOnlyInBackup(drill, finished));
     this.#working = null;
@@ -345,7 +298,6 @@ export class Drill {
     });
   }
 
-  /** The suppliers in this run that listed a company, for the card. It is never told (QR-33). */
   #whoNeeds(host) {
     const { main, backup } = this.#working;
     const answers = knownAnswers(this.#working);
@@ -380,7 +332,6 @@ const setupOf = ({ question, main, backup }) => ({
 const isSameSetup = (finished, setup) =>
   Object.entries(setupOf(finished)).every(([setting, value]) => setup[setting] === value);
 
-/** Two verdicts are only worth comparing when they answer the same question about another backup. */
 function differsOnlyInBackup(a, b) {
   return (
     a.question.drill === b.question.drill &&
@@ -390,18 +341,15 @@ function differsOnlyInBackup(a, b) {
   );
 }
 
-/** Leaves out companies the user chose not to ask, so the next card offers them again. */
 function answersThatCame(answers) {
   return Object.fromEntries(Object.entries(answers).filter(([, answer]) => answer.missing !== NOT_ASKED.missing));
 }
 
-/** The same answers, with those of `hosts` last and in that order. */
 function movedToEnd(answers, hosts) {
   const others = Object.keys(answers).filter((host) => !hosts.includes(host));
   return Object.fromEntries([...others, ...hosts].map((host) => [host, answers[host]]));
 }
 
-// Invisible characters that turn the text around them backwards, and line breaks and the like.
 const HIDDEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
 
 function namesInReadings(readings, question) {

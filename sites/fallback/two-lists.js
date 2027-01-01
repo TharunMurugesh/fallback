@@ -1,15 +1,13 @@
 // @ts-check
-// Who is on both suppliers' public lists (FR-106). Our reader agent takes the companies out of each text, and this
-// matches them. It says nothing about what would stop: a list shows use, and never that (BR-19).
 
 import { comparableName } from "./core/host.js";
 import { acceptedCompanies } from "./pasted-list.js";
 
 /** @typedef {import("./pasted-list.js").Suggested} Suggested */
-/** @typedef {{ name: string, host: string, otherName: string, main: string, backup: string }} Shared `otherName` is how the backup's list writes it, when that differs. The last two say what each list uses it for. */
+/** @typedef {{ name: string, host: string, otherName: string, main: string, backup: string }} Shared */
 
 /**
- * @param {{ text: string, companies: unknown }} main What was pasted, and what the model took out of it.
+ * @param {{ text: string, companies: unknown }} main
  * @param {{ text: string, companies: unknown }} backup
  * @returns {{ shared: Shared[], counts: [number, number] }}
  */
@@ -25,7 +23,6 @@ export function compareLists(main, backup) {
   return { shared, counts: [first.length, second.length] };
 }
 
-/** The address alone can be the model's guess, so the page shows both names when they differ. */
 const isSame = (one, other) =>
   comparableName(one.name) === comparableName(other.name) || (one.host !== "" && one.host === other.host);
 
@@ -45,5 +42,4 @@ const madeUp = (rows) => ({
   text: table(rows),
   companies: rows.map(([name, used_for]) => ({ name, used_for, web_address: "" })),
 });
-/** Two made-up lists, already read, so that trying this needs no AI. */
 export const SAMPLE = { main: madeUp(MAIN), backup: madeUp(BACKUP) };

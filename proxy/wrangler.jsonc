@@ -1,6 +1,4 @@
 {
-  // The free model proxy. scripts/deploy.js adds ALLOWED_ORIGINS from sites/hosts.json.
-  // VAAYA_API_KEY and GROQ_API_KEY are secrets, set with "wrangler secret put". Without its secret, a company is off.
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "fallback-models",
   "main": "worker.js",

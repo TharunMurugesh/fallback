@@ -1,6 +1,3 @@
-// The findings of the review that the first plan missed: closing words that nobody checked, a site with
-// several assistants, and a runtime that lost a part our safety rules need.
-
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
@@ -18,7 +15,6 @@ let sites;
 let changeReply;
 const model = scriptedModel({ change: (...args) => changeReply(...args) });
 
-/** Telecom U also has an assistant about jobs, listed before the one that is marked for drills. */
 const withTwoAssistants = {
   "telecom-u": (folder) =>
     editJson(join(folder, "agent-manifest.json"), (manifest) => ({
@@ -47,7 +43,7 @@ async function visit(t, on = sites) {
   return page;
 }
 
-describe("T9.29 a challenge ends in code's words, and never in a model's", () => {
+describe("a challenge ends in code's words, and never in a model's", () => {
   const need = (text, status, by = "u.example") => ({ text, status, by, quote: "" });
   const about = (needs, more = {}) =>
     conclusion({ note: "a note", supplier: "b.example", needs, replies: [{ reply: "Yes." }], ...more }, (host) =>
@@ -66,7 +62,7 @@ describe("T9.29 a challenge ends in code's words, and never in a model's", () =>
       assert.doesNotMatch(about([need("x", status)]), /They say yes/);
     });
   }
-  test("T9.79 the short ending counts every need, and names none", () => {
+  test("the short ending counts every need, and names none", () => {
     const short = (...statuses) =>
       shortConclusion(
         {
@@ -116,7 +112,7 @@ describe("T9.29 a challenge ends in code's words, and never in a model's", () =>
   });
 });
 
-describe("T9.30 a site with several assistants", () => {
+describe("a site with several assistants", () => {
   const drills = { name: "drills", tags: ["agentified-website", "fallback-answer/1"] };
   test("the one marked for drills is asked, and otherwise the first", () => {
     assert.deepEqual(chooseNetwork([{ name: "jobs" }, drills]), { name: "drills", of: 2, isMarked: true });
@@ -145,7 +141,7 @@ describe("T9.30 a site with several assistants", () => {
   });
 });
 
-describe("T9.31 a new runtime that lost a part our safety rules need", () => {
+describe("a new runtime that lost a part our safety rules need", () => {
   const engine = () => ({
     ...{ runTurn() {}, history: [], trace: new EventTarget(), onConsent: null, onLinkRequired: null },
     ...{ _persistLink() {}, _forgetLink() {} },

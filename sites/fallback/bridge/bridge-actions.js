@@ -1,11 +1,7 @@
-// Two read-only actions that any agentic site can use, without a model (FR-56): what a drill can rehearse,
-// and how a company answers one. They tell what this site offers, and nothing about any visitor.
-
 import { FAILURES } from "../choices.js";
 import { LENGTHS } from "../first-drill.js";
 
 const address = (path) => new URL(`../format/${path}`, import.meta.url).href;
-/** In the words of the guide's own table. */
 const ANSWERS = {
   works: "You keep working.",
   recovers: "You stop, and know when you are back.",
@@ -14,7 +10,6 @@ const ANSWERS = {
   declined: "You won't say. That is a proper answer.",
 };
 
-/** The challenge runtime calls this inside the bridge page. */
 export function registerActions(actions) {
   const share = (name, description, execute) =>
     actions.register({

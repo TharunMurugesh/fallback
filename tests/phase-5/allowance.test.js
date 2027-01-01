@@ -1,5 +1,3 @@
-// What a visitor sees when the free model has nothing left for today.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { scriptedModel } from "../../scripts/scripted-model.js";
@@ -12,7 +10,6 @@ before(async () => {
 });
 after(() => browser?.close());
 
-/** Sites whose free model runs out at the first call that `when` picks. The proxy then waits before it tries again. */
 async function openWhen(t, when) {
   const change = (normal, input) => {
     if (when(input)) throw new Error("3036: You have used up your daily free allocation of 10,000 neurons.");
@@ -25,7 +22,7 @@ async function openWhen(t, when) {
   return { sites, page, problem: page.locator("#challenge-problem") };
 }
 
-describe("T5.4 when the free allowance is used up", () => {
+describe("when the free allowance is used up", () => {
   test("before anyone is asked: the reason, no promised time, and two ways on", async (t) => {
     const { sites, page, problem } = await openWhen(t, () => true);
     await runSecondBackup(page, sites);
@@ -45,7 +42,7 @@ describe("T5.4 when the free allowance is used up", () => {
 
   test("in the middle: the company gets no words that aren't its own, and the challenge stops", async (t) => {
     const { sites, page } = await openWhen(t, (input) => !input.tools);
-    await runSecondBackup(page, sites); // The backup's own agent.
+    await runSecondBackup(page, sites);
     const { outcome } = await challenge(page, [true]);
     assert.equal(outcome.stopped, "allowance");
     const doubt = page.locator(".doubt").first();

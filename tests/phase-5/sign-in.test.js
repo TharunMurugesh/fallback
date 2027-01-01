@@ -1,5 +1,3 @@
-// Signing in to an AI provider leaves the page, and everything has to be there on the way back.
-
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { challenge, headline, labelOn, openPage, runDrill, runSecondBackup, saved } from "../support/page.js";
@@ -25,8 +23,7 @@ beforeEach(async (t) => {
   t.after?.(() => page.context().close());
 });
 
-describe("T5.6 a sign-in that leaves the page", () => {
-  /** Signs in as a visitor would, on a page of the provider's own. */
+describe("a sign-in that leaves the page", () => {
   async function signIn({ refuse = false } = {}) {
     const requests = await provider(page, OTARI, (request) => {
       const url = new URL(request.url());

@@ -19,7 +19,7 @@ function drill(failure, lastsMinutes, backup) {
   return { setup, ...runDrill(setup, ask) };
 }
 
-describe("T2.4 the sample world gives the table in section 2 of the architecture", () => {
+describe("the sample world gives the table in section 2 of the architecture", () => {
   const table = [
     [CLOUD_X, 240, "dont_count", "holds"],
     [TELECOM_T, 240, "fails_too", "holds"],

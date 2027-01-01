@@ -1,9 +1,3 @@
-// Keeps the finished drill in this tab, because signing in to an AI provider and saving a key both
-// load the page again (FR-42). Only this site can read it, and closing the tab removes it. If the visitor
-// chooses to, keeping.js keeps the same on their computer.
-//
-// What comes back is checked like any other input, and its verdicts are worked out again.
-
 import { MAX_NOTE } from "./challenges.js";
 import { companyId } from "./core/host.js";
 import { setupProblem } from "./core/judge.js";
@@ -30,12 +24,9 @@ export function save(storage, { finished, earlier, known, note, alsoAsk, entries
     if (!finished) return storage.removeItem(ITEM);
     const drills = { finished: withoutResult(finished), earlier: earlier && withoutResult(earlier) };
     storage.setItem(ITEM, JSON.stringify({ version: VERSION, ...drills, known, note, alsoAsk, entries }));
-  } catch {
-    // Storage is blocked or full. The page works, but a sign-in would lose this drill.
-  }
+  } catch {}
 }
 
-/** Whether there is anything to bring back, usable or not. */
 export function isSavedIn(storage) {
   try {
     return storage.getItem(ITEM) !== null;
@@ -46,9 +37,8 @@ export function isSavedIn(storage) {
 
 /**
  * @param {Storage} storage
- * @param {(answer: any, question: any, host: string) => Promise<any>} recheck Checks an answer against the format.
- * @returns {Promise<{ finished: any, earlier: any, known: any, note: string, alsoAsk: boolean, entries: any[] } | null>} Null when there is
- *   nothing to bring back, or something in it is wrong.
+ * @param {(answer: any, question: any, host: string) => Promise<any>} recheck
+ * @returns {Promise<{ finished: any, earlier: any, known: any, note: string, alsoAsk: boolean, entries: any[] } | null>}
  */
 export async function load(storage, recheck) {
   let saved;
@@ -75,7 +65,6 @@ export async function load(storage, recheck) {
   };
 }
 
-/** Also drops the name of a company whose address can't be used, because a drill can't ask it anyway. */
 const withoutResult = ({ result, names, ...drill }) => ({
   ...drill,
   names: Object.fromEntries(Object.entries(names).filter(([host]) => isCompany(host))),
@@ -122,7 +111,6 @@ function isDrill(drill) {
   );
 }
 
-/** Only its shape. Whether it can be used is checked each time, with the same rules as an answer. */
 function isReading(reading) {
   return (
     isKnown(reading) &&
@@ -131,7 +119,6 @@ function isReading(reading) {
   );
 }
 
-/** What holds for a company whatever fails. */
 function isKnown(known) {
   const isNeeded = (company) =>
     isObject(company) && isCompany(company.host) && isText(company.name, 100) && isText(company.for ?? "", 100);

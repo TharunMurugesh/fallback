@@ -1,11 +1,5 @@
 // @ts-check
-// Reads a bank's own register of information, in the layout of Regulation (EU) 2024/2956: which companies are
-// behind each contract (template B_05.02), and what they are called and who owns them (B_05.01). It then compares
-// two contracts. No model, no page and no request: a register is confidential (FR-94).
-//
-// It can only give bad news. A company that isn't in the rows may still matter (BR-19).
 
-/** The columns of each template that we use, by the last four digits of their official code. */
 const CHAINS = { contract: "0010", service: "0020", company: "0030", rank: "0050", worksFor: "0060" };
 const PROVIDERS = { company: "0010", name: "0050", latinName: "0060", parent: "0110" };
 const TEMPLATES = {
@@ -13,19 +7,20 @@ const TEMPLATES = {
   providers: { name: "B_05.01", columns: PROVIDERS, count: 12 },
 };
 const CODE = /^(?:B_05\.0([12])\.|c)?(\d{4})$/i;
-/** The words of the official column names, for a row that has names and no codes. */
 const COLUMN_NAME = /reference number|identification code|legal name|type of (?:code|person|ict)/i;
 
 /**
- * @typedef {{ code: string, rank: number, worksFor: string, service: string }} Link A company's place in a contract.
+ * @typedef {{ code: string, rank: number, worksFor: string, service: string }} Link
  * @typedef {{ ref: string, links: Link[] }} Contract
- * @typedef {{ template: string, line: number, text: string, isCounted: boolean }} Problem A row that isn't clear.
- *   `isCounted` says whether it was used all the same, because leaving a company out could hide bad news.
+ * @typedef {{ template: string, line: number, text: string, isCounted: boolean }} Problem
  * @typedef {{ contracts: Contract[], companies: Map<string, { name: string, parent: string }>, problems: Problem[], wrong: string[] }} Register
- *   `wrong` says what is wrong with a whole table.
  */
 
-/** @param {string} chains Rows of B_05.02. @param {string} providers Rows of B_05.01. @returns {Register} */
+/**
+ * @param {string} chains
+ * @param {string} providers
+ * @returns {Register}
+ */
 export function readRegister(chains, providers) {
   const problems = /** @type {Problem[]} */ ([]);
   const wrong = /** @type {string[]} */ ([]);
@@ -71,16 +66,14 @@ export function readRegister(chains, providers) {
   };
 }
 
-/** The company that a contract is with, or the first one in it. @param {Contract} contract */
+/** @param {Contract} contract */
 export const directProvider = ({ links }) => (links.find(({ rank }) => rank === 1) ?? links[0]).code;
 
 /**
- * What two contracts have in common.
  * @param {Register} register
- * @param {string} main The reference of a contract. @param {string} backup
+ * @param {string} main
+ * @param {string} backup
  * @returns {{ shared: { code: string, main: Link[], backup: Link[] }[], groups: { parent: string, main: string[], backup: string[] }[], alone: string[] }}
- *   `shared` are companies in both. `groups` are owners of one company in each, where the two aren't the same one.
- *   `alone` are contracts with no subcontractor in the rows, about which this can say next to nothing.
  */
 export function compareContracts({ contracts, companies }, main, backup) {
   const linksOf = (ref) => contracts.find((contract) => contract.ref === ref)?.links ?? [];
@@ -89,7 +82,6 @@ export function compareContracts({ contracts, companies }, main, backup) {
   const of = (links, code) => links.filter((link) => link.code === code);
   const deepest = (code) => Math.max(...of([...inMain, ...inBackup], code).map(({ rank }) => rank));
 
-  // The deepest first: a cloud behind a telecom that both use takes the telecom with it.
   const shared = codesOf(inMain)
     .filter((code) => of(inBackup, code).length > 0)
     .sort((one, other) => deepest(other) - deepest(one) || (one < other ? -1 : 1))
@@ -106,17 +98,12 @@ export function compareContracts({ contracts, companies }, main, backup) {
   return { shared, groups, alone };
 }
 
-// --- The tables ------------------------------------------------------------------------------------
-
-/** LEIs and other codes, however they were typed. */
 const codeOf = (text) => text.replace(/\s+/g, "").toUpperCase();
 
 /**
- * The rows of one template, with the cells that we use. A table can come with the official codes above it, with the
- * names of the columns, or with neither. Then it must have every column, in the official order.
  * @param {string} text
  * @param {{ name: string, columns: Record<string, string>, count: number }} template
- * @param {string[]} wrong Gets a sentence when the whole table can't be read.
+ * @param {string[]} wrong
  * @returns {{ line: number, cells: Record<string, string> }[]}
  */
 function rowsOf(text, { name, columns, count }, wrong) {
@@ -155,7 +142,6 @@ function rowsOf(text, { name, columns, count }, wrong) {
     }));
 }
 
-/** Cells copied from a spreadsheet, or a CSV file. A cell in quotation marks may hold the separator or a new line. */
 function tableOf(text) {
   const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const first = clean.split("\n").find((line) => line.trim() !== "") ?? "";

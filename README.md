@@ -58,10 +58,9 @@ npm test               # known answers, over 200,000 random drills and browser t
 npm run deploy         # puts everything online. Read "Run your own copy" first
 npm run check          # formatting, lint, and types where a file asks for them (@ts-check)
 npm run simulate       # every random study in full. About a minute
-npm run gate -- 2      # is Phase 2 finished?
 npm run supplier       # builds a supplier's site from its facts. Read kit/README.md
 node checker/check.mjs https://supplier.example   # says what is wrong with a supplier's answers
-npm run live           # two real challenges on the live site. Read scripts/live.js first
+npm run live           # two real challenges on the live site. Each takes about 110 of your 1,500 free units a day
 npm run record         # one real challenge, kept as the recording that visitors can play
 ```
 
@@ -102,9 +101,9 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `cases/`               | Drills with known answers, and the simulator  |
 | `trials/`              | Cases for testing the agents, and every run   |
 | `recordings/`          | The challenge that visitors can play          |
-| `tests/`               | Tests, one folder for each phase              |
-| `docs/`                | The design, the plan and the test guide       |
+| `tests/`               | Tests, in the order the parts were built      |
+| `docs/`                | The problem, the proof and the design         |
 
-**Types:** 44 of our 103 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 44 of our 101 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
-Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).
+Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md) and the [architecture](docs/architecture.md).

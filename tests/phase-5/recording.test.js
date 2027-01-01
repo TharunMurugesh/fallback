@@ -1,5 +1,3 @@
-// The recorded challenge: how it is made and checked, and how it plays for a visitor.
-
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +14,7 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 let browser;
 let sites;
 let hosts;
-let kept; // What the page has after one whole challenge.
+let kept;
 
 before(async () => {
   [sites, browser] = await Promise.all([startSites({ unitsPerVisitor: 100_000 }), launchBrowser()]);
@@ -28,7 +26,7 @@ after(async () => {
   await sites?.close();
 });
 
-describe("T5.7 what may be the recording", () => {
+describe("what may be the recording", () => {
   test("a whole challenge, with a checksum of both companies' facts", () => {
     const recording = recordingFrom(kept, hosts, ROOT);
     assert.deepEqual(Object.keys(recording.facts), ["backup-two", "telecom-u"]);
@@ -66,8 +64,7 @@ describe("T5.7 what may be the recording", () => {
   }
 });
 
-describe("T5.7 the build", () => {
-  /** A copy of the companies' facts, with a recording beside them. */
+describe("the build", () => {
   function copyOfRepo(t) {
     const root = mkdtempSync(join(tmpdir(), "recording-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -120,10 +117,10 @@ describe("T5.7 the build", () => {
   test("goes on without one", () => assert.equal(checkedRecording(join(ROOT, "nothing.json"), ROOT), null));
   const ours = join(ROOT, "recordings/challenge.json");
   const todo = existsSync(ours) ? false : "None yet. Record one on the live site: npm run record";
-  test("T5.7 the one in this repo is still true", { todo }, () => assert.ok(checkedRecording(ours, ROOT)));
+  test("the one in this repo is still true", { todo }, () => assert.ok(checkedRecording(ours, ROOT)));
 });
 
-describe("T5.7 on the page", () => {
+describe("on the page", () => {
   async function openWith(t, recording, options = {}) {
     const page = await openPage(browser, sites.url("fallback"), options, (blank) =>
       blank.route("**/recording.json", (route) => route.fulfill({ json: recording })),

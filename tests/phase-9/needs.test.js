@@ -1,6 +1,3 @@
-// Step C of phase 9: code keeps the list of needs and sets every status. No model takes part here, so
-// these tests play a model that forgets, shortens and misquotes.
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { MAX_QUESTION, Needs } from "../../sites/fallback/needs.js";
@@ -17,7 +14,6 @@ const TELECOM_SAYS = "Any customer can add 20,000 texts an hour at once. Our des
 const texts = (needs) => needs.list.map(({ text }) => text);
 const statuses = (needs) => needs.list.map(({ status }) => status);
 
-/** A challenge up to the backup's reply. */
 function afterFirstReply({ note = NOTE, parts = [AMOUNT, TIME], reply = BACKUP_SAYS } = {}) {
   const needs = new Needs(note);
   needs.split(parts);
@@ -26,7 +22,6 @@ function afterFirstReply({ note = NOTE, parts = [AMOUNT, TIME], reply = BACKUP_S
   return needs;
 }
 
-/** The same, up to the telecom's reply. */
 function afterBothReplies({ passedOn = [1, 2], question, reply = TELECOM_SAYS, supplierSays, ...first } = {}) {
   const needs = afterFirstReply({ ...first, reply: supplierSays });
   needs.passOn(TELECOM, passedOn);
@@ -81,7 +76,7 @@ describe("the note is split and nothing gets lost", () => {
     assert.deepEqual(texts(needs), ["our own sender name"]);
     assert.deepEqual(needs.leftOut, ["We are a small bank"]);
   });
-  test("T9.66 a part that must be so is asked, whatever the model left out", () => {
+  test("a part that must be so is asked, whatever the model left out", () => {
     const cases = [
       [
         "We handle approximately 275 pallets each day. Our night team speaks only Portuguese, so support must do the same.",
@@ -111,7 +106,7 @@ describe("the note is split and nothing gets lost", () => {
     ];
     for (const [note, parts, wanted] of cases) assert.deepEqual(split(note, parts), wanted, note);
   });
-  test("T9.78 a need doesn't start with the word that joined it to the one before", () => {
+  test("a need doesn't start with the word that joined it to the one before", () => {
     const note = "We must be switched on within an hour, and we send 25,000 codes an hour";
     const wanted = ["We must be switched on within an hour", "we send 25,000 codes an hour"];
     assert.deepEqual(split(note, [wanted[0], "and we send 25,000 codes an hour"]), wanted);
@@ -121,7 +116,7 @@ describe("the note is split and nothing gets lost", () => {
       assert.deepEqual(split(kept, [kept]), [kept]);
     }
   });
-  test("T9.66 who the visitor is, and 'if we switch', are never asked. The page shows them", () => {
+  test("who the visitor is, and 'if we switch', are never asked. The page shows them", () => {
     const cases = [
       ["We are Secret Bank Ltd, and it must stay in India. We send 9,000 codes an hour", ["We are Secret Bank Ltd"]],
       ["If we have to switch, it will be on a Sunday morning", ["If we have to switch"]],
@@ -134,7 +129,7 @@ describe("the note is split and nothing gets lost", () => {
       assert.ok(!wanted.some((part) => needs.question.includes(part)), needs.question);
     }
   });
-  test("T9.66 without a usable list from the model, code doesn't make a need of who the visitor is", () => {
+  test("without a usable list from the model, code doesn't make a need of who the visitor is", () => {
     assert.deepEqual(split("Hi, I'm Priya from Secret Bank. We must have support in Tamil.", []), [
       "We must have support in Tamil",
     ]);
@@ -214,7 +209,7 @@ test("a day or time is also asked about in plain words, and an amount alone isn'
   assert.doesNotMatch(new Needs("25,000 codes an hour").question, /At which hours/);
 });
 
-describe("T9.15 code compares opening hours itself", () => {
+describe("code compares opening hours itself", () => {
   const DESK = "Our desk is open from 08:00 to 18:00, Monday to Friday only.";
   const said = (note, reply, status, quote) => {
     const needs = afterFirstReply({ note, parts: [note], reply });
@@ -264,7 +259,7 @@ describe("T9.15 code compares opening hours itself", () => {
   });
 });
 
-describe("T9.36 code compares a waiting time with the time the user has", () => {
+describe("code compares a waiting time with the time the user has", () => {
   const SOON = "We must be switched on within an hour";
   const QUEUE =
     "When an outage hits many firms at once, we switch customers on in turn, so a new one waits about two hours.";
@@ -316,7 +311,7 @@ describe("T9.36 code compares a waiting time with the time the user has", () => 
   });
 });
 
-describe("T9.15 'Yes' and 'no' need the company's own words", () => {
+describe("'Yes' and 'no' need the company's own words", () => {
   const first = (finding, reply = BACKUP_SAYS) => {
     const needs = afterFirstReply({ reply });
     needs.report([finding]);
@@ -339,7 +334,7 @@ describe("T9.15 'Yes' and 'no' need the company's own words", () => {
     }
     assert.equal(first({ need: 2, status: "yes", quote: "at" }).status, "depends", "too short to mean anything");
   });
-  test("T9.76 then it is marked as our mistake, and not as a company that nobody asked", () => {
+  test("then it is marked as our mistake, and not as a company that nobody asked", () => {
     for (const status of ["yes", "no", "depends"]) {
       assert.equal(first({ need: 2, status, quote: "Yes, always." }).isMisquoted, true, status);
     }
@@ -451,7 +446,7 @@ describe("a dependency that the model missed", () => {
   });
 });
 
-test("T9.66 'once' and 'as long as' hand a need over like 'if' does, and only the need that they are about", () => {
+test("'once' and 'as long as' hand a need over like 'if' does, and only the need that they are about", () => {
   const job = "Umber Networks, business phone lines, for phone lines";
   for (const word of ["if", "once", "as long as", "provided"]) {
     const needs = afterFirstReply({
@@ -464,7 +459,7 @@ test("T9.66 'once' and 'as long as' hand a need over like 'if' does, and only th
   }
 });
 
-test("T9.39 an offer in another unit that is enough by the sum is never a 'no'", () => {
+test("an offer in another unit that is enough by the sum is never a 'no'", () => {
   const statusFor = (reply) => {
     const needs = afterFirstReply({ note: "We store 300 pallets a day", parts: ["300 pallets a day"], reply });
     needs.report([{ need: 1, status: "no", quote: reply }]);
@@ -490,7 +485,7 @@ test("code works out how much the company behind would have to add", () => {
   assert.deepEqual(vague.stillToAsk, [AMOUNT], "with no amount to take away, the whole need");
 });
 
-describe("T9.15 a need that was passed on is settled only by the company behind", () => {
+describe("a need that was passed on is settled only by the company behind", () => {
   test("its own words count, and the supplier's don't", () => {
     const needs = afterBothReplies();
     needs.report([
@@ -537,12 +532,11 @@ test("whatever step comes last, every need has a true status", () => {
   assert.deepEqual(statuses(afterBothReplies()), ["not worked out", "not worked out"]);
   const needs = afterFirstReply();
   needs.report([{ need: 1, status: "nobody knows", quote: "" }]);
-  // The model left the second one out, so code shows the sentence about it (T9.88).
   assert.deepEqual(statuses(needs), ["nobody knows", "depends"]);
   assert.equal(needs.list[1].quote, "We switch customers on at any hour.");
 });
 
-describe("T9.40 a second company is asked only when the supplier's reply leaves it something", () => {
+describe("a second company is asked only when the supplier's reply leaves it something", () => {
   const JOB = "Umberfell Telecom Business texts text delivery";
   const isAsked = (reply, job = JOB, note = "Our customers' data has to stay in India") =>
     afterFirstReply({ note, parts: [note], reply }).passOn(TELECOM, [1], job);
@@ -589,7 +583,6 @@ describe("T9.40 a second company is asked only when the supplier's reply leaves 
     assert.deepEqual([needs.list[0].status, needs.list[0].by], ["depends", BACKUP]);
     assert.match(needs.list[0].quote, /up to 10,000 codes an hour/);
   });
-  // A live reply of 31 December. The page quoted its first sentence, about codes, for both needs.
   test("when neither company knows, the page says so, and quotes nothing that is about something else", () => {
     const parts = ["Our data must stay in India", "we need support in Tamil"];
     const needs = afterBothReplies({
@@ -625,7 +618,6 @@ describe("when we can be switched on while the failed company is down", () => {
     needs.report(needs.list.map((_, index) => ({ need: index + 1, status: "yes", quote: reply })));
     return needs.list.at(-1).status;
   };
-  // Broken on purpose, this check was missed by every test on 31 December.
   test("only at certain hours is no plain yes", () => {
     assert.equal(statusOf("We switch you on while Cloud X is down, Monday to Friday from 09:00 to 18:00."), "depends");
   });

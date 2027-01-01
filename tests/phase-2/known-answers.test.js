@@ -6,7 +6,7 @@ import { judge } from "../../sites/fallback/core/judge.js";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-describe("T2.1 the known-answer set gives the known answers", () => {
+describe("the known-answer set gives the known answers", () => {
   for (const known of CASES) {
     test(`${known.area}: ${known.name} -> ${known.verdict}`, () => {
       const result = judge(known.drill);
@@ -26,18 +26,16 @@ describe("T2.1 the known-answer set gives the known answers", () => {
   }
 });
 
-test("T2.2 the set has at least 50 cases, with no name used twice", () => {
+test("the set has at least 50 cases, with no name used twice", () => {
   assert.ok(CASES.length >= 50, `only ${CASES.length} cases`);
   assert.equal(new Set(CASES.map(({ area, name }) => `${area}: ${name}`)).size, CASES.length);
 });
 
-test("T2.2 the set covers every verdict row and rule in section 8 of the requirements", () => {
-  // BR-9 and BR-12 belong to optional features. BR-10 and BR-16 have tests of their own as well.
-  // A rule marked "Planned" needs a case as soon as the mark is taken away.
+test("the set covers every verdict row and rule in section 8 of the requirements", () => {
   const requirements = read("docs/requirements.md");
   const planned = [...requirements.matchAll(/^- \*\*(BR-\d+)\.\*\* \(Planned/gm)].map((match) => match[1]);
   const notBuilt = ["BR-9", "BR-12", ...planned];
-  const testedElsewhere = ["BR-10", "BR-19"]; // BR-19 is about the failures to check next (T9.8).
+  const testedElsewhere = ["BR-10", "BR-19"];
   const rules = [...requirements.matchAll(/^- \*\*(BR-\d+)\.\*\*/gm)].map((match) => match[1]);
   const rows = [1, 2, 3, 4, 5, 6].map((row) => `Row ${row}`);
   assert.ok(rules.length >= 16, "the rules weren't found in the requirements");
@@ -49,8 +47,8 @@ test("T2.2 the set covers every verdict row and rule in section 8 of the require
   );
 });
 
-test("T2.2 the set covers every area in section 16 of the architecture that is built", () => {
-  const section = read("docs/architecture.md").split("## 16. Cases the tests must include")[1];
+test("the set covers every area in section 14 of the architecture that is built", () => {
+  const section = read("docs/architecture.md").split("## 14. Cases the tests must include")[1];
   const areas = [...section.matchAll(/^\| \**([A-Z][^|*]+?)\** \|/gm)].map((match) => match[1]);
   const testedElsewhere = ["Area", "Two backups", "Coming back", "Next failures", "Needs of a challenge"];
   const notBuilt = areas.filter((area) => /^(What-ifs|Plans)|\(planned, step/.test(area));

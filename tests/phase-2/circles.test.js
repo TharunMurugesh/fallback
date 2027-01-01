@@ -22,7 +22,7 @@ const says = (answer, ...groups) => ({
   })),
 });
 
-test("T2.6 a silent company can't help the backup and its telecom vouch for each other", () => {
+test("a silent company can't help the backup and its telecom vouch for each other", () => {
   const answers = {
     "main.example": { missing: "no answer" },
     "backup.example": says("works", ["telecom", "main"]),

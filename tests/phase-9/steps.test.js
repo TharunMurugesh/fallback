@@ -1,5 +1,3 @@
-// The path through a drill: numbered steps in the bar, the same numbers on the page, and a page that glides along.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { runDrill, openPage as visit } from "../support/page.js";
@@ -24,7 +22,7 @@ async function openPage(t, options = {}) {
   return page;
 }
 
-describe("T9.77 the steps in the bar", () => {
+describe("the steps in the bar", () => {
   const steps = (page) =>
     page.locator("[data-step]").evaluateAll((all) =>
       all.map((step) => ({

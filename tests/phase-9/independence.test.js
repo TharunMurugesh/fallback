@@ -1,6 +1,3 @@
-// A challenge also asks what a drill can't: whether the supplier can take a new customer on while the failed
-// company is down (FR-76). That is the product's own question, so it is on unless the visitor turns it off.
-
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { scriptedModel } from "../../scripts/scripted-model.js";
@@ -10,7 +7,7 @@ import { launchBrowser, startSites } from "../support/sites.js";
 
 const ADDED = "switch us on while Cloud X is down";
 
-describe("T9.33 the need that code adds", () => {
+describe("the need that code adds", () => {
   const run = (note, reply, finding) => {
     const needs = new Needs(note, "Cloud X");
     needs.asked("b.example", needs.question);
@@ -79,7 +76,7 @@ describe("T9.33 the need that code adds", () => {
   });
 });
 
-describe("T9.33 on the page", () => {
+describe("on the page", () => {
   let sites;
   let browser;
   let page;

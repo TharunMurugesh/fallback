@@ -1,5 +1,3 @@
-// The drill's state, with no page. A made-up `ask` answers when the test says so.
-
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { CLOUD_X, FACTS, FIRST_BACKUP, MAIN, SECOND_BACKUP, TELECOM_T, TELECOM_U } from "../../cases/sample-world.js";
@@ -9,7 +7,7 @@ import { Drill } from "../../sites/fallback/drill.js";
 const TODAY = "2026-12-25";
 let drill;
 let states;
-let waiting; // One entry for each question a company is still thinking about.
+let waiting;
 
 beforeEach(() => {
   states = [];
@@ -30,7 +28,6 @@ const offered = () => drill.state.card.map((company) => company.host);
 const truth = ({ host, question }) => answerDrill(FACTS[host], question);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-/** Approves the whole card, and lets every company answer truthfully. */
 async function approveAll() {
   const approving = drill.approve(offered());
   for (const entry of waiting.splice(0)) entry.resolve(truth(entry));
@@ -53,7 +50,6 @@ test("the ready-made drill: both suppliers, then the telecom, then the verdict",
 });
 
 describe("the same drill reads the same, whoever answers first", () => {
-  /** Lets everyone on the card answer, the last one asked first. */
   async function approveBackwards(answerFor = truth) {
     const approving = drill.approve(offered());
     for (const entry of waiting.splice(0).reverse()) {
@@ -84,7 +80,7 @@ describe("the same drill reads the same, whoever answers first", () => {
   });
 });
 
-describe("T4.3 no verdict before everyone has answered", () => {
+describe("no verdict before everyone has answered", () => {
   test("only the last state has one, and only when the last answer is in", async () => {
     drill.start();
     const approving = drill.approve(offered());
@@ -127,7 +123,7 @@ describe("T4.3 no verdict before everyone has answered", () => {
   });
 });
 
-describe("T4.2 what the visitor unticks", () => {
+describe("what the visitor unticks", () => {
   test("is never asked, and is recorded as not asked", async () => {
     drill.start();
     await approveAll();
@@ -148,7 +144,7 @@ describe("T4.2 what the visitor unticks", () => {
   });
 });
 
-describe("T4.4 changing something and running again", () => {
+describe("changing something and running again", () => {
   test("a longer failure is a new question, so everyone is asked again", async () => {
     const first = await runToTheEnd();
     drill.change({ lasts_minutes: 1440 });
@@ -184,7 +180,7 @@ describe("T4.4 changing something and running again", () => {
   });
 });
 
-describe("T4.5 a second backup", () => {
+describe("a second backup", () => {
   test("only new companies are asked, and both verdicts are kept", async () => {
     await runToTheEnd();
     drill.change({ backup: SECOND_BACKUP });

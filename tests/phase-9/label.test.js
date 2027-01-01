@@ -1,6 +1,3 @@
-// The label answers "Will this backup work for you?". Every case that was agreed has a test here, with the cause it
-// shows. Fixed rules make it, and nothing that an agent finds can raise it (FR-99).
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -35,7 +32,6 @@ const answer = (says, needs, more = {}) => ({
 });
 const works = (...hosts) => answer("works", hosts.length > 0 ? needing(...hosts) : undefined);
 
-/** A drill that ends in "holds", unless `answers` says otherwise. */
 function drill(answers = {}, more = {}) {
   const input = {
     question: {
@@ -55,7 +51,6 @@ function drill(answers = {}, more = {}) {
 
 const need = (text, status, quote = "", more = {}) => ({ text, status, by: BACKUP, quote, ...more });
 let lastId = 0;
-/** One finished challenge of the backup. */
 const challenge = (needs, more = {}) => ({
   ...{ id: `c${++lastId}`, number: 1, supplier: BACKUP, note: "a note", handover: "", leftOut: [], notAsked: [] },
   replies: [{ host: BACKUP, question: "Can you?", asked_at: "2026-12-30T10:00:00.000Z", reply: "Yes." }],
@@ -70,7 +65,6 @@ const NIGHT = "Saturday night";
 const SENDER = "our own sender name";
 const AUDIT = "an audit report";
 
-/** What happened, the label, and the start of the cause that must be shown. The numbers are those of the build plan. */
 const ROWS = {
   "1 the backup goes down too": [
     () => explain(drill({ [BACKUP]: answer("stops", needing("cloud-x.example")) })),
@@ -228,7 +222,7 @@ const ROWS = {
   ],
 };
 
-describe("T9.68 every agreed case has its label and its cause", () => {
+describe("every agreed case has its label and its cause", () => {
   for (const [name, [run, label, cause]] of Object.entries(ROWS)) {
     test(name, () => {
       const words = run();
@@ -263,7 +257,7 @@ describe("T9.68 every agreed case has its label and its cause", () => {
   });
 });
 
-test("T9.68 every way a challenge can stop early has its cause, and blames no company", () => {
+test("every way a challenge can stop early has its cause, and blames no company", () => {
   for (const stopped of ["allowance", "visitor", "time", "calls", "model", "unreachable", "user", "error"]) {
     const { label, causes } = after(drill(), challenge([need(SENDER, "not worked out")], { stopped }));
     assert.equal(label, "Unknown");
@@ -272,7 +266,7 @@ test("T9.68 every way a challenge can stop early has its cause, and blames no co
   }
 });
 
-describe("T9.68 the worst label wins, and every cause is listed", () => {
+describe("the worst label wins, and every cause is listed", () => {
   const all = [
     need("only on working days", "depends", "We do that only if you ask on working days."),
     need(AUDIT, "nobody knows"),
@@ -299,7 +293,7 @@ describe("T9.68 the worst label wins, and every cause is listed", () => {
   });
 });
 
-describe("T9.68 nothing that is found can raise the label", () => {
+describe("nothing that is found can raise the label", () => {
   const FINDINGS = [
     need("a", "yes", "Yes."),
     need("a", "says so", "Yes, surely."),
@@ -361,7 +355,7 @@ describe("T9.68 nothing that is found can raise the label", () => {
   });
 });
 
-describe("T9.68 only a condition in the company's own words is called one", () => {
+describe("only a condition in the company's own words is called one", () => {
   const says = (text, quote, more) => labelOf(need(text, "depends", quote, more));
   test("these are conditions", () => {
     for (const [text, quote] of [
@@ -379,7 +373,7 @@ describe("T9.68 only a condition in the company's own words is called one", () =
     for (const [text, quote] of [
       [LOAD, ""],
       [LOAD, "We send codes for many companies."],
-      [LOAD, "You can send 10,000 codes an hour if you sign up."], // Met, it still isn't enough.
+      [LOAD, "You can send 10,000 codes an hour if you sign up."],
       [LOAD, "We could usually send more codes if our telecom has room."],
       [LOAD, "I don't know if we can send that many codes."],
       [LOAD, "Is that many codes only a peak, or all day, if I may ask?"],
@@ -398,7 +392,7 @@ describe("T9.68 only a condition in the company's own words is called one", () =
   });
 });
 
-test("T9.68 the page, the report and the recording show the same label and causes", () => {
+test("the page, the report and the recording show the same label and causes", () => {
   const finished = {
     ...drill(),
     asked: {},
@@ -417,7 +411,7 @@ test("T9.68 the page, the report and the recording show the same label and cause
   }
 });
 
-test("T9.68 the recorded challenge has a label too, and it is the worst of what was found", () => {
+test("the recorded challenge has a label too, and it is the worst of what was found", () => {
   const { drill: recorded, challenge: entry } = JSON.parse(
     readFileSync(new URL("../../recordings/challenge.json", import.meta.url), "utf8"),
   );

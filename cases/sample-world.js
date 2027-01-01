@@ -1,12 +1,10 @@
-// The made-up companies of the demo, from the same facts their sites publish.
-
 import { readFileSync } from "node:fs";
 import { COMPANIES, fillHosts, NAMES } from "../scripts/hosts.js";
 
 const HOSTS = Object.fromEntries(Object.keys(NAMES).map((site) => [site, `${site}.example`]));
 const company = (site) => ({ host: HOSTS[site], name: NAMES[site] });
 
-export const CLOUD_X = company("cloud-x"); // Only a name that can fail. It has no site.
+export const CLOUD_X = company("cloud-x");
 export const TELECOM_T = company("telecom-t");
 export const TELECOM_U = company("telecom-u");
 export const MAIN = HOSTS["main-supplier"];

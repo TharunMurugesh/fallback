@@ -1,7 +1,3 @@
-// How fast the page is on a mid-range phone, with the same slow network and processor that Lighthouse
-// uses. Other work on the computer can only make a run slower, so the fastest of three counts, and
-// `npm test` runs this file by itself, after all the others.
-
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { openPage, runDrill } from "../support/page.js";
@@ -21,7 +17,6 @@ const RUNS = 3;
 let sites;
 let browser;
 before(async () => {
-  // Processor and network limits exist only in Chromium.
   const name = process.env.BROWSER === "chrome" ? "chrome" : "chromium";
   [sites, browser] = await Promise.all([startSites(), launchBrowser(name)]);
 });
@@ -30,7 +25,7 @@ after(async () => {
   await sites?.close();
 });
 
-test("T7.3 the page loads within 2.5 seconds on a phone profile, and the verdict shows within 5 seconds of the last approval", async (t) => {
+test("the page loads within 2.5 seconds on a phone profile, and the verdict shows within 5 seconds of the last approval", async (t) => {
   const runs = [];
   for (let run = 0; run < RUNS; run++) runs.push(await visitOnAPhone());
   t.diagnostic(JSON.stringify(runs));
@@ -43,11 +38,10 @@ test("T7.3 the page loads within 2.5 seconds on a phone profile, and the verdict
   assert.ok(fastest("verdict") <= 5000, "the verdict comes too late (QR-11)");
 });
 
-test("T7.3 the text stays where it is when the page's own font arrives", async (t) => {
+test("the text stays where it is when the page's own font arrives", async (t) => {
   for (const width of [360, 412]) {
     await t.test(`${width} px wide`, async () => {
       const shift = await jumpWithALateFont({ ...PHONE, viewport: { width, height: 800 } });
-      // The stand-in's width is out by up to 2%, so a paragraph may take one line more: about 0.014.
       assert.ok(shift < 0.02, `the page jumps by ${shift} when Kerf arrives (QR-10)`);
     });
   }
@@ -56,7 +50,6 @@ test("T7.3 the text stays where it is when the page's own font arrives", async (
 async function jumpWithALateFont(options) {
   const page = await openPage(browser, sites.url("fallback"), options, async (opened) => {
     await opened.addInitScript(measure);
-    // The fonts wait until the stand-in has been drawn. A browser leaves text out for the first 0.1 s.
     await opened.route(/\.woff2$/, async (route) => {
       await opened.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -65,7 +58,7 @@ async function jumpWithALateFont(options) {
   });
   const shift = await page.evaluate(async () => {
     await document.fonts.ready;
-    await new Promise((resolve) => setTimeout(resolve, 200)); // The browser reports a move a little later.
+    await new Promise((resolve) => setTimeout(resolve, 200));
     return /** @type {any} */ (globalThis).measured.shift;
   });
   await page.context().close();
@@ -79,7 +72,6 @@ async function visitOnAPhone() {
     await session.send("Network.emulateNetworkConditions", SLOW_4G);
     await session.send("Emulation.setCPUThrottlingRate", SLOWER_PROCESSOR);
     await opened.addInitScript(measure);
-    // The companies' pages open in frames, which those limits don't reach.
     await opened.route(/backup|supplier|telecom/, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, SLOW_4G.latency));
       await route.continue();
@@ -92,7 +84,6 @@ async function visitOnAPhone() {
   return measured;
 }
 
-/** Runs in the page, before anything else. */
 function measure() {
   const measured = { largestText: 0, usable: 0, shift: 0, response: 0, verdict: 0 };
   Object.assign(globalThis, { measured });
@@ -119,7 +110,7 @@ function measure() {
   }).observe(document, { childList: true, subtree: true, attributes: true });
 }
 
-test("T7.3 every script the page starts with is asked for at once, and nothing else", async () => {
+test("every script the page starts with is asked for at once, and nothing else", async () => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(sites.url("fallback"));
@@ -128,7 +119,6 @@ test("T7.3 every script the page starts with is asked for at once, and nothing e
     const [{ loadEventStart }] = performance.getEntriesByType("navigation");
     return {
       listed: [...document.querySelectorAll("link[rel=modulepreload]")].map((link) => /** @type {any} */ (link).href),
-      // The assistant starts after that, and drills don't wait for it (QR-03).
       loaded: performance
         .getEntriesByType("resource")
         .filter(({ name, startTime }) => name.endsWith(".js") && startTime < loadEventStart)

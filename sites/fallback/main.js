@@ -1,6 +1,3 @@
-// Starts the page and connects its parts: the drill, its challenges, and the assistant, which loads
-// once the page is usable. This is the only file that knows all of them.
-
 import { Assistant } from "./assistant.js";
 import { challengeFacts, whoToChallenge } from "./challenge-facts.js";
 import { ChallengePanel } from "./challenge-view.js";
@@ -10,7 +7,7 @@ import { CLOUD_X, COMPANIES } from "./companies.js";
 import { Drill } from "./drill.js";
 import { firstDrill, LENGTHS } from "./first-drill.js";
 import { Keeping } from "./keeping.js";
-import "./own-fetch.js"; // Before anything can replace the page's fetch.
+import "./own-fetch.js";
 import { setResult } from "./result-store.js";
 import { Shell } from "./shell.js";
 import { View } from "./view.js";
@@ -23,21 +20,15 @@ const keeping = new Keeping(
   () => sessionStorage,
   () => localStorage,
 );
-/** Loaded after the drill can start, because a phone would wait for it (QR-10). */
 let recording = /** @type {import("./recording.js").Recording | null} */ (null);
-/** The same. The key can be there without the assistant, so it isn't asked for it. */
 let ownKey = /** @type {typeof import("./own-key.js") | null} */ (null);
 const challenges = new Challenges({ onChange: showChallenges });
 const assistant = new Assistant(document, { challenges, onChange: () => panel.show(drill.state) });
 const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording?.play() });
-/**
- * What asks a company brings the challenge's runtime and the format's checker, a third of the page's code. Nobody
- * is asked before the first card, so the button doesn't wait for it (QR-10).
- */
 let asking = /** @type {Promise<typeof import("./ask.js")> | null} */ (null);
 const loadAsk = () => {
   asking ??= import("./ask.js").catch((error) => {
-    asking = null; // So that the next drill tries again.
+    asking = null;
     throw error;
   });
   return asking;
@@ -61,26 +52,24 @@ const view = new View(document, drill, {
   keeping: { isOn: () => keeping.isOn, choose: (isOn) => keeping.choose(isOn, work()) },
   startAgain() {
     keeping.forget();
-    assistant.stop(); // Before its record goes. Without one, nobody could answer its card, and it would never end.
+    assistant.stop();
     challenges.clear();
     drill.reset();
-    if (ownKey?.hasOwnKey()) ownKey.deleteOwnKey(); // Last, because it loads the page again.
+    if (ownKey?.hasOwnKey()) ownKey.deleteOwnKey();
   },
   hasOwnKey: () => ownKey?.hasOwnKey() ?? false,
 });
-/** Draws what the assistant suggests. It loads with the assistant, because nobody else suggests a drill. */
 let suggestion = null;
 view.show(drill.state);
 shell.show(drill.state, challenges.state);
 bringBack();
 
-window.addEventListener("hashchange", () => view.showKeeping()); // A key may have been saved in another tab of the page.
-window.addEventListener("pagehide", keep); // For a note typed since the last change.
+window.addEventListener("hashchange", () => view.showKeeping());
+window.addEventListener("pagehide", keep);
 if (document.readyState === "complete") loadTheRest();
 else window.addEventListener("load", loadTheRest, { once: true });
 
 function showDrill(state) {
-  // A challenge is about the verdict it started from. Another drill ends it, and so does a new reading.
   const { running } = challenges.state;
   if (running && (state.phase !== "done" || state.finished.number !== running.number)) assistant.stop();
   panel.show(state);
@@ -89,7 +78,6 @@ function showDrill(state) {
   afterAnyChange();
 }
 
-/** The assistant fills in a drill, and code checks it. Only the visitor's click starts it (FR-07). */
 async function loadSuggestions() {
   try {
     const [{ SuggestionCard }, { onSuggestion }, { busy, notOffered, readProposal, refused, shown }] =
@@ -97,7 +85,7 @@ async function loadSuggestions() {
     suggestion = new SuggestionCard(document, {
       nameOf,
       accept() {
-        shell.open("stage"); // First, so that the drill's own card can take the focus.
+        shell.open("stage");
         drill.acceptProposal();
       },
       decline: () => drill.declineProposal(),
@@ -110,11 +98,10 @@ async function loadSuggestions() {
       return problem ? refused(problem) : shown(proposalText(drill.state.proposal, drill.state.setup, nameOf).drill);
     });
   } catch (error) {
-    console.error(error); // The assistant then says that it can't suggest one.
+    console.error(error);
   }
 }
 
-/** What a set-up's failed company or supplier is called. A pasted supplier has only its address. */
 function nameOf(setup, field) {
   return field === "failure" ? setup.failure_name : (names[setup[field]] ?? setup[field]);
 }
@@ -131,7 +118,6 @@ function afterAnyChange() {
   keep();
 }
 
-/** The one place that says what our agents may read. The page decides whether a challenge is running. */
 function tellAgents() {
   const { phase, finished } = drill.state;
   if (phase !== "done") return setResult(null);
@@ -141,7 +127,6 @@ function tellAgents() {
   setResult(challengeFacts(noted, companies, Boolean(running), doubtsAbout(entries, finished.number)));
 }
 
-/** All that a reload, or a visit on another day, brings back. */
 function work() {
   const { finished, earlier, known } = drill.state;
   const { note, alsoAsk, entries } = challenges.state;
@@ -152,7 +137,6 @@ function keep() {
   keeping.keep(work());
 }
 
-/** After a sign-in or a saved key, the page loads again with the same drill (FR-42). */
 async function bringBack() {
   try {
     const saved = await keeping.bringBack(async (...kept) => (await loadAsk()).recheck(...kept));
@@ -160,18 +144,16 @@ async function bringBack() {
     challenges.restore(saved);
     drill.restore(saved);
   } catch (error) {
-    console.error(error); // The page then starts afresh.
+    console.error(error);
   } finally {
-    keep(); // A drill that started meanwhile hasn't been kept yet.
+    keep();
   }
 }
 
-/** Few visitors have a register, so its form loads when somebody asks for it. */
 for (const button of document.querySelectorAll("[data-register]")) {
   button.addEventListener("click", async () => (await import("./register-view.js")).openRegister());
 }
 
-/** The way in to both lists is also in a verdict, which is drawn later. */
 document.addEventListener("click", async (event) => {
   if (!(event.target instanceof Element && event.target.closest("[data-lists]"))) return;
   const { openTwoLists } = await import("./two-lists-view.js");
@@ -179,11 +161,9 @@ document.addEventListener("click", async (event) => {
 });
 
 function loadTheRest() {
-  loadAsk().catch(console.error); // First. The next click is likely to need it.
-  // Every card shows web addresses in this font. If it came with the card, a long one could wrap again
-  // and push the buttons away.
+  loadAsk().catch(console.error);
   document.fonts.load('1em "Kerf Mono"').catch(console.error);
-  import("./reading-view.js").catch(console.error); // The form that view.js opens after a drill.
+  import("./reading-view.js").catch(console.error);
   import("./own-key.js")
     .then((loaded) => {
       ownKey = loaded;
@@ -196,12 +176,12 @@ function loadTheRest() {
 async function startAssistant() {
   const address = location.hash;
   const [hasRecording] = await Promise.all([loadRecording(), assistant.load(), loadSuggestions()]);
-  if (location.hash !== address) shell.followAddress(); // A sign-in has just finished.
+  if (location.hash !== address) shell.followAddress();
   panel.hasRecording = hasRecording;
   panel.show(drill.state);
 }
 
-/** @returns {Promise<boolean>} Whether there is one to play. */
+/** @returns {Promise<boolean>} */
 async function loadRecording() {
   try {
     const { Recording } = await import("./recording.js");

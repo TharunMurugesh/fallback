@@ -1,18 +1,3 @@
-// Plays trial cases with the real model, and saves every run in full (QR-06 to QR-08).
-//
-//   node trials/run.js practice agents             Fallback's own agents, on the real page
-//   node trials/run.js practice reader             one model that reads all the facts
-//   node trials/run.js practice straight           the note, sent straight to every company
-//     --only case-05,case-10    some of the cases     --times 2    each case twice
-//     --rest                   only what is missing from the saved runs, or was refused because the units were gone
-//     --second                 the model that takes over when the first one fails, saved in a file of its own
-//     --at google              the same model on Google's free plan, without the visitors' units, in a file of its own
-//     --at computer            a smaller model in Ollama on this computer, in a file of its own
-//     --scripted                no real model: only shows that this script works, and saves nothing
-//
-// Our agents run on the built sites on this computer, behind the same proxy, with the companies of each case
-// built from the kit. It uses the day's free units: about 135 for a run of ours. It prints no case.
-
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,17 +14,14 @@ import { DESIGNS, readCases } from "./score.js";
 import { computerModel, googleModel } from "./test-model.js";
 
 const FOLDER = fileURLToPath(new URL("./", import.meta.url));
-const AT_ONCE = 2; // With four, the free model was so slow on 28 December that a challenge ran out of time.
-const LONGEST = 120_000; // A challenge may take 90 seconds, and cards don't count.
-/** The test models are slow and take one call at a time, so there a challenge gets longer. A ticket is good for 10 minutes. */
+const AT_ONCE = 2;
+const LONGEST = 120_000;
 const SLOW = { atOnce: 1, limit: 540_000, longest: 600_000 };
 const CLOUD_X = "cloud-x.example";
 
-/** A site's name on this computer can't have digits: the second case's supplier is at "b-supplier". */
 const letters = (number) => [...String(number)].map((digit) => "abcdefghij"[Number(digit)]).join("");
 const siteOf = (index, id) => `${letters(index)}-${id.replace(/\d+/, letters)}`;
 
-/** Builds a site for every company of every case, so that each case is a real drill. */
 function copiesFor(cases) {
   const copies = {};
   cases.forEach(({ supplier, behind }, index) => {
@@ -70,7 +52,6 @@ function copiesFor(cases) {
   return copies;
 }
 
-/** One visitor: a drill with the case's supplier as the backup, its note, and every card approved. */
 async function playOnPage(browser, sites, index, { note, supplier, behind }, longest) {
   const page = await openPage(browser, sites.url("fallback"));
   const units = unitsUsed(page);
@@ -80,7 +61,7 @@ async function playOnPage(browser, sites, index, { note, supplier, behind }, lon
     await page.fill("#backup-address", sites.url(siteOf(index, supplier.id)));
     await runDrill(page);
     await page.locator("#start-challenge:enabled").waitFor();
-    await page.uncheck("#also-ask"); // The two other designs get only the note, so ours does too.
+    await page.uncheck("#also-ask");
     await page.fill("#note", note);
     const start = Date.now();
     await approveEveryCard(page);
@@ -109,15 +90,13 @@ async function playSimply(design, ai, trial) {
   return { ...run, model: MODELS.default, model_calls: run.calls.length + 1, seconds, stopped };
 }
 
-/** Whether the plan's free units were gone. Then no model took part, so it says nothing about a design. */
 export const isRefused = ({ stopped }) =>
   stopped === "allowance" || /\b(?:3036|4006): |daily free allocation|free AI/i.test(stopped ?? "");
 
-/** @returns {Promise<object[]>} In the order of the cases. A run that broke is saved too, with the reason. */
+/** @returns {Promise<object[]>} */
 export async function playCases(cases, design, ai, times = 1, isSlow = false, kept = []) {
   const isOurs = design === "agents";
   const changes = isSlow ? { fallback: allowMoreTime } : {};
-  // A slow model can take longer to begin than the 25 seconds that the live proxy allows a provider.
   const timeToStart = isSlow ? SLOW.limit : undefined;
   const sites = isOurs
     ? await startSites({ ai, copies: copiesFor(cases), changes, unitsPerVisitor: 1_000_000, timeToStart })
@@ -138,7 +117,7 @@ export async function playCases(cases, design, ai, times = 1, isSlow = false, ke
         ...{ calls: [], needs: [], units: 0, seconds: 0 },
         stopped: `failed: ${String(error).split("\n")[0]}`,
       }));
-      if (isRefused(run)) jobs.length = 0; // The next one would be refused too.
+      if (isRefused(run)) jobs.length = 0;
       runs.push({ case: trial.id, time: time + 1, date: new Date().toISOString(), note: trial.note, ...run });
     }
   };
@@ -151,7 +130,6 @@ export async function playCases(cases, design, ai, times = 1, isSlow = false, ke
   return runs.sort((a, b) => a.time - b.time || a.case.localeCompare(b.case));
 }
 
-/** Only in the trial's own copy of the site: the challenge's limit, and the runtime's limit for one message. */
 function allowMoreTime(folder) {
   for (const [file, limit] of Object.entries({
     "guard.js": "TIME_LIMIT_MS = ",
@@ -164,7 +142,6 @@ function allowMoreTime(folder) {
   }
 }
 
-/** Sends every call to one model, whichever was asked for, as the proxy does when the first one fails. */
 const always = (model, ai) => ({ run: (_, input) => ai.run(model, input) });
 
 async function main() {
@@ -191,7 +168,6 @@ async function main() {
   if (values.at && values.second) throw new Error("A test model stands in for the first model only");
   const testModel = values.at ? testModels[values.at]() : null;
   const kind = values.at ? `-${values.at}` : values.second ? "-second" : "";
-  // A part of the cases is for trying something out, so it never replaces a whole set's runs.
   const path = join(FOLDER, set, "runs", `${design}${kind}${only ? "-part" : ""}.json`);
   const saved = values.rest && existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
   const kept = saved.filter((run) => !isRefused(run));
@@ -202,7 +178,6 @@ async function main() {
   try {
     const ai = values.second ? always(MODELS.standIn, cloud.env.AI) : cloud.env.AI;
     const runs = await playCases(cases, design, ai, Number(values.times), Boolean(testModel), kept);
-    // The page thinks that the live model answered. The file should say which one did.
     if (testModel) for (const run of runs) run.model = testModel.name;
     const stopped = runs.filter((run) => run.stopped).length;
     const units = runs.reduce((total, run) => total + run.units, 0);

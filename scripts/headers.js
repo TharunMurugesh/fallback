@@ -1,5 +1,3 @@
-// Reads Cloudflare's _headers file, so a laptop sends the same headers as the live sites.
-
 /** @returns {{ path: string, remove: string[], add: [string, string][] }[]} */
 export function parseHeaders(text) {
   const rules = [];
@@ -21,7 +19,6 @@ export function parseHeaders(text) {
   return rules;
 }
 
-/** The headers for one path. As on Cloudflare, every matching rule applies and repeats are joined. */
 export function headersFor(rules, path) {
   const headers = {};
   for (const { path: pattern, remove, add } of rules) {

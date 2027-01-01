@@ -1,7 +1,3 @@
-// Draws the challenge panel under the verdict: the note, the approval cards, the replies and the
-// doubts they leave open. It keeps no state of its own. The panel is one element that stays, so
-// redrawing the drill around it never loses what the visitor is typing.
-
 import { suppliersToChallenge } from "./challenge-facts.js";
 import { hasQuestion } from "./challenges.js";
 import { COMPANIES } from "./companies.js";
@@ -11,7 +7,7 @@ import { networkText } from "./network.js";
 import { aboutNeed, askYourself, dateAndTime, isNeed, modelName, shortConclusion, whyItStopped } from "./words.js";
 
 const EXAMPLES = [
-  "We must be switched on within an hour", // First, because only asking finds its answer.
+  "We must be switched on within an hour",
   "We send about 60,000 codes an hour",
   "Our busiest time is Saturday night",
   "Codes must come from our own sender name",
@@ -29,9 +25,7 @@ export class ChallengePanel {
   #drill = /** @type {any} */ (null);
   #shown = { running: null, problem: null, entries: [] };
 
-  /**
-   * @param {{ challenges: import("./challenges.js").Challenges, assistant: import("./assistant.js").Assistant, playRecording: () => void }} options
-   */
+  /** @param {{ challenges: import("./challenges.js").Challenges, assistant: import("./assistant.js").Assistant, playRecording: () => void }} options */
   constructor({ challenges, assistant, playRecording }) {
     this.#challenges = challenges;
     this.#assistant = assistant;
@@ -39,7 +33,7 @@ export class ChallengePanel {
     this.#build();
   }
 
-  /** @param {{ finished: any, earlier: any } | null} drill The drill whose verdict is on the page. */
+  /** @param {{ finished: any, earlier: any } | null} drill */
   show(drill) {
     this.#drill = drill;
     if (!drill?.finished) return;
@@ -67,7 +61,6 @@ export class ChallengePanel {
     start.disabled = reason !== "";
     whyNot.textContent = reason;
     play.hidden = !this.hasRecording;
-    // Under such a verdict the next step is another backup, so this isn't the main button.
     start.classList.toggle("tm-button-quiet", hasFailed(finished));
 
     const wasFocused = this.element.contains(document.activeElement);
@@ -80,10 +73,9 @@ export class ChallengePanel {
     this.#shown = state;
   }
 
-  /** The challenges whose full replies the visitor opened or closed. The list is drawn again after every change. @type {Map<string | number, boolean>} */
+  /** @type {Map<string | number, boolean>} */
   #unfolded = new Map();
 
-  /** Whether the site has a recorded challenge to play. */
   hasRecording = false;
 
   #build() {
@@ -195,11 +187,8 @@ export class ChallengePanel {
     };
   }
 
-  // --- What is happening now ---------------------------------------------------------------------
-
   #now({ running, problem }, names, finished) {
     if (running) return [this.#running(running, names, finished)];
-    // A problem belongs to one verdict. After another drill it says nothing useful.
     if (!problem || problem.number !== finished.number) return [];
     return [this.#problem(problem, names, finished)];
   }
@@ -226,7 +215,6 @@ export class ChallengePanel {
     ]);
   }
 
-  /** One company, one whole question. There is no "always" (FR-12). */
   #card({ host, question, isFree }, isSecond, names, whichAssistant) {
     const name = names(host);
     const answer = (approved) => () => this.#assistant.answerCard(approved);
@@ -283,7 +271,6 @@ export class ChallengePanel {
     ]);
   }
 
-  /** The two ways on when the free model can't be used: the visitor's own key, or the recording. */
   #help(help) {
     const settings = el(
       "a",
@@ -305,8 +292,6 @@ export class ChallengePanel {
       ". Drills never need an AI model, so they still work.",
     ]);
   }
-
-  // --- What challenges have found ----------------------------------------------------------------
 
   #entries(entries) {
     const { finished, earlier } = this.#drill;
@@ -350,7 +335,6 @@ export class ChallengePanel {
     );
   }
 
-  /** Folded, because the needs above already have each company's words. Open where the page says to read them. */
   #fullReplies({ id, needs, replies }, names) {
     const isToRead = needs.some(({ status, isMisquoted }) => isMisquoted || status === "says so");
     const count = { 1: "the full reply", 2: "both replies" }[replies.length] ?? `all ${replies.length} replies`;
@@ -363,7 +347,6 @@ export class ChallengePanel {
     return details;
   }
 
-  /** Only these buttons can close a doubt (FR-62). */
   #closing({ id, status }, isOpen) {
     const button = (label, onclick) =>
       el("button", { class: "tm-button tm-button-quiet", type: "button", onclick }, label);
@@ -384,8 +367,6 @@ export class ChallengePanel {
     ]);
   }
 
-  // --- Focus and announcements -------------------------------------------------------------------
-
   #follow({ running, problem, entries }, { wasFocused, isNew }) {
     const { status, now, list } = this.#parts;
     const before = this.#shown;
@@ -400,7 +381,6 @@ export class ChallengePanel {
       const isNewStart = running.again && running.again !== before.running?.again;
       const names = (host) => this.#drill.finished.names[host] ?? host;
       say(isNewStart ? STARTED_AGAIN : doing(running.replies, names));
-      // The button that started it can be far below, under the doubts of an earlier challenge.
       if (!before.running) return goTo(now.querySelector("#stop-challenge"), now);
       if (running !== before.running && wasFocused && !document.activeElement?.closest("#challenge")) {
         now.querySelector("#stop-challenge")?.focus({ preventScroll: true });
@@ -414,7 +394,7 @@ export class ChallengePanel {
     }
     const title = problem !== before.problem && now.querySelector("#challenge-problem h3");
     if (title) {
-      say(isInAssistant() ? title.textContent : ""); // Otherwise the focus moves there and reads it.
+      say(isInAssistant() ? title.textContent : "");
       return goTo(title, now);
     }
     const changed = entries.find((entry) =>
@@ -433,13 +413,11 @@ function introduction({ result, backup }, name) {
   return `Two AI agents of ours take your note to ${whose} own assistant, and to the company behind it if the reply depends on one. ${lowers}`;
 }
 
-/** Whether the fixed rules alone say that this backup won't do. */
 const hasFailed = ({ result }) => result.verdict === "dont_count" || result.verdict === "fails_too";
 
 const STARTED_AGAIN =
   "Our free AI stopped, so our agents are starting again with a backup one. You approve each question again.";
 
-/** What the agents are doing, worked out from what has come back. */
 function doing(replies, names) {
   const last = replies.at(-1);
   if (!last) return "Our agents are reading what you need";
@@ -454,10 +432,6 @@ function title({ status, supplier, replies, notAsked: refused }, names) {
   return replies.length + refused.length > 0 ? "Still to ask" : "Nothing was asked";
 }
 
-/**
- * Each need of the visitor and how far it got. A yes or no has the company's own sentence, which code found
- * in its reply. Shown before anyone is asked too, so that a wrong split can be seen in time (FR-68).
- */
 function needList(all, leftOut, names) {
   const needs = all.filter(isNeed);
   if (needs.length === 0) return [];
@@ -481,7 +455,6 @@ function needList(all, leftOut, names) {
   ];
 }
 
-/** What each company said, word for word, with its name and what it can do to the answer (FR-62). */
 export function replyList(replies, names) {
   return el(
     "ol",
@@ -515,7 +488,6 @@ export function replyList(replies, names) {
   );
 }
 
-/** Where to check a reply. Only our own samples are sure to have their facts at one address. */
 function published(host, names) {
   const hasFacts = COMPANIES.some((company) => company.host === host);
   return el(
@@ -538,7 +510,6 @@ function notAsked({ host, question, by, why }, names) {
   ]);
 }
 
-/** Written by code from the needs above, so it can't say more than the companies did. */
 function whatItComesTo(entry, names) {
   if (entry.replies.length === 0) return [];
   return [

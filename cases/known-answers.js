@@ -1,9 +1,3 @@
-// Made-up drills with known answers (QR-01). `area` is the row in section 16 of the architecture,
-// and `rules` are the rows and rules of section 8 of the requirements that the case covers.
-//
-// Unless a case says otherwise: Cloud X fails for 240 minutes, the user accepts 60, the main
-// supplier runs on Cloud X and stops, and the date is 2026-12-23.
-
 export const MAIN = "main.example";
 export const BACKUP = "backup.example";
 
@@ -15,16 +9,15 @@ const NAMES = {
   main: "Main",
   backup: "Backup",
   "cloud-x-eu": "X Cloud Ltd.",
-  "fake-t": "Telecom T", // A false company under a real one's name.
-  "hidden-t": "Tele\u200bcom T", // The same, with a character nobody can see.
-  "cyrillic-t": "T\u0435lecom T", // The same, with a Cyrillic letter that looks like an e.
+  "fake-t": "Telecom T",
+  "hidden-t": "Tele\u200bcom T",
+  "cyrillic-t": "T\u0435lecom T",
   "accent-t": "Tel\u00e9com T",
   "digit-t": "Te1ecom T",
-  "mixed-v": "Tel\u0435com V", // Like no name we know, but no honest name has two alphabets in one word.
-  "own.backup": "Telecom T of Backup", // On the backup's own site.
-  shill: "Telecom Z", // A false company with a name of its own.
+  "mixed-v": "Tel\u0435com V",
+  "own.backup": "Telecom T of Backup",
+  shill: "Telecom Z",
 };
-/** The page's own list, as `knownNames`. */
 const PAGE_LIST = { "t.example": "Telecom T", "u.example": "Telecom U" };
 const QUESTION = {
   drill: "d1",
@@ -36,7 +29,6 @@ const QUESTION = {
 };
 
 const company = (key) => ({ host: `${key}.example`, name: NAMES[key] });
-/** A group of companies that can stand in for each other. */
 const oneOf = (switchMinutes, ...keys) => ({ for: "x", any_of: keys.map(company), switch_minutes: switchMinutes });
 const only = (key) => ({ for: "x", any_of: [company(key)] });
 
@@ -59,7 +51,6 @@ const NO_ANSWER = { missing: "no answer" };
 const NOT_ASKED = { missing: "not asked" };
 const MAIN_STOPS = stops(only("cloud-x"));
 
-/** Fills in the usual question and main supplier, and turns short names into hosts. */
 function drill({ main = MAIN_STOPS, backup, question = {}, knownNames, ...others }) {
   const answers = { main, backup, ...others };
   return {
@@ -79,7 +70,6 @@ const shortFailure = { lasts_minutes: 30 };
 const inShort = (given) => changed(given, { question: { drill: "d1", failure: "cloud-x.example", lasts_minutes: 30 } });
 
 export const CASES = [
-  // Needed companies
   {
     area: "Needed companies",
     rules: ["Row 2"],
@@ -144,7 +134,6 @@ export const CASES = [
     verdict: "fails_too",
   },
 
-  // The table
   {
     area: "Verdict table",
     rules: ["Row 1"],
@@ -176,7 +165,6 @@ export const CASES = [
     verdict: "fails_too",
   },
 
-  // Hidden links
   {
     area: "Hidden links",
     rules: ["BR-6"],
@@ -211,7 +199,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // Loops
   {
     area: "Loops",
     rules: ["BR-7"],
@@ -248,7 +235,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // The failed company
   {
     area: "Failed company",
     rules: ["Row 5", "BR-8"],
@@ -282,7 +268,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // Times
   {
     area: "Times",
     rules: ["BR-5"],
@@ -323,7 +308,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // Bad input
   {
     area: "Bad input",
     rules: ["BR-1"],
@@ -424,7 +408,6 @@ export const CASES = [
     verdict: "fails_too",
   },
 
-  // Main supplier unclear
   {
     area: "Main supplier unclear",
     rules: ["Row 2"],
@@ -462,7 +445,6 @@ export const CASES = [
     verdict: "holds",
   },
 
-  // Contradicted or only unclear
   {
     area: "Contradicted or only unclear",
     rules: ["Row 5"],
@@ -499,7 +481,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // Asking less
   {
     area: "Asking less",
     rules: ["BR-14"],
@@ -547,7 +528,6 @@ export const CASES = [
     unchecked: [{ company: "t.example", needs: "cloud-y.example" }],
   },
 
-  // Conditions on a "not known"
   {
     area: "Conditions",
     rules: ["BR-15"],
@@ -607,7 +587,6 @@ export const CASES = [
     condition: { verdict: "not_needed", companies: ["cloud-y.example"] },
   },
 
-  // Where it runs
   {
     area: "Where it runs",
     rules: ["BR-16"],
@@ -633,7 +612,6 @@ export const CASES = [
     warns: ["doesn't say where it runs"],
   },
 
-  // A list that says it isn't complete
   {
     area: "Incomplete lists",
     rules: ["Row 6", "BR-20"],
@@ -680,7 +658,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // The user's own readings
   {
     area: "Own readings",
     rules: ["BR-13"],
@@ -714,7 +691,6 @@ export const CASES = [
     readings: [],
   },
 
-  // Age and identity
   {
     area: "Age and identity",
     rules: ["Row 2"],
@@ -761,7 +737,6 @@ export const CASES = [
     verdict: "not_known",
   },
 
-  // False witnesses. The supplier writes its own list, so it can name a company that it controls.
   {
     area: "False witnesses",
     rules: ["Row 6", "BR-2"],
@@ -876,7 +851,6 @@ export const CASES = [
     oneSided: ["t.example"],
   },
 
-  // Known limits: wrong in the real world, and no rule can tell from the answers.
   {
     area: "Known limit",
     rules: ["Known limits"],

@@ -1,11 +1,12 @@
 // @ts-check
-// Where our reader agent's two actions meet the list on the page, as challenge-desk.js does for a challenge.
-// It has no other tool and no partner, so the worst a hostile text can do is suggest a company it names.
 
 const NOTHING = { next_step: "There is no pasted list. Answer only: Done." };
 let desk = /** @type {{ text: string, companies: object[] } | null} */ (null);
 
-/** @param {string} text @returns {() => object[]} Closes the desk and gives what was suggested. */
+/**
+ * @param {string} text
+ * @returns {() => object[]}
+ */
 export function openListDesk(text) {
   const opened = { text, companies: [] };
   desk = opened;

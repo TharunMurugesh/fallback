@@ -1,6 +1,3 @@
-// What a company's own sentence proves, when the model reads every one of them as a "yes" (FR-96, FR-95).
-// The replies marked as false were reported against the live page, or written to break the rule.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -12,7 +9,6 @@ import { sentencesOf } from "../../sites/fallback/terms.js";
 import { aboutNeed, conclusion, explain } from "../../sites/fallback/words.js";
 
 const HOST = "backup.example";
-/** The status when a model quotes the first sentence, or the whole reply, and calls it a plain "yes". */
 function readAsYes(need, reply, quote = reply) {
   const needs = new Needs(need);
   needs.split([need]);
@@ -25,7 +21,7 @@ const LOAD = "send 20,000 codes an hour";
 const SOON = "switch us on within an hour";
 const NIGHT = "our busiest time is Saturday night";
 
-describe("T9.64 a sentence is a yes only when code has read all of it", () => {
+describe("a sentence is a yes only when code has read all of it", () => {
   for (const [need, reply, quote] of [
     ["data must stay in India", "Your data is stored in Singapore."],
     ["support in Hindi", "Our support is in English."],
@@ -84,7 +80,7 @@ describe("T9.64 a sentence is a yes only when code has read all of it", () => {
   }
 });
 
-describe("T9.64 an offer that the next sentence takes back is never a yes", () => {
+describe("an offer that the next sentence takes back is never a yes", () => {
   const sends = "You can send 60,000 codes an hour.";
   const soon = "We can switch you on within one hour.";
   const open = "Our desk is open 24/7.";
@@ -123,10 +119,9 @@ describe("T9.64 an offer that the next sentence takes back is never a yes", () =
   });
 });
 
-describe("T9.64 on 240 replies that another model wrote, before anyone had read them", () => {
+describe("on 240 replies that another model wrote, before anyone had read them", () => {
   const { sets } = JSON.parse(readFileSync(new URL("../fixtures/replies.json", import.meta.url), "utf8"));
   const replies = sets.flatMap((set) => set.replies);
-  /** The best that any sentence of the reply can get, or the whole of it. */
   const isYes = ({ need, reply }) =>
     [reply, ...sentencesOf(reply)].some((quote) => proofOf(quote, need, reply, 0) === "yes");
   test("none of the 120 that don't meet the need is a yes", () => {
@@ -139,7 +134,7 @@ describe("T9.64 on 240 replies that another model wrote, before anyone had read 
   });
 });
 
-describe("T9.64 what code can't check is shown as the company's word", () => {
+describe("what code can't check is shown as the company's word", () => {
   const need = readAsYes("data must stay in India", "Your data stays in Mumbai, in India.");
   const name = () => "Oxmere";
   test("the page says so, with the sentence", () => {
@@ -179,7 +174,7 @@ describe("T9.64 what code can't check is shown as the company's word", () => {
   });
 });
 
-describe("T9.65 a headline names what good news hangs on", () => {
+describe("a headline names what good news hangs on", () => {
   const headlineOf = (part) => {
     const { drill } = CASES.find(({ name }) => name.includes(part));
     return explain({ ...drill, names: { "t.example": "Telecom T" }, result: judge(drill) }).headline;

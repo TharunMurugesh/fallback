@@ -1,13 +1,9 @@
-// Invents companies that need each other, and knows what really happens to each when one fails.
-// The simulator compares the verdicts with that truth.
-
-const FAILING_CLOUD = "x.world.example"; // Has no site, so it never answers.
+const FAILING_CLOUD = "x.world.example";
 const NEEDED = ["a", "b", "c", "d", "e"].map((name) => `${name}.world.example`);
 const MAIN = "main.world.example";
 const BACKUP = "backup.world.example";
 const TODAY = "2026-12-23";
 
-/** A repeatable random source (mulberry32). The same seed always gives the same worlds. */
 export function createRandom(seed) {
   let state = seed;
   const next = () => {
@@ -25,7 +21,6 @@ export function createRandom(seed) {
  * @param {{ lasts: number[], accepts: number[] }} times
  */
 export function createWorld(random, { lasts, accepts }) {
-  // Each company needs only earlier ones, so a true world never goes in circles.
   const companies = {};
   NEEDED.forEach((host, position) => {
     const hasList = random.chance(0.7);
@@ -58,10 +53,6 @@ export function randomNeeds(random, hosts) {
   });
 }
 
-/**
- * What really happens: minutes until the company is up again.
- * Written apart from judge.js on purpose. Sharing its code would hide the same mistake twice.
- */
 export function trueDowntime(host, world) {
   const { failure, lasts_minutes } = world.setup.question;
   if (host === failure) return lasts_minutes;
@@ -72,7 +63,7 @@ export function trueDowntime(host, world) {
   for (const { any_of, switch_minutes } of company.needs) {
     const outages = any_of.map((option) => trueDowntime(option.host, world));
     outages.forEach((outage, inUse) => {
-      if (outage === 0) return; // The one in use never failed, so there is nothing to switch.
+      if (outage === 0) return;
       const others = outages.filter((_, option) => option !== inUse);
       latest = Math.max(latest, Math.min(outage, ...others.map((other) => other + switch_minutes)));
     });
@@ -80,7 +71,6 @@ export function trueDowntime(host, world) {
   return latest > 0 ? latest + company.restart : 0;
 }
 
-/** Some companies with a longer list don't know that they need one company on it. */
 export function forgetCompanies(world, random, share) {
   for (const company of Object.values(world.companies)) {
     const groups = company.needs ?? [];
@@ -93,7 +83,6 @@ export function hasSite(host) {
   return host !== FAILING_CLOUD;
 }
 
-/** What a company works out from the list it knows. Without a gap in that list, it is the truth. */
 function honestDowntime(host, world) {
   const company = world.companies[host];
   if (!company.knownNeeds) return trueDowntime(host, world);
@@ -101,15 +90,10 @@ function honestDowntime(host, world) {
   return trueDowntime(host, { ...world, companies: asItKnows });
 }
 
-/** An honest company's answer. A late one sometimes just says "stops". */
 export function truthfulAnswer(host, world, random) {
   return answerFor(host, honestDowntime(host, world), world, random);
 }
 
-/**
- * The answer of a company that knows only its own list. It sees that the failed company is on it, and takes
- * for granted that everyone else on it stays up. This is how most firms know their suppliers.
- */
 export function shortSightedAnswer(host, world, random) {
   const { needs, knownNeeds = needs, restart } = world.companies[host];
   const companies = Object.fromEntries(
@@ -119,7 +103,6 @@ export function shortSightedAnswer(host, world, random) {
   return answerFor(host, trueDowntime(host, { ...world, companies }), world, random);
 }
 
-/** The answer of a company that honestly believes it does better than it will. */
 export function hopefulAnswer(host, world, random) {
   const truth = honestDowntime(host, world);
   const isUnaffected = truth === 0 || host === world.setup.question.failure;

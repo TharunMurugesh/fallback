@@ -1,5 +1,3 @@
-/* What every company site shares. To give yours its own look, edit brand.css, which loads after this. */
-
 :root {
   color-scheme: light;
   --paper: #fff;
@@ -7,7 +5,7 @@
   --ink: #1c1e21;
   --muted: #54595f;
   --line: #c3c8ce;
-  --accent: #33506b; /* Links and buttons. Readable on --card, and under --on-accent. */
+  --accent: #33506b;
   --on-accent: #fff;
   --text-font: system-ui, sans-serif;
   --title-font: var(--text-font);
@@ -100,8 +98,6 @@ a {
   }
 }
 
-/* The assistant's panel belongs to the challenge runtime, whose files are never edited. It takes these
-   settings, and the rest are colours that it has no setting for. */
 #assistant {
   --ns-font: var(--text-font);
   --ns-fg: var(--ink);
@@ -151,14 +147,12 @@ a {
   background: transparent;
   color: var(--muted);
 }
-/* "LLM configured, awaiting verification" means nothing to a visitor. A problem still shows. */
 #assistant .ns-llmbadge.pending {
   display: none;
 }
 #assistant .ns-llmbadge.pending ~ .ns-devtoggle {
   margin-left: auto;
 }
-/* After the first reply the model's name joins this row, which is then too wide for a phone. */
 #assistant .ns-header {
   flex-wrap: wrap;
 }

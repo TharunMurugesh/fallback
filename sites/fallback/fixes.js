@@ -1,8 +1,5 @@
 // @ts-check
-// How to put a wrong answer right, for the person who wrote it. The reasons come from the page's own
-// code, in ask.js and reply.js, so what a builder reads here is what a visitor's drill ran into.
 
-/** For a reason that is the same whatever the answer looks like. */
 const BY_REASON = {
   "no answer":
     "Open the address in a browser. If the site is there, its bridge page didn't open in time: it must be allowed in a frame, so send no X-Frame-Options and no frame-ancestors for it.",
@@ -14,7 +11,6 @@ const BY_REASON = {
   "moving date": "Type the date yourself. A date from the clock says that someone checked it when nobody did.",
 };
 
-/** For a reason that ask.js words itself. */
 const BY_WORDS = [
   [
     /agent-manifest\.json|bridge/,
@@ -28,7 +24,6 @@ const BY_WORDS = [
   ],
 ];
 
-/** For a field that breaks the format. The keys are the fields of an answer. */
 const BY_FIELD = {
   format: 'Write "fallback-answer/1".',
   question: "Repeat the question back: drill, failure and lasts_minutes.",
@@ -54,15 +49,14 @@ const BY_FIELD = {
 };
 
 /**
- * @param {{ missing: string, detail?: string }} problem What `ask` or `answerProblem` said.
- * @returns {string} What to change, in a sentence or two.
+ * @param {{ missing: string, detail?: string }} problem
+ * @returns {string}
  */
 export function howToFix({ missing, detail = "" }) {
   const known = BY_REASON[missing] ?? BY_WORDS.find(([words]) => /** @type {RegExp} */ (words).test(detail))?.[1];
   return String(known ?? BY_FIELD[fieldIn(detail)] ?? "Compare your answer with the examples in the guide.");
 }
 
-/** The field a reason is about: the one that is missing, the last one in its path, or one it mentions. */
 function fieldIn(detail) {
   const isMissing = detail.match(/required property "(\w+)"/);
   if (isMissing) return isMissing[1];

@@ -1,5 +1,3 @@
-// The scorer of the trials. All three designs are marked by it, so a mistake here would change what we claim.
-
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { needsIn, reader, wordsIn } from "../../trials/designs.js";

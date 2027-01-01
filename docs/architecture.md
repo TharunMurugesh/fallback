@@ -1,10 +1,6 @@
 # Fallback: architecture
 
-Version 3.0, 2026-12-27. Status: design approved, wording still a draft. It includes the fixes from the project's own reviews, the last one on the working build (26 December). Nobody outside the project has reviewed it.
-
-**Planned** marks a part that isn't live yet, with its step in [phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review). Everything else describes the live site. Take the mark away when the part's test passes (QR-44).
-
-This document shows how the parts of Fallback work together, from the first click to the final verdict. The [requirements](requirements.md) say what it must do, and the [specification](specification.md) lists the technology. Section 15 gives the reasons behind the main decisions. If they disagree, the requirements win.
+This document shows how the parts of Fallback work together, from the first click to the final verdict. The [requirements](requirements.md) say what it must do. Section 13 gives the reasons behind the main decisions. If they disagree, the requirements win.
 
 ## 1. The system at a glance
 
@@ -368,7 +364,7 @@ Keeping the answers when the question hasn't changed makes the key demo moment q
 
 ### 4.6 Starting from the assistant
 
-This was the first Should to build (FR-04, FR-05, FR-07), and it is in the page since 26 December. The rule behind it is **suggest, then click**: the model only fills in a form, code checks it, and only the visitor can start it.
+The rule behind this (FR-04, FR-05, FR-07) is **suggest, then click**: the model only fills in a form, code checks it, and only the visitor can start it.
 
 1. The user types a worry, such as "what if our cloud provider goes down for four hours?"
 2. The lead passes on what the visitor said by calling `run_drill`. Code, not the model, matches it to the published list, by a company's name or by what it stands for ("our cloud provider" is Cloud X). If nothing matches, there is no card. The visitor is told which failures the page can rehearse, and how to name another company (FR-05).
@@ -379,7 +375,7 @@ This was the first Should to build (FR-04, FR-05, FR-07), and it is in the page 
 
 Cards sit inside the page, not in a pop-up that blocks everything else, so the chat stays usable while a card waits. Focus moves to the card when it appears.
 
-**Requests from other sites.** Fallback also answers other agentic sites (FR-56, the second Should, built on 26 December). Its bridge offers two read-only actions, open to every site: `list_failures` returns the failures a drill can use, and `explain_format` returns the answer format's version, the addresses of its schema and guide, and what each answer means. Neither one touches a visitor's drill. Another site's agent can use them to help a supplier write its facts, or to say which failures a firm could rehearse.
+**Requests from other sites.** Fallback also answers other agentic sites (FR-56). Its bridge offers two read-only actions, open to every site: `list_failures` returns the failures a drill can use, and `explain_format` returns the answer format's version, the addresses of its schema and guide, and what each answer means. Neither one touches a visitor's drill. Another site's agent can use them to help a supplier write its facts, or to say which failures a firm could rehearse.
 
 ### 4.7 The user's own reading
 
@@ -454,7 +450,7 @@ A bank in the EU must already keep a list of the companies behind its critical s
 
 **It is no drill.** The register uses LEIs and other codes, and a drill asks web addresses, so nothing here reaches the judge. It can only give bad news (BR-19), and it is no proof that a bank meets a rule.
 
-**A register is confidential.** No model reads it, nothing is requested while it is open, and nothing is kept: T9.63 checks all three.
+**A register is confidential.** No model reads it, nothing is requested while it is open, and nothing is kept. A test checks all three.
 
 ### 4.11 Two public lists, side by side
 
@@ -624,7 +620,7 @@ On 1 January the same saved runs gave 8 "yes", up from 1, and later that day 14.
   answers: { "main.example": { /* its answer */ }, "backup.example": { missing: "no answer" } },
   asked: { "main.example": "2026-12-23T09:12:00.000Z" },   // when each one was asked
   readings: { "telecom-t.example": { /* what the user typed, with its source and date */ } },
-  result: { /* what judge.js returns, section 5 of the specification */ }
+  result: { /* what judge.js returns */ }
 }
 ```
 
@@ -768,7 +764,7 @@ flowchart LR
   facts --> page["Its own web page"]
 ```
 
-- Every supplier site has its own page **and** the runtime's chat panel. The challenge's checker fails a site without one (CR-01).
+- Every supplier site has its own page **and** the runtime's chat panel. The challenge's checker fails a site without one.
 - Each site's manifest carries the tag `fallback-answer/1`, and its description says that the site answers drills and that its facts are at `/facts.json`. So a program can go from Fallback's manifest to a supplier, and from there to the companies it says it needs, with public files alone (FR-57).
 - A builder edits `facts.json`, the page's look and the agent's name. The rest of the kit stays as it is (FR-51).
 - `answer-drill.js` is one function from facts and question to answer. It needs no server.
@@ -850,8 +846,8 @@ flowchart LR
 
 **Updating the runtime.** We copy the challenge's runtime unchanged, at a fixed commit, and our guard uses a few of its private parts. A new version could drop one without a word. So `runtime-parts.js` lists the parts that can be checked when the runtime has loaded. If one is gone, the assistant stays off and drills still work. **Four more can't be checked that way,** and only the tests in step 3 would notice a change: the fields inside a trace event, that the runtime sends its requests through the page's own `fetch`, `modelOverride`, which names the model in use, and the chat's list of messages (`#ns-msgs`). To update:
 1. Copy the new `runtime/`, `scripts/` and `templates/` folders into `vendor/`, and change nothing in them.
-2. Run `node scripts/vendor.js record` and write the new commit in section 2 of the [specification](specification.md).
-3. Run `npm test`. The hostile-company, guard and challenge tests (T3.4 to T3.7) show whether a rule still holds, not only whether its part is there.
+2. Run `node scripts/vendor.js record` and write the new commit in [NOTICE](../NOTICE).
+3. Run `npm test`. The hostile-company, guard and challenge tests show whether a rule still holds, not only whether its part is there.
 4. Run one real challenge on this computer, then deploy, then one on the live site.
 5. If a part is gone, find its replacement before anything goes live. Until then, stay on the old version: it is a copy in this repo, so nothing forces an update.
 
@@ -867,59 +863,7 @@ flowchart LR
 
 Companies are asked at the same time, so a drill takes as long as its slowest company. Drills have no server to overload. The limits that matter as use grows are each visitor's own model limit and the free plans of the three AI providers.
 
-## 12. Where each requirement is met
-
-| Requirements | Part |
-|---|---|
-| FR-01 to FR-06 | `view.js`, `drill.js`, `site-actions.js`, lead, section 4.6 |
-| FR-07 | `site-actions.js`, `proposal.js`, `suggestion-view.js`, section 4.6 |
-| FR-10 to FR-18 | `drill.js`, `ask.js`, `answer.js`, `plan.js`, sections 4.1 to 4.3 |
-| FR-20 to FR-29, BR-1 to BR-18 | `judge.js`, `view.js`. FR-24 uses the result's `shared` list |
-| FR-30 to FR-36, BR-19 | `drill.js`, `view.js`, `next-failures.js`, `report.js`, sections 4.5, 4.8 and 4.9 |
-| FR-40 to FR-44 | Drills without the runtime, `assistant.js`, `local-model.js`. No verdict uses a model, and the page says so beside it (FR-41) |
-| FR-50 to FR-57, FR-59, FR-77, FR-78, FR-80 | `format/`, `kit/`, `checker/`, `own-company.js`, `ask.js`. FR-56 is Fallback's own bridge, section 4.6 |
-| FR-58 | `reading.js`, `reading-view.js`, `drill.js`, section 4.7 |
-| FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
-| FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
-| FR-103 | `shell.js`, `view.js`, `dom.js`, the styles |
-| FR-104, FR-105 | `chain.js`, `view.js`, `challenge-view.js`, the styles |
-| FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
-| FR-100 | `proxy/providers.js`, `proxy/counter.js`, `proxy/proxy.js`, `assistant.js`, `challenges.js`, `challenge-view.js` |
-| FR-101 | `published.js`, `terms.js`, `needs.js`, `words.js`, `assistant.js`, section 5 |
-| FR-102 | `index.html`, `proxy/providers.js`, section 14 |
-| FR-92 | `answer.js`, `judge.js`, `words.js`, `view.js`, the kit and the format |
-| FR-94 | `register.js`, `register-view.js`, section 4.10 |
-| FR-106 | `two-lists.js`, `two-lists-view.js`, `report.js`, section 4.11 |
-| FR-108 | `published.js`, `needs.js`, `challenge.js`, `words.js`, section 5 |
-| FR-107 | `site-check.js`, `ask-all.js`, `findings.js`, `fixes.js`, the format's page |
-| FR-70 to FR-74 | `drill.js`, `keeping.js`, `reading-view.js`, `next-failures.js`, `pasted-list.js`, `list-desk.js`, the reader, sections 4.7 to 4.9 |
-| QR-01 to QR-09 | Core tests, simulator, real-model runs, sealed cases in `trials/`, uptime check |
-| QR-10 to QR-13 | Section 11, `view.js` |
-| QR-20 to QR-29 | `view.js` and each site's styles |
-| QR-30 to QR-38 | Sections 4.4, 5, 6.3 and 8, headers in the specification, kit guide |
-| QR-40 to QR-45 | Repository, GitHub Actions, local server |
-| CR-01 to CR-09 | Networks, manifests and chat on all six sites, then steps 3, 7 and 8 below |
-
-## 13. Order of building
-
-The [implementation plan](implementation-plan.md) breaks these steps into tasks, tests and gates.
-
-Each step ends with something that runs. The riskiest parts come first. Steps 0 to 6 are done.
-
-| Step | By | Result |
-|---|---|---|
-| 0. Accounts, company names, six empty sites online | 24 Dec | The hosts exist |
-| 1. Bridge, kit function and `ask.js` on three live hosts | 25 Dec | A bare page gets exact answers in Chrome and Firefox |
-| 2. Core rules, simulator and known-answer cases in the repo. **Done, 23 Dec** | 26 Dec | Verdicts are right in Node |
-| 3. Guarded challenge with two companies and real models, from a bare page | 27 Dec | The feasibility gate. The challenge's checker passes on Fallback and one supplier. A first version of the proxy is live, and the default model passes through it or the second one replaces it |
-| 4. Full page: cards, states, changes, verdict, two backups side by side. The second backup is built from the kit, timed | 31 Dec | The demo works without a key |
-| 5. Challenge in the page with the proxy's limits, then the lead, then the recording | 2 Jan | The core gate |
-| 6. Pasted suppliers, the user's own reading, the checker, and the written guide to the format. (The kit's README is done in step 4.) Then the Shoulds in order: starting a drill from chat, then the two actions for other sites | 5 Jan | The open gate |
-| **9. Answers to the review,** in five steps, before 7 closes: A open and true, B trust, C agents that drop nothing, D useful with nobody on board, E evidence | 3 Jan | [Phase 9 of the plan](implementation-plan.md#phase-9-answers-to-the-review) |
-| 7. Accessibility, speed, security, the challenge's checker on all sites | 3 Jan | The quality gate. No new features after this |
-| 8. Video, description, draft submission | 5 Jan | Submitted by 6 Jan, 12:00 IST |
-
-## 14. What has been tried, and what hasn't
+## 12. What has been tried, and what hasn't
 
 **The verdict rules are in the repo,** without the two optional features (what-ifs and plans), and anyone can repeat their results with `npm test` and `npm run simulate`. The rows marked "prototype" come from throwaway versions run on 23 December 2026 that aren't in the repo, so treat those as preliminary.
 
@@ -938,7 +882,7 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 | The guard and replaced prompts (prototype) | The guard blocked an unapproved host in Chrome, and the pop-up was refused at once |
 | Exact answers cross origins under our security policy (prototype) | Passed in Chrome |
 
-**Beside a plain reference.** The reference believes the two suppliers and asks nobody else, which is what a firm can do today with two phone calls. Both get the same answers in the same random worlds, 80,000 drills a row, and 8% of companies are silent. Each cell gives ours, then the reference's. A test runs the study again and fails if a number moves by more than 1.5 points (T9.7), and `npm run simulate reference` prints it.
+**Beside a plain reference.** The reference believes the two suppliers and asks nobody else, which is what a firm can do today with two phone calls. Both get the same answers in the same random worlds, 80,000 drills a row, and 8% of companies are silent. Each cell gives ours, then the reference's. A test runs the study again and fails if a number moves by more than 1.5 points, and `npm run simulate reference` prints it.
 
 | World | Of its "holds", wrong | Of its "not needed", wrong | Drills that end in "holds" | Drills that end in "not known" |
 |---|---|---|---|---|
@@ -953,7 +897,7 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 - **If each company knows only its own list, asking further pays off most.** Each one sees that the failed company is on its list, and takes for granted that everyone else on it stays up. Most firms know their suppliers this way. Believing the two suppliers is then wrong in almost half of its "holds". Ours are wrong less often, but not never, because we look one step behind a supplier and no further. We also say "not known" in about a third of the drills.
 - **The worlds are random, not real.** We chose the shares of mistakes, so read the table as a comparison and not as a forecast.
 
-**Tried on the live sites since then:** a challenge with two companies on a real model, drills in Chrome and Firefox, a phone size, and the challenge's checker on all six sites. The [test results](test-results.md) have the numbers. The 20 real challenges there used four notes that were known while the agents were written. New notes with two parts did worse, which is why section 5 changes.
+**Tried on the live sites since then:** a challenge with two companies on a real model, drills in Chrome and Firefox, a phone size, and the challenge's checker on all six sites. The 20 real challenges there used four notes that were known while the agents were written. New notes with two parts did worse, which is why section 5 changes.
 
 **Not tried:** WebKit, small and large models, a supplier built by someone else, and a visitor's own account with a provider.
 
@@ -968,9 +912,9 @@ Each step ends with something that runs. The riskiest parts come first. Steps 0 
 - All six sites share one hosting company, so our own demo has a shared weak point. The AI's proxy runs there too, so no backup provider helps when all of Cloudflare is down. The Proof tab says so (FR-102).
 - Our two backup AI providers may share one as well. [Groq](https://trust.groq.com/subprocessors) and [DeepInfra](https://trust.deepinfra.com/subprocessors), which [runs Vaaya's free models](https://vaaya.ai/free-llm-api), both list Google's cloud, and Groq lists Cloudflare too (read on 31 December 2026). The lists show use, not what would happen in an outage.
 
-## 15. Decisions and reasons
+## 13. Decisions and reasons
 
-The six design questions in section 12 of the requirements were settled on 23 December 2026, and corrected the same day after four rounds of review. D-7 to D-10 were added on 27 December, after the review of the working build. This section gives the final form. To change a decision, edit it here and say what changed and why.
+The design questions in section 11 of the requirements, with the answer to each, why, and what we turned down.
 
 ### D-1. What an answer contains
 
@@ -986,7 +930,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 
 **What follows.** Suppliers must be willing to name a few critical companies in public. Many already list the companies that handle their customers' data, though rarely their telecoms. Some won't say more, and industry guidance expects sensitive detail to stay under an NDA. The public answer is therefore kept small ([section 3.2 of the requirements](requirements.md#32-what-a-supplier-would-publish)), and a firm can fill a gap with its own reading (section 4.7).
 
-**Changed after the fourth review.** A supplier that listed its cloud honestly got "not known", and one that left it out got "holds". We added the `hosting` field and the condition (BR-15, BR-16). This narrows the gap. It doesn't close it, because a supplier can still say `own` when it isn't true.
+**Changed later.** A supplier that listed its cloud honestly got "not known", and one that left it out got "holds". We added the `hosting` field and the condition (BR-15, BR-16). This narrows the gap. It doesn't close it, because a supplier can still say `own` when it isn't true.
 
 ### D-2. Where the verdict is worked out
 
@@ -1034,13 +978,13 @@ The six design questions in section 12 of the requirements were settled on 23 De
 **Turned down**
 - *Agents run the drill.* Slower, and the verdict would depend on the model.
 - *One question to one supplier.* The supplier's site could simply publish the fact, so an agent adds little. It stays as the fallback if two questions don't fit in 90 seconds.
-- *One model that reads both companies' public facts.* Simpler, and maybe as accurate. We turned it down by argument only, which isn't enough, so QR-07 measures it. If it does as well, the submission says so. On the 12 practice cases it nearly does: 19 of 20 needs right against our 20, neither with a false "yes", in 4 seconds instead of 21. Our agents were tuned on those cases more often than it was, so only the sealed ones could settle it ([all tries](../trials/README.md)). **They did, on 28 December: it does at least as well.** It got 95 of 104 needs right against our 90, for an eighth of the cost. On a second set, with a smaller model, it was better: 91 against 77. Its 2 false "yes" go away when our page's check stands behind it, so that gain is from code, not from more agents. What several agents still have then: each company answers from its own site after the visitor's approval, and can give facts that it doesn't publish. One of our sample companies has such a fact (section 6.2), and three small cases show the difference (T9.37): the one model got 2 of 8 needs right, and our agents all 8. But so did a third design that sends the user's note to every company as it is. So the gain comes from asking, not from how our agents ask. What ours add is the user's approval of each question, and that a company behind the supplier hears only what concerns it.
+- *One model that reads both companies' public facts.* Simpler, and maybe as accurate. We turned it down by argument only, which isn't enough, so QR-07 measures it. On the 12 practice cases it nearly does: 19 of 20 needs right against our 20, neither with a false "yes", in 4 seconds instead of 21. Our agents were tuned on those cases more often than it was, so only the sealed ones could settle it ([all tries](../trials/README.md)). **They did, on 28 December: it does at least as well.** It got 95 of 104 needs right against our 90, for an eighth of the cost. On a second set, with a smaller model, it was better: 91 against 77. Its 2 false "yes" go away when our page's check stands behind it, so that gain is from code, not from more agents. What several agents still have then: each company answers from its own site after the visitor's approval, and can give facts that it doesn't publish. One of our sample companies has such a fact (section 6.2), and three small cases show the difference: the one model got 2 of 8 needs right, and our agents all 8. But so did a third design that sends the user's note to every company as it is. So the gain comes from asking, not from how our agents ask. What ours add is the user's approval of each question, and that a company behind the supplier hears only what concerns it.
 - *An agent that only lists doubts.* Code could print the same checklist from the answer's fields.
 - *The reply can lower the drill's verdict.* The same answers could then give different verdicts with different models. But keeping replies out of the result altogether put "Backup holds" above "2 of your 2 needs aren't covered". So the page now has two lines: the drill's, which no model can change, and the label, which a reply can lower and never raise. Different models can still find different things, so the page names the one that was used.
 - *Refusing suppliers whose networks have extra tools.* Honest suppliers may use them, and a hostile one could hide them. The guard in section 5 limits what they can reach instead.
 - *Editing the runtime.* Its guide says not to, and the challenge's checker expects the published one.
 
-**What follows.** The challenge is a Must, is tested live, and appears in the video. Each supplier's site needs a real agent with facts the format can't hold, and the kit must make that easy. The guard depends on the runtime using the page's `fetch`, so a test must fail if a later version changes that. We don't claim that an agent which can only add doubt is a new idea. Others have described it.
+**What follows.** The challenge is a Must, and is tested live. Each supplier's site needs a real agent with facts the format can't hold, and the kit must make that easy. The guard depends on the runtime using the page's `fetch`, so a test must fail if a later version changes that. We don't claim that an agent which can only add doubt is a new idea. Others have described it.
 
 ### D-6. Who asks the companies behind a supplier
 
@@ -1065,7 +1009,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *Better instructions alone.* They may help, but nobody could prove that nothing was dropped.
 - *Asking the user to list needs one by one.* Safer, but people write sentences. The page shows the split, so they can correct it.
 - *Code splits the note.* It can find numbers and days, not "our own sender name". It is used as the check instead.
-- *A second model that checks the first.* Measured on 28 December 2026 with Gemma 4 12B, on the first 144 replies of T9.64: it caught all 72 false ones, and also turned down 47 of the 72 true ones. Code already let none of the false ones through, so it would only have cost calls and right answers.
+- *A second model that checks the first.* Measured on 28 December 2026 with Gemma 4 12B, on 144 replies, half of them false: it caught all 72 false ones, and also turned down 47 of the 72 true ones. Code already let none of the false ones through, so it would only have cost calls and right answers.
 - *A second round of questions.* The runtime allows one call to each partner in a turn.
 
 **What follows.** About three more model calls, and twice the units. Two or three needs must fit in one question of 300 characters. With more, the rest are shown as "not asked", and the user can run it again with those.
@@ -1082,7 +1026,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 - *A list of real companies that we keep.* We would be the authority on who is real, for the whole world.
 - *Asking the user "do you know this company?"* It is an extra step in every drill, and the honest answer is mostly "no idea". The line under the headline gives them the address to check.
 
-**What follows.** A false company with a new name still passes, with the line under the headline. We say so in the submission.
+**What follows.** A false company with a new name still passes, with the line under the headline. The requirements say so too, under "What we can't claim".
 
 ### D-9. What a firm gets when nobody has joined
 
@@ -1102,19 +1046,19 @@ The six design questions in section 12 of the requirements were settled on 23 De
 
 **Decision.** By cost, with a whole challenge set aside before it starts (section 5).
 
-**Why.** Counting calls by address had two faults. A challenge stopped after both companies had replied, because the browser had switched between IPv4 and IPv6. And a script could use up about half of a day's units from one address, by our estimate, because a large call counts the same as a small one. During judging, either would switch off the part of the entry that needs agents.
+**Why.** Counting calls by address had two faults. A challenge stopped after both companies had replied, because the browser had switched between IPv4 and IPv6. And a script could use up about half of a day's units from one address, by our estimate, because a large call counts the same as a small one. Either would switch off the part that needs agents.
 
 **Turned down**
 - *Treating IPv4 and IPv6 as one visitor.* The proxy can't see that they belong together.
 - *An account or a puzzle for each visitor.* QR-34 promises no account, and it slows down the people we want.
 
-**Raised on 30 December, from 500 to 1,500 units a day.** Two or three challenges were too few for a judge who tries several notes. It makes the second fault worse, and two more providers behind the first make that bearable (FR-100).
+**Raised on 30 December, from 500 to 1,500 units a day.** Two or three challenges were too few for a visitor who tries several notes. It makes the second fault worse, and two more providers behind the first make that bearable (FR-100).
 
 **When it is used up.** The proxy tries Cloudflare again after 15 minutes, and the page promises no time for everyone's allowance. Its documents say that units return at 00:00 UTC, but on 28 December 2026 they hadn't by 04:30 UTC. Until then the proxy had waited for the next day, so one early visitor could have kept the free model off after the units were back.
 
 **What follows.** Someone with seven IPv4 addresses, or three large IPv6 networks, can use up Cloudflare's day, and with a few more the other two. Then the visitor's own key and the recording remain, and drills never need a model.
 
-### Verdict rules the reviews changed
+### Verdict rules that changed
 
 | Rule now (section 4.4) | Why |
 |---|---|
@@ -1135,7 +1079,7 @@ We turned down one suggestion: "would hold" whenever nothing on the changed list
 
 These rules make "not known" more common, which is the safe side. A backup that says "we keep working" while its only telecom is out for five minutes is now "not known".
 
-## 16. Cases the tests must include
+## 14. Cases the tests must include
 
 These go into the known-answer set (QR-01). The random drills compared with a simulated truth are part of the test suite too, because they found faults that the hand-written cases missed.
 

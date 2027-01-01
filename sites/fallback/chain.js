@@ -1,14 +1,9 @@
-// The one link that a visitor must not miss, as a small picture: the company that fails, the one that goes down with
-// it, and both suppliers that need that one (FR-104).
-
 import { knownAnswers } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
 import { el } from "./dom.js";
 import { answerInShort, duration } from "./words.js";
 
 /**
- * Who is in the picture, or null when there is nothing to show. It is drawn only from what the companies
- * themselves said, and only when the backup says it keeps working and the company behind both says otherwise.
  * @param {any} finished
  * @returns {{ failed: string, between: string, main: string, backup: string } | null}
  */
@@ -17,21 +12,23 @@ export function chainIn(finished) {
   const answers = knownAnswers(finished);
   const { failure: failed } = question;
   if (result.verdict !== "dont_count") return null;
-  // With a second company to switch to, a supplier doesn't go down with the first.
   const needsIt = (host, company) =>
     (answers[host]?.needs ?? []).some((group) => {
       const listed = companiesOn({ needs: [group] });
       return listed.length === 1 && listed[0].id === company;
     });
   const isTheirWord = (host) => answers[host] && answers[host].from !== "user";
-  const between = (result.reasons.backup.disagrees ?? []) // Nobody disagrees with a backup that says it goes down.
+  const between = (result.reasons.backup.disagrees ?? [])
     .map(({ company }) => company)
     .find((company) => company !== failed && [main, backup].every((host) => needsIt(host, company)));
   if (!between || !needsIt(between, failed) || ![main, backup, between].every(isTheirWord)) return null;
   return { failed, between, main, backup };
 }
 
-/** @param {any} finished @returns {HTMLElement[]} Empty when there is nothing to show. */
+/**
+ * @param {any} finished
+ * @returns {HTMLElement[]}
+ */
 export function drawChain(finished) {
   const chain = chainIn(finished);
   if (!chain) return [];

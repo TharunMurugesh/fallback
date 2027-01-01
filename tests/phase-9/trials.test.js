@@ -1,6 +1,3 @@
-// The trial cases (QR-06). It checks their shape and says nothing about what is in the sealed ones, because
-// whoever changes the agents may see this test's output.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -47,7 +44,7 @@ for (const [set, least] of Object.entries({ practice: 12, "practice-mixed": 12, 
   });
 }
 
-test("T9.36 each case about facts given on request has one, unpublished, and a key that fits its note", () => {
+test("each case about facts given on request has one, unpublished, and a key that fits its note", () => {
   const { cases } = JSON.parse(read("on-request/cases.json"));
   for (const { id, note, supplier, behind, key } of cases) {
     const all = [supplier, ...behind];

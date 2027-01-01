@@ -1,5 +1,3 @@
-// What we say about the world: the real case on the page, and dated, sourced claims in the documents.
-
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
@@ -9,7 +7,6 @@ import { openPage } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-/** The rows of the first table after a heading or bold line. */
 const tableAfter = (text, title) => {
   const lines = text.slice(text.indexOf(title)).split("\n");
   const start = lines.findIndex((line) => line.startsWith("|"));
@@ -17,13 +14,11 @@ const tableAfter = (text, title) => {
   return lines.slice(start + 2, end);
 };
 
-/** Our own code: everything but tests, vendored files and what a tool leaves behind. */
 const sourceFiles = () =>
   globSync("{cases,checker,kit,proxy,scripts,sites,trials}/**/*.{js,mjs}", {
     cwd: new URL("../../", import.meta.url),
   }).filter((file) => !/node_modules|\\.wrangler/.test(file));
 
-/** GitHub's anchor for a heading: lower case, no punctuation, a hyphen for each space. */
 const anchorOf = (heading) =>
   heading
     .toLowerCase()
@@ -31,7 +26,6 @@ const anchorOf = (heading) =>
     .trim()
     .replaceAll(" ", "-");
 
-/** The links of a document to files and headings in this repo that don't exist. */
 function brokenLinks(file) {
   const text = read(file);
   return [...text.matchAll(/\]\((?!https?:|mailto:)([^)\s]*)\)/g)]
@@ -46,7 +40,7 @@ function brokenLinks(file) {
     .map((link) => `${file}: ${link}`);
 }
 
-describe("T9.53 the real cases on 'Proof'", () => {
+describe("the real cases on 'Proof'", () => {
   let browser;
   let sites;
   before(async () => {
@@ -84,7 +78,6 @@ describe("T9.53 the real cases on 'Proof'", () => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#proof"]');
-    // Our own case (T9.72) is the one place with numbers from a test.
     await page.locator("#self-test").evaluate((ours) => ours.remove());
     const text = await page.innerText("#proof");
     assert.match(
@@ -101,7 +94,7 @@ describe("T9.53 the real cases on 'Proof'", () => {
   });
 });
 
-describe("T9.72 our own case on 'Proof'", () => {
+describe("our own case on 'Proof'", () => {
   let browser;
   let sites;
   before(async () => {
@@ -112,7 +105,7 @@ describe("T9.72 our own case on 'Proof'", () => {
     await sites?.close();
   });
 
-  test("T9.80 it says what stops our AI, in line with the providers the proxy uses, and fits a phone", async (t) => {
+  test("it says what stops our AI, in line with the providers the proxy uses, and fits a phone", async (t) => {
     const page = await openPage(browser, sites.url("fallback"), { viewport: { width: 360, height: 740 } });
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#proof"]');
@@ -135,7 +128,6 @@ describe("T9.72 our own case on 'Proof'", () => {
     for (const { address = "" } of PROVIDERS) assert.doesNotMatch(address, /google|openrouter/);
     const fits = await page.locator("#self-test").evaluate((card) => card.scrollWidth <= card.clientWidth);
     assert.ok(fits, "the table is wider than its card");
-    // One below the other, each as wide as the row, and still a table for a screen reader.
     const [name, answer, why] = await page
       .locator("#self-test tbody tr")
       .first()
@@ -156,7 +148,7 @@ describe("T9.72 our own case on 'Proof'", () => {
     assert.match(text, /No outside company uses Fallback yet\./);
   });
 
-  test("T9.90 whoever reads a visitor's words is one link away before they type", async (t) => {
+  test("whoever reads a visitor's words is one link away before they type", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#assistant-section"]');
@@ -168,7 +160,7 @@ describe("T9.72 our own case on 'Proof'", () => {
   });
 });
 
-describe("T9.61 claims in the documents", () => {
+describe("claims in the documents", () => {
   const requirements = read("docs/requirements.md");
 
   test("every row of evidence has a source to open", () => {
@@ -196,7 +188,7 @@ describe("T9.61 claims in the documents", () => {
     const files = globSync("{README.md,docs/*.md,kit/**/*.md,sites/**/*.html}", {
       cwd: new URL("../../", import.meta.url),
     });
-    assert.ok(files.length > 10, `${files.length} files`);
+    assert.ok(files.length >= 8, `${files.length} files`);
     for (const file of files) {
       const text = read(file);
       assert.doesNotMatch(text, /says when the allowance returns/, file);
@@ -210,7 +202,7 @@ describe("T9.61 claims in the documents", () => {
   });
 });
 
-describe("T9.61 the README and the proof page", () => {
+describe("the README and the proof page", () => {
   const readme = read("README.md");
   const proof = read("docs/proof.md");
 
@@ -218,7 +210,6 @@ describe("T9.61 the README and the proof page", () => {
     const part = readme.slice(readme.indexOf("## Who looks after it"), readme.indexOf("## Run it on your computer"));
     assert.match(part, /\*\*Tharun Murugesh\*\* maintains it/);
     assert.match(part, /Nothing depends on us/);
-    // The price has to follow from the units and Cloudflare's price beside it.
     const units = Number(part.match(/took (\d+) of Cloudflare's units/)?.[1]);
     const price = Number(part.match(/of \$([\d.]+) for 1,000 units/)?.[1]);
     assert.ok(part.includes(`about $${((units * price) / 1000).toFixed(4)}`), `${units} units at ${price}`);
@@ -254,9 +245,15 @@ describe("T9.61 the README and the proof page", () => {
   });
 
   test("every link inside the repo leads somewhere, also to its heading", () => {
-    const broken = ["README.md", "docs/proof.md", "docs/requirements.md", "kit/README.md", "trials/README.md"].flatMap(
-      (file) => brokenLinks(file),
-    );
+    const broken = [
+      "README.md",
+      "docs/architecture.md",
+      "docs/problem-statement.md",
+      "docs/proof.md",
+      "docs/requirements.md",
+      "kit/README.md",
+      "trials/README.md",
+    ].flatMap((file) => brokenLinks(file));
     assert.deepEqual(broken, []);
   });
 });

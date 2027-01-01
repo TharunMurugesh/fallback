@@ -1,7 +1,3 @@
-// Stands in for the free models on this computer and in tests. It follows the same steps a good
-// model should, and shows nothing about how well a real model does. That is what the live trial is for.
-
-/** Has the same interface as Cloudflare's AI binding. */
 export function scriptedModel({ change = (reply) => reply } = {}) {
   const calls = [];
   return {
@@ -27,7 +23,6 @@ function nextStep({ messages, tools = [] }) {
   return { text: companyReply(messages[0].content, request) };
 }
 
-/** The runtime wraps another agent's reply in JSON. A real model reads only the words in it. */
 function wordsIn(content) {
   try {
     const { cruse, text } = JSON.parse(content);
@@ -53,7 +48,6 @@ function leadStep(request, results) {
   return { text: `Summary: ${results.challenger}` };
 }
 
-/** Takes the first cell of each line for a company, and also makes one up, as a model sometimes does. */
 function readerStep(results) {
   if (!results.website_read_pasted_list) return { tools: [["website_read_pasted_list", {}]] };
   if (results.website_suggest_companies) return { text: "Done." };
@@ -67,7 +61,6 @@ function readerStep(results) {
   return { tools: [["website_suggest_companies", { companies: [...companies, madeUp] }]] };
 }
 
-/** Knows one kind of failure and one unit of time. A real model has to understand the rest. */
 function worryIn(request) {
   const [, hours] = request.match(/(\d+) hours?/) ?? [];
   const [, failed] = request.match(/what if (.*?) (?:fails|goes down)/i) ?? [];
@@ -91,7 +84,6 @@ function challengerStep(results) {
   const { needs = [], question_for_supplier } = JSON.parse(results.website_split_note).result;
   if (!results.supplier) return { tools: [["supplier", { request: question_for_supplier }]] };
 
-  /** The sentence that decides a need. One with a condition or a "no" comes first. */
   const sentenceFor = ({ text }, reply) => {
     if (/ is down$/.test(text)) return sentences(reply).find((sentence) => /is down/.test(sentence)) ?? "";
     const told = /(tur|sun|mon|fri)day|night|morning/.test(text) ? /desk|any hour|closed/ : /an hour|the hour|add more/;
@@ -127,7 +119,6 @@ function challengerStep(results) {
 
 const sentences = (text) => text.split(/(?<=[.!?])\s+/);
 
-/** A company's agent knows only the facts in its instructions. This gives those about volume and hours. */
 function companyReply(instructions, question) {
   const facts = instructions.split("\n").filter((line) => line.startsWith("- "));
   const about = (asked, told) => (asked.test(question) ? facts.filter((line) => told.test(line)).slice(0, 1) : []);
@@ -141,9 +132,8 @@ function companyReply(instructions, question) {
   return found.join(" ") || "I don't know";
 }
 
-const UNITS = 6.4; // What a live call cost on average.
+const UNITS = 6.4;
 
-/** Cut into pieces, as a real model streams. The last piece says what the call cost. */
 function stream(model, { text = "", tools = [] }) {
   const pieces = text.match(/.{1,20}/gsu) ?? [];
   const chunks = [

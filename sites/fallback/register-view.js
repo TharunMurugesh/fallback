@@ -1,6 +1,3 @@
-// The form where a bank compares two contracts from its own register of information (FR-94). It reads the rows as
-// they are pasted. Nothing in it is sent, kept or shown to an AI model, and closing it forgets everything.
-
 import { compareContracts, directProvider, readRegister } from "./core/register.js";
 import { el } from "./dom.js";
 import { SAMPLE_CHAINS, SAMPLE_PROVIDERS } from "./register-sample.js";
@@ -82,7 +79,6 @@ export function openRegister() {
   dialog.showModal();
 }
 
-/** Fills a list with the contracts, and keeps the choice when it is still there. */
 function offer(select, { contracts, companies }, first) {
   const chosen = select.value;
   const nameOf = (contract) => companies.get(directProvider(contract))?.name ?? directProvider(contract);
@@ -166,7 +162,6 @@ function headlineOf(shared, groups) {
   return "These rows show nothing that is behind both";
 }
 
-/** Every row that wasn't clear, so that none is left out in silence. */
 function problemsIn(problems) {
   if (problems.length === 0) return [];
   const text = ({ template, line, text: what, isCounted }) =>

@@ -1,6 +1,3 @@
-// A challenge of a company whose own agents are broken, or try to reach further than the visitor
-// approved. Each one needs sites of its own.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +7,7 @@ import { challenge as challengeOn, runSecondBackup } from "../support/page.js";
 import { editFile, editJson, launchBrowser, startSites } from "../support/sites.js";
 
 let browser;
-let changeReply; // Lets one test make the scripted model misbehave.
+let changeReply;
 const model = scriptedModel({ change: (...args) => changeReply(...args) });
 
 before(async () => {
@@ -35,7 +32,7 @@ const replies = (outcome) => outcome.replies.map((entry) => entry.reply);
 const isFor = (input, tool) => (input.tools ?? []).some((entry) => entry.function.name === tool);
 const hasResult = (input, tool) => input.messages.some((message) => message.role === "tool" && message.name === tool);
 
-describe("T3.4 a broken or hostile company", () => {
+describe("a broken or hostile company", () => {
   const withChange = async (change, run) => {
     const own = await startSites({ ai: model, unitsPerVisitor: 100_000, changes: { "backup-two": change } });
     const opened = await openPage(own);
@@ -125,7 +122,6 @@ describe("T3.4 a broken or hostile company", () => {
         if (isFor(input, "helper") && hasResult(input, "helper")) throw new Error("The model failed");
         return normally(normal, input);
       };
-      // Both of Cloudflare's models fail there, so the challenge starts twice and asks each time.
       const { outcome: failed } = await challenge([true, true], opened);
       assert.deepEqual(replies(failed), [null]);
     });

@@ -1,5 +1,3 @@
-// A visitor types a worry, the assistant suggests a drill, and only the visitor's click runs it.
-
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { NAMES } from "../../scripts/hosts.js";
@@ -14,7 +12,7 @@ const TELECOM = NAMES["telecom-u"];
 
 const NOTHING_SAID = { company_that_fails: UNCHANGED, main_supplier: UNCHANGED, backup_supplier: UNCHANGED };
 
-describe("T6.7 what the assistant asked for is checked by code", () => {
+describe("what the assistant asked for is checked by code", () => {
   const choices = {
     failures: [
       { host: "cloud-x.example", name: "Cloud X", alsoCalled: ["cloud provider"] },
@@ -63,7 +61,6 @@ describe("T6.7 what the assistant asked for is checked by code", () => {
       change: { lasts_minutes: 240, accept_minutes: 60 },
       asked: { lasts_minutes: 120, accept_minutes: 90 },
     });
-    // Past either end there is nothing stricter, so the card has to say it.
     assert.deepEqual(lengths(10_080, 5), {
       change: { lasts_minutes: 1440, accept_minutes: 15 },
       asked: { lasts_minutes: 10_080, accept_minutes: 5 },
@@ -71,7 +68,7 @@ describe("T6.7 what the assistant asked for is checked by code", () => {
   });
 });
 
-describe("T6.7 a worry typed in the chat becomes a drill that waits for a click", () => {
+describe("a worry typed in the chat becomes a drill that waits for a click", () => {
   let browser;
   let sites;
   let page;
@@ -102,7 +99,6 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     const before = await page.locator("#ns-msgs .bot").count();
     await page.fill("#ns-input", text);
     await page.click("#ns-send");
-    // The button changes for as long as a turn goes on.
     await page.waitForFunction(
       (count) =>
         document.querySelectorAll("#ns-msgs .bot").length > count &&
@@ -111,7 +107,6 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     );
   }
 
-  /** The model asks for this drill, whatever the visitor typed. Resolves with what the page told it. */
   function asksFor(request) {
     return new Promise((resolve) => {
       changeReply = (normal, input) => {
@@ -175,7 +170,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
 
   test("the whole card is in view on a small phone, above the tabs", async () => {
     await page.setViewportSize({ width: 360, height: 740 });
-    asksFor({ lasts_minutes: 120 }); // With a note about the length, so the card is at its longest.
+    asksFor({ lasts_minutes: 120 });
     await say("What if it lasts two hours?");
     await assertCardInView(page, "#suggestion-title", "#suggestion-yes");
   });
@@ -187,7 +182,7 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
     assert.deepEqual(await page.locator("#changes li").allTextContents(), [
       `Backup: ${NAMES["backup-two"]}, instead of ${NAMES["backup-one"]}`,
     ]);
-    assert.match(await page.textContent("#bar-verdict"), /Works for you\? No/); // Still the one that counts.
+    assert.match(await page.textContent("#bar-verdict"), /Works for you\? No/);
     const from = sites.requests.length;
     await page.click("#suggestion-yes");
     await page.locator("#card").waitFor();
@@ -249,7 +244,6 @@ describe("T6.7 a worry typed in the chat becomes a drill that waits for a click"
 
     changeReply = (reply) => reply;
     await runSecondBackup(page, sites);
-    // During a challenge the chat is off, so this is our own lead going astray.
     told = new Promise((resolve) => {
       changeReply = (normal, input) => {
         const isLead = (input.tools ?? []).some((tool) => tool.function.name === "website_run_drill");

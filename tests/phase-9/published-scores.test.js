@@ -1,4 +1,3 @@
-// The tables in trials/README.md say what the saved runs say (QR-08).
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,7 +6,10 @@ import { DESIGNS, readCases, readRuns, score } from "../../trials/score.js";
 
 const read = (path) => readFileSync(new URL(`../../trials/${path}`, import.meta.url), "utf8");
 
-/** @param {string} heading The words that its section starts with. @returns {string[][]} The first table's rows. */
+/**
+ * @param {string} heading
+ * @returns {string[][]}
+ */
 function tableUnder(heading) {
   const section = read("README.md")
     .split(/^## /m)
@@ -24,7 +26,10 @@ function tableUnder(heading) {
   );
 }
 
-/** @param {string} set @param {string} design */
+/**
+ * @param {string} set
+ * @param {string} design
+ */
 function rowOf(set, design) {
   const sums = score(readCases(set), readRuns(set, design));
   return [
@@ -36,7 +41,7 @@ function rowOf(set, design) {
   ];
 }
 
-test("T9.21 the published scores come out again from the published runs", () => {
+test("the published scores come out again from the published runs", () => {
   for (const [set, heading] of [
     ["sealed-1", "Sealed results"],
     ["on-request", "Facts given only on request"],
@@ -65,7 +70,7 @@ test("T9.21 the published scores come out again from the published runs", () => 
   );
 });
 
-test("T9.73 the table of backup providers comes out again from the published runs", () => {
+test("the table of backup providers comes out again from the published runs", () => {
   const folder = "providers-2026-12-30/";
   const files = readdirSync(new URL(`../../trials/${folder}`, import.meta.url));
   const runs = files
@@ -92,7 +97,7 @@ test("T9.73 the table of backup providers comes out again from the published run
   assert.ok(!runs.some(({ needs = [] }) => needs.some(([, status]) => status === "says so")), "a run gave a yes");
 });
 
-test("T9.21 the sealed cases still match the checksum from the day they were committed", () => {
+test("the sealed cases still match the checksum from the day they were committed", () => {
   const sum = createHash("sha256").update(read("sealed-1/cases.json").replaceAll("\r\n", "\n")).digest("hex");
   assert.equal(sum, read("sealed-1/SHA256").trim().split(/\s/)[0]);
 });

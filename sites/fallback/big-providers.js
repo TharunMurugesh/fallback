@@ -1,10 +1,5 @@
 // @ts-check
-// The web addresses of companies that many suppliers share. Two lists rarely write a name the same way: one says
-// "AWS", the other "Amazon Web Services EMEA SARL". The same company must get the same address on both, or nobody
-// would see that they share it. Our AI model gets most addresses right, but not every time, so code has these.
-// The page never offers or shows one of these names. It only knows them when the visitor types or pastes one (QR-58).
 
-/** How each name starts, without case, dots or legal endings. */
 const STARTS = {
   "aws.amazon.com": ["aws", "amazon web services", "amazon aws"],
   "google.com": ["google"],
@@ -55,7 +50,7 @@ const inOrder = (name) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** The address of a company that many suppliers share, or "". @param {string} name */
+/** @param {string} name */
 export function knownAddress(name) {
   const written = `${inOrder(name)} `;
   let [best, address] = ["", ""];

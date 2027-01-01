@@ -1,6 +1,3 @@
-// A visitor who brings two suppliers of their own: how they find the way in, what fails for them, and what they see
-// first. None of today's real suppliers answers a drill, so their lists are what there is to say.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { Drill } from "../../sites/fallback/drill.js";
@@ -35,7 +32,6 @@ const isInView = (page, selector) =>
   }, selector);
 const focused = (page) => page.evaluate(() => document.activeElement.id);
 
-/** Types both addresses, each accepted with Enter. */
 async function useOwn(page) {
   await page.click("#use-own");
   await page.fill("#failure-name", "Big Cloud");
@@ -47,7 +43,6 @@ async function useOwn(page) {
   await page.press("#backup-address", "Enter");
 }
 
-/** Enters what a supplier needs, as the visitor read it on its public list. */
 async function enterList(page, site, companies) {
   await page.click(`[data-list="${sites.host(site)}"]`);
   for (const [index, [name, address]] of companies.entries()) {
@@ -67,7 +62,7 @@ async function enterList(page, site, companies) {
 }
 
 for (const [size, viewport] of Object.entries(SIZES)) {
-  test(`T9.48 on a ${size}, the way to your own suppliers is on the first view and in the demo's verdict`, async (t) => {
+  test(`on a ${size}, the way to your own suppliers is on the first view and in the demo's verdict`, async (t) => {
     const page = await visit(t, viewport);
     assert.ok(await isInView(page, "#use-own"), "it is off the first view");
     await runDrill(page);
@@ -76,7 +71,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     for (const field of ["#main-address", "#backup-address"]) assert.ok(await page.isVisible(field), field);
   });
 
-  test(`T9.50 on a ${size}, Enter accepts an address and starts nothing`, async (t) => {
+  test(`on a ${size}, Enter accepts an address and starts nothing`, async (t) => {
     const page = await visit(t, viewport);
     await page.click("#use-own");
     await page.fill("#failure-name", "Big Cloud");
@@ -98,7 +93,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     assert.equal(await page.isVisible("#use-own"), false, "it offers what is already done");
   });
 
-  test(`T9.49 on a ${size}, two real suppliers never meet a made-up failure, and what they share comes first`, async (t) => {
+  test(`on a ${size}, two real suppliers never meet a made-up failure, and what they share comes first`, async (t) => {
     const page = await visit(t, viewport);
     await useOwn(page);
     assert.match(await page.textContent("#summary"), /^Big Cloud fails/);
@@ -122,7 +117,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-describe("T9.49 what fails goes with the suppliers", () => {
+describe("what fails goes with the suppliers", () => {
   const CLOUD = { host: "cloud-x.example", name: "Cloud X" };
   const names = { [CLOUD.host]: CLOUD.name, "a.example": "A", "b.example": "B" };
   const newDrill = () =>
@@ -132,7 +127,7 @@ describe("T9.49 what fails goes with the suppliers", () => {
     });
   const failureOf = (drill) => drill.state.setup.failure_name;
 
-  test("T9.91 one supplier of your own keeps the demo's failure, two need one that you type, and going back brings it back", () => {
+  test("one supplier of your own keeps the demo's failure, two need one that you type, and going back brings it back", () => {
     const drill = newDrill();
     drill.change({ backup: "mine.test" });
     assert.equal(failureOf(drill), "Cloud X");
@@ -159,7 +154,7 @@ describe("T9.49 what fails goes with the suppliers", () => {
   });
 });
 
-describe("T9.91 typing what fails", () => {
+describe("typing what fails", () => {
   test("a well-known name is enough, and its address shows and can be changed", async (t) => {
     const page = await visit(t, SIZES.laptop);
     await page.click("#use-own");
@@ -185,18 +180,18 @@ describe("T9.91 typing what fails", () => {
   });
 });
 
-describe("T9.51 a result that reads clearly", () => {
+describe("a result that reads clearly", () => {
   test("no line says that only one supplier uses a company while another says that both need it", async (t) => {
     const page = await visit(t, SIZES.laptop);
     await runDrill(page);
-    await runDrill(page, "#try-another"); // Both need the second telecom, and it doesn't confirm the backup's link.
+    await runDrill(page, "#try-another");
     const verdict = await page.innerText("#verdict");
     assert.match(verdict, /Both suppliers need Umberfell Telecom/);
     assert.match(verdict, /Quillping says it uses Umberfell Telecom, and Umberfell Telecom hasn't confirmed that/);
     assert.doesNotMatch(await page.innerText("#stage"), /\bonly the (?:backup|main supplier)\b/i);
   });
   test("each answer's source is one click away", async (t) => {
-    const page = await visit(t, SIZES.phone); // T4.7 has the other half: a company's own note is never folded.
+    const page = await visit(t, SIZES.phone);
     await runDrill(page);
     const row = page.locator("#evidence > li").first();
     assert.doesNotMatch(await row.innerText(), /Last reviewed/i);

@@ -1,13 +1,7 @@
-/* Layout only. The look comes from tm-ui.css and the colours from palette.css. */
-
-/* The page is exactly the palette's white or black. The shared look would lay a grain and two soft
-   lights over it, which turn the black grey. The glass keeps its own grain. */
 body.tm-page::before {
   content: none;
 }
 
-/* The frame, from edge to edge: a side bar with the name, the tabs and the tools, and beside it a panel that
-   scrolls on its own under a fixed bar. The bar has the steps of the drill. Thin lines part the three. */
 body.tm-page {
   --side: clamp(216px, 15.5vw, 256px);
   --bar: 72px;
@@ -22,16 +16,15 @@ body.tm-page {
   --side: 74px;
 }
 .panel {
-  position: relative; /* Keeps hidden text for screen readers inside, or it would make the window scroll. */
+  position: relative;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scroll-behavior: smooth; /* The shared look switches it off for visitors who asked for less motion. */
+  scroll-behavior: smooth;
   scroll-padding: calc(var(--bar) + 20px) 0 20px;
   scrollbar-color: var(--tm-line-field) transparent;
   scrollbar-width: thin;
 }
 
-/* Icons never move when the side bar closes: it only gets narrower, and the words go. */
 .side {
   position: relative;
   display: flex;
@@ -65,7 +58,6 @@ body.tm-page {
   white-space: nowrap;
   cursor: pointer;
 }
-/* As high as the bar, so that one line runs under both. */
 .brand {
   min-height: var(--bar);
   justify-content: center;
@@ -104,7 +96,6 @@ body.tm-page {
   height: 20px;
   stroke-width: 1.7;
 }
-/* Icons are plain black or white. The shared look would turn the sun orange. */
 :root[data-theme="dark"] .bar .tm-sun {
   color: var(--tm-ink);
 }
@@ -122,7 +113,6 @@ body.tm-page {
   transform-origin: 15px 12px;
 }
 
-/* Only slightly see-through: enough to notice what passes behind it, never enough to read it. */
 .bar {
   --tm-glass: color-mix(in srgb, var(--tm-paper) 84%, transparent);
   --tm-glass-blur: blur(10px);
@@ -156,7 +146,6 @@ body.tm-page {
   display: none;
 }
 
-/* The steps: one line that shows how far the visitor is, and takes them to any part that is there. */
 .jumps {
   min-width: 0;
 }
@@ -252,7 +241,6 @@ body:not([data-tab="drill"]) .jumps {
 .view > .tm-lead {
   max-width: 78ch;
 }
-/* The assistant isn't a container, because its pop-ups must cover the whole window. */
 #drill,
 #how,
 #proof,
@@ -266,8 +254,6 @@ body:not([data-tab="drill"]) .jumps {
   display: grid;
   gap: 8px;
 }
-/* The button that starts the drill must stay on the first screen, also on a small laptop (FR-01).
-   On a phone, so must the way to your own suppliers (FR-88). */
 .intro .tm-lead {
   line-height: 1.55;
 }
@@ -285,7 +271,6 @@ body:not([data-tab="drill"]) .jumps {
     line-height: 1.5;
   }
 }
-/* Too narrow for one line. A break of its own doesn't depend on which font is showing. */
 @media (max-width: 374px) {
   .intro .tm-accent {
     display: block;
@@ -365,7 +350,6 @@ fieldset.tm-field legend {
   flex: 1 1 auto;
   padding: 0 6px;
 }
-/* As high as the lists beside them. */
 .fields .tm-segment button {
   min-height: 40px;
 }
@@ -374,7 +358,6 @@ fieldset.tm-field legend {
 #reading-error:empty {
   display: none;
 }
-/* The box for a company that isn't on our list. */
 .own {
   display: grid;
   min-width: 0;
@@ -386,7 +369,6 @@ fieldset.tm-field legend {
   justify-self: start;
 }
 
-/* A pasted company is called by its address, which can be longer than a phone is wide. */
 .stage,
 .setup,
 .reading,
@@ -398,7 +380,6 @@ fieldset.tm-field legend {
   gap: 24px;
   scroll-margin-top: 0;
 }
-/* The bar leads to these headings, and the number of the step stands above each. */
 #needs-title,
 #report-title {
   scroll-margin-top: 72px;
@@ -432,7 +413,6 @@ fieldset.tm-field legend {
   gap: 16px;
 }
 
-/* The drill that the assistant suggests, above the chat. */
 .suggestion {
   display: grid;
   gap: 14px;
@@ -450,7 +430,6 @@ fieldset.tm-field legend {
   font-weight: 600;
   line-height: 1.5;
 }
-/* The steps to come, before the first drill. */
 .ahead {
   display: grid;
   gap: 16px;
@@ -586,14 +565,12 @@ a.host {
 .verdict .tm-display {
   font-size: clamp(34px, 3.7vw, 54px);
 }
-/* These name a company, and a pasted one is as long as its address. */
 .verdict .tm-button,
 .card .tm-button {
   padding-block: 8px;
   overflow-wrap: anywhere;
   white-space: normal;
 }
-/* The label and each cause say what they are in words, so the colour only repeats it (QR-22). */
 .for-you {
   display: grid;
   gap: 8px;
@@ -634,7 +611,6 @@ a.host {
   font-size: inherit;
   line-height: 1.35;
 }
-/* The link behind both suppliers, drawn from their answers. Lines are borders, so they follow the theme. */
 .chain {
   --line: 2px solid var(--tm-line-field);
   display: grid;
@@ -732,8 +708,6 @@ a.host {
   overflow-wrap: anywhere;
 }
 
-/* The challenge: a panel that is always under the verdict. Inside it, cards are solid, because glass
-   on glass has nothing to blur. */
 .others,
 .challenge h4 {
   margin: 0;
@@ -809,7 +783,6 @@ a.host {
 .need > .tm-body {
   grid-column: 1 / -1;
 }
-/* Often the middle of the visitor's own sentence. The words themselves stay as they were written. */
 .need > .tm-lead::first-letter {
   text-transform: uppercase;
 }
@@ -916,11 +889,9 @@ a.host {
 .take-away details > .copy {
   margin-top: 12px;
 }
-/* A browser wraps what follows the title in a box of its own, so a grid's gap doesn't reach it. */
 .paste > :not(:first-child) {
   margin-top: 14px;
 }
-/* The label style hides a browser's own arrow, and without one these don't look like something to open. */
 summary.tm-label::before {
   content: "\25b8";
   display: inline-block;
@@ -948,7 +919,6 @@ summary.tm-label::before {
 #keeping strong {
   color: var(--tm-ink);
 }
-/* Only the report goes on paper. */
 @media print {
   body.tm-page {
     display: block;
@@ -992,7 +962,6 @@ summary.tm-label::before {
 .recording .facts {
   margin: 0;
 }
-/* On a very low screen, or zoomed in, the fixed parts would leave no room for the steps. */
 @media (max-height: 460px) {
   .recording[open] {
     display: block;
@@ -1003,7 +972,6 @@ summary.tm-label::before {
     margin: 16px 0;
   }
 }
-/* What the visitor knows. The title and the buttons stay in view, and the fields scroll. */
 .reading {
   width: min(640px, calc(100% - 32px));
 }
@@ -1028,7 +996,6 @@ summary.tm-label::before {
   gap: 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Room for the focus ring, which the scrolling box would cut off. */
   margin: 0 -6px;
   padding: 4px 6px;
 }
@@ -1270,7 +1237,6 @@ a.go {
     display: grid;
   }
 }
-/* Inside a verdict that has the whole width. Beside an earlier one, its parts stay in one column. */
 @container (min-width: 780px) {
   .verdict-parts:has(> :nth-child(2)) {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -1308,7 +1274,6 @@ a.go {
     font-size: 33px;
   }
 }
-/* Too narrow for the title and the steps on one line. They get their own once there is somewhere to go. */
 @media (max-width: 1099px) {
   .bar {
     flex-wrap: wrap;
@@ -1325,7 +1290,6 @@ a.go {
   }
 }
 
-/* Three columns are too tight on a phone, so each row becomes a block, with its question beside the answer. */
 @media (max-width: 599px) {
   .stacks :is(tbody, tr, th, td) {
     display: block;
@@ -1354,14 +1318,12 @@ a.go {
   }
 }
 
-/* On a phone the side bar is a row of tabs at the bottom, within reach of the thumb. */
 @media (max-width: 759px) {
   body.tm-page,
   :root[data-sidebar="closed"] body.tm-page {
     --bar: 56px;
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   }
-  /* The verdict gets a line of its own in the bar. */
   body:not([data-tab="drill"]) .panel {
     scroll-padding-top: calc(var(--bar) + 60px);
   }
@@ -1411,7 +1373,6 @@ a.go {
   .bar-logo {
     display: grid;
   }
-  /* All six steps fit when only the one on screen shows its name. The others keep theirs for a screen reader. */
   .jumps ol {
     justify-content: space-between;
     gap: 0;
@@ -1448,7 +1409,6 @@ a.go {
     padding: 20px;
   }
 }
-/* Zoomed in, or a phone on its side: the bar scrolls away, so that it doesn't cover what little is left. */
 @media (max-height: 480px) {
   .bar {
     position: static;

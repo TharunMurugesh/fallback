@@ -1,7 +1,3 @@
-// The only file that starts the challenge runtime, and the only one that starts a challenge in it.
-// The runtime is large and drills don't need it, so it loads once the page is usable, and a failure
-// here leaves the rest working (QR-03). It never edits the runtime's files.
-
 import { suppliersToChallenge, whoToChallenge } from "./challenge-facts.js";
 import { originOf } from "./core/host.js";
 import { conclusion, whyItStopped } from "./words.js";
@@ -15,11 +11,8 @@ const EMPTY = {
   modelCalls: 0,
   model: "",
 };
-/** How a challenge ends when its AI provider failed. The next provider then starts it again. */
 const PROVIDER_FAILED = ["allowance", "model"];
-/** What the challenge says when our proxy has no provider for it. */
 const NO_PROVIDER = { visitor: "visitor", everyone: "allowance", failing: "model" };
-// The runtime suggests a Google model that allows about 20 requests a day on a free key. A challenge needs 9.
 const GOOGLE = { name: "Google AI Studio", model: "models/gemini-3.5-flash-lite" };
 
 export class Assistant {
@@ -29,16 +22,12 @@ export class Assistant {
   #challenges;
   #onChange;
   #engine = /** @type {any} */ (null);
-  /** What only a turn of our agents needs. It loads with the runtime, so it never delays a drill. */
   #parts = /** @type {any} */ (null);
   #challenger = /** @type {any} */ (null);
-  /** The chat's own turns that are still going. */
   #chats = new Set();
   #isReading = false;
   #answerCard = null;
-  /** What the free model's proxy set aside for the challenge that is running, and who answers it. */
   #place = /** @type {{ ticket: string, provider: string, company: string } | null} */ (null);
-  /** Told when a stopped challenge has left the runtime. */
   #onIdle = () => {};
   #checking = new AbortController();
 
@@ -100,7 +89,6 @@ export class Assistant {
     this.#update();
   }
 
-  /** Why no challenge can start now, or "" when one can. */
   whyNot(finished) {
     if (suppliersToChallenge(finished).length === 0) {
       return "Neither supplier can be asked in this drill.";
@@ -115,9 +103,8 @@ export class Assistant {
   }
 
   /**
-   * Runs one challenge of a verdict. What it finds goes to challenges.js. It never rejects.
-   * @param {any} finished The drill it is about.
-   * @param {string} [chosen] The supplier to ask.
+   * @param {any} finished
+   * @param {string} [chosen]
    */
   async challenge(finished, chosen) {
     if (this.#challenges.state.running || this.whyNot(finished)) return;
@@ -141,11 +128,10 @@ export class Assistant {
   }
 
   /**
-   * Lets our reader agent pick the companies out of a pasted list. No company can be reached while it works.
-   * @param {string} text A long one is read in parts, one after the other.
+   * @param {string} text
    * @param {(part: number, parts: number) => void} [onPart]
-   * @param {AbortSignal} [signal] Ends it, such as when the visitor closes the form.
-   * @returns {Promise<{ companies: object[], problem: string }>} What it suggests, not yet checked. It never rejects.
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<{ companies: object[], problem: string }>}
    */
   async readList(text, onPart = () => {}, signal = new AbortController().signal) {
     const isBusy = this.#isReading || this.#challenges.state.running || this.#challenger?.busy || this.#chats.size > 0;
@@ -164,10 +150,9 @@ export class Assistant {
       const read = await this.#readPart(part, signal);
       companies.push(...read.companies);
       ({ problem, ended } = read);
-      if (problem) break; // Such as no allowance left. The next part would end the same way.
-      await ended; // The runtime runs one turn at a time.
+      if (problem) break;
+      await ended;
     }
-    // A turn that was stopped can go on for a moment, and nothing else may start before it has ended.
     ended.then(() => {
       this.#isReading = false;
       this.#update();
@@ -177,7 +162,6 @@ export class Assistant {
 
   async #readPart(text, signal) {
     const close = this.#parts.openListDesk(text);
-    // The name keeps all calls of this part with one provider. Only our own proxy may get it.
     const name = this.#engine.top.llm.publisherFunded ? crypto.randomUUID() : null;
     const turn = new this.#parts.GuardedTurn(this.#engine, name);
     let done = () => {};
@@ -198,22 +182,16 @@ export class Assistant {
     return { companies: close(), problem, ended };
   }
 
-  /** Ends the challenge at once, for the visitor or because the drill has changed. */
   stop() {
     this.#checking.abort();
     this.#challenger?.stop();
     this.#answerCard?.(false);
   }
 
-  /** The visitor's answer to the card. */
   answerCard(approved) {
     this.#answerCard?.(approved);
   }
 
-  /**
-   * One challenge has one provider and one model from its first call to its last, because two of them can read the
-   * same reply differently. So when a provider fails, the whole challenge starts again with the next one.
-   */
   async #run(companies, note, failure) {
     const { signal } = this.#checking;
     const failed = /** @type {string[]} */ ([]);
@@ -226,7 +204,6 @@ export class Assistant {
         if (!signal.aborted) console.error(error);
         why = signal.aborted ? "user" : "unreachable";
       }
-      // What the companies said before the last provider failed is still true, so it is kept.
       if (why) return { ...EMPTY, ...last, stopped: why, error: null };
       const place = this.#place;
       if (last) this.#challenges.startAgain(last.company, place?.company ?? "");
@@ -236,22 +213,18 @@ export class Assistant {
       });
       const outcome = await this.#challenger.run(companies, note, place?.ticket ?? null, failure);
       last = { ...outcome, company: place?.company ?? "" };
-      // Given back only when its last call has ended, which can be after the result is on the page.
       const isOver = idle.then(() => this.#giveBack(place));
-      // An error can be the provider's, such as a reply that broke off, or ours. So it gets one new start, not three.
       const mayGoOn = PROVIDER_FAILED.includes(outcome.stopped) || (outcome.stopped === "error" && failed.length === 0);
       if (!place || !mayGoOn || signal.aborted) return last;
       failed.push(place.provider);
-      await isOver; // The runtime runs one turn at a time.
+      await isOver;
     }
   }
 
   /**
-   * Sets aside all that a challenge can use, so that one that starts can't run out (FR-67). Only our own
-   * proxy has a limit of ours. With the visitor's own key there is nothing to set aside.
    * @param {AbortSignal} signal
-   * @param {string[]} failed The providers that already failed this challenge.
-   * @returns {Promise<string>} Why it can't start, or "" when it can.
+   * @param {string[]} failed
+   * @returns {Promise<string>}
    */
   async #setAside(signal, failed) {
     const { publisherFunded, baseUrl } = this.#engine.top.llm;
@@ -266,7 +239,6 @@ export class Assistant {
     return "";
   }
 
-  /** Lets the visitor use the rest today. If this doesn't arrive, the proxy does it after 10 minutes. */
   async #giveBack(place) {
     if (!place) return;
     const headers = { [this.#parts.TICKET_HEADER]: place.ticket };
@@ -274,7 +246,6 @@ export class Assistant {
     await fetch(`${baseUrl}/challenge`, { method: "DELETE", headers, keepalive: true }).catch(console.error);
   }
 
-  /** Every company gets its own card, with the whole question. There is no "always". */
   #showCard(card) {
     return new Promise((resolve) => {
       this.#answerCard = (approved) => {
@@ -282,7 +253,6 @@ export class Assistant {
         this.#challenges.progress({ card: null });
         resolve(approved);
       };
-      // With the visitor's own key, the asked company's agent runs on it too (FR-75).
       this.#challenges.progress({
         card: { ...card, isFree: this.#engine.top.llm.publisherFunded, company: this.#place?.company ?? "" },
       });
@@ -296,7 +266,6 @@ export class Assistant {
     this.#update();
   }
 
-  /** Repeats it in the chat, where the visitor can ask more. The runtime already has it in its history. */
   #addToChat(text) {
     const bubble = this.#page.createElement("div");
     bubble.className = "ns-msg bot";
@@ -304,7 +273,6 @@ export class Assistant {
     this.#page.querySelector("#ns-msgs").append(bubble);
   }
 
-  /** The chat is off until an ended challenge has really left the runtime. */
   #update() {
     const isTaken = Boolean(this.#challenges.state.running) || Boolean(this.#challenger?.busy) || this.#isReading;
     if (this.status === "ready") {
@@ -320,11 +288,6 @@ export class Assistant {
     return this.#engine.modelOverride || this.#engine.top.network.config?.llm_config?.model_name || "";
   }
 
-  /**
-   * The runtime's own "Delete setup" leaves the key working in this tab, so the page has its own
-   * button, which removes every copy (FR-42).
-   */
-  /** The runtime's panel speaks to developers. Its technical parts go under "Technical details" (QR-29). */
   #putPlainly() {
     const panel = this.#page.querySelector("#assistant");
     const parts = panel.querySelectorAll(".ns-action-status, .ns-dev");
@@ -332,7 +295,6 @@ export class Assistant {
     const messages = panel.querySelector("#ns-msgs");
     messages.firstElementChild.textContent =
       'Hello. You could ask "What if our cloud provider fails for 24 hours?" or "Why did I get this result?"';
-    // It scrolls, so it must be reachable with the keyboard.
     messages.tabIndex = 0;
     messages.setAttribute("role", "region");
     messages.setAttribute("aria-label", "Conversation");
@@ -345,7 +307,7 @@ export class Assistant {
       button.hidden = !hasOwnKey();
     };
     button.addEventListener("click", deleteOwnKey);
-    this.#page.querySelector("#assistant").addEventListener("click", show); // "Save setup" doesn't load the page again.
+    this.#page.querySelector("#assistant").addEventListener("click", show);
     show();
   }
 }

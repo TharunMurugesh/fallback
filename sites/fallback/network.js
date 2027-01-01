@@ -1,13 +1,11 @@
 // @ts-check
-// Which of a site's assistants a challenge asks. A site can have several, and one of them can be about
-// something else, so the page picks the one marked for drills and says which it was.
 
 const FORMAT = "fallback-answer/1";
 
-/** @typedef {{ name: string, of: number, isMarked: boolean }} Network `of` is how many the site has. */
+/** @typedef {{ name: string, of: number, isMarked: boolean }} Network */
 
 /**
- * @param {unknown} networks What the site's manifest lists. Never trusted.
+ * @param {unknown} networks
  * @returns {Network | null}
  */
 export function chooseNetwork(networks) {
@@ -19,7 +17,7 @@ export function chooseNetwork(networks) {
   return { name: (marked ?? usable[0]).name, of: usable.length, isMarked: marked !== undefined };
 }
 
-/** What the card says when there was something to choose, or "". @param {Network | undefined} network */
+/** @param {Network | undefined} network */
 export function networkText(network) {
   if (!network || network.of === 1) return "";
   const why = network.isMarked ? "the one it marks for drills" : "the first on its list";

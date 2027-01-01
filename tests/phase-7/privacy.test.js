@@ -1,5 +1,3 @@
-// What each site sends, loads and leaves behind. Read from outside, as a browser sees it.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { SITES } from "../../scripts/hosts.js";
@@ -7,7 +5,7 @@ import { openPage, runSecondBackup } from "../support/page.js";
 import { launchBrowser, startSites } from "../support/sites.js";
 
 const NOTE = "Ring Priya on 98400 12345 about the 60,000 codes";
-const SETTINGS = ["sidebar", "theme"]; // The only things the site keeps for a later visit.
+const SETTINGS = ["sidebar", "theme"];
 
 let sites;
 let browser;
@@ -19,7 +17,6 @@ after(async () => {
   await sites?.close();
 });
 
-/** A policy as a list of what each kind of file may come from. */
 const parsePolicy = (header) =>
   Object.fromEntries(
     header.split(";").map((rule) => {
@@ -28,7 +25,7 @@ const parsePolicy = (header) =>
     }),
   );
 
-describe("T7.4 each site sends its security policy and loads nothing from third parties", { concurrency: 3 }, () => {
+describe("each site sends its security policy and loads nothing from third parties", { concurrency: 3 }, () => {
   for (const site of SITES) {
     test(site, async () => {
       const context = await browser.newContext();
@@ -40,7 +37,6 @@ describe("T7.4 each site sends its security policy and loads nothing from third 
 
       const answer = await page.goto(sites.url(site));
       await page.locator("#assistant .ns-inputbar").waitFor({ state: "attached" });
-      // The page's own model is the one other host. Nobody is asked for a drill until the visitor says so.
       assert.deepEqual(
         [...contacted].filter((host) => ![sites.host(site), sites.host("proxy")].includes(host)),
         [],
@@ -74,7 +70,7 @@ describe("T7.4 each site sends its security policy and loads nothing from third 
   }
 });
 
-test("T7.4 what a visitor does is gone with the tab, and never goes to a company that wasn't asked", async () => {
+test("what a visitor does is gone with the tab, and never goes to a company that wasn't asked", async () => {
   const page = await openPage(browser, sites.url("fallback"));
   const context = page.context();
   await runSecondBackup(page, sites);
@@ -82,7 +78,6 @@ test("T7.4 what a visitor does is gone with the tab, and never goes to a company
   const from = sites.requests.length;
   await page.click("#start-challenge");
   await page.click("#ask-yes");
-  // The tab is closed while the second company's card still waits, so nothing gets to tidy up.
   await page.locator("#challenge-card", { hasText: sites.host("telecom-u") }).waitFor();
 
   const inAnyAddress = sites.requests.slice(from).filter(({ path }) => /priya|98400/i.test(decodeURIComponent(path)));

@@ -1,6 +1,3 @@
-// A supplier that never saw our kit. One was written from the published guide alone, and one is made of
-// exactly the files that the guide prints. So the guide can't fall behind the page unnoticed (T9.59, QR-56).
-
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,7 +10,6 @@ import { launchBrowser, startSites } from "../support/sites.js";
 const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const HEADERS = "/agent-manifest.json\n  Access-Control-Allow-Origin: *\n";
 
-/** An empty site with the challenge's runtime, and nothing of ours. */
 function start(folder) {
   rmSync(folder, { recursive: true });
   cpSync(repo("vendor/runtime"), join(folder, "runtime"), { recursive: true });
@@ -23,7 +19,7 @@ const fromTheGuide = (folder) => {
   cpSync(repo("tests/fixtures/from-the-guide"), folder, { recursive: true });
 };
 
-describe("T9.59 a supplier without our kit answers a drill", () => {
+describe("a supplier without our kit answers a drill", () => {
   let browser;
   let sites;
   before(async () => {

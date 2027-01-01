@@ -1,7 +1,3 @@
-// The form for what the visitor already knows about a company that gave no usable answer (FR-58).
-// Nothing in it leaves the page, except a list that the visitor pastes and asks our reader agent to read.
-// drill.js keeps the reading, and keeping.js keeps it in the browser.
-
 import { answerProblem, MAX_AGE_DAYS } from "./core/answer.js";
 import { companyId, namesAlike, readAddress } from "./core/host.js";
 import { answerFrom, knownAnswers, MAX_COMPANIES, onlyLists } from "./core/reading.js";
@@ -13,16 +9,15 @@ import { addressProblem, inWords, SOURCES_IN_WORDS } from "./words.js";
 const MAX_NAME = 60;
 const NOT_SAID = "not said";
 const MINUTES = { minutes: 1, hours: 60 };
-const MAX_MINUTES = 525_600; // A year.
+const MAX_MINUTES = 525_600;
 
 /**
- * Opens the form over the page.
- * @param {object} finished The drill it is about.
+ * @param {object} finished
  * @param {string} host
  * @param {object} options
  * @param {(reading: import("./core/reading.js").Reading) => void} options.save
  * @param {() => void} options.remove
- * @param {boolean} options.isOnlyList Whether the visitor came to list companies, and not to say what happens.
+ * @param {boolean} options.isOnlyList
  * @param {(text: string, onPart: (part: number, parts: number) => void, signal: AbortSignal) => Promise<{ companies: object[], problem: string }>} options.readList
  */
 export function openReadingForm(finished, host, { save, remove, isOnlyList, readList }) {
@@ -99,11 +94,9 @@ export function openReadingForm(finished, host, { save, remove, isOnlyList, read
         source: source.value,
         reviewed_on: readDate(date, question),
       };
-      // The same check as for a company's answer. The fields above should leave it nothing to find.
       if (!reading.answer && reading.needs.length === 0) {
         throw new Mistake("List at least one company that it needs, or say what happens to it.");
       }
-      // A list alone is checked like an answer too, so that it can be used in every later drill.
       const problem = answerProblem(
         answerFrom({ ...reading, answer: reading.answer ?? "works" }, question),
         question,
@@ -116,7 +109,6 @@ export function openReadingForm(finished, host, { save, remove, isOnlyList, read
       complain(mistake);
     }
   });
-  // Off the page only after the focus is back where it was.
   const leave = () => {
     needs.stop();
     dialog.remove();
@@ -126,7 +118,6 @@ export function openReadingForm(finished, host, { save, remove, isOnlyList, read
   dialog.showModal();
 }
 
-/** Something the visitor can put right, and the field to do it in. */
 class Mistake extends Error {
   constructor(text, field = null) {
     super(text);
@@ -135,7 +126,6 @@ class Mistake extends Error {
   }
 }
 
-/** Works, stops, back after a time, or nothing yet. An `earlier` without an answer is a list alone. */
 function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
   const before = earlier && (earlier.answer ?? NOT_SAID);
   const option = (value, text) => {
@@ -187,7 +177,6 @@ function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
   return { element, read };
 }
 
-/** The companies it can't run without: a tick for one this drill already knows, or a name and address. */
 function needsFields(finished, host, earlier, readList) {
   const known = companiesIn(finished, host);
   const listed = earlier?.needs ?? [];
@@ -272,7 +261,6 @@ function needsFields(finished, host, earlier, readList) {
       const { [typed]: _, ...others } = finished.names;
       const same = Object.entries(others).find(([, other]) => namesAlike(other, name.value));
       if (same) {
-        // At two addresses it would count as two companies, and nobody would see that both suppliers need it.
         throw new Mistake(
           `${same[1]} is already in this drill, as ${same[0]}. Use that address, or another name.`,
           address,
@@ -289,7 +277,6 @@ function needsFields(finished, host, earlier, readList) {
   return { element, read, stop: pasted.stop };
 }
 
-/** The company that fails, then everyone this drill has heard of, so the same company gets the same address. */
 function companiesIn(drill, host) {
   const { question, main, backup, names } = drill;
   const failed = companyId(question.failure);
@@ -299,15 +286,11 @@ function companiesIn(drill, host) {
   return [...hosts].map((id) => ({ host: id, name: id === failed ? question.failure_name : (names[id] ?? id) }));
 }
 
-/**
- * A public list, pasted. Our reader agent picks the companies out, and code drops any that the text doesn't
- * name. None is ticked, because "uses" isn't "can't run without".
- */
 function pastedList(finished, host, known, readList) {
   const input = el("textarea", { class: "tm-input", id: "pasted", spellcheck: "false" });
   const status = el("p", { class: "tm-body", id: "pasted-status", role: "status" });
   const found = el("ul", { class: "found", id: "found" });
-  const closed = new AbortController(); // Closing the form also stops the agent that reads for it.
+  const closed = new AbortController();
   let rows = [];
   const show = (companies) => {
     rows = companies.map((company) => {

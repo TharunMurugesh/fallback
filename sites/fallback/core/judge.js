@@ -1,15 +1,9 @@
 // @ts-check
-// Works out the verdict of a drill. The rules are section 8 of docs/requirements.md, and the
-// order of the steps is section 4.4 of docs/architecture.md.
-//
-// A wrong "holds" is the worst mistake this file can make (BR-1). When in doubt, it says
-// "not known". What-ifs (BR-9) and plans (BR-12) are optional features and aren't here yet.
 
 import { answerProblem, isDate, isWholeNumber, statedDowntime } from "./answer.js";
 import { companyId } from "./host.js";
 import { createWitnessCheck } from "./witness.js";
 
-/** Why a drill can't start, or null when it can (BR-10). */
 export function setupProblem({ question, main, backup }) {
   if (!companyId(question.failure)) return "choose what fails";
   if (!isWholeNumber(question.lasts_minutes, 1)) return "choose how long the failure lasts";
@@ -19,12 +13,7 @@ export function setupProblem({ question, main, backup }) {
   return main === backup ? "choose two different suppliers" : null;
 }
 
-/**
- * @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer>, knownNames?: Record<string, string> }} input
- *   `answers` maps a company ID to its answer, or to `{ missing: reason }`. `missing: "not asked"`
- *   means the user chose not to ask it. A user's own reading is an answer with `from: "user"`.
- *   `knownNames` is the page's own list of companies, so that a false one can't borrow a name (BR-2).
- */
+/** @param {{ question: import("./answer.js").Question, main: string, backup: string, answers: Record<string, import("./answer.js").Answer>, knownNames?: Record<string, string> }} input */
 export function judge(input) {
   const problem = setupProblem(input);
   if (problem) throw new TypeError(`The drill can't be judged: ${problem}`);
@@ -47,9 +36,6 @@ export function judge(input) {
   };
 }
 
-// --- The verdict -----------------------------------------------------------------------------
-
-/** Looks up the verdict in the six-row table. The first matching row wins. */
 function decide(drill) {
   const main = assessSupplier(drill.main, drill);
   const backup = assessSupplier(drill.backup, drill);
@@ -63,12 +49,10 @@ function lookUpVerdict(main, backup) {
   return backup.reason === "contradicted" ? "dont_count" : "not_known";
 }
 
-/** Whether a supplier is fine, down or unclear, and why. */
 function assessSupplier(id, drill) {
   const supplier = drill.companies.get(id);
   if (!supplier) return { status: "unclear", reason: "not asked" };
   if (supplier.problem) return { status: "unclear", reason: supplier.problem };
-  // The format requires a supplier to list what it needs, even one that says it stops.
   if (!supplier.groups) return { status: "unclear", reason: "names no company it needs" };
   if (supplier.downtime > drill.accept) return { status: "down", reason: "says it is down" };
 
@@ -80,7 +64,6 @@ function assessSupplier(id, drill) {
 
   const tooLate = groupsLaterThan(drill.accept);
   if (tooLate.length > 0) return disagreement("doesn't add up", tooLate, drill);
-  // What it left out may be what fails, so only bad news can come from such a list (BR-20).
   if (supplier.leavesOut) return { status: "unclear", reason: "leaves out companies it needs" };
   if (fates.some((fate) => fate.isOpen)) {
     return { status: "unclear", reason: "a needed company is not confirmed" };
@@ -92,7 +75,6 @@ function assessSupplier(id, drill) {
   return { status: "fine", reason: "confirmed" };
 }
 
-/** An unclear supplier, with the companies whose word goes against it (FR-24). */
 function disagreement(reason, groups, drill) {
   const isDown = ({ id }) => drill.upAt.get(id) > 0;
   const companies = new Map(groups.flatMap((group) => group.companies.filter(isDown)).map((c) => [c.id, c]));
@@ -103,23 +85,12 @@ function disagreement(reason, groups, drill) {
   return { status: "unclear", reason, disagrees };
 }
 
-/**
- * Silence, a slow switch or a borrowed name is not a contradiction. Bad news from the supplier's own
- * site is one, because the supplier has no reason to invent it.
- */
 function everyoneIsDown(group, drill) {
   return group.companies.every(({ id, doubt }) => !hasBorrowedName(doubt) && drill.upAt.get(id) > drill.accept);
 }
 
 const hasBorrowedName = (doubt) => doubt !== null && "other" in doubt;
 
-// --- Which companies are confirmed -----------------------------------------------------------
-
-/**
- * When each confirmed company is up, in minutes. Everyone starts unconfirmed and is added only
- * once nothing it needs contradicts it. So companies that only vouch for each other never get in
- * (BR-7), and the order of answers can't matter (FR-21).
- */
 function confirmCompanies(drill) {
   const contradicted = new Set();
   for (;;) {
@@ -131,7 +102,7 @@ function confirmCompanies(drill) {
 }
 
 function confirmExcept(contradicted, drill) {
-  const upAt = new Map([[drill.failed, drill.lasts]]); // BR-8: down until the failure ends.
+  const upAt = new Map([[drill.failed, drill.lasts]]);
   const waiting = new Set(
     [...drill.companies.values()].filter((c) => !c.problem && c.id !== drill.failed && !contradicted.has(c.id)),
   );
@@ -147,12 +118,6 @@ function confirmExcept(contradicted, drill) {
   return upAt;
 }
 
-/**
- * A company that says it will be down is believed. One that says it will be up needs backing.
- *
- * The two suppliers get no excuse for silence, even when another company needs them. With one, a
- * backup could confirm its telecom, and the telecom could then confirm the backup (BR-7).
- */
 function isBackedByItsNeeds(company, drill, upAt) {
   if (company.downtime > drill.accept || !company.groups) return true;
   const excuseSilence = company.id !== drill.main && company.id !== drill.backup;
@@ -162,7 +127,6 @@ function isBackedByItsNeeds(company, drill, upAt) {
   });
 }
 
-/** Whether a confirmed company says it is back before something it needs is (BR-5, BR-6). */
 function isUpTooEarly(company, drill, upAt) {
   const isConfirmed = upAt.has(company.id) && company.id !== drill.failed;
   if (!isConfirmed || !company.groups || company.downtime > drill.accept) return false;
@@ -172,15 +136,6 @@ function isUpTooEarly(company, drill, upAt) {
   });
 }
 
-/**
- * How long a group is out, in the worst case, and whether that rests on someone unconfirmed.
- *
- * We don't know which company the supplier was using. So for each one, the supplier waits for it
- * or switches to another, whichever is quicker, and the worst of those counts.
- *
- * `excuseSilence` is for companies behind a supplier. Fallback asks one step deep, so a gap
- * further back isn't held against them, unless the user chose not to ask (BR-6, BR-14).
- */
 function groupFate(group, drill, upAt, { excuseSilence = false } = {}) {
   const isUnknown = ({ id, doubt }) => doubt !== null || !upAt.has(id);
   const isExcused = ({ id, doubt }) => excuseSilence && !doubt && !upAt.has(id) && isSilent(id, drill);
@@ -198,7 +153,6 @@ function groupFate(group, drill, upAt, { excuseSilence = false } = {}) {
   return { downtime, isOpen: false };
 }
 
-/** Gave no usable answer, and not because the user left it out. */
 function isSilent(id, drill) {
   const company = drill.companies.get(id);
   return !company || (company.problem !== null && !company.wasUnticked);
@@ -208,12 +162,6 @@ function wasUnticked(id, drill) {
   return drill.companies.get(id)?.wasUnticked ?? false;
 }
 
-// --- What a "not known" depends on -------------------------------------------------------------
-
-/**
- * The result there would be if the silent companies stay up, and which of them it depends on
- * (FR-29, BR-15). Null when even that would leave the result open.
- */
 function findCondition(input, drill) {
   const silent = silentNeededCompanies(drill);
   const verdictIfUp = (ids) => {
@@ -232,7 +180,6 @@ function findCondition(input, drill) {
   return { verdict, companies };
 }
 
-/** Sorted, so the same drill always names the same companies. */
 function silentNeededCompanies(drill) {
   const listed = [...drill.companies.values()].flatMap(neededCompanies);
   const doubted = new Set(listed.filter((company) => company.doubt).map(({ id }) => id));
@@ -250,16 +197,12 @@ function workingAnswer({ drill, failure, lasts_minutes, today }) {
   };
 }
 
-// --- What the page says beside the verdict -----------------------------------------------------
-
-/** The suppliers whose status settled the verdict. */
 function decidingSuppliers({ verdict, main }, drill) {
   if (verdict === "not_needed") return [drill.main];
   if (verdict === "holds" || verdict === "dont_count") return [drill.backup];
   return main.status === "down" && verdict === "not_known" ? [drill.backup] : [drill.main, drill.backup];
 }
 
-/** The companies whose word the verdict rests on (FR-27). None for a "not known". */
 function findBasis({ verdict, backup }, deciding, drill) {
   if (verdict === "not_known") return [];
   if (verdict === "dont_count") return [...deciding, ...(backup.disagrees ?? []).map(({ company }) => company)];
@@ -267,20 +210,17 @@ function findBasis({ verdict, backup }, deciding, drill) {
   return unique([...deciding, ...witnesses(deciding, drill)]);
 }
 
-/** The needed companies whose word counts. */
 function witnesses(suppliers, drill) {
   const needed = suppliers.flatMap((id) => neededCompanies(drill.companies.get(id)));
   return unique(needed.filter(({ id, doubt }) => !doubt && drill.upAt.has(id)).map(({ id }) => id));
 }
 
-/** The companies behind good news that only the supplier names, so that link is a claim (BR-18). */
 function findOneSided({ verdict }, deciding, drill) {
   if (verdict !== "holds" && verdict !== "not_needed") return [];
   const saysSoToo = (id) => deciding.every((supplier) => drill.companies.get(id)?.serves.includes(supplier));
   return witnesses(deciding, drill).filter((id) => id !== drill.failed && !saysSoToo(id));
 }
 
-/** Companies a needed company lists that gave no usable answer, such as "T also needs Cloud X". */
 function findUnchecked(deciding, drill) {
   const confirmed = witnesses(deciding, drill).filter((id) => id !== drill.failed);
   return confirmed.flatMap((company) =>
@@ -290,10 +230,6 @@ function findUnchecked(deciding, drill) {
   );
 }
 
-/**
- * The ones among them that good news hangs on, because nothing else in their group is known to be up (BR-21).
- * A supplier's own silent company never gets this far: it makes the supplier unclear.
- */
 function findSilent(deciding, drill) {
   const groups = witnesses(deciding, drill)
     .filter((id) => id !== drill.failed)
@@ -303,7 +239,6 @@ function findSilent(deciding, drill) {
   return unique(open.map(({ id }) => id).filter((id) => id !== drill.failed && !isUsable(id, drill)));
 }
 
-/** Companies both suppliers need (FR-24). */
 function findShared(drill) {
   const [byMain, byBackup] = [drill.main, drill.backup].map((id) =>
     unique(neededCompanies(drill.companies.get(id)).map((company) => company.id)),
@@ -311,7 +246,6 @@ function findShared(drill) {
   return byMain.filter((id) => byBackup.includes(id));
 }
 
-/** What is still missing, and who to ask (BR-3). */
 function findGaps({ main, backup }, drill) {
   return [
     [drill.main, main],
@@ -338,25 +272,24 @@ function findWarnings({ verdict, main, backup }, deciding, drill) {
   const warnings = [];
   const isGoodNews = verdict === "holds" || verdict === "not_needed";
   if (verdict === "not_needed" && backup.status !== "fine") {
-    warnings.push({ code: `backup is ${backup.status}`, company: drill.backup }); // BR-4
+    warnings.push({ code: `backup is ${backup.status}`, company: drill.backup });
   }
   if (verdict === "holds" && main.status === "unclear") {
     warnings.push({ code: "main supplier not confirmed", company: drill.main });
   }
   for (const id of isGoodNews ? deciding : []) {
-    if (!drill.companies.get(id).hosting) warnings.push({ code: "doesn't say where it runs", company: id }); // BR-16
+    if (!drill.companies.get(id).hosting) warnings.push({ code: "doesn't say where it runs", company: id });
   }
   for (const id of isGoodNews ? witnesses(deciding, drill) : []) {
-    if (drill.companies.get(id)?.leavesOut) warnings.push({ code: "leaves out companies it needs", company: id }); // BR-20
+    if (drill.companies.get(id)?.leavesOut) warnings.push({ code: "leaves out companies it needs", company: id });
   }
   warnings.push(...findDoubted(drill));
   for (const company of drill.companies.values()) {
-    if (company.wasUnticked) warnings.push({ code: "you chose not to ask", company: company.id }); // BR-14
+    if (company.wasUnticked) warnings.push({ code: "you chose not to ask", company: company.id });
   }
   return warnings;
 }
 
-/** Said whatever the verdict is, so that no screen shows one name with two answers (QR-37). */
 function findDoubted(drill) {
   const found = new Map();
   for (const supplier of [drill.main, drill.backup]) {
@@ -375,7 +308,6 @@ function findDoubted(drill) {
   return [...found.values()];
 }
 
-/** The user's own readings the verdict can rest on, however far back they are (BR-13). */
 function findReadings(deciding, drill) {
   const seen = new Set();
   const toVisit = [...deciding];
@@ -388,9 +320,6 @@ function findReadings(deciding, drill) {
   return [...seen].filter((id) => drill.companies.get(id).isReading).sort();
 }
 
-// --- Reading the input ---------------------------------------------------------------------------
-
-/** Checks every answer once and resolves its host names, so no rule above handles raw input. */
 function readDrill(input) {
   const { question, main, backup, answers } = input;
   const failed = companyId(question.failure);
@@ -425,7 +354,6 @@ function readDrill(input) {
   return { ...drill, upAt: confirmCompanies(drill) };
 }
 
-/** `doubt` says why a company can't back up the one that lists it, or is null. */
 function readGroup(group, lister, doubtAbout) {
   return {
     switchMinutes: group.switch_minutes ?? 0,

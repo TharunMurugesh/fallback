@@ -1,11 +1,7 @@
-// The frame around the page: which tab is open, the side bar, and in the top bar the steps and the verdict. It
-// knows nothing about how a drill works, and only repeats what the drill's state says.
-
 import { doubtsAbout } from "./challenges.js";
 import { explain } from "./words.js";
 
 const TITLE = "Fallback: will your backup fail too?";
-/** The steps that lead somewhere in each phase of a drill. The rest are still to come, or are over. */
 const WITHIN_REACH = {
   setup: ["setup"],
   card: ["setup", "ask"],
@@ -20,10 +16,9 @@ export class Shell {
   #views;
   #tabs;
   #steps;
-  /** Where each step leads. It stays known while the step is no link. @type {Map<any, string>} */
+  /** @type {Map<any, string>} */
   #targets;
   #open = null;
-  /** How far down each tab was, so coming back to one doesn't lose the place. */
   #places = new Map();
 
   constructor(page) {
@@ -51,7 +46,6 @@ export class Shell {
     this.#startSidebar();
   }
 
-  /** Repeats what happens on the drill's tab in the bar, because that is hidden behind another tab. */
   show({ phase, finished }, { running, entries }) {
     this.#showSteps(phase);
     const chip = this.#page.querySelector("#bar-verdict");
@@ -63,7 +57,6 @@ export class Shell {
         if (running)
           return [running.card ? "Challenge: waiting for your approval" : "Challenge: agents at work", "active"];
         const { mark, label, verdict } = explain(finished, doubtsAbout(entries, finished.number));
-        // A phone has room for one line here. The causes are one click away.
         const text = label ? `Works for you? ${label}` : verdict === "holds" ? "Stays up" : "Backup not needed";
         return [text, MARK[mark] ?? ""];
       },
@@ -74,7 +67,6 @@ export class Shell {
     chip.hidden = text === "";
   }
 
-  /** A step that isn't there yet is no link, so nobody is sent to an empty place. */
   #showSteps(phase) {
     const reach = WITHIN_REACH[phase];
     const furthest = this.#steps.findIndex(({ dataset }) => dataset.step === reach.at(phase === "done" ? 1 : -1));
@@ -87,10 +79,8 @@ export class Shell {
     this.#markStep();
   }
 
-  /** Marks the step that the visitor is looking at: the last one whose top has passed the upper part of the panel. */
   #markStep() {
     const shown = this.#steps.filter((step) => step.hasAttribute("href"));
-    // Measuring makes a slow phone lay out the page once more, and at the start there is only one step.
     const now = shown.length > 1 ? this.#stepOnScreen(shown) : shown[0];
     if (now?.hasAttribute("aria-current")) return;
     for (const step of this.#steps) step.removeAttribute("aria-current");
@@ -107,18 +97,15 @@ export class Shell {
     return isAtEnd ? shown.at(-1) : (passed.at(-1) ?? shown[0]);
   }
 
-  /** Opens the tab that holds an element, at once. A link would only do it after the click has been handled. */
   open(id) {
     this.#page.location.hash = id;
     this.#follow();
   }
 
-  /** The runtime puts the address back after a sign-in, and the browser doesn't tell the page about that. */
   followAddress() {
     this.#follow();
   }
 
-  /** Opens the tab that holds the element in the address, such as #how or #verdict. */
   #follow() {
     const id = this.#page.location.hash.slice(1);
     const target = this.#page.getElementById(id);
@@ -156,7 +143,6 @@ export class Shell {
       const isOpen = root.dataset.sidebar !== "closed";
       button.querySelector(".turn").textContent = isOpen ? "Collapse" : "Expand";
       button.title = button.textContent.trim();
-      // With the words gone, a pointer still gets each icon's name.
       const named = [...this.#tabs, ...this.#page.querySelectorAll(".tools > *")];
       for (const entry of named) entry.title = isOpen ? "" : entry.textContent.trim();
     };
@@ -165,9 +151,7 @@ export class Shell {
       describe();
       try {
         localStorage.setItem("sidebar", root.dataset.sidebar);
-      } catch {
-        // Storage is blocked. The choice lasts until the page is loaded again.
-      }
+      } catch {}
     });
     describe();
   }

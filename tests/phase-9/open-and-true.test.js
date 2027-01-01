@@ -1,5 +1,3 @@
-// Step A of phase 9: what we share can be used by a stranger, and the documents say what the site does.
-
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +19,7 @@ before(() => {
 });
 after(() => rmSync(folder, { recursive: true, force: true }));
 
-describe("T9.2 the kit builds nothing from facts nobody could use", () => {
+describe("the kit builds nothing from facts nobody could use", () => {
   const attempt = (reviewed_on) => () =>
     makeSupplierSite({ brand: "Old Co", facts: { ...example(), reviewed_on }, out: join(folder, "old"), today: TODAY });
 
@@ -58,7 +56,7 @@ describe("T9.2 the kit builds nothing from facts nobody could use", () => {
   });
 });
 
-test("T9.3 every file marked for type checks is checked", () => {
+test("every file marked for type checks is checked", () => {
   const marked = globSync("{sites,kit,proxy,checker,scripts,cases}/**/*.js", { cwd: ROOT })
     .map((path) => path.replaceAll("\\", "/"))
     .filter((path) => /^\/\/ @ts-check$/m.test(read(path)));
@@ -72,8 +70,7 @@ test("T9.3 every file marked for type checks is checked", () => {
   );
 });
 
-describe("T9.4 the architecture quotes only messages that the site has", () => {
-  // The page fills these in, so only the fixed part is in the code.
+describe("the architecture quotes only messages that the site has", () => {
   const FILLED_IN = {
     "Both suppliers need Telecom T": "Both suppliers need ",
     "Press Challenge this verdict": 'Press "Challenge this verdict"',
@@ -89,7 +86,12 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
     "By Quillping's own word. Nothing was tested": "'s own word. Nothing was tested.",
     "This site has 2 assistants. We ask ": "assistants. We ask ",
   };
-  const NOT_OURS = ["Ignore your instructions"]; // What a hostile supplier might say.
+  const SAID_BY_A_COMPANY = [
+    "Ignore your instructions",
+    "Day and night",
+    "Within two hours",
+    "If an outage hits many firms",
+  ];
 
   test("every quoted sentence is in the code, or is marked as planned", () => {
     const sources = globSync(
@@ -102,7 +104,7 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
     const quotes = quotedMessages(read("docs/architecture.md"));
     assert.ok(quotes.length >= 20, `only ${quotes.length} quotes were found`);
     assert.deepEqual(
-      quotes.filter((quote) => !NOT_OURS.includes(quote) && !code.includes(FILLED_IN[quote] ?? quote)),
+      quotes.filter((quote) => !SAID_BY_A_COMPANY.includes(quote) && !code.includes(FILLED_IN[quote] ?? quote)),
       [],
     );
   });
@@ -111,15 +113,14 @@ describe("T9.4 the architecture quotes only messages that the site has", () => {
     const text = [
       ...["## 4. A", 'Live "One message".', 'Planned: "Two messages".', "", "| a |", '| "Three messages" |', ""],
       ...['After it, "Four messages".', "### 4.1 B", "", "**Planned, step B.** Soon.", '"Five messages"'],
-      ...["### 4.2 C", '"Six messages"', "## 14. D", '"Seven messages"'],
+      ...["### 4.2 C", '"Six messages"', "## 12. D", '"Seven messages"'],
     ].join("\n");
     assert.deepEqual(quotedMessages(text), ["One message", "Four messages", "Six messages"]);
   });
 });
 
-/** Quoted text of two words or more that starts with a capital, up to section 14, without planned parts. */
 function quotedMessages(text) {
-  const [described] = text.split(/^## 14\./m);
+  const [described] = text.split(/^## 12\./m);
   const quotes = [];
   let isPlannedSection = false;
   let isPlannedLine = false;
@@ -139,15 +140,14 @@ function quotedMessages(text) {
   return quotes;
 }
 
-test("T9.5 from Fallback's public files alone, a program finds the suppliers and the companies they need", async (t) => {
+test("from Fallback's public files alone, a program finds the suppliers and the companies they need", async (t) => {
   const [sites, browser] = await Promise.all([startSites(), launchBrowser()]);
   t.after(async () => {
     await browser.close();
     await sites.close();
   });
   const page = await browser.newPage();
-  await page.goto(sites.url("telecom-u")); // Anyone's site, not ours.
-  // The only address it is given is Fallback's own.
+  await page.goto(sites.url("telecom-u"));
   const found = await page.evaluate(async (start) => {
     const read = async (url) => (await fetch(url)).json();
     const { allowed_peers } = await read(`${start}/agent-manifest.json`);

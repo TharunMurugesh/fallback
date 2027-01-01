@@ -1,43 +1,31 @@
 // @ts-check
-// The free model proxy: lets our own sites use free models at three companies, within limits.
-// Section 6 of docs/specification.md. It never sees a visitor's key, and keeps no chat text.
 
 import { CostReader, mostItCanCost } from "./cost.js";
 import { PROVIDERS, ProviderError } from "./providers.js";
 
-// Our agents' largest request was 6 KB and their longest reply 300 tokens. The rest is room to grow.
 export const MAX_REQUEST_BYTES = 16 * 1024;
 export const MAX_OUTPUT_TOKENS = 500;
-/**
- * Names the challenge that a call belongs to. Its units were set aside before it started. Any other name stands for
- * one message, such as a list to read, which then stays with one provider.
- */
 export const TICKET_HEADER = "X-Fallback-Ticket";
 
-/** On a reply that isn't from a model. The page's guard stops a challenge when it sees this. */
 export const STOPPED_HEADER = "X-Fallback-Stopped";
 export const MODEL_HEADER = "X-Fallback-Model";
 
-/** Who can speak in a chat. The runtime sends no others. */
 const ROLES = ["system", "user", "assistant", "tool"];
 
-/** How long one call may wait for a busy provider in all. A whole challenge has 90 seconds. */
 const LONGEST_WAIT = 30_000;
-/** How long a provider may take to start its reply. */
 const TIME_TO_START = 25_000;
-/** A short failure is often over at once, and a new start would ask the visitor for every approval again. */
 const TRIES_AFTER_FAILURE = 2;
 
 const OWN_KEY = "To keep going now, add your own key in the AI model settings.";
 
 /**
  * @typedef {object} Services
- * @property {Map<string, import("./providers.js").Ask>} providers From connect(), by ID.
- * @property {{ open: Function, close: Function, take: Function, settle: Function, giveBack: Function, rest: Function }} counter A Counter, here or in its Durable Object.
- * @property {string[]} origins The sites that may use the proxy.
- * @property {string} model The one model a request may name. Whoever answers, the page always asks for this one.
- * @property {number} unitsPerVisitor For each day, at all providers together.
- * @property {number} [timeToStart] How long a provider may take to begin. Only a trial on a slow model sets it.
+ * @property {Map<string, import("./providers.js").Ask>} providers
+ * @property {{ open: Function, close: Function, take: Function, settle: Function, giveBack: Function, rest: Function }} counter
+ * @property {string[]} origins
+ * @property {string} model
+ * @property {number} unitsPerVisitor
+ * @property {number} [timeToStart]
  * @property {(ms: number) => Promise<unknown>} [wait]
  */
 
@@ -47,7 +35,6 @@ const OWN_KEY = "To keep going now, add your own key in the AI model settings.";
  * @returns {Promise<Response>}
  */
 export async function handle(request, services) {
-  // For the uptime check, which isn't one of our sites. It reaches no model and nobody's count.
   if (/^(GET|HEAD)$/.test(request.method) && new URL(request.url).pathname === "/health") {
     return text(200, "The model proxy is up.", { "Cache-Control": "no-store" });
   }
@@ -93,10 +80,6 @@ export async function handle(request, services) {
   return converse(input, { address, ticket }, services, offered, cors, timezone);
 }
 
-/**
- * Answers one call. When the call is the first of a chat message and its provider fails, the next one gets it. A
- * later call can't move, because the message would then be written by two models. The page starts a challenge again.
- */
 async function converse(input, { address, ticket }, services, offered, cors, timezone) {
   const { counter, providers, unitsPerVisitor, wait = pause, timeToStart = TIME_TO_START } = services;
   const models = PROVIDERS.filter(({ id }) => providers.has(id)).map(({ model }) => model);
@@ -114,9 +97,8 @@ async function converse(input, { address, ticket }, services, offered, cors, tim
     if ("why" in charge) return refused(charge.why, cors, timezone);
     const provider = PROVIDERS.find(({ id }) => id === charge.provider);
     const ask = providers.get(charge.provider);
-    if (!provider || !ask) throw new Error(`${charge.provider} isn't connected`); // Its key was removed a moment ago.
+    if (!provider || !ask) throw new Error(`${charge.provider} isn't connected`);
     try {
-      // When the reply doesn't say what it cost, or nobody waits for its end, the most it could cost stands.
       const cost = new CostReader(provider.model);
       const settle = () => (cost.units === null ? undefined : counter.settle(charge, cost.units));
       const stream = await patiently(() => started(ask, question, cost, settle, timeToStart), wait);
@@ -133,7 +115,6 @@ async function converse(input, { address, ticket }, services, offered, cors, tim
   }
 }
 
-/** Waits for a busy provider, and asks once more after a failure. */
 async function patiently(ask, wait) {
   let waited = 0;
   for (let failures = 0; ; ) {
@@ -152,7 +133,6 @@ async function patiently(ask, wait) {
   }
 }
 
-/** Takes only the fields a chat needs, so nobody can set the output cap or other costly options. */
 async function readInput(request, model) {
   const tooLarge = { status: 413, problem: `A request can have ${MAX_REQUEST_BYTES} bytes at most.` };
   if (Number(request.headers.get("Content-Length")) > MAX_REQUEST_BYTES) return tooLarge;
@@ -179,15 +159,13 @@ async function readInput(request, model) {
   };
 }
 
-/** A picture or a sound could cost more than its size says, and a link in one would be fetched by the provider. */
 function isText(message) {
   if (!ROLES.includes(message?.role)) return false;
   const { content } = message;
   if (Array.isArray(content)) return content.every((part) => part?.type === "text" && typeof part.text === "string");
-  return typeof content === "string" || (content ?? null) === null; // An agent that only calls a tool says nothing.
+  return typeof content === "string" || (content ?? null) === null;
 }
 
-/** Waits for the first piece, so a provider that fails at once can still be replaced. */
 async function started(ask, input, cost, settle, timeToStart) {
   const abort = new AbortController();
   const late = new DOMException("The provider didn't start in time", "TimeoutError");
@@ -200,7 +178,6 @@ async function started(ask, input, cost, settle, timeToStart) {
   });
   const begin = async () => {
     const reader = (await ask(input, abort.signal)).getReader();
-    // A provider can go on writing a reply that nobody waits for any more, and we would pay for it.
     const stop = () => reader.cancel(late).catch(() => {});
     if (abort.signal.aborted) stop();
     else abort.signal.addEventListener("abort", stop, { once: true });
@@ -208,7 +185,6 @@ async function started(ask, input, cost, settle, timeToStart) {
   };
   const { reader, first } = await Promise.race([begin(), timeout]).finally(() => clearTimeout(timer));
   if (first.done) throw new Error("The model sent nothing");
-  // Some providers start a normal reply, and then put the failure in it.
   const start = new TextDecoder().decode(first.value);
   if (/^data: \{"error"/.test(start)) throw new Error("The reply was an error");
   cost.read(first.value);
@@ -238,10 +214,6 @@ const REFUSALS = {
   ticket: "calls",
 };
 
-/**
- * Says why there is no answer. When the free AI is used up, that is a normal chat reply, as the organisers advise:
- * their checker takes a 429 for a broken router.
- */
 function refused(why, cors, timezone) {
   const headers = { ...cors, [STOPPED_HEADER]: REFUSALS[why] };
   if (why === "failing")
@@ -260,7 +232,6 @@ function refused(why, cors, timezone) {
   });
 }
 
-/** When a visitor's own count starts again, on the clock of the place they seem to be in, which it names. */
 function startOfDay(timeZone = "UTC") {
   const midnight = new Date();
   midnight.setUTCHours(24, 0, 0, 0);

@@ -1,7 +1,3 @@
-// Runs the random studies on several CPU cores and adds up the counts.
-//   node cases/simulate.js            every study, about 1 minute or less
-//   node cases/simulate.js truth      one study
-
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
@@ -9,9 +5,8 @@ import { circleStudy, conditionStudy, referenceStudy, silenceStudy, truthStudy }
 
 const STUDIES = { circleStudy, conditionStudy, referenceStudy, silenceStudy, truthStudy };
 const THIS_FILE = fileURLToPath(import.meta.url);
-const MAX_WORKERS = 8; // Leaves the rest of the computer usable.
+const MAX_WORKERS = 8;
 
-/** The worlds in which our error rates stand beside those of the reference (QR-01). */
 export const REFERENCE_WORLDS = {
   "Everyone tells the truth": {},
   "Three answers in ten are too hopeful": { hopefulShare: 0.3 },
@@ -35,7 +30,6 @@ const PLANS = {
   ),
 };
 
-/** Runs one study split into parts with seeds 1, 2, 3 and so on, and adds up the counts. */
 export async function runStudy({ study, drills, options = {} }) {
   const parts = Math.min(MAX_WORKERS, availableParallelism());
   const jobs = Array.from({ length: parts }, (_, part) => ({
@@ -60,7 +54,6 @@ function addUp(results) {
   return totals;
 }
 
-/** Our numbers beside the reference's, as shares of the drills or of the verdicts they are about. */
 export function sideBySide(totals) {
   const percent = (part, whole) => (whole ? Math.round((1000 * (part ?? 0)) / whole) / 10 : 0);
   const about = (who) => ({

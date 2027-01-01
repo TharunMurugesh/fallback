@@ -1,5 +1,3 @@
-// The main drill, as someone does it without a mouse: with the keyboard alone, and by touch.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { headline, openPage } from "../support/page.js";
@@ -15,7 +13,7 @@ before(async () => {
 after(() => sites?.close());
 
 for (const [name, browserName] of Object.entries(BROWSERS)) {
-  describe(`T7.1 the main drill in ${name}`, { concurrency: 3 }, () => {
+  describe(`the main drill in ${name}`, { concurrency: 3 }, () => {
     let browser;
     before(async () => {
       browser = await launchBrowser(browserName);
@@ -41,7 +39,6 @@ for (const [name, browserName] of Object.entries(BROWSERS)) {
   });
 }
 
-/** Both backups, one after the other. `press` is how this visitor presses a button. */
 async function doTheDrill(page, press) {
   const approveCards = async () => {
     await page.locator("#card").waitFor();
@@ -63,7 +60,6 @@ async function doTheDrill(page, press) {
   assert.equal(await headline(page), "Stays up if Cloud X fails, on Quillping's word");
 }
 
-/** Moves on with Tab until the control has the focus, and checks that a person can see that it has. */
 async function tabTo(page, selector) {
   for (let presses = 0; presses < 80; presses++) {
     await page.keyboard.press("Tab");

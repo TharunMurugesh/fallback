@@ -1,5 +1,3 @@
-// A visitor's own AI key: adding it, where it goes, deleting it, and a provider that refuses it.
-
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { challenge, headline, openPage, runSecondBackup } from "../support/page.js";
@@ -34,7 +32,7 @@ async function addKey(key) {
   await assistantReady(page);
 }
 
-describe("T5.5 the visitor's own key", () => {
+describe("the visitor's own key", () => {
   test("added after a drill, it goes only to its provider, and the drill is still there", async () => {
     await runSecondBackup(page, sites);
     await page.fill("#note", NOTE);
@@ -86,7 +84,7 @@ describe("T5.5 the visitor's own key", () => {
     assert.deepEqual(modelCalls(google), []);
   });
 
-  test("T5.11 'Clear everything' deletes it too, says so first, and asks nobody anything", async () => {
+  test("'Clear everything' deletes it too, says so first, and asks nobody anything", async () => {
     await runSecondBackup(page, sites);
     await addKey(GOOGLE_KEY);
     await backToDrill(page);
@@ -97,7 +95,7 @@ describe("T5.5 the visitor's own key", () => {
     assert.deepEqual(await holding(page, GOOGLE_KEY), []);
     assert.equal(await page.locator("#verdict").count(), 0);
   });
-  test("T5.11 without a key, clearing doesn't load the page again", async () => {
+  test("without a key, clearing doesn't load the page again", async () => {
     await runSecondBackup(page, sites);
     await assistantReady(page);
     await page.evaluate(() => {

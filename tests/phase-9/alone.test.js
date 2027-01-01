@@ -1,5 +1,3 @@
-// Step D of phase 9: what a firm gets when neither of its suppliers has joined, which is every real firm today.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { CLOUD_X } from "../../cases/sample-world.js";
@@ -27,7 +25,6 @@ const list = (...needs) => ({ needs, source: "public page", reviewed_on: "2026-1
 const GUIDE = "https://fallback.example/format/";
 const NO_DOUBTS = { needs: [], open: [], ruledOut: [], questions: [], settled: [], models: [] };
 
-/** A drill with two suppliers whose sites don't answer drills. `asked` says who was contacted. */
 async function alone() {
   const asked = [];
   let id = 0;
@@ -53,7 +50,7 @@ async function alone() {
   return { drill, asked, run, finish };
 }
 
-describe("T9.22 a company's list is typed once", () => {
+describe("a company's list is typed once", () => {
   test("after another failure and length, the list, its source and its date are there, and the outcome isn't", async () => {
     const { drill, run, finish } = await alone();
     drill.enterReading(A, { ...list(PAY), answer: "works" });
@@ -92,7 +89,7 @@ describe("T9.22 a company's list is typed once", () => {
   });
 });
 
-describe("T9.23 two typed lists give every failure that hits both, and no good news", () => {
+describe("two typed lists give every failure that hits both, and no good news", () => {
   test("the shared ones come first, also the failure of this drill, and nobody is contacted", async () => {
     const { drill, asked } = await alone();
     const before = asked.length;
@@ -128,7 +125,7 @@ describe("T9.23 two typed lists give every failure that hits both, and no good n
   });
 });
 
-describe("T9.27 what the visitor takes away", () => {
+describe("what the visitor takes away", () => {
   test("a message names the failures on that company's own list, and no other supplier", async () => {
     const { drill } = await alone();
     drill.enterReading(A, list(PAY, HOST));
@@ -171,7 +168,7 @@ describe("T9.27 what the visitor takes away", () => {
   });
 });
 
-describe("T9.34 the companies our reader agent finds in a pasted list", () => {
+describe("the companies our reader agent finds in a pasted list", () => {
   const TEXT = "| Amazon Web Services, Inc. | Hosting |\n| Stripe | Payments |\n• Pay Co\tCards";
   const accept = (companies, known = []) => acceptedCompanies(TEXT, companies, known, A);
   const one = (name, web_address = "x.example") => ({ name, used_for: "Hosting", web_address });
@@ -277,13 +274,11 @@ describe("step D on the page", { concurrency: 3 }, () => {
     t.after(() => page.context().close());
     return page;
   }
-  /** The sites this page contacts from now on. The other tests use the same sites at the same time. */
   function contactedBy(page) {
     const contacted = new Set();
     page.on("request", (request) => contacted.add(new URL(request.url()).hostname.split(".")[0]));
     return contacted;
   }
-  /** Two suppliers of the visitor's own, neither of which answers drills. */
   async function withTwoOwn(page) {
     await page.selectOption("[name=failure]", { label: "Another company…" });
     await page.fill("#failure-name", "Big Cloud");
@@ -318,7 +313,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await page.locator("#reading").waitFor({ state: "detached" });
   }
 
-  test("T9.25 when nobody answers, it says so, says what can be done, and why no company can be challenged", async (t) => {
+  test("when nobody answers, it says so, says what can be done, and why no company can be challenged", async (t) => {
     const page = await visit(t);
     await withTwoOwn(page);
     const text = await page.innerText("#nobody");
@@ -330,7 +325,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.equal(await page.locator("#note").isVisible(), false);
     assert.equal(await page.locator("#messages > li").count(), 2);
   });
-  test("T9.25 when our own demo suppliers are blocked, it says that, and not that no company takes part", async (t) => {
+  test("when our own demo suppliers are blocked, it says that, and not that no company takes part", async (t) => {
     const page = await visit(t);
     for (const site of ["main-supplier", "backup-one"])
       await page.route(`${sites.url(site)}/**`, (route) => route.abort());
@@ -347,7 +342,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await approveCards(page);
     assert.match(await headline(page), /^Don't count on it/);
   });
-  test("T9.89 suppliers that don't reply aren't called ones that don't take part", async (t) => {
+  test("suppliers that don't reply aren't called ones that don't take part", async (t) => {
     const page = await visit(t);
     for (const site of ["alpha", "beta"]) await page.route(`${sites.url(site)}/**`, (route) => route.abort());
     await withTwoOwn(page);
@@ -364,14 +359,14 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.match(mixed, /No answer from either supplier/);
     assert.match(mixed, /doesn't answer drills yet\. .+ didn't reply/);
   });
-  test("T9.25 a drill where one of them answers doesn't say it", async (t) => {
+  test("a drill where one of them answers doesn't say it", async (t) => {
     const page = await visit(t);
     await runDrill(page);
     assert.equal(await page.locator("#nobody").count(), 0);
     assert.equal(nobodyJoined({ main: A, backup: B, answers: { [A]: { missing: "not asked" }, [B]: {} } }), false);
   });
 
-  test("T9.23 two lists typed on the page end in a shared failure that nobody pointed out", async (t) => {
+  test("two lists typed on the page end in a shared failure that nobody pointed out", async (t) => {
     const page = await visit(t);
     await withTwoOwn(page);
     const contacted = contactedBy(page);
@@ -410,7 +405,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.match(await page.textContent("#reading-error"), /already in this drill, as pay-co\.example/);
   });
 
-  test("T9.24 nothing is kept until the visitor chooses it, it comes back with its date, and one click removes all", async (t) => {
+  test("nothing is kept until the visitor chooses it, it comes back with its date, and one click removes all", async (t) => {
     const page = await visit(t);
     await withTwoOwn(page);
     await typeList(page, "alpha", ["Pay Co"]);
@@ -421,7 +416,6 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.ok((await onComputer()).includes("pay-co.example"));
     await typeList(page, "beta", ["Pay Co"]);
 
-    // Another tab, on another day.
     const tomorrow = new Date(Date.now() + 86_400_000);
     const second = await page.context().newPage();
     await second.clock.install({ time: tomorrow });
@@ -437,7 +431,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await second.locator("#run:enabled").waitFor();
     assert.equal(await second.locator("#verdict").count(), 0);
   });
-  test("T9.24 what one tab removes from the computer, another tab doesn't put back", async (t) => {
+  test("what one tab removes from the computer, another tab doesn't put back", async (t) => {
     const page = await visit(t);
     await runDrill(page);
     await page.check("[name=keep]");
@@ -453,7 +447,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await page.waitForEvent("close").catch(() => {});
     assert.equal(await onComputer(), null);
   });
-  test("T9.24 a tab that is closed while it still loads loses nothing", async () => {
+  test("a tab that is closed while it still loads loses nothing", async () => {
     const kept = new Map([["fallback-drill", "kept"]]);
     const storage = {
       getItem: (key) => kept.get(key) ?? null,
@@ -467,7 +461,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     keeping.keep({ finished: null });
     assert.equal(kept.get("fallback-drill"), "kept");
   });
-  test("T9.24 unticking it removes it from the computer and leaves the tab alone", async (t) => {
+  test("unticking it removes it from the computer and leaves the tab alone", async (t) => {
     const page = await visit(t);
     await runDrill(page);
     await page.check("[name=keep]");
@@ -475,14 +469,14 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.equal(await page.evaluate(() => localStorage.getItem("fallback-drill")), null);
     assert.ok((await saved(page)).finished);
   });
-  test("T9.24 what is there but can't be used is removed", async (t) => {
+  test("what is there but can't be used is removed", async (t) => {
     const page = await visit(t);
     await page.evaluate(() => localStorage.setItem("fallback-drill", '{"version":1,"secret":"supplier"}'));
     await page.reload();
     await page.waitForFunction(() => localStorage.getItem("fallback-drill") === null);
   });
 
-  test("T9.34 a pasted list: only companies in the text, none ticked, and nothing applies without a click", async (t) => {
+  test("a pasted list: only companies in the text, none ticked, and nothing applies without a click", async (t) => {
     const page = await visit(t);
     await withTwoOwn(page);
     const { finished } = await saved(page);
@@ -511,7 +505,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.equal(chat, 0, "the chat remembers the list");
   });
 
-  test("T9.34 a long list is read in parts, and all its companies are found", async (t) => {
+  test("a long list is read in parts, and all its companies are found", async (t) => {
     const page = await visit(t);
     await withTwoOwn(page);
     await page.click(`#nobody [data-list="${sites.host("alpha")}"]`);
@@ -525,7 +519,7 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.deepEqual(await page.locator("#found bdi").allTextContents(), ["First Co", "Last Co"]);
   });
 
-  test("T9.27 the report and each message can be copied, and the challenge is in it", async (t) => {
+  test("the report and each message can be copied, and the challenge is in it", async (t) => {
     const page = await visit(t, {
       viewport: { width: 1366, height: 900 },
       permissions: ["clipboard-read", "clipboard-write"],

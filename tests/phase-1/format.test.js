@@ -18,7 +18,7 @@ const question = {
 };
 const HOST = "backup.example";
 
-describe("T1.2 every kind of answer fits the published format", () => {
+describe("every kind of answer fits the published format", () => {
   test("there is one valid example of each of the five answers", () => {
     const examples = readdirSync(new URL("../../format/examples/", import.meta.url)).map((file) => [
       file,
@@ -49,7 +49,7 @@ describe("T1.2 every kind of answer fits the published format", () => {
   });
 });
 
-describe("T1.5 a reply that breaks the format is rejected", () => {
+describe("a reply that breaks the format is rejected", () => {
   const works = read("examples/works.json");
   const recovers = read("examples/recovers.json");
   const without = (answer, field) => Object.fromEntries(Object.entries(answer).filter(([name]) => name !== field));

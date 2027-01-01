@@ -1,12 +1,9 @@
-// The two simpler designs that Fallback's agents are compared with (QR-07). Both use the same model and the
-// same definitions of each status as our challenger, and both see every company behind the supplier.
-
 import { readFileSync } from "node:fs";
 import { CostReader } from "../proxy/cost.js";
 import { factsForAssistant } from "../scripts/build.js";
 import { MODELS } from "../scripts/local-proxy.js";
 
-const MAX_OUTPUT = 800; // More than our own agents may use for one reply.
+const MAX_OUTPUT = 800;
 
 const RULES = `Split the note into separate needs, each copied word for word. An amount is one need. A day or a time is another. Anything else they can't do without is one more.
 
@@ -18,7 +15,6 @@ For each need, give a status:
 
 Answer with JSON only, and think in "why" before you choose the status: [{"need": "", "why": "", "quote": "", "status": ""}]`;
 
-/** One model reads the public facts of the supplier and of every company behind it. It never sees `on_request`. */
 export async function reader(ai, { note, supplier, behind }) {
   const all = [supplier, ...behind].map((company) => `${titleOf(company)}\n${bullets(company.facts)}`);
   const call = await ask(ai, [
@@ -31,7 +27,6 @@ export async function reader(ai, { note, supplier, behind }) {
   return { calls: [], needs: needsIn(call.text), answer: call.text, units: call.units };
 }
 
-/** The note goes to every company's own agent as it is. Then one model reads the replies. */
 export async function straight(ai, { note, supplier, behind }) {
   const companies = [supplier, ...behind];
   const calls = await Promise.all(
@@ -64,7 +59,6 @@ const titleOf = ({ name, service, for: job }) =>
     ? `${name}, which the supplier uses for ${job}. Its service: ${service}.`
     : `${name}, the supplier. Its service: ${service}.`;
 
-/** The same instructions that a company's agent has on its own site. */
 function companyInstructions({ name, service, facts, on_request }) {
   const kit = readFileSync(new URL("../kit/assistant.hocon", import.meta.url), "utf8");
   const [, instructions] = kit.match(/"instructions": """\n([\s\S]*?)"""/) ?? [];
@@ -75,10 +69,6 @@ function companyInstructions({ name, service, facts, on_request }) {
     .replace("{{agent_facts}}", factsForAssistant(facts, on_request));
 }
 
-/**
- * One call to the model. A connection that breaks says nothing about a design, so the call is made again. Our
- * own agents get a second try too, from the proxy. A bad answer is never asked for twice.
- */
 async function ask(ai, messages, pauses = [1000, 4000]) {
   try {
     return await askOnce(ai, messages);
@@ -92,7 +82,7 @@ async function ask(ai, messages, pauses = [1000, 4000]) {
 async function askOnce(ai, messages) {
   const stream = await ai.run(MODELS.default, {
     ...{ messages, stream: true, max_completion_tokens: MAX_OUTPUT },
-    chat_template_kwargs: { enable_thinking: false }, // As in our proxy.
+    chat_template_kwargs: { enable_thinking: false },
   });
   const cost = new CostReader(MODELS.default);
   const decoder = new TextDecoder();
@@ -104,7 +94,6 @@ async function askOnce(ai, messages) {
   return { text: wordsIn(sent), units: cost.units ?? 0 };
 }
 
-/** The words of a streamed chat reply. */
 export function wordsIn(sent) {
   const lines = sent.split("\n").filter((line) => line.startsWith("data: {"));
   return lines
@@ -113,7 +102,6 @@ export function wordsIn(sent) {
     .trim();
 }
 
-/** The list in a model's answer, also when it is in a code block. An answer without one has no needs. */
 export function needsIn(answer) {
   try {
     const list = JSON.parse(answer.slice(answer.indexOf("["), answer.lastIndexOf("]") + 1));

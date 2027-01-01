@@ -1,13 +1,10 @@
-// The check on the format's page: a supplier types its address, and sees what a visitor's drill would make of its
-// answers. It needs no copy of our code. Nothing is asked until the button is pressed (FR-107).
-
 import { askAll } from "./ask-all.js";
 import { readAddress } from "./core/host.js";
 import { el } from "./dom.js";
 import { findingsIn, inLines } from "./findings.js";
 import { addressProblem } from "./words.js";
 
-const MAX_COMPANIES = 10; // Each one is asked about three times.
+const MAX_COMPANIES = 10;
 
 const form = document.querySelector("#site-check");
 const site = form.querySelector("#check-site");
@@ -20,7 +17,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   check();
 });
-button.disabled = false; // Before this file has loaded, the button could do nothing.
+button.disabled = false;
 
 async function check() {
   result.replaceChildren();

@@ -1,6 +1,3 @@
-// Two companies' amounts may be one and the same capacity. Code adds them only when the supplier says that its own
-// is already set aside at the company behind it (FR-98).
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
@@ -14,7 +11,6 @@ const OWN = "New standby customers can send up to 10,000 codes an hour.";
 const SET_ASIDE = "That 10,000 is already set aside for us at our telecom.";
 const ADDS = "Any customer can add 20,000 texts an hour at once.";
 
-/** The need, once a model has read both replies. `status` is what the model made of the second one. */
 function after(supplierSays, { adds = ADDS, status = "yes", note = NOTE } = {}) {
   const needs = new Needs(note);
   needs.asked(BACKUP, needs.question);
@@ -26,7 +22,7 @@ function after(supplierSays, { adds = ADDS, status = "yes", note = NOTE } = {}) 
   return needs.list[0];
 }
 
-describe("T9.67 two amounts are added only when the supplier says that they are separate", () => {
+describe("two amounts are added only when the supplier says that they are separate", () => {
   test("when nobody says so, it is open, and the cause names both amounts and whom to ask", () => {
     const need = after(`${OWN} ${MORE}`);
     assert.deepEqual([need.status, need.by, need.quote], ["depends", BACKUP, OWN]);
@@ -95,7 +91,7 @@ describe("T9.67 two amounts are added only when the supplier says that they are 
   });
 });
 
-describe("T9.67 the supplier is asked whether its amount is set aside", () => {
+describe("the supplier is asked whether its amount is set aside", () => {
   const ASKS = /already set aside for you/;
   const asking = (note) => new Needs(note, "", [], true).question;
   test("only about an amount, and only when it has a company behind it", () => {
@@ -115,7 +111,7 @@ describe("T9.67 the supplier is asked whether its amount is set aside", () => {
   });
 });
 
-test("T9.67 the demo's own supplier says that its amount is set aside, so its yes is earned", () => {
+test("the demo's own supplier says that its amount is set aside, so its yes is earned", () => {
   const factsOf = (site) =>
     JSON.parse(readFileSync(new URL(`../../sites/${site}/facts.json`, import.meta.url), "utf8")).agent_facts.join(" ");
   assert.equal(after(factsOf("backup-two"), { adds: "You can add 20,000 texts an hour at once." }).status, "yes");

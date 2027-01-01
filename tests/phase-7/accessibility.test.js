@@ -1,6 +1,3 @@
-// Every state of the page that a visitor can reach, and every other page we publish, checked with axe
-// against WCAG 2.2 A and AA. It finds only part of all problems, so a person checks too (T7.5).
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,15 +25,9 @@ after(async () => {
   await sites?.close();
 });
 
-/**
- * What axe finds, in one line each: how bad it is, the rule, and where. Text it can't judge counts as a
- * finding too. It can't see through a gradient, or through whatever covers text that is scrolled away, and
- * would otherwise skip most of this page without a word. So both are taken out of its way first.
- */
 async function findings(page, where) {
   const size = page.viewportSize();
   await page.setViewportSize({ width: size.width, height: 9000 });
-  // An open dialog lies on top of everything, which axe doesn't know. The rest can't be used then.
   await page.addStyleTag({
     content: `*, ::before, ::after { background-image: none !important }
       body:has(dialog[open]) > :not(dialog) { visibility: hidden !important }`,
@@ -67,7 +58,7 @@ async function findings(page, where) {
 const openTab = (page, id) => page.click(`#tabs a[href="#${id}"]`);
 const assistantIsReady = (page) => page.locator("#assistant .ns-inputbar").waitFor();
 
-describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 }, () => {
+describe("no serious accessibility findings on Fallback", { concurrency: 2 }, () => {
   for (const colorScheme of ["light", "dark"]) {
     for (const [size, options] of Object.entries({ desktop: DESKTOP, phone: PHONE })) {
       test(`in every state, ${colorScheme}, ${size}`, async () => {
@@ -143,7 +134,7 @@ describe("T7.2 no serious accessibility findings on Fallback", { concurrency: 2 
   }
 });
 
-describe("T7.2 no serious accessibility findings on the other pages", { concurrency: 3 }, () => {
+describe("no serious accessibility findings on the other pages", { concurrency: 3 }, () => {
   for (const site of COMPANIES) {
     test(site, async () => {
       const found = [];
@@ -187,12 +178,12 @@ describe("T7.2 no serious accessibility findings on the other pages", { concurre
   });
 });
 
-test("T7.2 the check itself notices faint text and a button without a name", async () => {
+test("the check itself notices faint text and a button without a name", async () => {
   const page = await openPage(browser, sites.url("fallback"), DESKTOP);
   await page.evaluate(() => {
     document.querySelector("h1").style.color = "#ddd";
     document.querySelector("#collapse").replaceChildren();
-    document.querySelector("#collapse").removeAttribute("title"); // A tooltip is a name too.
+    document.querySelector("#collapse").removeAttribute("title");
   });
   const rules = (await findings(page, "")).map((line) => line.split(" | ")[2]);
   await page.context().close();

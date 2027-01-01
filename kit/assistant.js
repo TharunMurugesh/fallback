@@ -1,5 +1,3 @@
-// Starts this company's assistant on its own page. Visitors without a key use the free model.
-
 import { boot } from "./runtime/index.js";
 
 const status = document.querySelector("#assistant-status");

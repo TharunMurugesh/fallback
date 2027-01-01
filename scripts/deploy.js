@@ -1,15 +1,3 @@
-// Puts the model proxy and the six sites online, on the hosts in sites/hosts.json.
-//   npx wrangler login                      once, in your own browser
-//   node scripts/deploy.js --create         once, makes the six empty projects
-//   node scripts/deploy.js --dry-run        shows the commands and changes nothing
-//   node scripts/deploy.js                  deploys everything
-//   node scripts/deploy.js --trial          for the live trial: no limit for each visitor
-//
-// The two other companies need their keys once, and are off without them:
-//   npx wrangler secret put VAAYA_API_KEY --config proxy/wrangler.jsonc
-//   npx wrangler secret put GROQ_API_KEY --config proxy/wrangler.jsonc
-// "secret delete" switches one off again at once.
-
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +10,6 @@ const WRANGLER = join(ROOT, "node_modules/wrangler/bin/wrangler.js");
 const PROXY_NAME = "fallback-models";
 const OPTIONS = ["--create", "--dry-run", "--trial"];
 
-/** The Wrangler commands, in order. The proxy comes first, because the sites point at it. */
 export function deployCommands({ hosts, out, unitsPerVisitor = UNITS_PER_VISITOR }) {
   if (!hosts.proxy.startsWith(`${PROXY_NAME}.`)) throw new Error(`The proxy's host must start with ${PROXY_NAME}.`);
   const settings = {
@@ -41,10 +28,6 @@ export function deployCommands({ hosts, out, unitsPerVisitor = UNITS_PER_VISITOR
   return [proxy, ...sites];
 }
 
-/**
- * Cloudflare may add letters to a name that is taken, so a project must exist before its host is known.
- * Without --force, Wrangler can publish this whole folder instead of making an empty project.
- */
 export function createCommands(hosts) {
   return SITES.map((site) => {
     const project = projectOf(hosts[site]);
@@ -52,11 +35,7 @@ export function createCommands(hosts) {
   });
 }
 
-/**
- * Stops a copy of this project from being deployed with somebody else's names. The proxy would go online
- * first, and serve sites that its owner doesn't have.
- * @param {string[]} onAccount The projects on the account that Wrangler is signed in to.
- */
+/** @param {string[]} onAccount */
 export function checkAccount(hosts, onAccount) {
   const missing = SITES.map((site) => projectOf(hosts[site])).filter((project) => !onAccount.includes(project));
   if (missing.length === 0) return;
@@ -66,7 +45,6 @@ export function checkAccount(hosts, onAccount) {
   );
 }
 
-/** Refuses an option it does not know. Ignoring "--help" or a misspelled "--dry-run" would deploy for real. */
 export function readOptions(args) {
   const unknown = args.filter((arg) => !OPTIONS.includes(arg));
   if (unknown.length > 0) {

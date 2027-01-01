@@ -1,27 +1,20 @@
 // @ts-check
-// Decides whether an answer can be used for this drill. Never repairs one.
-// Rules: docs/architecture.md, sections 6.4 and 6.5.
 
 import { companyId } from "./host.js";
 
 /**
- * What the page needs to know about the drill.
  * @typedef {object} Question
  * @property {string} drill
- * @property {string} failure The host of the company that fails.
+ * @property {string} failure
  * @property {string} failure_name
  * @property {number} lasts_minutes
- * @property {number} accept_minutes The longest downtime the user can accept. Never sent to a supplier.
- * @property {string} today Such as "2026-12-23". Passed in, so the same input always gives the same result.
+ * @property {number} accept_minutes
+ * @property {string} today
  */
 
-/**
- * Companies that can stand in for each other.
- * @typedef {{ for: string, any_of: { host: string, name: string }[], switch_minutes?: number }} Group
- */
+/** @typedef {{ for: string, any_of: { host: string, name: string }[], switch_minutes?: number }} Group */
 
 /**
- * A company's answer, or only `missing` with the reason there is none. Section 6.4 of the architecture.
  * @typedef {object} Answer
  * @property {string} [missing]
  * @property {string} [format]
@@ -30,10 +23,10 @@ import { companyId } from "./host.js";
  * @property {number} [back_after_minutes]
  * @property {string} [hosting]
  * @property {Group[]} [needs]
- * @property {boolean} [needs_left_out] True when the supplier needs companies that `needs` doesn't name.
+ * @property {boolean} [needs_left_out]
  * @property {string} [reviewed_on]
- * @property {string[]} [serves] Hosts of customers that agreed to be named. Never changes a verdict.
- * @property {"user"} [from] Set on the user's own reading.
+ * @property {string[]} [serves]
+ * @property {"user"} [from]
  */
 
 export const FORMAT = "fallback-answer/1";
@@ -41,17 +34,16 @@ export const MAX_AGE_DAYS = 365;
 
 const MAX_GROUPS = 6;
 const MAX_COMPANIES_IN_GROUP = 6;
-const CLOCK_SLACK_DAYS = 1; // The supplier may be a day ahead of the user's time zone.
+const CLOCK_SLACK_DAYS = 1;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const HAS_NOTHING_TO_SAY = ["unknown", "declined"];
 const SAYS_WHAT_HAPPENS = ["works", "stops", "recovers"];
 
 /**
- * Why an answer can't be used, or null when it can.
  * @param {Answer | undefined} answer
  * @param {Question} question
- * @param {string} host The company ID it was filed under.
+ * @param {string} host
  * @returns {string | null}
  */
 export function answerProblem(answer, question, host) {
@@ -75,13 +67,10 @@ export function answerProblem(answer, question, host) {
   return isTheFailedCompany && answer.answer !== "stops" ? "failed company says it is up" : null;
 }
 
-/**
- * How long a usable answer says the company is down, in minutes from the start of the failure.
- * @param {Answer} answer
- */
+/** @param {Answer} answer */
 export function statedDowntime(answer) {
   if (answer.answer === "works") return 0;
-  if (answer.answer === "stops") return Infinity; // Whatever else it says.
+  if (answer.answer === "stops") return Infinity;
   return answer.back_after_minutes ?? Infinity;
 }
 
@@ -89,7 +78,6 @@ export function isWholeNumber(value, least) {
   return Number.isInteger(value) && value >= least;
 }
 
-/** Whether text is a real date written as 2026-12-23. */
 export function isDate(text) {
   return !Number.isNaN(dayNumber(text));
 }
@@ -103,9 +91,8 @@ function isForThisDrill(asked, question) {
 }
 
 /**
- * What is wrong with the companies an answer lists, for the person who wrote it. Null when nothing is.
  * @param {unknown} needs
- * @param {string} host The company ID the answer was filed under.
+ * @param {string} host
  * @returns {string | null}
  */
 export function needsProblem(needs, host) {
@@ -151,7 +138,6 @@ function daysBetween(earlier, later) {
 function dayNumber(text) {
   if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return NaN;
   const date = new Date(`${text}T00:00:00Z`);
-  // JavaScript turns 31 February into 3 March, so check that the date survived.
   const isReal = !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
   return isReal ? date.getTime() / MS_PER_DAY : NaN;
 }

@@ -1,5 +1,3 @@
-// The frame around the page: tabs, the side bar, the fixed bar and the two themes, in a real browser.
-
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { launchBrowser, startSites } from "../support/sites.js";
@@ -32,7 +30,6 @@ async function openPage(t, { path = "/", viewport = DESK, ...options } = {}) {
 const TABS = ["About", "Drill", "Assistant", "How it works", "Proof"];
 const TOOLS = ["Compare contracts", "Your AI key"];
 const tab = (page, name) => page.locator("#tabs a", { hasText: name });
-/** The browser switches tabs just after the click, so this waits for it. */
 async function openTab(page, name) {
   await tab(page, name).click();
   await page.locator("#bar-title", { hasText: name }).waitFor();
@@ -91,7 +88,6 @@ test("a reload brings the verdict into view, without a ring around it", async (t
   const page = await openPage(t, { viewport: PHONE });
   await runDrill(page);
   assert.equal(await page.evaluate(() => document.activeElement.id), "verdict-title");
-  // Every look that Playwright takes counts as a visitor's touch, so the page reports by itself.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const title = document.querySelector("#verdict-title");
@@ -122,7 +118,7 @@ describe("the drill, seen from another tab", () => {
     await openTab(page, "Assistant");
     assert.equal(await chip.textContent(), "Drill: waiting for your approval");
     await chip.click();
-    await page.click("#ask"); // Waits for the drill's tab.
+    await page.click("#ask");
     await page.locator("#so-far").waitFor();
     await page.click("#ask");
     await page.locator("#verdict").waitFor();
@@ -213,7 +209,7 @@ describe("odd sizes", () => {
       await page.selectOption("[name=backup]", { label: "Another supplier…" });
       await page.fill("#backup-address", `https://a-supplier-with-a-rather-long-name.${"very-".repeat(8)}long.example`);
       await page.click("#run");
-      await page.click("#ask"); // The supplier with the long address never answers, so nobody else is asked.
+      await page.click("#ask");
       await page.locator("#verdict").waitFor();
       const unreachable = await page.evaluate(() => {
         const panel = document.querySelector(".panel");

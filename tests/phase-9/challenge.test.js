@@ -1,6 +1,3 @@
-// Step C of phase 9 on the page: every need is asked about and ends with a true status, the second question
-// goes to the right company, and the finding is where the visitor looks first.
-
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
@@ -15,10 +12,9 @@ const NEEDS = ["We send 25,000 codes an hour", "mostly on Saturday night"];
 let browser;
 let sites;
 let page;
-let changeReply; // Lets one test make the scripted model misbehave.
+let changeReply;
 const model = scriptedModel({ change: (...args) => changeReply(...args) });
 
-/** A company that the backup also needs, listed before its telecom. */
 const checksFacts = (host) => ({
   service: "Fraud checks",
   plan: "All",
@@ -55,7 +51,6 @@ async function runWithNote(note = NOTE, on = sites) {
   await page.fill("#note", note);
 }
 
-/** The challenger calls `tool` its own way, once. */
 function insteadOf(tool, args) {
   changeReply = (normal, input) => {
     const [call] = normal.tools ?? [];
@@ -63,7 +58,7 @@ function insteadOf(tool, args) {
   };
 }
 
-describe("T9.13 the needs are shown before anyone is asked", () => {
+describe("the needs are shown before anyone is asked", () => {
   test("also the one that the model leaves out", async () => {
     insteadOf("website_split_note", () => ({ needs: [NEEDS[0]] }));
     await runWithNote();
@@ -88,8 +83,7 @@ describe("T9.13 the needs are shown before anyone is asked", () => {
   });
 });
 
-describe("T9.14 the second question goes to the company that the reply depends on", () => {
-  /** The backup needs Quick Checks first and its telecom last. */
+describe("the second question goes to the company that the reply depends on", () => {
   const listed = (change) => ({
     "backup-two": (folder, host) =>
       editJson(join(folder, "facts.json"), (facts) => {
@@ -168,7 +162,7 @@ describe("T9.14 the second question goes to the company that the reply depends o
   });
 });
 
-test("T9.76 when a company replied and our agents misquoted it, the page says so and points at the reply", async () => {
+test("when a company replied and our agents misquoted it, the page says so and points at the reply", async () => {
   changeReply = (normal, input) => {
     const [call] = normal.tools ?? [];
     if (!isChallenger(input) || call?.[0] !== "website_report_findings" || !hasResult(input, "website_follow_up"))
@@ -199,7 +193,7 @@ test("T9.76 when a company replied and our agents misquoted it, the page says so
   await check();
 });
 
-test("T9.67 when nobody says that two amounts are separate, the page shows both and whom to ask", async () => {
+test("when nobody says that two amounts are separate, the page shows both and whom to ask", async () => {
   changeReply = (normal, input) =>
     input.tools ? normal : { text: normal.text.replace(/The 10,000 [^.]*set aside[^.]*\./, "") };
   await runWithNote();
@@ -215,7 +209,7 @@ test("T9.67 when nobody says that two amounts are separate, the page shows both 
   );
 });
 
-test("T9.16 the label and what isn't covered stand under the headline on a small phone, and the tick is gone", async () => {
+test("the label and what isn't covered stand under the headline on a small phone, and the tick is gone", async () => {
   await page.setViewportSize({ width: 360, height: 740 });
   await runWithNote();
   const mark = () => page.locator("#verdict .shape use").getAttribute("href");
@@ -225,7 +219,6 @@ test("T9.16 the label and what isn't covered stand under the headline on a small
   assert.equal(await labelOn(page), "No");
   assert.equal(await mark(), "#shape-dont_count");
 
-  // 10,000 set aside and 20,000 more is enough, so the model's "no" on the amount doesn't stand (T9.86).
   const causes = await page.locator("#causes li").allTextContents();
   assert.match(causes[0], new RegExp(`${NAMES["telecom-u"]} says no. ".*closed at night`));
   assert.match(causes[1], /^Unknown "We send 25,000 codes an hour": .*20,000 texts an hour/);
@@ -243,9 +236,8 @@ test("T9.16 the label and what isn't covered stand under the headline on a small
   assert.equal(await mark(), "#shape-holds", "the user has settled it, so the tick is back");
 });
 
-describe("T9.17 stopped after any step, every need has a true status", () => {
+describe("stopped after any step, every need has a true status", () => {
   const TELECOM = "telecom-u";
-  // The step that never ends, and what is true by then.
   const steps = {
     "the backup is thinking": { hangs: (input) => !input.tools, statuses: ["no reply", "no reply"], cards: 1 },
     "the backup has replied": {
@@ -295,7 +287,7 @@ describe("T9.17 stopped after any step, every need has a true status", () => {
   }
 });
 
-describe("T9.36 a fact that a company gives only when asked", () => {
+describe("a fact that a company gives only when asked", () => {
   const FACT = "a new one waits about two hours";
 
   test("isn't on its page or in its facts, and its page says that there is more to ask", async () => {
@@ -320,8 +312,7 @@ describe("T9.36 a fact that a company gives only when asked", () => {
   });
 });
 
-describe("T9.74 'Clear everything' ends the challenge that is running", () => {
-  /** A drill and a challenge work as on a new page, and nothing of the old one is left. */
+describe("'Clear everything' ends the challenge that is running", () => {
   async function assertFreshStart() {
     await page.locator("#run:enabled").waitFor();
     await runSecondBackup(page, sites);
@@ -368,7 +359,7 @@ describe("T9.74 'Clear everything' ends the challenge that is running", () => {
   });
 });
 
-test("T9.79 what was found isn't said a third time, and the full replies are one click away", async () => {
+test("what was found isn't said a third time, and the full replies are one click away", async () => {
   await runWithNote();
   await challenge(page, [true, true]);
   const end = await page.locator(".doubt .comes-to .words").textContent();
@@ -382,7 +373,7 @@ test("T9.79 what was found isn't said a third time, and the full replies are one
   assert.equal(await replies.locator(".reply").first().isVisible(), true, "it closed by itself");
 });
 
-test("T9.18 each reply says that an AI model wrote it, with its facts, and the card says who pays", async () => {
+test("each reply says that an AI model wrote it, with its facts, and the card says who pays", async () => {
   await runWithNote();
   await page.click("#start-challenge");
   assert.match(await page.textContent("#who-pays"), /this site's free AI allowance/);

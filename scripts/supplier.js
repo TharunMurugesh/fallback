@@ -1,6 +1,3 @@
-// Builds one supplier's site from its facts, and shows what it would answer. The guide is kit/README.md.
-//   npm run supplier -- "Company name" facts.json out-folder
-
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { answerDrill } from "../kit/answer-drill.js";
@@ -13,17 +10,14 @@ import { Validator } from "../vendor/json-schema/index.js";
 import { buildSupplier, checkNothingLeft } from "./build.js";
 import { MODELS } from "./local-proxy.js";
 
-const LENGTHS = [30, 240, 1440]; // The ones Fallback offers, in minutes.
-const NO_ONE = "not-listed.example"; // Stands for every failure the facts don't mention.
-const YOU = "you.example"; // The site has no address yet.
+const LENGTHS = [30, 240, 1440];
+const NO_ONE = "not-listed.example";
+const YOU = "you.example";
 
 const schema = JSON.parse(readFileSync(new URL("../format/fallback-answer-1.schema.json", import.meta.url), "utf8"));
 const checkReply = createReplyChecker(Validator, schema);
 
-/**
- * What these facts would answer, checked with the same code the page uses.
- * @returns {{ failure: string, lasts_minutes: number, says: string, problem: string | null, fix: string }[]}
- */
+/** @returns {{ failure: string, lasts_minutes: number, says: string, problem: string | null, fix: string }[]} */
 export function tryFacts(facts, today) {
   if (typeof facts.answers !== "object" || facts.answers === null) throw new Error('facts.json needs "answers"');
   for (const written of Object.keys(facts.answers)) checkAddress(written);
@@ -41,7 +35,6 @@ export function tryFacts(facts, today) {
   );
 }
 
-/** A drill names the failed company in one way only. Written in any other, the answer would never be given. */
 function checkAddress(written) {
   if (companyId(written) === written) return;
   const { host } = readAddress(written);
@@ -49,7 +42,6 @@ function checkAddress(written) {
   throw new Error(`facts.json: no drill would match "${written}" under "answers". ${fix}`);
 }
 
-/** Why a drill wouldn't count this answer, or null. Saying "unknown" or "declined" is fine. */
 function problemWith(answer, question, facts) {
   if (answer.missing) return answer;
   const missing = answerProblem(answer, question, YOU);
@@ -65,7 +57,6 @@ function problemWith(answer, question, facts) {
   };
 }
 
-/** Reads a facts file, and names it when it can't be read. */
 function readFacts(path) {
   let text;
   try {
@@ -80,9 +71,7 @@ function readFacts(path) {
   }
 }
 
-/** Builds the site only when every answer can be used. */
 export function makeSupplierSite({ brand, facts, out, today }) {
-  // It goes into the page's HTML and the agent's instructions.
   if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'-]{0,59}$/u.test(brand)) {
     throw new Error("Use letters, digits, spaces and . , & ' - in the company's name, 60 at most");
   }
@@ -106,7 +95,7 @@ export function makeSupplierSite({ brand, facts, out, today }) {
     buildSupplier(out, { id, brand, facts, model: MODELS.default });
     checkNothingLeft(out);
   } catch (error) {
-    rmSync(out, { recursive: true, force: true }); // It was empty before. A half-built site must not be uploaded.
+    rmSync(out, { recursive: true, force: true });
     throw error;
   }
   return answers;

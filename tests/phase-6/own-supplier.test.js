@@ -1,6 +1,3 @@
-// A visitor's own suppliers: pasted by address, asked only after a card, and told apart when they
-// can't answer.
-
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -10,7 +7,6 @@ import { challenge, headline, openPage, runDrill, saved } from "../support/page.
 import { editFile, fromTheKit, launchBrowser, startSites } from "../support/sites.js";
 
 const CLOUD_X = "cloud-x.example";
-/** What a stranger would write after reading kit/README.md. */
 const theirFacts = (host) => ({
   service: "Login codes by text",
   plan: "All",
@@ -22,7 +18,6 @@ const theirFacts = (host) => ({
   agent_facts: ["New standby customers can send up to 10,000 codes an hour. We can add more, if our telecom has room."],
 });
 
-/** A supplier that answers with its own code, and has never seen the kit (FR-59). */
 const withItsOwnCode = (folder) =>
   editFile(
     join(folder, "bridge/bridge-actions.js"),
@@ -57,7 +52,6 @@ after(async () => {
   await sites?.close();
 });
 
-/** A new visitor on the page, who leaves again after the test. */
 async function visit(t, options = { viewport: { width: 1366, height: 900 } }) {
   const page = await openPage(browser, sites.url("fallback"), options);
   t.after(() => page.context().close());
@@ -67,7 +61,6 @@ async function paste(page, field, address) {
   await page.selectOption(`[name=${field}]`, { label: "Another supplier…" });
   await page.fill(`#${field}-address`, address);
 }
-/** The sites this visitor's page contacts from now on. The server's own log has the other tests' visitors in it too. */
 function contacts(page) {
   const names = new Set();
   page.on("request", (request) => names.add(new URL(request.url()).host.split(".")[0]));
@@ -75,7 +68,7 @@ function contacts(page) {
 }
 const errorAt = (page, field) => page.textContent(`#${field}-address-error`);
 
-describe("T6.1 a pasted supplier built from the kit works in a drill after approval", { concurrency: 3 }, () => {
+describe("a pasted supplier built from the kit works in a drill after approval", { concurrency: 3 }, () => {
   test("nobody is contacted before the card, which shows only the address", async (t) => {
     const page = await visit(t);
     const contacted = contacts(page);
@@ -94,10 +87,9 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
   test("it gets a verdict like any other, and can be challenged", async (t) => {
     const page = await visit(t);
     await paste(page, "backup", sites.url("theirs"));
-    await runDrill(page); // Without pressing "Use this supplier" first.
+    await runDrill(page);
     assert.match(await headline(page), /^Stays up if Cloud X fails, on theirs\.localhost:\d+'s word$/);
     assert.equal(await page.locator("#try-another").count(), 0, "a made-up supplier was offered beside a real one");
-    // Our own list decides what a company we know is called.
     const evidence = await page.innerText("#evidence");
     assert.ok(evidence.includes(NAMES["telecom-u"]) && !evidence.includes("Their name for it"));
 
@@ -120,7 +112,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     await page.press("#main-address", "Enter");
     await paste(page, "backup", sites.url("theirs"));
     await page.press("#backup-address", "Enter");
-    await page.selectOption("[name=failure]", { label: "Another company…" }); // Both have an answer about this one.
+    await page.selectOption("[name=failure]", { label: "Another company…" });
     await page.fill("#failure-name", "Cloud X");
     await page.fill("#failure-address", CLOUD_X);
     await runDrill(page);
@@ -149,10 +141,9 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     );
     await page.click("#ask");
     await page.locator("#verdict").waitFor();
-    assert.equal(await headline(page), "Not known"); // Our suppliers have nothing on file about it.
+    assert.equal(await headline(page), "Not known");
     assert.match(await page.innerText("#evidence"), /Doesn't know/);
 
-    // Another failure takes its own name with it.
     await page.selectOption("[name=failure]", { label: NAMES["telecom-t"] });
     assert.ok((await page.textContent("#summary")).startsWith(`${NAMES["telecom-t"]} fails`));
     await page.selectOption("[name=failure]", { label: "Our payment provider" });
@@ -163,7 +154,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
     const page = await visit(t, { viewport: { width: 360, height: 740 } });
     await page.click("#change");
     await paste(page, "backup", "http://supplier.example");
-    await page.click("#change"); // Closed again, so the box is out of sight.
+    await page.click("#change");
     await page.click("#run");
     assert.match(await errorAt(page, "backup"), /only asks sites that use https/);
     assert.equal(await page.isVisible("#backup-address"), true);
@@ -179,7 +170,7 @@ describe("T6.1 a pasted supplier built from the kit works in a drill after appro
   });
 });
 
-test("T6.2 a site without the format and a site that is down get different messages", async (t) => {
+test("a site without the format and a site that is down get different messages", async (t) => {
   const page = await visit(t);
   await page.selectOption("[name=failure]", { label: "Another company…" });
   await page.fill("#failure-name", "Big Cloud");
@@ -196,12 +187,11 @@ test("T6.2 a site without the format and a site that is down get different messa
   assert.ok(verdict.includes(`${sites.host("down")} didn't answer.`));
 });
 
-describe("T6.1 what counts as an address", () => {
+describe("what counts as an address", () => {
   const good = {
     "supplier.example": "supplier.example",
     " https://Supplier.Example/?a=1#b ": "supplier.example",
     "https://supplier.example.": "supplier.example",
-    // Look-alike letters show in their encoded form, so they stand out.
     "https://suррlier.example": "xn--sulier-crfa.example",
   };
   for (const [typed, host] of Object.entries(good)) {

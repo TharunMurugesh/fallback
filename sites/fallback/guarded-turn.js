@@ -1,13 +1,10 @@
 // @ts-check
-// One turn of the runtime that stands apart from the chat and behind the guard. A challenge is one, and so is
-// reading a pasted list. The order in which things are put back matters, so it is written down once, here.
 
 import { Guard } from "./guard.js";
 
 export class GuardedTurn {
-  /** What the model's provider answered when the turn broke. @type {{ status?: number, message: string } | null} */
+  /** @type {{ status?: number, message: string } | null} */
   error = null;
-  /** The turn ended by itself. */
   isDone = false;
   /** @type {Guard} */
   guard;
@@ -16,7 +13,10 @@ export class GuardedTurn {
   #stopNow = () => {};
   #stopped;
 
-  /** @param {any} engine The runtime's engine. @param {string | null} ticket What our proxy set aside for it. */
+  /**
+   * @param {any} engine
+   * @param {string | null} ticket
+   */
   constructor(engine, ticket) {
     this.#engine = engine;
     this.#stopped = new Promise((resolve) => {
@@ -33,9 +33,9 @@ export class GuardedTurn {
 
   /**
    * @param {string} message
-   * @param {() => string} [closingWords] What the chat remembers of it. Without this, it remembers nothing.
-   * @param {() => void} [onEnd] Told when the turn has really ended, which can be later than the promise.
-   * @returns {Promise<void>} Settles as soon as the turn has ended or was stopped. It never rejects.
+   * @param {() => string} [closingWords]
+   * @param {() => void} [onEnd]
+   * @returns {Promise<void>}
    */
   run(message, closingWords, onEnd = () => {}) {
     const engine = this.#engine;
@@ -51,7 +51,6 @@ export class GuardedTurn {
         this.error = { status: error?.status, message: String(error?.message ?? error) };
       })
       .finally(() => {
-        // Only now. An abandoned turn keeps going, and must stay blocked until it has ended.
         this.guard.finish();
         globalThis.fetch = this.#realFetch;
         engine.history =

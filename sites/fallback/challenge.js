@@ -1,6 +1,4 @@
 // @ts-check
-// Runs one challenge: our agents ask the supplier's own assistant, then the company that its reply depends on.
-// It takes over the runtime's three prompts and never edits its files. Section 5 of docs/architecture.md.
 
 import { setDesk } from "./challenge-desk.js";
 import { originOf } from "./core/host.js";
@@ -10,9 +8,9 @@ import { agentFacts } from "./published.js";
 import { setActionWindowPrompt } from "./runtime/action-transport.js";
 import { conclusion } from "./words.js";
 
-const SLOTS = ["supplier", "company_behind"]; // The names in fallback_assistant.hocon.
+const SLOTS = ["supplier", "company_behind"];
 const MESSAGE = "Challenge the result on the page.";
-const CHALLENGER = "challenger"; // Our own agent, in the same file.
+const CHALLENGER = "challenger";
 
 /** @typedef {{ host: string, name: string, network: string }} Company */
 /** @typedef {{ supplier: Company, behind: (Company & { for: string, canBeAsked: boolean })[] }} Companies */
@@ -21,22 +19,18 @@ const CHALLENGER = "challenger"; // Our own agent, in the same file.
 
 /**
  * @typedef {object} Outcome
- * @property {string} handover What the lead asked the challenger for.
- * @property {Reply[]} replies One for each company asked, in order. `reply` is null when none came.
+ * @property {string} handover
+ * @property {Reply[]} replies
  * @property {{ host: string, question: string, by: "visitor" | "page", why: string }[]} notAsked
- * @property {Need[]} needs How far each need of the visitor got. True after any step, also when it was stopped.
- * @property {string[]} leftOut Parts of the note that nobody took for a need.
+ * @property {Need[]} needs
+ * @property {string[]} leftOut
  * @property {import("./guard.js").StopReason | "error" | null} stopped
- * @property {{ status?: number, message: string } | null} error What the model's provider answered, for example.
+ * @property {{ status?: number, message: string } | null} error
  * @property {number} modelCalls
  * @property {string} model
- *
- * What our own agents say at the end isn't here. Nobody checks that text, and a tester was once told that a
- * need was met when the list said otherwise. Code writes the closing words instead, from the needs.
  */
 
 export class Challenger {
-  /** True until the runtime's turn has really ended, which can be later than the outcome. */
   busy = false;
   #engine;
   #showCard;
@@ -45,12 +39,11 @@ export class Challenger {
   #run = /** @type {any} */ (null);
 
   /**
-   * @param {any} engine The runtime's engine, with its network loaded.
+   * @param {any} engine
    * @param {object} page
-   * @param {(card: { host: string, question: string }) => Promise<boolean>} page.showCard Asks the visitor.
+   * @param {(card: { host: string, question: string }) => Promise<boolean>} page.showCard
    * @param {(progress: { replies: Reply[], needs: Need[], leftOut: string[] }) => void} [page.onProgress]
-   *   Told after every step: the note is split, a company is asked, it replies, the findings are in.
-   * @param {() => void} [page.onIdle] Told when another challenge can start.
+   * @param {() => void} [page.onIdle]
    */
   constructor(engine, { showCard, onProgress = () => {}, onIdle = () => {} }) {
     this.#engine = engine;
@@ -58,9 +51,7 @@ export class Challenger {
     this.#onProgress = onProgress;
     this.#onIdle = onIdle;
     engine.onConsent = (info) => this.#onConsent(info);
-    engine.onLinkRequired = async () => null; // Never ask the visitor to type an address.
-    // The runtime would write down whom it links to, and a tab closed during a challenge would leave the
-    // visitor's suppliers in the browser. It reads the link from memory first, so nothing needs it.
+    engine.onLinkRequired = async () => null;
     engine._persistLink = async () => {};
     setActionWindowPrompt(() => Promise.reject(new Error("Pop-ups aren't allowed here")));
     this.#emptySlots();
@@ -68,11 +59,10 @@ export class Challenger {
 
   /**
    * @param {Companies} companies
-   * @param {string} note What the visitor wrote about how they use the supplier.
-   * @param {string | null} [ticket] What the free model's proxy set aside for it.
-   * @param {string} [failure] The name of the company that fails, to ask whether they can take a new customer
-   *   on without it (FR-76). Without a name, that isn't asked.
-   * @returns {Promise<Outcome>} It settles as soon as the challenge is stopped, and never rejects.
+   * @param {string} note
+   * @param {string | null} [ticket]
+   * @param {string} [failure]
+   * @returns {Promise<Outcome>}
    */
   run({ supplier, behind }, note, ticket = null, failure = "") {
     if (this.busy) throw new Error("A challenge is still running");
@@ -83,9 +73,8 @@ export class Challenger {
     const run = {
       supplier,
       behind,
-      /** The company that the reply depends on, once our challenger has named it. */
       followed: /** @type {Company | null} */ (null),
-      wasSentBack: false, // It reported that something depends on a company it didn't ask.
+      wasSentBack: false,
       needs: new Needs(
         note,
         failure,
@@ -95,7 +84,7 @@ export class Challenger {
       guard,
       replies: [],
       notAsked: [],
-      /** Each company's published facts, on their way. They never reject. @type {Promise<void>[]} */
+      /** @type {Promise<void>[]} */
       reading: [],
       calls: new Map(),
       handover: "",
@@ -118,7 +107,6 @@ export class Challenger {
         this.#onIdle();
       },
     );
-    // A stopped challenge has to end at once, so it goes without what hasn't arrived.
     const ready = settled.then(() => (guard.stopped ? undefined : Promise.all(run.reading)));
     return ready.then(() => ({
       handover: run.handover,
@@ -133,12 +121,10 @@ export class Challenger {
     }));
   }
 
-  /** Stops the running challenge, for example because the visitor changed the drill. */
   stop() {
     this.#run?.guard.stop("user");
   }
 
-  /** The runtime asks this before it contacts another site. Outside a challenge the answer is no. */
   async #onConsent({ kind, peerOrigin: host, requestText: question }) {
     const run = this.#run;
     if (!run || run.guard.stopped) return "decline";
@@ -167,15 +153,10 @@ export class Challenger {
     return "allow";
   }
 
-  /**
-   * Copies each reply from the runtime's record of the call, not from our agents' retelling. Only the
-   * company's front agent counts, and that is the one the call itself started.
-   */
   #onTrace(event) {
     const run = this.#run;
     if (!run || run.guard.stopped) return;
     if (event.kind === "remote_call" && event.phase === "start") run.calls.set(event.id, event.peerOrigin);
-    // The runtime writes `origin`, so a company's network can't pass its text off as ours.
     const isOurs = event.origin === location.host;
     if (isOurs && event.kind === "tool" && event.phase === "start" && event.tool === CHALLENGER) {
       run.handover = String(event.args?.request ?? "");
@@ -192,11 +173,7 @@ export class Challenger {
     this.#onProgress({ replies: structuredClone(replies), needs: needs.list, leftOut: [...needs.leftOut] });
   }
 
-  /**
-   * What our challenger can do while this challenge runs. Each answer names the next step, and none of
-   * them settles anything: needs.js decides what the findings are worth.
-   * @returns {import("./challenge-desk.js").Desk}
-   */
+  /** @returns {import("./challenge-desk.js").Desk} */
   #deskFor(run) {
     const { supplier, behind, needs, replies, guard } = run;
     const refused = (next_step) => ({ next_step });
@@ -226,7 +203,6 @@ export class Challenger {
         if (!needs.passOn(named.host, dependent, jobOf(named)))
           return refused(`The supplier's reply leaves nothing to this company, so it isn't asked. ${REPORT}`);
         this.#tell(run);
-        // Only the supplier knows how it takes customers on. A second card for that would waste an approval.
         if (needs.stillToAsk.length === 0) return refused(`Nothing is left to ask this company. ${REPORT}`);
         if (!named.canBeAsked) return refused(`This company can't be asked. ${REPORT}`);
         run.followed = named;
@@ -244,7 +220,6 @@ export class Challenger {
           ({ text, status, quote }) => status === "depends" && quote !== "" && !needs.isAboutTheFailure(text),
         );
         const canBeAsked = behind.filter((company) => company.canBeAsked && needs.handsOver(jobOf(company)));
-        // Once only, so a model that sees nothing to ask can still finish.
         if (missed !== -1 && !run.followed && !run.wasSentBack && canBeAsked.length > 0 && !guard.stopped) {
           run.wasSentBack = true;
           const jobs = canBeAsked.map(({ name, for: job }) => (job ? `${name} (${job})` : name)).join(", ");
@@ -261,12 +236,10 @@ export class Challenger {
     };
   }
 
-  /** The runtime reads a slot when the partner is called, so the second one can wait for the first reply. */
   #fillSlot(slot, { host, network }) {
     this.#engine.top.network.setLink(slot, `${originOf(host)}/${network}`);
   }
 
-  /** The runtime would use a link saved in the browser, such as one from an older version of this page. */
   #emptySlots() {
     const { base, network } = this.#engine.top;
     for (const slot of SLOTS) {
@@ -276,26 +249,21 @@ export class Challenger {
   }
 }
 
-/** What a company is and does, in the words that a supplier would use for it. */
 const jobOf = (/** @type {any} */ { name, service, for: job }) => [name, service, job].filter(Boolean).join(" ");
 
-/** What the chat remembers of a challenge, so that the visitor can ask about it. */
 function closingWords({ supplier, behind, needs, replies }, note) {
   const names = new Map([supplier, ...behind].map(({ host, name }) => [host, name]));
   return conclusion({ note, supplier: supplier.host, needs: needs.list, replies }, (host) => names.get(host) ?? host);
 }
 
-/** Why the page won't even show a card, or "" when it will. */
 function refusal({ supplier, followed, replies }, host, question) {
   if (host === supplier.host) return "";
   if (host !== followed?.host) return "it isn't a company in this drill";
-  // Asked at the same time, the second question couldn't follow from the first reply.
   if (!replies.some((entry) => entry.host === supplier.host && entry.reply)) return "the supplier hasn't replied yet";
   if (namesSupplier(question, supplier)) return "the question names your supplier";
   return "";
 }
 
-/** By name, and forgiving, because a model may shorten "Umberfell Telecom Ltd". */
 function findCompany(behind, name) {
   const plain = (text) =>
     String(text)
@@ -309,7 +277,6 @@ function findCompany(behind, name) {
   return partly.length === 1 ? partly[0] : null;
 }
 
-/** We don't tell a company who relies on it (QR-33). */
 function namesSupplier(question, { host, name }) {
   const words = (text) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   const label = host.split(".")[0];
