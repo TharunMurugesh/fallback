@@ -1,0 +1,120 @@
+{
+  "read_on": "2027-01-01",
+  "question": "Two suppliers of text messages or login codes, chosen as each other's backup: how often does the public list of both name the same company as the host of their service?",
+  "chosen": "Every supplier whose own public list we found by searching for about an hour, and could read. It isn't a random sample, and it has no supplier that publishes no list.",
+  "counted": "A company counts as a host when the supplier's list gives it as the cloud, the servers or the data centre of its text messages, or of all its services. A cloud used only for email, speech, backups, analytics or another product doesn't count.",
+  "suppliers": [
+    {
+      "name": "Twilio",
+      "list": "https://www.twilio.com/en-us/legal/sub-processors",
+      "dated": "December 2026",
+      "hosts": ["Amazon Web Services"],
+      "says": "AWS, all services and products: core cloud hosting and data storage infrastructure"
+    },
+    {
+      "name": "Plivo",
+      "list": "https://www.plivo.com/legal/subprocessors/",
+      "dated": "13 August 2025",
+      "hosts": ["Amazon Web Services"],
+      "says": "Provide our cloud infrastructure environment and storage of our customer data"
+    },
+    {
+      "name": "ClickSend",
+      "list": "https://www.clicksend.com/en/legal/subprocessors/",
+      "dated": null,
+      "hosts": ["Amazon Web Services"],
+      "says": "Personal data contained in communications: cloud storage, debugging and monitoring, support"
+    },
+    {
+      "name": "Telnyx",
+      "list": "https://telnyx.com/legal/subprocessors",
+      "dated": "13 November 2026",
+      "hosts": ["Amazon Web Services", "IBM Cloud", "Microsoft Azure"],
+      "says": "AWS: cloud hosting for applications and messaging. IBM: public cloud hosting of messaging platform. Microsoft: Azure infrastructure hosting"
+    },
+    {
+      "name": "CM.com",
+      "list": "https://www.cm.com/cdn/web/en/file/subprocessors-2026-5.pdf",
+      "dated": "7 May 2026",
+      "hosts": [],
+      "says": "For SMS it names no host, only Cloudflare for an optional address. Amazon, Google and Microsoft are there for other products"
+    },
+    {
+      "name": "Helo.ai",
+      "list": "https://helo.ai/company/legal/subprocessor-list",
+      "dated": "9 May 2025",
+      "hosts": ["Amazon Web Services", "Google Cloud"],
+      "says": "AWS: cloud infrastructure, virtual servers and data storage. Google: hosting of select services"
+    },
+    {
+      "name": "Bandwidth",
+      "list": "https://www.bandwidth.com/legal/subprocessors/",
+      "dated": "31 March 2026",
+      "hosts": ["Amazon Web Services"],
+      "says": "Hosted software infrastructure for all processor services"
+    },
+    {
+      "name": "Infobip",
+      "list": "https://www.infobip.com/policies/processors",
+      "dated": null,
+      "hosts": ["Amazon Web Services", "Google Cloud", "Microsoft Azure"],
+      "says": "Each for cloud services such as storage, computing and hosting. It also has more than 40 data centres of its own"
+    },
+    {
+      "name": "Bird",
+      "list": "https://bird.com/legal/subprocessors.md",
+      "dated": "11 November 2026",
+      "hosts": ["Amazon Web Services", "Google Cloud"],
+      "says": "AWS, all services: cloud hosting. Google, SMS: cloud hosting"
+    },
+    {
+      "name": "SMSBAT",
+      "list": "https://smsbat.com/policies/processors/",
+      "dated": "26 October 2026",
+      "hosts": ["Hetzner", "SIM-Networks"],
+      "says": "Hetzner: core cloud hosting. SIM-Networks: data centre for its own servers. Amazon is there only for backups and attachments"
+    },
+    {
+      "name": "Authyo",
+      "list": "https://authyo.io/subprocessors/",
+      "dated": "6 October 2026",
+      "hosts": ["E2E Networks"],
+      "says": "E2E Networks hosts the database. Amazon is there only for login codes by email"
+    },
+    {
+      "name": "LINK Mobility",
+      "list": "https://assets.linkmobility.com/x/3c4a4a547e/link-subprocessors-list-group-16dec26.pdf",
+      "dated": "16 December 2026",
+      "hosts": ["Microsoft Azure"],
+      "says": "Its messaging gateways run on Azure and on its own servers. Amazon and Google host other products"
+    },
+    {
+      "name": "Esendex",
+      "list": "https://enhancedsupport.esendex.co.uk/sub-processors/",
+      "dated": null,
+      "hosts": ["Microsoft Azure"],
+      "suppliers_it_uses": ["Bandwidth", "Bird", "CM.com", "Infobip"],
+      "says": "Azure: hosting provider. It also names four other suppliers in this table as ones that carry its messages. Bird is there under its old name, MessageBird"
+    },
+    {
+      "name": "GatewayAPI",
+      "list": "https://onlinecity.io/de/rechtliche-dokumente/gatewayapi/dpa",
+      "dated": "5 August 2026",
+      "hosts": ["Google Cloud"],
+      "says": "Google's data centres in the EU hold the communication database. This is for its .com service"
+    },
+    {
+      "name": "Bulk SMS Global",
+      "list": "https://www.bulksmsglobal.org/gdpr-compliance",
+      "dated": null,
+      "hosts": ["Hetzner"],
+      "says": "Hetzner: server infrastructure"
+    }
+  ],
+  "left_out": [
+    { "name": "Sinch", "why": "Its own page refused to open. A copy by another site names Amazon and Google as hosts" },
+    { "name": "Vonage", "why": "Its own page refused to open. A copy by another site names Amazon as a host" },
+    { "name": "TextKit", "why": "Its page lists kinds of company, without names" },
+    { "name": "SMSAPI", "why": "It belongs to LINK Mobility, which is in the table" }
+  ]
+}

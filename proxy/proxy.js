@@ -37,6 +37,7 @@ const OWN_KEY = "To keep going now, add your own key in the AI model settings.";
  * @property {string[]} origins The sites that may use the proxy.
  * @property {string} model The one model a request may name. Whoever answers, the page always asks for this one.
  * @property {number} unitsPerVisitor For each day, at all providers together.
+ * @property {number} [timeToStart] How long a provider may take to begin. Only a trial on a slow model sets it.
  * @property {(ms: number) => Promise<unknown>} [wait]
  */
 
@@ -97,7 +98,7 @@ export async function handle(request, services) {
  * later call can't move, because the message would then be written by two models. The page starts a challenge again.
  */
 async function converse(input, { address, ticket }, services, offered, cors, timezone) {
-  const { counter, providers, unitsPerVisitor, wait = pause } = services;
+  const { counter, providers, unitsPerVisitor, wait = pause, timeToStart = TIME_TO_START } = services;
   const models = PROVIDERS.filter(({ id }) => providers.has(id)).map(({ model }) => model);
   const units = mostItCanCost(models, new TextEncoder().encode(JSON.stringify(input)).length, MAX_OUTPUT_TOKENS);
   const lastWords = input.messages.findLastIndex((message) => message?.role === "user");
@@ -118,7 +119,7 @@ async function converse(input, { address, ticket }, services, offered, cors, tim
       // When the reply doesn't say what it cost, or nobody waits for its end, the most it could cost stands.
       const cost = new CostReader(provider.model);
       const settle = () => (cost.units === null ? undefined : counter.settle(charge, cost.units));
-      const stream = await patiently(() => started(ask, question, cost, settle), wait);
+      const stream = await patiently(() => started(ask, question, cost, settle, timeToStart), wait);
       const headers = { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-store" };
       return new Response(stream, { headers: { ...headers, [MODEL_HEADER]: provider.model } });
     } catch (error) {
@@ -187,7 +188,7 @@ function isText(message) {
 }
 
 /** Waits for the first piece, so a provider that fails at once can still be replaced. */
-async function started(ask, input, cost, settle) {
+async function started(ask, input, cost, settle, timeToStart) {
   const abort = new AbortController();
   const late = new DOMException("The provider didn't start in time", "TimeoutError");
   let timer;
@@ -195,7 +196,7 @@ async function started(ask, input, cost, settle) {
     timer = setTimeout(() => {
       abort.abort(late);
       reject(late);
-    }, TIME_TO_START);
+    }, timeToStart);
   });
   const begin = async () => {
     const reader = (await ask(input, abort.signal)).getReader();

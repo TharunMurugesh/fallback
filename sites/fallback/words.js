@@ -359,6 +359,9 @@ const holdsIf = ({ result }, say) => {
 /** Beside a finding that only asking could give. Code decides when, in published.js (FR-101). */
 const UNPUBLISHED = "Not in its published answers. Its assistant told us.";
 
+/** Its assistant didn't know, and code found it in the published facts (FR-108). */
+const PUBLISHED = "Its assistant didn't tell us this. It is in its published answers.";
+
 /**
  * Why it is still open. Only a company that hasn't been asked about it "can settle this".
  * @param {import("./needs.js").Need} need
@@ -377,7 +380,7 @@ function unsettled({ quote, isMisquoted }, who) {
  */
 export function aboutNeed(need, name) {
   const { status, by, quote } = need;
-  const note = [need.note, need.isUnpublished && UNPUBLISHED].filter(Boolean).join(" ");
+  const note = [need.note, need.isUnpublished && UNPUBLISHED, need.isPublished && PUBLISHED].filter(Boolean).join(" ");
   const who = by === null ? "They" : name(by);
   const [label, said] = pick(
     {

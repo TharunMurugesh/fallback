@@ -12,7 +12,7 @@ import { scriptedModel } from "../../scripts/scripted-model.js";
 import { createSiteServer } from "../../scripts/serve.js";
 
 /**
- * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string, host: (site: string) => string) => void>, changes?: Record<string, (folder: string, host: (site: string) => string) => void>, ai?: object, unitsPerVisitor?: number, keys?: Record<string, string>, fetch?: typeof globalThis.fetch }} [extra]
+ * @param {{ handlers?: Record<string, import("node:http").RequestListener>, copies?: Record<string, (folder: string, host: (site: string) => string) => void>, changes?: Record<string, (folder: string, host: (site: string) => string) => void>, ai?: object, unitsPerVisitor?: number, keys?: Record<string, string>, timeToStart?: number, fetch?: typeof globalThis.fetch }} [extra]
  *   `handlers` answer for a site by code. `copies` start from Telecom T's built site and change it.
  *   `changes` edit one of our own built sites.
  *   `ai` stands for Cloudflare's models behind the proxy. `keys` and `fetch` add the other companies.
@@ -24,6 +24,7 @@ export async function startSites({
   ai = scriptedModel(),
   unitsPerVisitor,
   keys,
+  timeToStart,
   fetch,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "fallback-"));
@@ -32,6 +33,7 @@ export async function startSites({
     ai,
     unitsPerVisitor,
     keys,
+    timeToStart,
     fetch,
     origins: () => SITES.map((site) => `http://${host(site)}`),
   });

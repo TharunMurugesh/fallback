@@ -117,7 +117,11 @@ export const isRefused = ({ stopped }) =>
 export async function playCases(cases, design, ai, times = 1, isSlow = false, kept = []) {
   const isOurs = design === "agents";
   const changes = isSlow ? { fallback: allowMoreTime } : {};
-  const sites = isOurs ? await startSites({ ai, copies: copiesFor(cases), changes, unitsPerVisitor: 1_000_000 }) : null;
+  // A slow model can take longer to begin than the 25 seconds that the live proxy allows a provider.
+  const timeToStart = isSlow ? SLOW.limit : undefined;
+  const sites = isOurs
+    ? await startSites({ ai, copies: copiesFor(cases), changes, unitsPerVisitor: 1_000_000, timeToStart })
+    : null;
   const browser = isOurs ? await launchBrowser() : null;
   const isKept = ({ trial, time }) => kept.some((run) => run.case === trial.id && run.time === time + 1);
   const jobs = Array.from({ length: times }, (_, time) => cases.map((trial, index) => ({ trial, index, time })))

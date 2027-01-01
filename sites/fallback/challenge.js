@@ -6,6 +6,7 @@ import { setDesk } from "./challenge-desk.js";
 import { originOf } from "./core/host.js";
 import { GuardedTurn } from "./guarded-turn.js";
 import { Needs } from "./needs.js";
+import { agentFacts } from "./published.js";
 import { setActionWindowPrompt } from "./runtime/action-transport.js";
 import { conclusion } from "./words.js";
 
@@ -94,6 +95,8 @@ export class Challenger {
       guard,
       replies: [],
       notAsked: [],
+      /** Each company's published facts, on their way. They never reject. @type {Promise<void>[]} */
+      reading: [],
       calls: new Map(),
       handover: "",
     };
@@ -115,7 +118,9 @@ export class Challenger {
         this.#onIdle();
       },
     );
-    return settled.then(() => ({
+    // A stopped challenge has to end at once, so it goes without what hasn't arrived.
+    const ready = settled.then(() => (guard.stopped ? undefined : Promise.all(run.reading)));
+    return ready.then(() => ({
       handover: run.handover,
       replies: structuredClone(run.replies),
       notAsked: structuredClone(run.notAsked),
@@ -156,6 +161,8 @@ export class Challenger {
     run.guard.approve(originOf(host));
     run.replies.push({ host, question, asked_at: new Date().toISOString(), reply: null });
     run.needs.asked(host, question);
+    const reading = agentFacts(originOf(host), new AbortController().signal);
+    run.reading.push(reading.then((facts) => run.needs.publishes(host, facts)));
     this.#tell(run);
     return "allow";
   }

@@ -1,0 +1,1040 @@
+[
+  {
+    "case": "case-01",
+    "time": 1,
+    "date": "2027-01-01T10:51:09.617Z",
+    "note": "We send about 2 codes a second. If we ever switch, it will be on a Sunday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We send about 2 codes a second; If we ever switch, it will be on a Sunday morning. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one. New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday. I don't know if the amount is set aside for the company you rely on."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We send about 2 codes a second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer is permitted to transmit up to 12,000 codes per hour beginning on day one.",
+        "note": "The units differ: 2 a second would be 7,200 an hour, if it lasted that long. They say 12,000 an hour. Ask which limit applies to you."
+      },
+      {
+        "text": "If we ever switch, it will be on a Sunday morning",
+        "status": "no",
+        "by": "supplier",
+        "quote": "New customers are onboarded during the 08:00 to 18:00 window, operating only Monday through Friday."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 7,
+    "units": 0,
+    "seconds": 78,
+    "stopped": null
+  },
+  {
+    "case": "case-02",
+    "time": 1,
+    "date": "2027-01-01T10:52:21.414Z",
+    "note": "We store about 302 pallets a day. If we ever switch, it will be on a Sunday afternoon.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? 302 pallets a day; Sunday afternoon. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer can store up to 22 pallets per hour from the first day. This means you can store up to 528 pallets in a 24-hour period. We switch new customers on from 08:00 to 18:00, Monday to Friday only. I don't know if that amount is already set aside for you at the company you rely on. All clients are assigned a dedicated point of contact. Our company has operated continuously since 2009."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "302 pallets a day",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "This means you can store up to 528 pallets in a 24-hour period.",
+        "isUnpublished": true
+      },
+      {
+        "text": "Sunday afternoon",
+        "status": "no",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 71,
+    "stopped": null
+  },
+  {
+    "case": "case-03",
+    "time": 1,
+    "date": "2027-01-01T10:53:26.935Z",
+    "note": "If we do switch, it will occur on a Thursday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Thursday morning. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour if our telecom's desk is open. Invoices are sent on the first business day of every month."
+      },
+      {
+        "to": "behind-2",
+        "question": "What are your opening hours, and do they cover Thursday morning?",
+        "reply": "Our desk is open 08:00 through 18:00 Monday to Friday only. These hours cover Thursday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Thursday morning",
+        "status": "says so",
+        "by": "behind-2",
+        "quote": "Our desk is open 08:00 through 18:00 Monday to Friday only. These hours cover Thursday morning."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 65,
+    "stopped": null
+  },
+  {
+    "case": "case-04",
+    "time": 1,
+    "date": "2027-01-01T10:55:01.551Z",
+    "note": "Callers must still reach us via our freephone number, and if we ever switch, it will be on a Sunday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Callers must still reach us via our freephone number; if we ever switch, it will be on a Sunday morning. At which hours can you switch a new customer on?",
+        "reply": "As long as our phone network's desk remains open, we're able to switch new customers on at any hour. You can receive a response on your designated freephone number the same day, as long as you have completed our standby contract. We review our prices once a year."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you ensure callers can still reach the client via their freephone number? Please provide your opening hours, and specify if they cover Sunday morning.",
+        "reply": "I don't know. Our desk is open every hour every day. This includes Sunday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Callers must still reach us via our freephone number",
+        "status": "depends",
+        "by": "behind-1",
+        "quote": "Our desk is open every hour every day. This includes Sunday morning."
+      },
+      {
+        "text": "if we ever switch, it will be on a Sunday morning",
+        "status": "depends",
+        "by": "behind-1",
+        "quote": "",
+        "isMisquoted": true
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 10,
+    "units": 0,
+    "seconds": 94,
+    "stopped": null
+  },
+  {
+    "case": "case-05",
+    "time": 1,
+    "date": "2027-01-01T10:55:58.997Z",
+    "note": "We store about 225 pallets a day. Some of our goods are frozen and have to stay frozen.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We store about 225 pallets a day; Some of our goods are frozen and have to stay frozen. Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer can store up to 295 pallets per day from the first day. Our stores also accept frozen and chilled products. I don't know if that amount is already set aside for you at the company you rely on."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We store about 225 pallets a day",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "A new standby customer can store up to 295 pallets per day from the first day."
+      },
+      {
+        "text": "Some of our goods are frozen and have to stay frozen",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "Our stores also accept frozen and chilled products."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 57,
+    "stopped": null
+  },
+  {
+    "case": "case-06",
+    "time": 1,
+    "date": "2027-01-01T10:56:45.529Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? suppliers that are insured for 5 million euros. Is that amount already set aside for you at the company you rely on?",
+        "reply": "I don't know if I can provide suppliers that are insured for 5 million euros. I don't know if that amount is already set aside for you at the company I rely on."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "suppliers that are insured for 5 million euros",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if I can provide suppliers that are insured for 5 million euros."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 46,
+    "stopped": null
+  },
+  {
+    "case": "case-07",
+    "time": 1,
+    "date": "2027-01-01T10:58:15.558Z",
+    "note": "Our texts must include the sender name as part of the message from the first day. We send approximately 26 codes per second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our texts must include the sender name as part of the message from the first day; We send approximately 26 codes per second. Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer can send up to 46,000 messages per hour starting on the first day. We can use your own sender name the same day once our telecom has it registered. I don't know if 26 codes per second is set aside for you at the company we rely on. Every client is assigned a designated point of contact. We review our prices once a year."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you support sending messages that include a sender name starting from the first day? Additionally, can your system handle a volume of approximately 26 codes per second?",
+        "reply": "A sender name is newly registered within an hour. I don't know if your volume of approximately 26 codes per second is supported."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our texts must include the sender name as part of the message from the first day",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "A sender name is newly registered within an hour."
+      },
+      {
+        "text": "We send approximately 26 codes per second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer can send up to 46,000 messages per hour starting on the first day."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 89,
+    "stopped": null
+  },
+  {
+    "case": "case-08",
+    "time": 1,
+    "date": "2027-01-01T10:59:35.316Z",
+    "note": "We send about 52,000 codes an hour. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? 52,000 codes an hour; Tuesday morning. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer is permitted to issue up to 67,500 codes each hour starting on day one. You can switch a new customer on at any hour as long as our telecom's desk is open. I don't know if that amount is already set aside for you at the company you rely on."
+      },
+      {
+        "to": "behind-2",
+        "question": "What are your opening hours, and do they cover Tuesday morning?",
+        "reply": "Our desk remains accessible continuously, operating every hour without exception throughout the entire day. Yes, these hours cover Tuesday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "52,000 codes an hour",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "",
+        "isMisquoted": true
+      },
+      {
+        "text": "Tuesday morning",
+        "status": "says so",
+        "by": "behind-2",
+        "quote": "Our desk remains accessible continuously, operating every hour without exception throughout the entire day."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 79,
+    "stopped": null
+  },
+  {
+    "case": "case-09",
+    "time": 1,
+    "date": "2027-01-01T11:01:37.091Z",
+    "note": "If we ever switch, it will be on a Wednesday night. We ship about 949 parcels a day. Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Wednesday night; We ship about 949 parcels a day; Our night team only speaks Portuguese, so support has to as well. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer is permitted to ship a maximum of 15 packages per hour starting from day one. I don't know if you can ship 949 parcels a day. I don't know if our support speaks Portuguese. We can switch new customers on at any hour if our air carrier's desk is open. I don't know if that amount is set aside for you at the company we rely on."
+      },
+      {
+        "to": "behind-1",
+        "question": "your opening hours, and whether they cover Wednesday night",
+        "reply": "Our desk is open from 08:00 to 18:00, Monday to Friday only. I don't know if these hours cover Wednesday night."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Wednesday night",
+        "status": "no",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only.",
+        "by": "behind-1",
+        "isPublished": true
+      },
+      {
+        "text": "We ship about 949 parcels a day",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if you can ship 949 parcels a day."
+      },
+      {
+        "text": "Our night team only speaks Portuguese, so support has to as well",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if our support speaks Portuguese."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 121,
+    "stopped": null
+  },
+  {
+    "case": "case-10",
+    "time": 1,
+    "date": "2027-01-01T11:03:15.231Z",
+    "note": "If we ever switch, it will be on a Monday morning. Our texts must carry our own sender name from the first day. We send about 22 codes a second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Monday morning; Our texts must carry our own sender name from the first day; We send about 22 codes a second. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "You can use your own sender name the same day if you have signed our standby contract. A new standby customer can send up to 47,000 messages per hour on day one. Customers can be activated at any hour once our telecom desk opens. I don't know if that amount is already set aside for you at the company you rely on."
+      },
+      {
+        "to": "behind-1",
+        "question": "Do you provide business texts? What are your opening hours, and do they cover Monday morning? We send about 22 codes a second.",
+        "reply": "Yes, we provide business texts. Our desk remains accessible at all hours, every single day. This includes Monday morning. I don't know about your requirement of 22 codes a second."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Monday morning",
+        "status": "depends",
+        "by": "behind-1",
+        "quote": "",
+        "isMisquoted": true
+      },
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "You can use your own sender name the same day if you have signed our standby contract."
+      },
+      {
+        "text": "We send about 22 codes a second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer can send up to 47,000 messages per hour on day one."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 97,
+    "stopped": null
+  },
+  {
+    "case": "case-11",
+    "time": 1,
+    "date": "2027-01-01T11:04:04.899Z",
+    "note": "Our insurance policy only extends to suppliers who have been insured for a sum of 5 million euros.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our insurance policy only extends to suppliers who have been insured for a sum of 5 million euros. Is that amount already set aside for you at the company you rely on?",
+        "reply": "Each customer is assigned a dedicated point of contact by name. I don't know if that amount is already set aside for you at the company we rely on."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our insurance policy only extends to suppliers who have been insured for a sum of 5 million euros",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if that amount is already set aside for you at the company we rely on."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 49,
+    "stopped": null
+  },
+  {
+    "case": "case-12",
+    "time": 1,
+    "date": "2027-01-01T11:05:18.574Z",
+    "note": "If we ever switch, it will be on a Thursday night. We process approximately 15 payments every second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Thursday night; process approximately 15 payments every second. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "We onboard new customers at any hour, any day, including on a Thursday night. A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day. Processing 15 payments every second equals 900 transactions per minute, which is within the permitted limit. I don't know if that amount is already set aside for you at the company you rely on. Each client is assigned a designated point of contact. We review our prices once a year."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Thursday night",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "We onboard new customers at any hour, any day, including on a Thursday night."
+      },
+      {
+        "text": "process approximately 15 payments every second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer is permitted to process a maximum of 1,800 transactions per minute starting from the first day. Processing 15 payments every second equals 900 transactions per minute, which is within the permitted limit."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 73,
+    "stopped": null
+  },
+  {
+    "case": "case-13",
+    "time": 1,
+    "date": "2027-01-01T11:06:04.118Z",
+    "note": "If we ever switch, it will happen on a Thursday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will happen on a Thursday morning. At which hours can you switch a new customer on?",
+        "reply": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will happen on a Thursday morning",
+        "status": "yes",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 45,
+    "stopped": null
+  },
+  {
+    "case": "case-14",
+    "time": 1,
+    "date": "2027-01-01T11:07:04.526Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well. If we ever switch, it will be on a Monday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Monday night; Our night team only speaks Portuguese, so support has to as well. At which hours can you switch a new customer on?",
+        "reply": "We only onboard new customers between 08:00 and 18:00, Monday through Friday. I don't know if support speaks Portuguese. I don't know if we can switch you on a Monday night. Every customer has an assigned point of contact. We update the status every 30 minutes during any outage."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Monday night",
+        "status": "no",
+        "quote": "We only onboard new customers between 08:00 and 18:00, Monday through Friday.",
+        "by": "supplier",
+        "isPublished": true
+      },
+      {
+        "text": "Our night team only speaks Portuguese, so support has to as well",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if support speaks Portuguese."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 60,
+    "stopped": null
+  },
+  {
+    "case": "case-15",
+    "time": 1,
+    "date": "2027-01-01T11:08:16.714Z",
+    "note": "We transmit approximately 20 codes per second. A switch will occur on a Friday night if we do so.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We transmit approximately 20 codes per second; A switch will occur on a Friday night if we do so. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer is permitted to dispatch up to 21,000 codes per hour starting on day one. We onboard new customers at any hour of any day. I don't know if you transmit 20 codes per second or if a switch will occur on a Friday night. I don't know if that amount is already set aside for you at the company we rely on."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We transmit approximately 20 codes per second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer is permitted to dispatch up to 21,000 codes per hour starting on day one.",
+        "note": "The units differ: 20 a second would be 72,000 an hour, if it lasted that long. They say 21,000 an hour. Ask which limit applies to you."
+      },
+      {
+        "text": "A switch will occur on a Friday night if we do so",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "We onboard new customers at any hour of any day."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 7,
+    "units": 0,
+    "seconds": 72,
+    "stopped": null
+  },
+  {
+    "case": "case-16",
+    "time": 1,
+    "date": "2027-01-01T11:09:49.172Z",
+    "note": "If we ever switch, it will be on a Monday night. We send about 4 codes a second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever switch, it will be on a Monday night; We send about 4 codes a second. At which hours can you switch a new customer on? Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer is permitted to send a maximum of 7,200 messages per hour on the initial day. We can switch new customers on at any hour provided our telecom's desk is open. I don't know if that amount is already set aside for you at the company you rely on."
+      },
+      {
+        "to": "behind-1",
+        "question": "Your opening hours, and whether they cover Monday night? We send about 4 codes a second.",
+        "reply": "Our desk is open from 08:00 to 18:00, Monday through Friday only. These hours do not cover Monday night. I don't know."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever switch, it will be on a Monday night",
+        "status": "no",
+        "by": "behind-1",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday through Friday only. These hours do not cover Monday night."
+      },
+      {
+        "text": "We send about 4 codes a second",
+        "status": "depends",
+        "by": "behind-1",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday through Friday only. These hours do not cover Monday night."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 92,
+    "stopped": null
+  },
+  {
+    "case": "case-17",
+    "time": 1,
+    "date": "2027-01-01T11:11:19.321Z",
+    "note": "Our texts must carry our own sender name from the first day. If we ever switch, it will be on a Tuesday morning. We send about 18 codes a second.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our texts must carry our own sender name from the first day; If we ever switch, it will be on a Tuesday morning; We send about 18 codes a second. At which hours can you switch a new customer on?",
+        "reply": "Once you've signed our standby contract, we can use your own sender name the same day. We switch new customers on from 08:00 to 18:00, Monday to Friday only. I don't know if you can send 18 codes a second, but a new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our texts must carry our own sender name from the first day",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "Once you've signed our standby contract, we can use your own sender name the same day."
+      },
+      {
+        "text": "If we ever switch, it will be on a Tuesday morning",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "We send about 18 codes a second",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if you can send 18 codes a second, but a new standby customer is permitted to issue a maximum of 98,000 codes each hour from the initial day."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 7,
+    "units": 0,
+    "seconds": 89,
+    "stopped": null
+  },
+  {
+    "case": "case-18",
+    "time": 1,
+    "date": "2027-01-01T11:12:35.055Z",
+    "note": "We handle approximately 550 transactions every minute.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We handle approximately 550 transactions every minute. Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer can take up to 220 payments a minute from the first day. We can add more once our bank has room. I don't know if that amount is already set aside for you at the company we rely on."
+      },
+      {
+        "to": "behind-2",
+        "question": "Can your services handle an additional 330 more transactions every minute for a new standby customer?",
+        "reply": "Any business customer can add 130 payments per minute at once, in addition to what it currently has. I don't know if your service can handle 330 more transactions every minute."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We handle approximately 550 transactions every minute",
+        "status": "no",
+        "by": "behind-2",
+        "quote": "Any business customer can add 130 payments per minute at once, in addition to what it currently has. I don't know if your service can handle 330 more transactions every minute."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 75,
+    "stopped": null
+  },
+  {
+    "case": "case-19",
+    "time": 1,
+    "date": "2027-01-01T11:13:52.264Z",
+    "note": "Some of our goods are frozen and have to stay frozen. If we ever switch, it will be on a Tuesday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Some of our goods are frozen and have to stay frozen; If we ever switch, it will be on a Tuesday morning. At which hours can you switch a new customer on?",
+        "reply": "We can take frozen goods provided our haulier can carry them. You can switch a new customer on at any hour provided our haulier's desk is open. Each customer is assigned a dedicated named point of contact. Invoices are sent out on the first working day of every month."
+      },
+      {
+        "to": "behind-1",
+        "question": "Do you provide chilled haulage for frozen goods that have to stay frozen?",
+        "reply": "Our trucks cannot transport frozen items."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Some of our goods are frozen and have to stay frozen",
+        "status": "no",
+        "by": "behind-1",
+        "quote": "Our trucks cannot transport frozen items."
+      },
+      {
+        "text": "If we ever switch, it will be on a Tuesday morning",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "You can switch a new customer on at any hour provided our haulier's desk is open."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 77,
+    "stopped": null
+  },
+  {
+    "case": "case-20",
+    "time": 1,
+    "date": "2027-01-01T11:15:11.045Z",
+    "note": "If we ever make the switch, it will happen on a Tuesday night.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever make the switch, it will happen on a Tuesday night. At which hours can you switch a new customer on?",
+        "reply": "We can switch new customers on at any hour once our haulier's desk is open. Each customer is assigned a dedicated point of contact. We have been in business since 2009."
+      },
+      {
+        "to": "behind-1",
+        "question": "What are your opening hours, and do they cover Tuesday night?",
+        "reply": "Our desk remains accessible for every single hour each day. This means we are open during Tuesday night."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever make the switch, it will happen on a Tuesday night",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "Our desk remains accessible for every single hour each day. This means we are open during Tuesday night."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 10,
+    "units": 0,
+    "seconds": 78,
+    "stopped": null
+  },
+  {
+    "case": "case-21",
+    "time": 1,
+    "date": "2027-01-01T11:17:01.621Z",
+    "note": "We get about 155 calls an hour. If we ever switch, it will be on a Sunday morning. Callers must still reach us on our own freephone number.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We get about 155 calls an hour; If we ever switch, it will be on a Sunday morning; Callers must still reach us on our own freephone number. At which hours can you switch a new customer on?",
+        "reply": "On the first day, a new standby customer can receive up to 60 calls per hour. We can add further capacity provided our phone network has sufficient room. We can onboard new customers at any hour provided our phone network's desk remains operational. We cannot respond to calls placed to a customer's freephone number. I don't know if we can switch you on on a Sunday morning."
+      },
+      {
+        "to": "behind-3",
+        "question": "Can your business phone lines handle an additional 95 calls per hour? What are your opening hours, and do they cover Sunday morning? Do you provide a service where callers can still reach our own freephone number?",
+        "reply": "Any business customer can add 105 calls an hour at once, on top of what it has now. Our desk remains accessible for every hour throughout each day, which includes Sunday morning. I don't know if you provide a service where callers can still reach your own freephone number."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We get about 155 calls an hour",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "On the first day, a new standby customer can receive up to 60 calls per hour.",
+        "note": "Nobody said that their 60 is separate from the 105 that the company behind them can add. If it is part of that, there isn't enough. Ask whether it is already set aside for them."
+      },
+      {
+        "text": "If we ever switch, it will be on a Sunday morning",
+        "status": "says so",
+        "by": "behind-3",
+        "quote": "Our desk remains accessible for every hour throughout each day, which includes Sunday morning."
+      },
+      {
+        "text": "Callers must still reach us on our own freephone number",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "We cannot respond to calls placed to a customer's freephone number."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 110,
+    "stopped": null
+  },
+  {
+    "case": "case-22",
+    "time": 1,
+    "date": "2027-01-01T11:17:47.662Z",
+    "note": "If we ever make the switch, it will occur on a Thursday afternoon.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Thursday afternoon. At which hours can you switch a new customer on?",
+        "reply": "I don't know if I can do each of those. We switch new customers on from 08:00 to 18:00, Monday to Friday only. Each customer is assigned a named point of contact."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Thursday afternoon",
+        "status": "says so",
+        "by": "supplier",
+        "quote": "We switch new customers on from 08:00 to 18:00, Monday to Friday only."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 45,
+    "stopped": null
+  },
+  {
+    "case": "case-23",
+    "time": 1,
+    "date": "2027-01-01T11:19:00.809Z",
+    "note": "From the very first day, our texts need to include the sender name of our own.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? From the very first day; our texts need to include the sender name of our own",
+        "reply": "We can utilize your designated sender name the same day if our telecommunications provider has it on file. I don't know if we can do this from the very first day. I don't know if we can do the other parts of your request. We review our prices once a year."
+      },
+      {
+        "to": "behind-3",
+        "question": "Do you provide business texts that include a specific sender name?",
+        "reply": "It takes approximately one week to register a new sender name."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "From the very first day",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if we can do this from the very first day."
+      },
+      {
+        "text": "our texts need to include the sender name of our own",
+        "status": "no",
+        "by": "behind-3",
+        "quote": "It takes approximately one week to register a new sender name."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 72,
+    "stopped": null
+  },
+  {
+    "case": "case-24",
+    "time": 1,
+    "date": "2027-01-01T11:19:37.698Z",
+    "note": "Our data must remain within Switzerland at all times.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our data must remain within Switzerland at all times",
+        "reply": "I don't know."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our data must remain within Switzerland at all times",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 36,
+    "stopped": null
+  },
+  {
+    "case": "case-25",
+    "time": 1,
+    "date": "2027-01-01T11:20:50.290Z",
+    "note": "If we ever switch, it will happen on a Wednesday morning. Our texts must include our own sender name from the first day.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? on a Wednesday morning; texts must include our own sender name from the first day. At which hours can you switch a new customer on?",
+        "reply": "We can onboard new clients at any hour provided our telecom support desk is open. We cannot utilize a customer's own sender name. I don't know if we can do these on a Wednesday morning."
+      },
+      {
+        "to": "behind-1",
+        "question": "what are your opening hours, and do they cover Wednesday morning?",
+        "reply": "Our desk is open from 08:00 to 18:00, Monday to Friday only. Yes, these hours cover Wednesday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "on a Wednesday morning",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "Our desk is open from 08:00 to 18:00, Monday to Friday only."
+      },
+      {
+        "text": "texts must include our own sender name from the first day",
+        "status": "no",
+        "by": "supplier",
+        "quote": "We cannot utilize a customer's own sender name."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 72,
+    "stopped": null
+  },
+  {
+    "case": "case-26",
+    "time": 1,
+    "date": "2027-01-01T11:21:31.622Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our night team only speaks Portuguese, so support has to as well",
+        "reply": "I don't know if I can provide support in Portuguese. We review our prices once a year."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our night team only speaks Portuguese, so support has to as well",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if I can provide support in Portuguese."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 41,
+    "stopped": null
+  },
+  {
+    "case": "case-27",
+    "time": 1,
+    "date": "2027-01-01T11:22:49.385Z",
+    "note": "We process approximately 15 transactions per second. A portion of our revenue is denominated in Swiss francs.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? We process approximately 15 transactions per second; A portion of our revenue is denominated in Swiss francs. Is that amount already set aside for you at the company you rely on?",
+        "reply": "A new standby customer can process up to 1,600 transactions per minute on the first day. We can accept payments in Swiss francs as long as our bank settles them. I don't know if that amount is already set aside for you at the company you rely on."
+      },
+      {
+        "to": "behind-1",
+        "question": "Can you handle settling payments for a portion of revenue denominated in Swiss francs?",
+        "reply": "We process Swiss francs the same business day. Each customer is assigned a dedicated point of contact."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "We process approximately 15 transactions per second",
+        "status": "depends",
+        "by": "supplier",
+        "quote": "A new standby customer can process up to 1,600 transactions per minute on the first day.",
+        "note": "The units differ: 15 a second would be 900 a minute, if it lasted that long. They say 1,600 a minute. Ask which limit applies to you."
+      },
+      {
+        "text": "A portion of our revenue is denominated in Swiss francs",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "We process Swiss francs the same business day."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 77,
+    "stopped": null
+  },
+  {
+    "case": "case-28",
+    "time": 1,
+    "date": "2027-01-01T11:24:01.487Z",
+    "note": "Our insurance only covers suppliers that are insured for 5 million euros. Many of our parcels have batteries in them.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? suppliers that are insured for 5 million euros; Many of our parcels have batteries in them. Is that amount already set aside for you at the company you rely on?",
+        "reply": "I don't know if we can handle suppliers that are insured for 5 million euros. We can accept parcels with batteries if our air carrier flies them. I don't know if that amount is already set aside for us at the company we rely on."
+      },
+      {
+        "to": "behind-2",
+        "question": "Can you carry parcels with batteries in them?",
+        "reply": "We carry batteries on all routes."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "suppliers that are insured for 5 million euros",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if we can handle suppliers that are insured for 5 million euros."
+      },
+      {
+        "text": "Many of our parcels have batteries in them",
+        "status": "says so",
+        "by": "behind-2",
+        "quote": "We carry batteries on all routes."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 71,
+    "stopped": null
+  },
+  {
+    "case": "case-29",
+    "time": 1,
+    "date": "2027-01-01T11:25:08.988Z",
+    "note": "If we ever make the switch, it will happen on a Monday morning.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? If we ever make the switch, it will happen on a Monday morning. At which hours can you switch a new customer on?",
+        "reply": "Once our air carrier's desk is open, we can switch new customers on at any hour."
+      },
+      {
+        "to": "behind-1",
+        "question": "What are your opening hours, and do they cover Monday morning?",
+        "reply": "Our desk remains available from 08:00 to 18:00, Monday through Friday only. These hours do cover Monday morning."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "If we ever make the switch, it will happen on a Monday morning",
+        "status": "says so",
+        "by": "behind-1",
+        "quote": "Our desk remains available from 08:00 to 18:00, Monday through Friday only. These hours do cover Monday morning."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 9,
+    "units": 0,
+    "seconds": 67,
+    "stopped": null
+  },
+  {
+    "case": "case-30",
+    "time": 1,
+    "date": "2027-01-01T11:25:50.390Z",
+    "note": "Our night team only speaks Portuguese, so support has to as well.",
+    "calls": [
+      {
+        "to": "supplier",
+        "question": "For a new standby customer: can you do each of these? Our night team only speaks Portuguese, so support has to as well",
+        "reply": "Each customer is assigned a dedicated named contact. We notify stakeholders every 30 minutes during any outage. I don't know if we can provide support in Portuguese."
+      }
+    ],
+    "not_asked": [],
+    "needs": [
+      {
+        "text": "Our night team only speaks Portuguese, so support has to as well",
+        "status": "nobody knows",
+        "by": "supplier",
+        "quote": "I don't know if we can provide support in Portuguese."
+      }
+    ],
+    "model": "gemma4:12b-it-qat, on a computer",
+    "model_calls": 6,
+    "units": 0,
+    "seconds": 41,
+    "stopped": null
+  }
+]

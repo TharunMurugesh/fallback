@@ -153,7 +153,7 @@ const isNeed = (need) =>
   (need.by === null || isCompany(need.by)) &&
   isText(need.quote) &&
   isText(need.note ?? "") &&
-  [need.isUnpublished, need.isMisquoted].every((mark) => mark === undefined || mark === true);
+  [need.isUnpublished, need.isPublished, need.isMisquoted].every((mark) => mark === undefined || mark === true);
 
 function isEntry(entry) {
   return (

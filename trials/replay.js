@@ -21,8 +21,10 @@ export function replay({ supplier, behind }, run) {
   const names = [supplier, ...behind].map(({ name }) => name);
   const needs = new Needs(run.note, "", names);
   needs.split(run.needs.map(({ text }) => text));
+  const companies = [supplier, ...behind];
   const hear = ({ to, question, reply }) => {
     needs.asked(to, question);
+    needs.publishes(to, companies.find(({ id }) => id === to)?.facts ?? []);
     if (reply) needs.replied(to, reply);
   };
   /** @type {Call[]} */

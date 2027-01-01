@@ -7,6 +7,7 @@ import { keyWords, measuresIn, sentencesOf } from "./terms.js";
 // Kept from before any challenge, because the runtime's turns run behind a guard that replaces it.
 const ownFetch = globalThis.fetch.bind(globalThis);
 const TIME_LIMIT_MS = 3000;
+const MAX_FACTS = 60;
 
 /**
  * Whether a company's sentence says something that its published facts don't. It must have an amount, a length of
@@ -48,12 +49,28 @@ export async function markUnpublished(needs, replies, originOf, signal) {
   });
 }
 
+/**
+ * The facts that a company publishes for its own assistant, or none when they can't be read in time. Only for a
+ * company that the visitor let us ask.
+ * @param {string} origin @param {AbortSignal} signal @returns {Promise<string[]>}
+ */
+export async function agentFacts(origin, signal) {
+  const facts = await factsAt(origin, AbortSignal.any([signal, AbortSignal.timeout(TIME_LIMIT_MS)]));
+  return (facts?.agent_facts ?? []).filter((fact) => typeof fact === "string").slice(0, MAX_FACTS);
+}
+
 /** Everything in a company's facts.json, or null when it has none in the kit's shape. @returns {Promise<string[] | null>} */
 async function publishedFacts(origin, signal) {
+  const facts = await factsAt(origin, signal);
+  return facts && textsIn(facts);
+}
+
+/** @returns {Promise<{ agent_facts: unknown[] } | null>} */
+async function factsAt(origin, signal) {
   try {
     const response = await ownFetch(`${origin}/facts.json`, { credentials: "omit", redirect: "error", signal });
     const facts = response.ok ? await response.json() : null;
-    return Array.isArray(facts?.agent_facts) ? textsIn(facts) : null;
+    return Array.isArray(facts?.agent_facts) ? facts : null;
   } catch {
     return null; // Not reachable, not JSON or too slow. The page then says nothing about what is published.
   }

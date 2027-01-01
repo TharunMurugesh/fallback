@@ -18,11 +18,11 @@ export function memorySql() {
 }
 
 /**
- * @param {{ ai: any, origins: () => string[], unitsPerVisitor?: number, keys?: Record<string, string>, fetch?: typeof globalThis.fetch }} options
+ * @param {{ ai: any, origins: () => string[], unitsPerVisitor?: number, keys?: Record<string, string>, timeToStart?: number, fetch?: typeof globalThis.fetch }} options
  *   Without `keys`, only Cloudflare's models are there. `fetch` reaches the other companies.
  * @returns {import("node:http").RequestListener}
  */
-export function localProxy({ ai, origins, unitsPerVisitor = UNITS_PER_VISITOR, keys = {}, fetch }) {
+export function localProxy({ ai, origins, unitsPerVisitor = UNITS_PER_VISITOR, keys = {}, timeToStart, fetch }) {
   const counter = new Counter(memorySql());
   const providers = connect({ AI: ai, ...keys }, fetch);
   return async (request, response) => {
@@ -33,7 +33,7 @@ export function localProxy({ ai, origins, unitsPerVisitor = UNITS_PER_VISITOR, k
         headers: request.headers,
         ...(chunks.length > 0 && { body: Buffer.concat(chunks) }),
       }),
-      { providers, counter, origins: origins(), model: MODELS.default, unitsPerVisitor },
+      { providers, counter, origins: origins(), model: MODELS.default, unitsPerVisitor, timeToStart },
     );
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     if (answer.body) Readable.fromWeb(answer.body).pipe(response);

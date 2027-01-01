@@ -34,7 +34,7 @@ const WHO =
   /\b(?:you|your|new(?: standby)? (?:customer|client)s?|(?:any|every|each|all) (?:(?:new|standby|business) )*(?:customer|client)s?)\b/;
 /** That it is so now. */
 const NOW =
-  /\b(?:can|may|are|is|gets?|have|has|limit|takes?|we (?:accept|activate|deliver|give|handle|manage|move|process|offer|onboard|open|send|serve|start|support|switch))\b/;
+  /\b(?:can|may|are|is|gets?|have|has|limit|takes?|we (?:accept|activate|deliver|give|handle|manage|move|process|offer|onboard|open|send|serve|start|support|switch)|(?:desk|office|line|team) (?:operates|remains|runs|opens))\b/;
 const LENGTH =
   /\b(?:\d+(?:\.\d+)?|half an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+(?:working )?(?:min|minute|hour|day|week|month)s?\b/;
 const TIME =
@@ -55,6 +55,7 @@ const KNOWN = new Set(
     "when while with within without yes you your away available immediately",
     "accept accepts activate activated deliver get gets handle move offer onboard onboarded open operate operates send sends",
     "serve start started starting starts support switch switched switches switching take takes staffed transmit",
+    "accommodate allowed between authorized authorised operational permitted receive remain remains store therefore",
     "absolutely certainly definitely easily fully happily indeed simply sure account accounts capacity gateway network platform service system",
     "systems volume volumes assist dedicated help manage process support supports",
     "business client clients company customer customers desk staff standby team",
@@ -90,6 +91,8 @@ const ASKS = ["need", "needs", "want", "must", "peak", "require"];
  * @param {string[]} [needs] Every need of the challenge. One reply can answer several.
  * @param {string[]} [taken] Sentences that decide another need, which isn't a "yes". They already count there, so the
  *   answer as a whole is no better for leaving them out here.
+ *
+ * "I don't know" about another need takes nothing back either, and that need has its own status.
  * @returns {"yes" | "says so" | "depends"}
  */
 export function proofOf(sentence, need, reply, already, names = [], needs = [need], taken = []) {
@@ -133,6 +136,7 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
     !GOES_ON.test(normal(other));
   const isHarmless = (other) =>
     isTaken(other) ||
+    isDoubtAboutAnother(other, need, needs, names) ||
     GREETING.test(normal(other).trim()) ||
     needs.some((one) => isSetAside(other, one, names) || proofOf(other, one, other, already, names) === "yes");
   // A quote of several sentences is read one sentence at a time, its own included.
@@ -141,6 +145,22 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
     .every(isHarmless)
     ? "yes"
     : "says so";
+}
+
+const DOUBT = /\b(?:i|we) (?:do not|don't) (?:know|have (?:any )?information)(?: (?:if|whether|about|on))*\b/g;
+
+/**
+ * "I don't know if data stays in India", beside an amount that is enough. Every word of it must be known or from
+ * that other need, and it may measure nothing, or "and our limit is 500" could hide behind it.
+ */
+function isDoubtAboutAnother(sentence, need, needs, names) {
+  const text = normal(sentence);
+  const rest = text.replace(DOUBT, " ");
+  if (rest === text || isAbout(sentence, need, names) || hangs(rest.replace(/^\s*(?:if|whether)\b/, " "))) return false;
+  if (amountsIn(sentence).length > 0 || waitsIn(sentence).length > 0 || SAYS_NO.test(rest)) return false;
+  return needs.some(
+    (one) => one !== need && isAbout(sentence, one, names) && hasOnlyKnownWords(rest.replace(/\bmust\b/g, " "), one),
+  );
 }
 
 /** Only the days and times of the need can be left out here, because the other sentences still have to hold for them. */
@@ -161,7 +181,11 @@ export function isReadInFull(sentence, need, names = []) {
     .replace(FROM_THE_START, " ")
     .replace(/\bat any time\b/g, " ");
   if (!NOW.test(text) || /\?|\bmay be\b|\b(?:in|from|since|until|by|for) (?:19|20)\d{2}\b/.test(text)) return false;
-  if (LATER.test(text)) return false;
+  return !LATER.test(text) && hasOnlyKnownWords(text, need);
+}
+
+/** @param {string} text In the form that `normal` gives. @param {string} need */
+function hasOnlyKnownWords(text, need) {
   const own = wordsOf(need).filter((word) => !ASKS.includes(word));
   const rows = SAME.filter((row) => own.some((word) => row.includes(word))).flat();
   const words =

@@ -411,6 +411,9 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.93 | auto | K. 16 kinds of hostile reply, and two hostile lists, against an AI that obeys every order: none ends in a better answer | QR-57, QR-32 |
 | T9.94 | auto | K. The kit works on an ordinary website that already exists, added exactly as the kit's table says. That site's own page, script and frame rule stay as they were | FR-51 |
 | T9.95 | auto | K. On the format's page, a supplier checks its own site and gets the command's reasons and fixes. Nothing is asked before the click, or of anyone else | FR-54, FR-107 |
+| T9.96 | auto | L. A company publishes its hours, an amount or a wait, and its assistant says "I don't know": code uses the published sentence, as a "no" or as one to read, never as a "yes". Two amounts that are too little even together are a "no" | FR-108, FR-99 |
+| T9.97 | auto | L. A plain "I don't know" about another need, and other words for the same offer, don't hold back a proved "yes". A doubt that says more does | FR-96 |
+| T9.98 | auto | L. The count of shared hosts in the documents and on the page is what the saved lists give. Each list has its address and its words | QR-07, QR-58 |
 | T9.89 | auto | J. Suppliers that don't reply aren't called ones that don't take part, and the page offers to ask again | FR-53, FR-74 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 

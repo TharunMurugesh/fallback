@@ -45,10 +45,12 @@ const ASK_SET_ASIDE = " Is that amount already set aside for you at the company 
 /** "We switch you on while Cloud X is down in 90 days" is no help in an outage. */
 const TAKES_DAYS =
   /\b(?:in|within|takes?) (?:about |around |up to )?(?:\d+|an?|one|two|three|four|five|six|seven|ten) (?:working |business )?(?:days?|weeks?|months?)\b/;
+/** A published fact is a sentence. Anything longer isn't one that the page could show beside a need. */
+const MAX_FACT = 300;
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
-/** `note` says why code couldn't compare two amounts, or add them. `isUnpublished` comes from published.js. `isMisquoted`: they replied, and our agents' quotation isn't in it. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string, isUnpublished?: boolean, isMisquoted?: true }} Need */
+/** `note` says why code couldn't compare two amounts, or add them. `isUnpublished` comes from published.js. `isPublished`: its assistant didn't know, and its published facts say this. `isMisquoted`: they replied, and our agents' quotation isn't in it. @typedef {{ text: string, status: Status, by: string | null, quote: string, note?: string, isUnpublished?: boolean, isPublished?: true, isMisquoted?: true }} Need */
 /** @typedef {{ start: number, end: number }} Span */
 
 export class Needs {
@@ -59,6 +61,8 @@ export class Needs {
   #texts = [];
   /** @type {Map<string, { question: string, reply: string | null }>} */
   #companies = new Map();
+  /** What each company that was asked publishes, as one text. @type {Map<string, string>} */
+  #published = new Map();
   /** @type {{ host: string, needs: Set<number> } | null} */
   #passedOn = null;
   /** @type {Map<number, { status: string, quote: string }>} */
@@ -137,6 +141,15 @@ export class Needs {
   replied(host, reply) {
     const company = this.#companies.get(host);
     if (company) company.reply = reply;
+  }
+
+  /**
+   * A company's assistant can say "I don't know" about something that the company publishes (FR-108).
+   * @param {string} host One that the visitor let us ask. @param {string[]} facts
+   */
+  publishes(host, facts) {
+    const sentences = facts.map((fact) => fact.trim()).filter((fact) => fact !== "" && fact.length <= MAX_FACT);
+    this.#published.set(host, sentences.map((fact) => (/[.!?]$/.test(fact) ? fact : `${fact}.`)).join(" "));
   }
 
   /**
@@ -236,6 +249,12 @@ export class Needs {
     if (!decider || (behind && !hasTimesOf(text, decider.question))) return none("depends", by);
 
     const finding = this.#findings.get(number) ?? this.#forgotten(text, decider.reply);
+    const isOpen = this.#findings.size > 0 && (!finding || finding.status === "nobody knows");
+    const published = decider.reply !== null && by ? this.#publishedOn(text, by) : null;
+    // Words that the company didn't say settle nothing, so a published "no" stands against them too.
+    const isMisquoted = finding && decider.reply !== null && findSentence(decider.reply, finding.quote) === null;
+    if (published && (isOpen || (isMisquoted && published.status === "no")))
+      return { ...published, by, isPublished: true };
     // The company behind had nothing to add, so what the supplier said stands (FR-84).
     if (behind && (decider.reply === null || finding?.status === "nobody knows")) {
       const own = this.#ownWordsOn(text, supplier.reply);
@@ -255,6 +274,16 @@ export class Needs {
     if (hours?.status === "no" && finding.status !== "yes" && !hasProof)
       return { status: "no", by, quote: hours.quote };
     if (finding.status === "nobody knows") return { status: "nobody knows", by, quote };
+    const tooLittle =
+      behind && finding.status !== "yes" ? this.#tooLittleTogether(text, supplier.reply, decider.reply) : null;
+    if (tooLittle) return { status: "no", by, quote: tooLittle };
+    // A quotation about something else, from a company that said it doesn't know this.
+    if (finding.status !== "yes" && found && !isAbout(found.text, text, this.#names)) {
+      const doubt = sentencesOf(decider.reply).find(
+        (one) => DOESNT_KNOW.test(normal(one)) && isAbout(one, text, this.#names),
+      );
+      if (doubt) return { status: "nobody knows", by, quote: doubt.trim() };
+    }
     if (!found) return { ...none("depends", by), isMisquoted: true };
     const already = behind ? setAsideFor(supplier.reply, text, this.#names) : 0;
     const units = finding.status === "yes" || finding.status === "no" ? differentUnits(found.text, text) : null;
@@ -285,12 +314,47 @@ export class Needs {
   }
 
   /**
+   * What a company publishes about a need that its assistant didn't know. Only what code can compare counts: a wait,
+   * opening hours or an amount. It is never a "yes", because nobody has promised it to this customer.
+   * @returns {{ status: "no" | "says so", quote: string } | null}
+   */
+  #publishedOn(text, host) {
+    const facts = this.#published.get(host) ?? "";
+    if (facts === "" || this.isAboutTheFailure(text)) return null;
+    const tooLong = this.#tooLongAWait(facts, text);
+    if (tooLong) return { status: "no", quote: tooLong };
+    const kind = kindsIn(text);
+    if (kind === "when") {
+      const hours = hoursFor(facts, text);
+      if (hours) return { status: hours.status === "no" ? "no" : "says so", quote: hours.quote };
+    }
+    if (kind !== "when" && kind !== "amount") return null;
+    const isEnough = (one) => isAbout(one, text, this.#names) && canBeYes(one, text, 0);
+    const enough = sentencesOf(facts).find(isEnough);
+    return enough ? { status: "says so", quote: enough.trim() } : null;
+  }
+
+  /**
+   * The sentence of the company behind when its amount and the supplier's aren't enough even if they add up. With a
+   * condition or a second amount in it, nobody but the reader knows how much there is.
+   */
+  #tooLittleTogether(text, own, reply) {
+    const needed = largestAmount(text);
+    if (kindsIn(text) !== "amount" || needed === 0 || own === null) return null;
+    const [ours, theirs] = [own, reply].map((one) => offeredFor(one, text, this.#names));
+    if (ours === 0 || theirs === 0 || ours + theirs >= needed) return null;
+    const about = sentencesOf(reply).filter((one) => largestAmount(one) > 0 && isAbout(one, text, this.#names));
+    const isPlain = about.length === 1 && amountsIn(about[0]).length === 1 && !hangs(about[0]);
+    return isPlain ? about[0].trim() : null;
+  }
+
+  /**
    * The sentences that our agents gave as the reason why another need isn't a plain "yes". Code never makes such a
-   * need a "yes", so they pull the answer as a whole down already.
+   * need a "yes", nor one whose sentence has a condition, so they pull the answer as a whole down already.
    */
   #takenBy(number) {
     return [...this.#findings].flatMap(([other, { status, quote }]) => {
-      if (other === number || status === "yes") return [];
+      if (other === number || (status === "yes" && !hangs(quote))) return [];
       const replies = [...this.#companies.values()].map(({ reply }) => reply ?? "");
       return replies.flatMap((reply) => sentencesOf(findSentence(reply, quote)?.text ?? ""));
     });

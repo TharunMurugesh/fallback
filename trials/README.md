@@ -83,6 +83,25 @@ The 30 cases in `sealed-2/`, twice each, on **Gemma 4 12B on our own computer, n
 - **What this doesn't show:** how good the live site is, because its model is larger. Only 5 of the 30 cases have an amount that is enough in another unit, so it is a small test of that. And the fault in the key, described above, was found while counting these results. We looked at counts and yes-or-no checks, not at the cases. Without the correction, the scores are 73, 85 and 64.
 - **The same fault in the key, found on 30 December.** Case 21 adds two amounts that may be one. Our agents said "yes" to it in both runs, so by today's rule (FR-98) they had 2 false ones here.
 
+## The rules of 1 January 2027, on the same cases
+
+On 1 January we changed rules in code to get more needs right. Code now uses what a company publishes when its assistant says "I don't know" (FR-108), and "yes" became a little easier to prove (FR-96). We chose the changes by reading the misses of `sealed-1`, so that set can't show any more whether they help. `sealed-2` can: still nobody has read it, and we looked at counts only.
+
+| What was scored                                                          | Before          | After     | False "yes" after | The one model that reads everything |
+| ------------------------------------------------------------------------ | --------------- | --------- | ----------------- | ----------------------------------- |
+| `sealed-1`, saved runs through the rules again, **tuned on these cases** | 87 of 104       | 94 of 104 | 0                 | 95 of 104                           |
+| `sealed-2`, saved runs through the rules again                           | 75 of 104       | 78 of 104 | 0                 | 91 of 104                           |
+| `sealed-2`, **a new run**, once, on Gemma 4 12B on our own computer      | 37 and 40 of 52 | 37 of 52  | 0                 | 45 and 46 of 52                     |
+
+- **On cases that we didn't tune for, our agents aren't more accurate than before.** The new run has as many right as the first of the two earlier ones, and fewer than the second. One model that reads everything is still better.
+- **What did hold:** no false "yes", all 30 runs finished, and the right second company in 16 of 16.
+- **Where it still loses points:** in 11 of the 15 misses, the page says that it depends where a company does settle the need. The code used a published fact for only 2 needs.
+- **A clear "yes" is still rare there.** The new run gave 1, for 26 needs that a company does meet. On the saved runs it is 12 of 46 for `sealed-1`, up from 6, and 5 of 52 for `sealed-2`, as before.
+- **"Before"** in the first two rows is the same saved runs with the rules of that morning. They are lower than the published 90 and 77, because rules since then refuse more.
+- **A first try of the new run doesn't count.** It stopped after 10 cases, because our own limit of 25 seconds was too short for this slow model. We gave trials a longer one and started from the first case. In between, we also fixed small things in the rules, such as reading "between 08:00 and 18:00". None came from the results of that try.
+
+The new run is in `sealed-2/runs/agents-computer-1-january.json`.
+
 ## Practice results, 27 and 28 December 2026
 
 | Design                                  | Right status | False "yes" | Finished | Seconds (median) | Units (mean) |

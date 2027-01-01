@@ -18,7 +18,7 @@ export const DOESNT_KNOW =
 export const SAYS_NO = /\b(?:not|no|never|cannot|unable|closed)\b|n't\b/i;
 const NO_LIMIT = /\b(?:no limit|unlimited|without (?:a |any )?limit)\b/i;
 /** A range of days belongs to a desk, not to invoices or reports. */
-const A_DESK = /\b(?:open|opening|desk|staffed|available|hours|operat\w*|switch\w*)\b/i;
+const A_DESK = /\b(?:open|opening|desk|staffed|available|hours|operat\w*|switch\w*|onboard\w*|activat\w*)\b/i;
 const HOURS = /\b(?:any|every|each|all) (?:hours?|time|days?)\b|\balways\b|\baround the clock\b|\b24\/7\b/i;
 /** Words that say nothing about what a need is about. */
 const COMMON = new Set(
@@ -33,7 +33,7 @@ const COUNTS = "half an,a,an,one,two,three,four,five,six,seven,eight,nine,ten,el
 const LENGTH = `(half an|an?|\\d+(?:\\.\\d+)?|${COUNTS.slice(3).join("|")})[\\s-]+(?:working\\s+)?(min|minute|hour|day|week)s?\\b`;
 export const LIMIT = new RegExp(`\\b(?:within|in|under|in less than|no later than)\\s+${LENGTH}`, "i");
 const WAIT = new RegExp(
-  `\\b(waits?(?:(?: time)? for (?:(?:an?|any|each|every|the|new|standby) )*customers?)?|takes?|needs?|within|after|in)\\s+((?:(?:is|of|for|another|about|around|roughly|approximately|at least|at most|up to|under|less than)\\s+)*)${LENGTH}`,
+  `\\b(waits?(?:(?: time)? for (?:(?:an?|any|each|every|the|new|standby) )*customers?)?|takes?|needs?|requires?|within|after|in)\\s+((?:(?:is|of|for|another|about|around|roughly|approximately|at least|at most|up to|under|less than)\\s+)*)${LENGTH}`,
   "gi",
 );
 export const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
@@ -42,8 +42,11 @@ const OWN =
   "own|teams?|desk|support|staff|sales|services?|night|day|stock|stores?|warehouse|office|contract|terms|policy|plans?|standby|limits?|facts|side|dashboard|portal|api|app|website|site|page|form|account|platform|systems?|servers?|network|software|customers?|clients?";
 /** Another company in a supplier's words: "our telecom", but not "our own team". */
 export const PARTNER = `our (?!(?:${OWN})\\b)\\p{L}+`;
+/** "If the haulier's desk is open": a trade that is never the supplier's own. */
+const THE_TRADE =
+  "the (?:telecoms?|(?:mobile |phone )?(?:carrier|network)|hauliers?|courier|airline|bank|phone company|hosting company|power company)\\b";
 const TO_A_PARTNER = new RegExp(
-  `\\b(?:if|unless|until|when|whenever|once|after|as long as|as soon as|depend(?:s|ing)? on|up to|by|through|via|with|from|needs?|provided|only)\\b[^.;]{0,60}\\b${PARTNER}`,
+  `\\b(?:if|unless|until|when|whenever|once|after|as long as|as soon as|depend(?:s|ing)? on|up to|by|through|via|with|from|needs?|provided|only)\\b[^.;]{0,60}\\b(?:${PARTNER}|${THE_TRADE})`,
   "iu",
 );
 const PARTNER_DECIDES = new RegExp(
@@ -254,14 +257,19 @@ const minutesOf = (count, unit) => {
   return number * MINUTES[unit.toLowerCase()];
 };
 
+/** "From the first day" leaves no room for something that takes a week. */
+const FROM_DAY_ONE = /\b(?:from|on) (?:the (?:very )?first day|day one)\b(?! of\b)/i;
+
 /** How soon a need must be met, in minutes, such as 60 for "within an hour". Null when it doesn't say. */
 function limitIn(need) {
+  if (largestAmount(need) > 0) return null;
   const found = LIMIT.exec(need);
-  return found && largestAmount(need) === 0 ? minutesOf(found[1], found[2]) : null;
+  if (found) return minutesOf(found[1], found[2]);
+  return FROM_DAY_ONE.test(need) ? MINUTES.day : null;
 }
 
 /** Whether a need is to be switched on within some time. */
-export const isHowSoon = (need) => STARTING.test(need) && limitIn(need) !== null;
+export const isHowSoon = (need) => STARTING.test(need) && LIMIT.test(need) && limitIn(need) !== null;
 
 /** How long a sentence says something takes. "Within two hours" can be sooner, so it is only the most. */
 export const waitsIn = (sentence) =>
@@ -362,7 +370,9 @@ export function openingHours(sentence) {
   for (let at = first; at !== last; days.add(at)) at = (at + 1) % 7;
 
   const hour = "(\\d{1,2})(?::(\\d{2}))?\\s?(am|pm)?";
-  const times = new RegExp(`\\b${hour}${to}${hour}\\b`, "i").exec(sentence);
+  const times =
+    new RegExp(`\\b${hour}${to}${hour}\\b`, "i").exec(sentence) ??
+    new RegExp(`\\bbetween ${hour}\\s+and\\s+${hour}\\b`, "i").exec(sentence);
   if (!times) return { days, from: 0, to: 24 };
   const [from, end] = [hourOf(times[1], times[2], times[3]), hourOf(times[4], times[5], times[6])];
   return { days, from, to: end <= from ? end + 24 : end };
