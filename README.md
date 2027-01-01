@@ -8,11 +8,13 @@ Companies pay for a backup supplier in case the main one fails, but they don't k
 
 Three clicks to the first result. No account, no AI key.
 
-![The backup says it keeps working. The telecom it needs says, on its own site, that it will be down for 4 h 10 min. Fallback says: Don't count on it if Cloud X fails.](docs/images/first-verdict.png)
+![The backup says it keeps working. The telecom it needs relies on Cloud X and says, on its own site, that it will be down for 4 h 10 min. A small picture shows Cloud X, the telecom, and both suppliers that need it. Fallback says: Don't count on it if Cloud X fails.](docs/images/first-verdict.png)
 
 **What is different:** the company behind a supplier can overturn that supplier's own claim. Above, the backup says it stays up. Its telecom says it will be down.
 
-**AI agents ask, and fixed rules decide.** The challenge's hosts draw the same line for deals between agents: the agents talk, and [a deterministic Arbiter](https://www.cognizant.com/us/en/ai-lab/blog/ai-agent-negotiation-open-agentic-web), which is code and not an AI, settles the deal. Our rules are our own, and answer a different question.
+**Staying up isn't the same as being able to take over.** In the demo, Quillping's public answer says that it works without Cloud X. Its own facts also say that new customers are switched on in a console whose sign-in runs on Cloud X. So while Cloud X is down it does that by phone, on working days from 09:00 to 18:00. That part is published. Its two-hour wait in a large outage isn't in its published answers, and our AI agents get it by asking.
+
+**Fixed rules decide. When you add your own needs, AI agents ask.** The first result uses no AI. The challenge's hosts draw the same line for deals between agents: the agents talk, and [a deterministic Arbiter](https://www.cognizant.com/us/en/ai-lab/blog/ai-agent-negotiation-open-agentic-web), which is code and not an AI, settles the deal. Our rules are our own, and answer a different question.
 
 | You want to                                | Do this                                                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -28,7 +30,7 @@ An entry for the Open Agentic Web Challenge. The five companies in the demo are 
 - **Tharun Murugesh** maintains it. The sites are free to use.
 - **Nothing depends on us.** The code is open under Apache 2.0. A supplier's answers are files on its own site, so they keep working without ours, and anyone can [run a copy](#run-your-own-copy).
 - **The format can change only by adding optional fields.** Anything else gets a new version number, and the old address stays.
-- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 72 of Cloudflare's units on average, in 60 trial runs on 28 December 2026. The free plan has 10,000 units a day, so about 130 challenges for everyone together. When they are gone, free plans at Vaaya and Groq take over, for about 25 more. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0008, on top of $5 a month.
+- **What it costs:** drills use no AI and cost nothing to run. A challenge by the AI agents took 110 of Cloudflare's units or so in eight runs on the live site on 31 December 2026, and 72 on average in 60 shorter trial runs on 28 December. The free plan has 10,000 units a day, so about 90 challenges for everyone together. When they are gone, free plans at Vaaya and Groq take over, for about 25 more. On the paid plan, at [Cloudflare's price](https://developers.cloudflare.com/workers-ai/platform/pricing/) of $0.011 for 1,000 units, one is about $0.0012, on top of $5 a month.
 
 ## Run it on your computer
 
@@ -38,7 +40,7 @@ You need Node.js 26.
 npm ci
 npx playwright install chromium firefox
 npm run dev            # all six sites, with a scripted model. Open http://fallback.localhost:4173
-npm test               # known answers, over 200,000 random drills and browser tests. About two minutes
+npm test               # known answers, over 200,000 random drills and browser tests. Three to five minutes
 npm run deploy         # puts everything online. Read "Run your own copy" first
 npm run check          # formatting, lint, and types where a file asks for them (@ts-check)
 npm run simulate       # every random study in full. About a minute
@@ -89,6 +91,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, one folder for each phase              |
 | `docs/`                | The design, the plan and the test guide       |
 
-**Types:** 41 of our 95 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 41 of our 96 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md), the [architecture](docs/architecture.md) and the [implementation plan](docs/implementation-plan.md).

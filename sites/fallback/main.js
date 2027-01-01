@@ -146,6 +146,8 @@ async function bringBack() {
     drill.restore(saved);
   } catch (error) {
     console.error(error); // The page then starts afresh.
+  } finally {
+    keep(); // A drill that started meanwhile hasn't been kept yet.
   }
 }
 

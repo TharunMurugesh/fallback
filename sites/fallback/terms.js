@@ -164,9 +164,11 @@ function isSamePeriod(sentence, need) {
   return offered !== null && needed !== null && (offered === "" || offered === needed);
 }
 
-/** How much a reply offers of what is needed, in the need's own unit. 0 when it doesn't say. */
+/** How much a reply offers of what is needed, in the need's own unit. 0 when it doesn't say, or doesn't know. */
 export function offeredFor(reply, need, names = []) {
-  const about = sentencesOf(reply).filter((sentence) => isAbout(sentence, need, names) && isSamePeriod(sentence, need));
+  const about = sentencesOf(reply).filter(
+    (sentence) => !DOESNT_KNOW.test(normal(sentence)) && isAbout(sentence, need, names) && isSamePeriod(sentence, need),
+  );
   return Math.max(0, ...about.map(largestAmount));
 }
 

@@ -34,7 +34,7 @@ flowchart TB
   AG --> L
 ```
 
-**Five rules shape everything else.**
+**Six rules shape everything else.**
 1. **Code decides, agents question.** No model output can change the verdict. The assistant can suggest a change, but only a click applies it.
 2. **Each company speaks for itself.** An answer counts only if it came from that company's own host.
 3. **No contact without approval.** Our page contacts no company the visitor hasn't approved, and it holds the runtime to the same rule.
@@ -153,6 +153,7 @@ flowchart LR
 | `challenges.js` | The same for the note, the running challenge and its doubts. A doubt closes only through it, on the visitor's click |
 | `ask.js` | Asks one approved host, within 20 seconds |
 | `view.js` | Draws the drill and turns clicks into commands |
+| `chain.js` | Draws the company behind both suppliers as a small picture, when it goes down and the backup says that it keeps working (FR-104) |
 | `own-company.js` | The box for pasting the address of a supplier, or of a company that fails |
 | `reading-view.js` | The form where the user enters what they know about a silent company |
 | `challenge-view.js` | Draws the challenge panel: the note, the cards, the replies and the doubts |
@@ -531,7 +532,7 @@ On 28 December the last of these rules turned the question round. The others loo
 | The runtime's consent prompt | Our own card with the whole question: "ask" or "don't ask", and no "always". Each company gets its own card. A request for any other host is refused with no card |
 | Its "enter an address" prompt | A refusal |
 | Its pop-up window prompt | A refusal, so a broken bridge ends the challenge instead of hanging it |
-| `fetch`, during a challenge only | A guard that allows our own site, the companies approved so far and the chosen model provider, and refuses redirects from any site but ours. It allows 16 model calls at most. Once the findings are in, the page answers our agents' last two calls itself, with "Done.", because nobody sees those words and they had the longest history to pay for. After 90 seconds, not counting the cards, it refuses everything |
+| `fetch`, during a challenge only | A guard that allows our own site, the companies approved so far and the chosen model provider, and refuses redirects from any site but ours. It allows 16 model calls at most, each of 64 KB at most. A company writes its assistant's instructions, and with the visitor's own key the visitor pays for them. A longer call isn't sent, and that company counts as not replying. Once the findings are in, the page answers our agents' last two calls itself, with "Done.", because nobody sees those words and they had the longest history to pay for. After 90 seconds, not counting the cards, it refuses everything |
 
 **Showing the result**
 9. **The pinned replies.** The page copies each from the runtime's record of the call to that company, not from the challenger's retelling. It takes only the final answer of that company's front agent, never text from its helpers. A model that misquotes a company can't change it. Each is marked "Said in chat. It can only lower the answer". It also says "Written by an AI model, not by a person there. It can know more than Quillping's published facts", with a link to those facts, so a visitor can see what asking added. For a supplier we don't run, the link goes to its site, because we can't know where it keeps its facts. Under each question stand the address and the time it was asked. Below the replies, "What it comes to" says what is ruled out, what is open and what to get in writing. Code writes those lines from the statuses, and the chat remembers the same words. Our agents' own closing words are never shown: nobody checks them, and one once called a need met that the list said wasn't.
@@ -859,6 +860,7 @@ Companies are asked at the same time, so a drill takes as long as its slowest co
 | FR-60 to FR-69, FR-75, FR-76, FR-79 | `challenge.js`, `needs.js`, `network.js`, challenger, `recordings/`, the proxy, section 5 |
 | FR-88 to FR-91 | `view.js`, `own-company.js`, `drill.js`, `big-providers.js`, `words.js` |
 | FR-103 | `shell.js`, `view.js`, `dom.js`, the styles |
+| FR-104, FR-105 | `chain.js`, `view.js`, `challenge-view.js`, the styles |
 | FR-99 | `label.js`, `words.js`, `challenges.js`, `view.js`, `report.js`, `recording.js` |
 | FR-100 | `proxy/providers.js`, `proxy/counter.js`, `proxy/proxy.js`, `assistant.js`, `challenges.js`, `challenge-view.js` |
 | FR-101 | `published.js`, `terms.js`, `needs.js`, `words.js`, `assistant.js`, section 5 |
@@ -1000,7 +1002,7 @@ The six design questions in section 12 of the requirements were settled on 23 De
 
 **Decision.** Code decides the verdict. Agents go after what the verdict can't see. The lead turns a worry in plain words into a failure the format supports. The challenger takes what the user needs and the format doesn't cover, and asks that supplier's own agent (section 5). Nothing said in chat can change whether the drill says that a backup stays up. Since 30 December, what our agents find can lower the label under it (FR-99).
 
-**Why.** The format holds only what its fields allow, and a supplier may know something that has no field. **Example:** the user says "we send about 60,000 codes an hour", and the verdict is "backup holds". The backup would indeed be up. The challenger asks whether it could take that load. The backup's agent says 10,000 an hour now, and the rest within the hour if its telecom has room. That sounds like a yes. So the challenger asks the telecom's agent, which can add 20,000 at once and needs five working days for more. The backup could carry at most half the load that day, and neither site could have told the user this alone. The page pins both replies, and the label under "Stays up if Cloud X fails" becomes "No".
+**Why.** The format holds only what its fields allow, and a supplier may know something that has no field. **Example:** the user says "we send about 60,000 codes an hour", and the verdict is "backup holds". The backup would indeed be up. The challenger asks whether it could take that load. The backup's agent says 10,000 an hour now, and the rest within the hour if its telecom has room. That sounds like a yes. So the challenger asks the telecom's agent, which can add 20,000 at once and needs five working days for more. The backup could carry at most half the load that day, and neither site could have told the user this alone. The page pins both replies, and the label under "Stays up if Cloud X fails" becomes "Unknown". It isn't "No", because the telecom can add more after five days, and code can't tell if that is soon enough for this user.
 
 **Couldn't that be a field?** Yes, and so could opening hours, sender names, contract terms and the next thing after those. Each new field is one more thing every supplier must fill in, and the format would still be one question behind. Fields hold what decides a verdict for everyone. Agents ask about what matters to this user, and follow the answer to the next company. Where code can compare something, it does: a plan mismatch was the first example here, and it is now rule BR-12.
 

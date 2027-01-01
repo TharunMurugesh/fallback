@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. The new recording, the 20 challenges, step E and T9.1 are open |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. Step E is done, 28 Dec. The new recording, the 20 challenges and T9.1 are open. **After the evaluation of 31 Dec:** step I, T9.81 to T9.84, 1 Jan |
 | [7. Quality](#phase-7-quality) | 3 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 5 Jan | Submitted by 6 Jan, 12:00 IST | Not started |
 
@@ -113,7 +113,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 |---|---|---|---|
 | T3.1 | auto | The proxy refuses other origins, other models and large requests, and never forwards a visitor's key | FR-67, QR-30 |
 | T3.2 | auto | The proxy counts what each visitor uses, sets a whole challenge aside, marks its "used up" reply, and gives a chat message to the next model if the first fails | FR-67 |
-| T3.3 | auto | The guard blocks a host that wasn't approved, and stops at 16 model calls or 90 seconds. After the findings, the page answers the last calls itself | QR-32 |
+| T3.3 | auto | The guard blocks a host that wasn't approved, and stops at 16 model calls or 90 seconds. It sends no model call over 64 KB. After the findings, the page answers the last calls itself | QR-32 |
 | T3.4 | auto | With a scripted model, the challenger asks the backup, then its telecom, each after its own card | FR-61, CR-02 |
 | T3.5 | manual | Five live runs each on Gemma and GLM. A model passes if at least four finish and ask about the right gap | FR-61, FR-67 |
 | T3.6 | manual | One challenge uses under 330 of the 10,000 free units a day | FR-67 |
@@ -341,8 +341,8 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.21 | auto | E. The published scores come out again from the published runs, and the sealed cases still match the checksum from the day they were committed | QR-08 |
 | T9.22 | auto | D. After a change of failure or length, the list of needed companies, its source and its date are still there, and the old outcome isn't | FR-58, FR-70 |
 | T9.23 | auto | D. From two typed lists, the page names every failure that hits both, contacts nobody, and never says that a supplier stays up | FR-71 |
-| T9.24 | auto | D. Nothing is kept on the computer until the user chooses it. Kept work comes back in a new tab with its date, and one action removes all of it | FR-73, QR-34 |
-| T9.25 | auto | D. When nobody answers, the page says so, says what can still be done, and why no company can be challenged | FR-74 |
+| T9.24 | auto | D. Nothing is kept on the computer until the user chooses it. Kept work comes back in a new tab with its date, and one action removes all of it. Another tab that is still open doesn't put it back | FR-73, QR-34 |
+| T9.25 | auto | D. When nobody answers, the page says so, says what can still be done, and why no company can be challenged. When our own demo suppliers are blocked, it says that instead | FR-74, FR-105 |
 | T9.26 | manual | D. Three pairs of real suppliers' public lists: each ends in a shared company or a question that nobody typed in. Actions counted, and what didn't fit recorded | FR-58, FR-71, QR-51 |
 | T9.27 | auto | D. The report holds the settings, date, who was and wasn't asked, whose word each line is, and a message for each silent supplier that names no other supplier | FR-34 |
 | T9.29 | auto | F. A challenge ends in words that code wrote from its statuses. A false claim by our own agents reaches neither the page nor the chat. Each reply shows where and when it was asked | FR-69, FR-62 |
@@ -394,6 +394,10 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.78 | auto | H. A need doesn't start with the "and" that joined it to the one before, and isn't asked twice because of it | FR-68 |
 | T9.79 | auto | H. After a challenge, the closing words count the answers and don't repeat a need. The full replies are folded, open with one click, and stay open | FR-62, FR-69 |
 | T9.80 | auto | H. On a small phone, each row of our own case is a block with its cells one below the other. A screen reader still hears a table | FR-102 |
+| T9.81 | auto | I. The company behind both suppliers is drawn from their own answers, at 1366, 390 and 320 px. In 5,000 random drills it shows only under a "No", and only with a company that goes down for too long. There is none when a supplier can switch to another company, or when only the user says so | FR-104 |
+| T9.82 | auto | I. A double-click on "Ask 2 companies" doesn't cancel the drill, on a computer and a phone. It can be cancelled a moment later | FR-105 |
+| T9.83 | auto | I. Under a "No", "Try another backup" is the main button. Under a backup that stays up, our agents are, and the first example is "within an hour" | FR-105 |
+| T9.84 | auto | I. Before a drill with the user's own suppliers, the page says that nobody answers yet and what they will get | FR-105, FR-74 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.

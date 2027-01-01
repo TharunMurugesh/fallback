@@ -41,6 +41,9 @@ const ASK_HOURS = " At which hours can you switch a new customer on?";
 const ASK_WAIT = " What is the longest wait for a new customer?";
 /** Until this is answered, the amounts of two companies can't be added (FR-98). */
 const ASK_SET_ASIDE = " Is that amount already set aside for you at the company you rely on?";
+/** "We switch you on while Cloud X is down in 90 days" is no help in an outage. */
+const TAKES_DAYS =
+  /\b(?:in|within|takes?) (?:about |around |up to )?(?:\d+|an?|one|two|three|four|five|six|seven|ten) (?:working |business )?(?:days?|weeks?|months?)\b/;
 const FINDINGS = ["yes", "no", "depends", "nobody knows"];
 
 /** "says so": it reads as a yes, and code can't check it. @typedef {"yes" | "says so" | "no" | "depends" | "nobody knows" | "not asked" | "no reply" | "not worked out"} Status */
@@ -55,7 +58,7 @@ export class Needs {
   #texts = [];
   /** @type {Map<string, { question: string, reply: string | null }>} */
   #companies = new Map();
-  /** `sentences` are the supplier's own, on what this company decides. @type {{ host: string, needs: Set<number>, sentences: string[] } | null} */
+  /** @type {{ host: string, needs: Set<number> } | null} */
   #passedOn = null;
   /** @type {Map<number, { status: string, quote: string }>} */
   #findings = new Map();
@@ -164,7 +167,7 @@ export class Needs {
       if (this.isAboutTheFailure(text) || tooLongAWait(reply, text) || this.#isCovered(text, reply))
         passedOn.delete(index + 1);
     });
-    this.#passedOn = { host, needs: passedOn, sentences: sentencesOf(reply).filter((one) => handsOver(one, job)) };
+    this.#passedOn = { host, needs: passedOn };
     return true;
   }
 
@@ -272,11 +275,10 @@ export class Needs {
     return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
   }
 
-  /** The supplier's sentence on a need that it left to another company. */
+  /** The supplier's sentence on a need that it left to another company. Empty when it has none about that need. */
   #ownWordsOn(text, reply) {
     const known = sentencesOf(reply).filter((sentence) => !DOESNT_KNOW.test(normal(sentence)));
-    const about = known.find((sentence) => isAbout(sentence, text, this.#names));
-    return (about ?? this.#passedOn?.sentences[0] ?? "").trim();
+    return (known.find((sentence) => isAbout(sentence, text, this.#names)) ?? "").trim();
   }
 
   /**
@@ -298,7 +300,7 @@ export class Needs {
       new RegExp(`\\b(?:when|whenever|once|after) (?=${escaped(normal(this.#failure))})`, "g"),
       "",
     );
-    const isLimited = hangs(rest) || openingHours(quote) !== null;
+    const isLimited = hangs(rest) || openingHours(quote) !== null || TAKES_DAYS.test(rest);
     if (status === "no") return { status, quote };
     if (status !== "yes" || isLimited || SAYS_NO.test(normal(quote))) return { status: "depends", quote };
     const isRead = isReadInFull(quote, this.#withoutTheFailed, [this.#failure, ...this.#names]);

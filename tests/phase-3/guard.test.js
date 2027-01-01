@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { Guard, MAX_MODEL_CALLS, TIME_LIMIT_MS } from "../../sites/fallback/guard.js";
+import { Guard, MAX_MODEL_BYTES, MAX_MODEL_CALLS, TIME_LIMIT_MS } from "../../sites/fallback/guard.js";
 
 const MODEL = "https://proxy.example/v1/chat/completions";
 
@@ -61,6 +61,20 @@ test("T3.3 it stops at 16 model calls, and then refuses everything", async () =>
   await assert.rejects(guard.fetch("/links.json"), /stopped: calls/);
   assert.equal(sent.length, 16);
   assert.deepEqual(stops, ["calls"]);
+});
+
+test("T3.3 a company's assistant can't send a visitor's own model more than a challenge needs", async () => {
+  const { guard, sent, stops } = setUp();
+  const post = (body) => ({ method: "POST", body });
+  await guard.fetch(MODEL, post("x".repeat(MAX_MODEL_BYTES)));
+  for (const body of ["x".repeat(MAX_MODEL_BYTES + 1), "雲".repeat(MAX_MODEL_BYTES / 2)]) {
+    await assert.rejects(guard.fetch(MODEL, post(body)), /too long/);
+  }
+  await assert.rejects(guard.fetch(new Request(MODEL, post("x".repeat(MAX_MODEL_BYTES + 1)))), /too long/);
+  await guard.fetch("/links.json", post("x".repeat(MAX_MODEL_BYTES + 1)));
+  assert.equal(sent.length, 2, "nothing that is too long leaves the page");
+  assert.deepEqual(stops, [], "the company counts as not replying, and the rest goes on");
+  guard.finish();
 });
 
 test("T3.3 it stops at the time limit and ends what is still open", async () => {

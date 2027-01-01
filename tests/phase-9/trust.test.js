@@ -83,7 +83,7 @@ describe("T9.6 a false witness never earns a holds, and a one-sided link says so
       [
         sites,
         "Stays up if Cloud X fails, on Quillping's word",
-        `${NAMES["backup-two"]} says it uses ${NAMES["telecom-u"]}, and ${NAMES["telecom-u"]} hasn't confirmed that.`,
+        `${NAMES["backup-two"]} says it uses ${NAMES["telecom-u"]}, and ${NAMES["telecom-u"]} hasn't confirmed that ${NAMES["backup-two"]} is its customer.`,
       ],
       [
         names,

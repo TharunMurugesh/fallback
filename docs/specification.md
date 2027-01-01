@@ -45,7 +45,7 @@ flowchart LR
 
 **A challenge (uses a model)**
 1. The user presses "Challenge this verdict". The page points the challenger at a supplier from this drill and sends a new message.
-2. The challenger picks the biggest gap and writes one question. Our own card shows it in full and asks for approval.
+2. Code writes the first question from the user's needs. Our own card shows it in full and asks for approval.
 3. The supplier's own agent, loaded from the supplier's site, answers.
 4. If the reply depends on the company behind the supplier, the challenger writes a second question from it. A second card, then that company's own agent answers.
 5. The page pins both replies beside the verdict, marked "Said in chat. It can only lower the answer". What was found can lower the label "Will this backup work for you?" and never raise it (FR-99).
@@ -412,7 +412,7 @@ The [implementation plan](implementation-plan.md) lists every test by phase, wit
 | Coming back from a sign-in | A finished drill, its note, readings and open doubts survive a full-page redirect | FR-42 | Every push |
 | Silent companies | The table of useful verdicts comes out the same from the committed seeds | Section 3.2 of the requirements | When the rules change |
 | Browser, all six sites | Drills, refusals, time limits, two backups side by side, a hostile supplier, a pasted site | FR-10 to FR-33, FR-52, FR-53, QR-32 | Every push |
-| Browser engines, 320 to 1920 px | The main drill works in Chromium and Firefox. WebKit, and widths above 1440 px, run too but don't block a release | QR-20, QR-24, QR-27, QR-28 | Every push |
+| Browser engines, 320 to 1920 px | The main drill works in Chromium and Firefox. WebKit, which Safari uses, isn't run | QR-20, QR-24, QR-27, QR-28 | Every push |
 | Accessibility | No serious findings in any state of the page or on any site. Text that the checker can't judge counts as a finding, or it would skip everything on glass | QR-21 | Every push, plus a manual pass |
 | Speed | Loading, layout shift, response time and time to the verdict on a phone profile. The fastest of three runs counts, because other work on the same computer can only slow one down | QR-10, QR-11 | Every push |
 | Challenger outside a challenge | Ordinary chat that reaches it contacts nobody | FR-64 | Every push |

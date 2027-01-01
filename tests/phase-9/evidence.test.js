@@ -66,10 +66,12 @@ describe("T9.53 the real cases on 'Proof'", () => {
     assert.match(text, /Interac's were backup links, not a second supplier\./);
     assert.match(text, /The UK pair never failed together/);
     assert.match(text, /Risk Ledger, which tells that story, sells a product in this area/);
-    assert.match(text, /Both pages read on 31 December 2026/);
+    assert.match(text, /Stytch's report doesn't say whether its backup would have been hit too/);
+    assert.match(text, /Stytch's page read on 1 January 2027, the other two on 31 December 2026/);
     const links = await page.locator("#real-case a").evaluateAll((all) => all.map((link) => link.href));
     assert.deepEqual(links, [
       "https://www.interac.ca/en/content/news/interac-statement-on-rogers-outage/",
+      "https://status.stytch.com/cmgzdh3ty05sszejad6bwsml3",
       "https://riskledger.com/resources/fourth-party-vendor-risk-management",
     ]);
   });

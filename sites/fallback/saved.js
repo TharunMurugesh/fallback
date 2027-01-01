@@ -35,6 +35,15 @@ export function save(storage, { finished, earlier, known, note, alsoAsk, entries
   }
 }
 
+/** Whether there is anything to bring back, usable or not. */
+export function isSavedIn(storage) {
+  try {
+    return storage.getItem(ITEM) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * @param {Storage} storage
  * @param {(answer: any, question: any, host: string) => Promise<any>} recheck Checks an answer against the format.

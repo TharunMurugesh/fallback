@@ -38,6 +38,8 @@ const LENGTH =
   /\b(?:\d+(?:\.\d+)?|half an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+(?:working )?(?:min|minute|hour|day|week|month)s?\b/;
 const TIME =
   /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b(?:weekdays?|weekends?|mornings?|afternoons?|evenings?|nights?|noon|midnight)\b|\d\s?(?:am|pm|k|m)\b/g;
+/** "From month three" and "in week 6" say that it isn't so yet. "From the first day" does say so. */
+const LATER = /\b(?:from|in|at|on|by|since|until) (?:day|week|month)s?\b/;
 /** Words that change nothing about who, when or how much. A sentence with any other word is for the visitor to read. */
 const KNOWN = new Set(
   [
@@ -131,6 +133,7 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
 export function isReadInFull(sentence, need, names = []) {
   const text = names.reduce((left, name) => left.replaceAll(normal(name), " "), normal(sentence));
   if (!NOW.test(text) || /\?|\bmay be\b|\b(?:in|from|since|until|by|for) (?:19|20)\d{2}\b/.test(text)) return false;
+  if (LATER.test(text)) return false;
   const own = wordsOf(need).filter((word) => !ASKS.includes(word));
   const rows = SAME.filter((row) => own.some((word) => row.includes(word))).flat();
   const words =

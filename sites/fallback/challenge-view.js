@@ -67,6 +67,8 @@ export class ChallengePanel {
     start.disabled = reason !== "";
     whyNot.textContent = reason;
     play.hidden = !this.hasRecording;
+    // Under such a verdict the next step is another backup, so this isn't the main button.
+    start.classList.toggle("tm-button-quiet", hasFailed(finished));
 
     const wasFocused = this.element.contains(document.activeElement);
     const isNew = state.entries.length > 0 && state.entries[0].id !== this.#shown.entries[0]?.id && this.#shown.running;
@@ -429,8 +431,14 @@ function introduction({ result, backup }, name) {
     ? "Staying up isn't the same as being able to take over."
     : "A drill only covers whether they stay up.";
   const whose = result.verdict === "holds" && name === backup ? "the backup's" : `${name}'s`;
-  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. What our agents find can lower this answer, but never raise it.`;
+  const lowers = hasFailed({ result })
+    ? "This backup already fails this drill, and our agents can't change that."
+    : "What our agents find can lower this answer, but never raise it.";
+  return `${start} Two AI agents of ours take each need in your note to ${whose} own assistant, and to the company behind it if the reply depends on one. ${lowers}`;
 }
+
+/** Whether the fixed rules alone say that this backup won't do. */
+const hasFailed = ({ result }) => result.verdict === "dont_count" || result.verdict === "fails_too";
 
 const startedAgain = ({ from, to }) =>
   `The free AI at ${from} stopped, so our agents are starting again with the one at ${to}. You approve each question again.`;

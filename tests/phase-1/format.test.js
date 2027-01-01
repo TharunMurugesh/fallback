@@ -97,6 +97,12 @@ describe("T1.5 a reply that breaks the format is rejected", () => {
   test("the limit counts bytes, not characters", () => {
     assert.equal(checkReply({ ...works, extra: "雲".repeat(3000) }, question, HOST).missing, "invalid");
   });
+  test("only the page says what is missing. A company's own word for it is dropped", () => {
+    for (const missing of ["because I say so", "no answer", "constructor", { a: 1 }, 7]) {
+      const answer = checkReply({ ...works, missing }, question, HOST);
+      assert.deepEqual(answer, works, JSON.stringify(missing));
+    }
+  });
   test("an old answer is kept, so the page can show its date", () => {
     assert.equal(checkReply({ ...works, reviewed_on: "2025-01-01" }, question, HOST).reviewed_on, "2025-01-01");
   });

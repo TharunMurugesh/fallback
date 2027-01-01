@@ -6,6 +6,7 @@ import { CLOUD_X } from "../../cases/sample-world.js";
 import { scriptedModel } from "../../scripts/scripted-model.js";
 import { knownAnswers } from "../../sites/fallback/core/reading.js";
 import { Drill, MAX_KNOWN } from "../../sites/fallback/drill.js";
+import { Keeping } from "../../sites/fallback/keeping.js";
 import {
   acceptedCompanies,
   listProblem,
@@ -326,6 +327,23 @@ describe("step D on the page", { concurrency: 3 }, () => {
     assert.equal(await page.locator("#note").isVisible(), false);
     assert.equal(await page.locator("#messages > li").count(), 2);
   });
+  test("T9.25 when our own demo suppliers are blocked, it says that, and not that no company takes part", async (t) => {
+    const page = await visit(t);
+    for (const site of ["main-supplier", "backup-one"])
+      await page.route(`${sites.url(site)}/**`, (route) => route.abort());
+    await runDrill(page);
+    const text = await page.innerText("#nobody");
+    assert.match(text, /Our demo suppliers can't be reached/);
+    assert.match(text, /browser or network may be blocking/);
+    assert.doesNotMatch(text, /We know of no real company/);
+    assert.equal(await page.locator("#nobody [data-list]").count(), 0, "nobody has a contract with a made-up company");
+    await page.unroute(`${sites.url("main-supplier")}/**`);
+    await page.unroute(`${sites.url("backup-one")}/**`);
+    await page.click("#try-again-demo");
+    await page.locator("#card").waitFor();
+    await approveCards(page);
+    assert.match(await headline(page), /^Don't count on it/);
+  });
   test("T9.25 a drill where one of them answers doesn't say it", async (t) => {
     const page = await visit(t);
     await runDrill(page);
@@ -398,6 +416,36 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await second.reload();
     await second.locator("#run:enabled").waitFor();
     assert.equal(await second.locator("#verdict").count(), 0);
+  });
+  test("T9.24 what one tab removes from the computer, another tab doesn't put back", async (t) => {
+    const page = await visit(t);
+    await runDrill(page);
+    await page.check("[name=keep]");
+    const second = await page.context().newPage();
+    await second.goto(sites.url("fallback"));
+    await second.locator("#verdict").waitFor();
+    await second.click("#start-again");
+    const onComputer = () => second.evaluate(() => localStorage.getItem("fallback-drill"));
+    assert.equal(await onComputer(), null);
+    await page.fill("#note", "typed after it was removed");
+    assert.equal(await onComputer(), null);
+    await page.close({ runBeforeUnload: true });
+    await page.waitForEvent("close").catch(() => {});
+    assert.equal(await onComputer(), null);
+  });
+  test("T9.24 a tab that is closed while it still loads loses nothing", async () => {
+    const kept = new Map([["fallback-drill", "kept"]]);
+    const storage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => kept.set(key, value),
+      removeItem: (key) => kept.delete(key),
+    };
+    const keeping = new Keeping(
+      () => storage,
+      () => storage,
+    );
+    keeping.keep({ finished: null });
+    assert.equal(kept.get("fallback-drill"), "kept");
   });
   test("T9.24 unticking it removes it from the computer and leaves the tab alone", async (t) => {
     const page = await visit(t);

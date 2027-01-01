@@ -32,13 +32,14 @@ export function createReplyChecker(Validator, schema) {
     }
 
     const answer = JSON.parse(text);
-    if (answer) delete answer.from; // Only the page marks an answer as the user's own reading.
+    // Only the page writes these two: that an answer is the user's own reading, and that there is none.
+    for (const ours of ["from", "missing"]) if (answer) delete answer[ours];
     const { valid, errors } = validator.validate(answer);
     if (!valid) return { missing: "invalid", detail: describe(errors) };
 
     const problem = answerProblem(answer, question, host);
-    const describeProblem = problem && REJECTED[problem];
-    return describeProblem ? { missing: problem, detail: describeProblem(answer, host) } : answer;
+    if (!problem || !Object.hasOwn(REJECTED, problem)) return answer;
+    return { missing: problem, detail: REJECTED[problem](answer, host) };
   };
 }
 

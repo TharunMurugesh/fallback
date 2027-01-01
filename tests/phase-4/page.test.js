@@ -251,7 +251,7 @@ test("T4.6 the result names its failure, reason, limits, sources and what to ask
   const verdict = await page.innerText("#verdict");
   for (const expected of [
     "If Cloud X fails for 4 hours",
-    `${NAMES["telecom-t"]}, which it needs, says it will be down for 4 h 10 min.`,
+    `${NAMES["telecom-t"]}, which it needs, relies on Cloud X and says it will be down for 4 h 10 min.`,
     `Both suppliers need ${NAMES["telecom-t"]}.`,
     "It isn't a test of their systems.",
     "without an AI model",

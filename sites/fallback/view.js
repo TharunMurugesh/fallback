@@ -3,6 +3,7 @@
 //
 // Text from a company is only ever set as text, never as markup (QR-31).
 
+import { drawChain } from "./chain.js";
 import { originOf } from "./core/host.js";
 import { isOpenToReading, knownAnswers, onlyLists } from "./core/reading.js";
 import { companiesOn } from "./core/witness.js";
@@ -27,6 +28,9 @@ import {
   setupText,
 } from "./words.js";
 
+/** As long as a slow double-click. Cancel stands where "Ask" was, so the second click would end the drill. */
+const DOUBLE_CLICK_MS = 600;
+
 export class View {
   #drill;
   #suppliers;
@@ -45,6 +49,8 @@ export class View {
   #keeping;
   #keepBox;
   #shown = null;
+  /** When the companies were last approved. */
+  #askedAt = 0;
 
   /**
    * @param {Document} page
@@ -96,6 +102,7 @@ export class View {
       this.#shown !== null && ["phase", "card", "finished"].some((part) => this.#shown[part] !== state[part]);
     const wasFocused = document.activeElement;
     this.#showSetup(state);
+    if (state.phase === "asking" && this.#shown?.phase !== "asking") this.#askedAt = Date.now();
     this.#stage.replaceChildren(...this.#stageFor(state));
     document.body.dataset.phase = state.phase;
     this.#announce(state);
@@ -202,6 +209,8 @@ export class View {
     const { problem, isBusy } = this.#drill;
     const isTyping = Object.values(this.#owns).some((own) => own.isOpen);
     const text = isTyping ? "" : setupProblemText(problem);
+    const isOwn = (name) => this.#owns[name].isOpen || !this.#samples.has(setup[name]);
+    form.querySelector("#own-note").hidden = !["main", "backup"].some(isOwn);
     form.elements.backup.setAttribute("aria-invalid", String(text !== ""));
     form.querySelector("#setup-error").textContent = text;
     const run = form.querySelector("#run");
@@ -380,7 +389,7 @@ export class View {
         { class: "rows across", id: "progress" },
         rows.map((row) => el("li", {}, [row])),
       ),
-      el("div", { class: "actions" }, [this.#cancelButton()]),
+      el("div", { class: "actions" }, [this.#cancelAfterADoubleClick()]),
     ]);
   }
 
@@ -399,6 +408,15 @@ export class View {
         ),
       ),
     ];
+  }
+
+  /** This step is drawn again after each answer, so the time counts from the approval. */
+  #cancelAfterADoubleClick() {
+    const button = this.#cancelButton();
+    const left = this.#askedAt + DOUBLE_CLICK_MS - Date.now();
+    button.disabled = left > 0;
+    if (left > 0) setTimeout(() => Object.assign(button, { disabled: false }), left);
+    return button;
   }
 
   #cancelButton() {
@@ -445,6 +463,8 @@ export class View {
   /** Every real firm's drill ends here today, so it says so, and what the firm can still get (FR-74). */
   #nobodyJoined(finished) {
     const { main, backup, names, readings } = finished;
+    // Our own suppliers do answer drills, so something between them and the visitor is in the way.
+    if ([main, backup].some((host) => this.#samples.has(host))) return this.#demoIsBlocked();
     const button = (host) =>
       el(
         "button",
@@ -469,6 +489,19 @@ export class View {
         el("li", {}, "Send each supplier the message at the bottom of this page. It asks about those failures."),
       ]),
       el("div", { class: "actions" }, [button(main), button(backup)]),
+    ]);
+  }
+
+  #demoIsBlocked() {
+    const again = { class: "tm-button", type: "button", id: "try-again-demo", onclick: () => this.#drill.start() };
+    return el("section", { class: "tm-panel tm-glass", id: "nobody", "aria-labelledby": "nobody-title" }, [
+      el("h2", { class: "tm-title", id: "nobody-title" }, "Our demo suppliers can't be reached"),
+      el(
+        "p",
+        { class: "tm-body" },
+        "Each one has its own website, and your browser or network may be blocking them. Turn off a content blocker for this page, or try another network.",
+      ),
+      el("div", { class: "actions" }, [el("button", again, "Try again")]),
     ]);
   }
 
@@ -561,7 +594,7 @@ export class View {
 
   #verdict(finished, isCurrent, canSuggest) {
     const said = explain(finished, this.#doubtsAbout(finished.number));
-    const { mark, setting, title, because, notes, askNext, models } = said;
+    const { mark, setting, title, label, because, notes, askNext, models } = said;
     // Our made-up suppliers say nothing about a drill with the visitor's own.
     const isOwn = ![finished.main, finished.backup].every((host) => this.#samples.has(host));
     const another = isOwn
@@ -570,8 +603,9 @@ export class View {
     const gap = finished.result.ask_next
       .map(({ company }) => company)
       .find((host) => isOpenToReading(finished, host) && !finished.readings[host]?.answer);
-    const quiet = (id, label, onclick) =>
-      el("button", { class: "tm-button tm-button-quiet", type: "button", id, onclick }, label);
+    const button = (id, label, onclick, look = "tm-button") =>
+      el("button", { class: look, type: "button", id, onclick }, label);
+    const quiet = (id, label, onclick) => button(id, label, onclick, "tm-button tm-button-quiet");
     const tryAnother = () => {
       this.#drill.change({ backup: another.host });
       this.#drill.start();
@@ -593,7 +627,7 @@ export class View {
         el("p", { class: "verdict-about" }, [shape(mark), about(finished, setting)]),
         el("h2", { class: "tm-display", id: "verdict-title", tabindex: -1 }, title),
         el("div", { class: "verdict-parts" }, [
-          el("div", { class: "verdict-part" }, underTheHeadline(said, isCurrent)),
+          el("div", { class: "verdict-part" }, [...underTheHeadline(said, isCurrent), ...drawChain(finished)]),
           ...(because.length + notes.length > 0
             ? [
                 el("div", { class: "verdict-part" }, [
@@ -620,7 +654,16 @@ export class View {
                 ),
               ]
             : []),
-          ...(canSuggest && another ? [quiet("try-another", `Try ${another.name} as the backup`, tryAnother)] : []),
+          // After a "No" the next step is another backup. One main button at a time.
+          ...(canSuggest && another
+            ? [
+                (label === "No" && isCurrent ? button : quiet)(
+                  "try-another",
+                  `Try ${another.name} as the backup`,
+                  tryAnother,
+                ),
+              ]
+            : []),
           ...(isOwn ? [] : [quiet("own-next", "Use my own suppliers", () => this.#useOwnSuppliers())]),
         ]),
         el(
@@ -699,7 +742,7 @@ function underTheHeadline({ condition, label, forYou, canCheck, causes, others, 
         : []),
       ...(forYou ? [el("p", { class: label ? "tm-body" : "tm-title", "data-part": "for-you" }, forYou)] : []),
       ...(canCheck && isCurrent
-        ? [el("a", { class: "in-text", id: "check-needs", href: "#challenge" }, "Let our agents check them")]
+        ? [el("a", { class: "tm-button", id: "check-needs", href: "#challenge" }, "Let our agents check them")]
         : []),
       ...(causes.length > 0 ? [el("ul", { class: "causes", id: "causes" }, causes.map(item))] : []),
       ...(others.length > 0 ? [listOf("open-doubts", others)] : []),
@@ -717,10 +760,16 @@ function whoNeedsWhom(finished) {
     if (id === question.failure) return { text: "The company that fails", state: "bad" };
     return answerInShort(answers[id], question, id);
   };
+  const needsTheFailed = (id) => companiesOn(answers[id]).some((listed) => listed.id === question.failure);
   const group = ({ for: purpose, any_of }) =>
     el("li", {}, [
       el("p", { class: "tm-body" }, any_of.length > 1 ? `One of these, for ${purpose}` : `For ${purpose}`),
-      ...companiesOn({ needs: [{ any_of }] }).map(({ id, name }) => companyRow(names[id] ?? name, said(id))),
+      ...companiesOn({ needs: [{ any_of }] }).flatMap(({ id, name }) => [
+        companyRow(names[id] ?? name, said(id)),
+        ...(needsTheFailed(id)
+          ? [el("p", { class: "tm-body" }, `It needs ${question.failure_name}, the company that fails.`)]
+          : []),
+      ]),
     ]);
   const supplier = (role, id) => {
     const groups = (answers[id]?.needs ?? lists[id]?.needs) || [];

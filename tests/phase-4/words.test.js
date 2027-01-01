@@ -129,7 +129,12 @@ describe("T4.6 the demo's own sentences", () => {
     assert.equal(words.headline, "Don't count on it if Cloud X fails");
     const [{ label, text }] = words.causes;
     assert.equal(label, "No");
-    assert.match(text, new RegExp(`but ${TELECOM_T.name}, which it needs, says it will be down for 4 h 10 min\\.$`));
+    assert.match(
+      text,
+      new RegExp(
+        `but ${TELECOM_T.name}, which it needs, relies on Cloud X and says it will be down for 4 h 10 min\\.$`,
+      ),
+    );
     assert.ok(words.notes.includes(`Both suppliers need ${TELECOM_T.name}.`));
   });
   test("a short failure doesn't need the backup, and warns that it wouldn't have helped", () => {

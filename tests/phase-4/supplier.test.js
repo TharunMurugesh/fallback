@@ -56,6 +56,26 @@ describe("FR-51 the guide's example", () => {
     const answers = tryFacts(example(), TODAY).filter(({ failure }) => failure === "not-listed.example");
     assert.deepEqual([...new Set(answers.map(({ says }) => says))], ["Doesn't know"]);
   });
+  test("an address that no drill could ever match is refused, with the way to write it", () => {
+    for (const written of [
+      "https://cloud.example/",
+      "Cloud.Example",
+      "cloud.example/status",
+      "cloud.example:8443",
+      "the cloud",
+    ]) {
+      const facts = example();
+      facts.answers = { [written]: facts.answers["cloud.example"] };
+      assert.throws(
+        () => tryFacts(facts, TODAY),
+        (error) => {
+          assert.ok(error.message.includes(`"${written}"`), error.message);
+          assert.match(error.message, /cloud\.example|such as/);
+          return true;
+        },
+      );
+    }
+  });
   test("a restart time follows the length of the failure", () => {
     const answers = tryFacts(example(), TODAY).filter(({ failure }) => failure === "telecom.example");
     assert.deepEqual(

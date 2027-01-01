@@ -27,8 +27,8 @@ function afterFirstReply({ note = NOTE, parts = [AMOUNT, TIME], reply = BACKUP_S
 }
 
 /** The same, up to the telecom's reply. */
-function afterBothReplies({ passedOn = [1, 2], question, reply = TELECOM_SAYS, ...first } = {}) {
-  const needs = afterFirstReply(first);
+function afterBothReplies({ passedOn = [1, 2], question, reply = TELECOM_SAYS, supplierSays, ...first } = {}) {
+  const needs = afterFirstReply({ ...first, reply: supplierSays });
   needs.passOn(TELECOM, passedOn);
   needs.asked(TELECOM, question ?? "Can a customer add 15,000 texts an hour at once, on a Saturday night?");
   if (reply !== null) needs.replied(TELECOM, reply);
@@ -586,5 +586,53 @@ describe("T9.40 a second company is asked only when the supplier's reply leaves 
     needs.report([{ need: 1, status: "nobody knows", quote: "I don't know." }]);
     assert.deepEqual([needs.list[0].status, needs.list[0].by], ["depends", BACKUP]);
     assert.match(needs.list[0].quote, /up to 10,000 codes an hour/);
+  });
+  // A live reply of 31 December. The page quoted its first sentence, about codes, for both needs.
+  test("when neither company knows, the page says so, and quotes nothing that is about something else", () => {
+    const parts = ["Our data must stay in India", "we need support in Tamil"];
+    const needs = afterBothReplies({
+      note: parts.join(" and "),
+      parts,
+      question: "Can you ensure our data stays in India and provide support in Tamil?",
+      reply: "I don't know.",
+      supplierSays:
+        "New standby customers can send up to 10,000 codes an hour, and we can add more within the hour if our telecom has room. I don't know if your data can stay in India or if we provide support in Tamil.",
+    });
+    needs.report([1, 2].map((need) => ({ need, status: "nobody knows", quote: "I don't know." })));
+    assert.deepEqual(statuses(needs), ["nobody knows", "nobody knows"]);
+    for (const { quote } of needs.list) assert.doesNotMatch(quote, /codes/);
+  });
+});
+
+test("an amount that a supplier only says it doesn't know about is no offer", () => {
+  const needs = afterFirstReply({
+    note: "60,000 codes an hour",
+    parts: ["60,000 codes an hour"],
+    reply:
+      "New standby customers can send up to 10,000 codes an hour. I don't know if we can send 60,000 codes an hour. We can add more if our telecom has room.",
+  });
+  needs.passOn(TELECOM, [1]);
+  assert.deepEqual(needs.stillToAsk, ["50,000 more codes an hour"]);
+});
+
+describe("when we can be switched on while the failed company is down", () => {
+  const statusOf = (reply) => {
+    const needs = new Needs("", "Cloud X");
+    needs.asked(BACKUP, needs.question);
+    needs.replied(BACKUP, reply);
+    needs.report(needs.list.map((_, index) => ({ need: index + 1, status: "yes", quote: reply })));
+    return needs.list.at(-1).status;
+  };
+  // Broken on purpose, this check was missed by every test on 31 December.
+  test("only at certain hours is no plain yes", () => {
+    assert.equal(statusOf("We switch you on while Cloud X is down, Monday to Friday from 09:00 to 18:00."), "depends");
+  });
+  test("in 90 days isn't a yes either", () => {
+    assert.notEqual(statusOf("We switch you on while Cloud X is down in 90 days."), "yes");
+    assert.notEqual(statusOf("We switch you on while Cloud X is down from week six."), "yes");
+  });
+  test("at any hour is", () => {
+    assert.equal(statusOf("We switch you on at any hour, also while Cloud X is down."), "yes");
+    assert.equal(statusOf("We switch you on within an hour, every day, also while Cloud X is down."), "yes");
   });
 });

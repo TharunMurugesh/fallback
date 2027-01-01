@@ -24,7 +24,7 @@ Copy [facts.example.json](facts.example.json) to a new file, such as `my-facts.j
 | `reviewed_on`    | The day a person last checked these answers. After a year they stop counting                                                                                     |
 | `needs`          | Every outside company your service can't run without. Companies that can stand in for each other go in one `any_of`, with `switch_minutes` for how long it takes |
 | `needs_left_out` | Optional. `true` when `needs` doesn't name every company you can't run without: see below                                                                        |
-| `answers`        | One entry for each company you have an answer about, by its web address                                                                                          |
+| `answers`        | One entry for each company you have an answer about, by its web address in small letters, such as `cloud.example`, without `https://`                            |
 | `serves`         | Optional. Web addresses of customers that agreed to be named, 50 at most. If one of them lists you, the page can say that both sites confirm it                  |
 | `agent_facts`    | Optional. Short facts your assistant may tell people, one in each line                                                                                           |
 | `on_request`     | Optional. Facts that only your assistant gives, to people who ask. They aren't on your page or in the published `facts.json`, but they aren't secret: see below  |
@@ -73,6 +73,22 @@ It checks every answer with the same code Fallback uses, and shows what you woul
 Upload the folder `my-site` to any static host, at the root of its web address and over `https`. The site must send the headers in its `_headers` file. Cloudflare Pages and Netlify do that by themselves.
 
 To change an answer later, edit your facts, build into a new folder and upload again.
+
+### If you already have a website
+
+**The easy way is an address of its own,** such as `drills.your-company.example`. Upload `my-site` there as it is. Nothing on your main site changes. Fallback sees each address as a separate company, so give customers that exact address, and ask other companies to list you under it. An answer at `drills.your-company.example` says nothing about `your-company.example`.
+
+**To use your main address,** the files have to be at its root. Copy everything from `my-site` except what would replace your own pages:
+
+| Files                                                                                                         | What to do                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `404.html`, `company.css`, `brand.css`                                                          | Leave out. Your own pages stay                                                                                                                                                                                                                                                                            |
+| `agent-manifest.json`, `facts.json`, `answer-drill.js`, `bridge/`, `runtime/`                                 | Copy. They answer the drills                                                                                                                                                                                                                                                                              |
+| `.well-known/`                                                                                                | Add these files to your own folder of that name, if you have one                                                                                                                                                                                                                                          |
+| `links.json`, `agent-mcp.json`, `assistant.js`, `site-actions.js`, and the two files named after your company | Copy. They belong to your assistant. If your site already has a file with one of these names, use the first way                                                                                                                                                                                           |
+| `_headers`                                                                                                    | Don't copy it over your own. Add the rules for `/bridge/*`, `/bridge/action-bridge*` and `/runtime/sandbox-worker.js`, and send `Access-Control-Allow-Origin: *` with `agent-manifest.json`, `facts.json` and `.well-known/`. Its first rule is for the kit's own pages, and could block scripts on yours |
+
+If your site sends `X-Frame-Options` or `frame-ancestors` on every page, take it away for `/bridge/*` only. Fallback opens that page in a hidden frame.
 
 ## 4. Check it
 

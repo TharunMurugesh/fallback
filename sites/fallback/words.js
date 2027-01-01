@@ -4,6 +4,7 @@
 
 import { answerProblem } from "./core/answer.js";
 import { knownAnswers } from "./core/reading.js";
+import { companiesOn } from "./core/witness.js";
 import { LENGTHS } from "./first-drill.js";
 import { isCondition, isUnfinished, LABELS, labelOf, overallLabel } from "./label.js";
 
@@ -450,10 +451,13 @@ function reasons({ question, main, backup, result }, say) {
   const accepted = inWords(question.accept_minutes);
   switch (result.verdict) {
     case "not_needed":
-      return [`${say.claim(main)}, and the companies it needs back that up.`, `You accept ${accepted} of downtime.`];
+      return [
+        `${say.claim(main)}, and what the companies it needs say fits with that.`,
+        `You accept ${accepted} of downtime.`,
+      ];
     case "holds":
       return [
-        `${say.claim(backup)}, and the companies it needs back that up.`,
+        `${say.claim(backup)}, and what the companies it needs say fits with that.`,
         ...(mainSide.status === "down" ? [`${say.claim(main)}, so you would need the backup.`] : []),
       ];
     case "fails_too":
@@ -461,7 +465,7 @@ function reasons({ question, main, backup, result }, say) {
     case "dont_count":
       if (backupSide.status === "down") return [];
       return [
-        `So ${say.isRead(backup) ? `what you entered about ${say.name(backup)}` : `${say.name(backup)}'s answer`} doesn't add up.`,
+        `${say.isRead(backup) ? `What you entered about ${say.name(backup)}` : `${say.name(backup)}'s answer`} doesn't add up.`,
       ];
     default:
       return mainSide.status === "unclear" ? [say.unclear(main, mainSide)] : [`${say.claim(main)}.`];
@@ -511,7 +515,8 @@ function restsOn({ question, main, backup, result }, say) {
   const whom = list(one_sided.map(say.name));
   if (say.isRead(supplier)) return `${start} You say that it uses ${whom}, and nobody has confirmed that.`;
   const who = say.name(supplier);
-  return `${start} ${who} says it uses ${whom}, and ${whom} ${one_sided.length === 1 ? "hasn't" : "haven't"} confirmed that.`;
+  const isOne = one_sided.length === 1;
+  return `${start} ${who} says it uses ${whom}, and ${whom} ${isOne ? "hasn't" : "haven't"} confirmed that ${who} is ${isOne ? "its" : "their"} customer.`;
 }
 
 /** What the verdict rests on, what it leaves out, and any warning. */
@@ -565,12 +570,15 @@ function sentences({ question, answers, names }) {
     return `${name(id)} says it is back after ${duration(back_after_minutes)}`;
   };
 
+  const needsTheFailed = (id) => companiesOn(answers[id]).some((listed) => listed.id === question.failure);
+
   const disagreement = ({ disagrees }) =>
     list(
       disagrees.map(({ company, back_after_minutes }) => {
         if (company === question.failure) return `${name(company)}, which it needs, is the company that fails`;
         const outcome = back_after_minutes === null ? "stops" : `will be down for ${duration(back_after_minutes)}`;
-        return `${name(company)}, which it needs, ${isRead(company) ? `${outcome} by your reading` : `says it ${outcome}`}`;
+        if (isRead(company)) return `${name(company)}, which it needs, ${outcome} by your reading`;
+        return `${name(company)}, which it needs, ${needsTheFailed(company) ? `relies on ${question.failure_name} and ` : ""}says it ${outcome}`;
       }),
     );
 

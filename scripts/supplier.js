@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { howToFix } from "../checker/fixes.js";
 import { answerDrill } from "../kit/answer-drill.js";
 import { answerProblem } from "../sites/fallback/core/answer.js";
+import { companyId, readAddress } from "../sites/fallback/core/host.js";
 import { createReplyChecker } from "../sites/fallback/reply.js";
 import { answerInShort } from "../sites/fallback/words.js";
 import { Validator } from "../vendor/json-schema/index.js";
@@ -25,6 +26,7 @@ const checkReply = createReplyChecker(Validator, schema);
  */
 export function tryFacts(facts, today) {
   if (typeof facts.answers !== "object" || facts.answers === null) throw new Error('facts.json needs "answers"');
+  for (const written of Object.keys(facts.answers)) checkAddress(written);
   return [...Object.keys(facts.answers), NO_ONE].flatMap((failure) =>
     LENGTHS.map((lasts_minutes) => {
       const question = { drill: "try", failure, failure_name: failure, lasts_minutes, accept_minutes: 60, today };
@@ -37,6 +39,14 @@ export function tryFacts(facts, today) {
       };
     }),
   );
+}
+
+/** A drill names the failed company in one way only. Written in any other, the answer would never be given. */
+function checkAddress(written) {
+  if (companyId(written) === written) return;
+  const { host } = readAddress(written);
+  const fix = host ? `Write it as "${host}"` : 'Use the address of its website, such as "cloud.example"';
+  throw new Error(`facts.json: no drill would match "${written}" under "answers". ${fix}`);
 }
 
 /** Why a drill wouldn't count this answer, or null. Saying "unknown" or "declined" is fine. */

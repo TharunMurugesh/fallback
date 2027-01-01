@@ -11,3 +11,9 @@ Final, 2026-12-23. The example was changed the same day to match the demo. On 27
 > A bank uses two suppliers to send login OTPs, so that if one fails, the other takes over. Then the cloud that runs the main supplier fails. The backup says it will keep working. But its telecom runs on the cloud that failed, and nobody asked the telecom. Both stop, and customers who need an OTP can't log in. The bank had a backup on paper, but not in practice.
 
 The bank is a made-up example; say so in the submission.
+
+**Who has it, what the law asks, and what it can cost** (added on 1 January 2027):
+
+> The person who answers for resilience at a bank has this problem. EU law tells the bank to weigh the risk of depending on the same or closely connected providers, and to record who is behind its critical suppliers. India's rules ask for a similar inventory, but they don't cover text-message suppliers, so there the duty applies to a bank's other IT suppliers. An outage is expensive: 57% of data centre operators in one survey said that their last major one cost more than $100,000.
+
+The sources are in [section 3 of the requirements](requirements.md#3-evidence). The survey is the Uptime Institute's, and it doesn't count failed backups. We found no count of how often a backup shares a company with the main supplier.

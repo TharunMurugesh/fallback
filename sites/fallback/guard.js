@@ -3,6 +3,11 @@
 // more than we can: left alone, it could contact any address or make endless model calls.
 
 export const MAX_MODEL_CALLS = 16;
+/**
+ * Four times what our own proxy takes. A company writes its assistant's instructions, and with the visitor's own
+ * key the visitor pays for every word of them.
+ */
+export const MAX_MODEL_BYTES = 64 * 1024;
 export const TIME_LIMIT_MS = 90_000;
 const STOPPED_HEADER = "X-Fallback-Stopped"; // Set by proxy/proxy.js.
 export const TICKET_HEADER = "X-Fallback-Ticket"; // Read by it.
@@ -95,6 +100,10 @@ export class Guard {
       this.stop("calls");
       throw new Error("Blocked: too many model calls in one challenge");
     }
+    // The challenge goes on without that company's reply.
+    if (isModelCall && (await bytesOf(init.body ?? request)) > MAX_MODEL_BYTES) {
+      throw new Error("Blocked: a request to the visitor's AI model that is too long");
+    }
     if (isModelCall) this.modelCalls += 1;
 
     const theirs = init.signal ?? request?.signal;
@@ -118,6 +127,13 @@ export class Guard {
     this.stop(/** @type {StopReason} */ (FROM_THE_PROXY.includes(reason) ? reason : "model"));
     throw new Error("The free model isn't available");
   }
+}
+
+/** How much a request would send. @param {BodyInit | Request | null} body */
+async function bytesOf(body) {
+  if (body === null) return 0;
+  const copy = body instanceof Request ? body.clone() : new Response(body);
+  return (await copy.arrayBuffer()).byteLength;
 }
 
 /** A model's streamed answer with one word in it, in the format of every provider that the page can use. */
