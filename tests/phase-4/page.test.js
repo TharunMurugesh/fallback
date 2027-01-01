@@ -397,14 +397,21 @@ test("nothing scrolls sideways from 320 to 1920 px, in any tab, with the side ba
     await page.setViewportSize({ width, height: 800 });
     for (const tab of ["About", "Drill", "Assistant", "How it works", "Proof"]) {
       await openTab(tab);
-      const extra = await page.evaluate(() =>
-        [document.documentElement, document.querySelector("#panel")].flatMap((box) =>
-          ["open", "closed"].map((state) => {
-            document.documentElement.dataset.sidebar = state;
-            return box.scrollWidth - box.clientWidth;
-          }),
-        ),
-      );
+      const measure = () =>
+        page.evaluate(() =>
+          [document.documentElement, document.querySelector("#panel")].flatMap((box) =>
+            ["open", "closed"].map((state) => {
+              document.documentElement.dataset.sidebar = state;
+              return box.scrollWidth - box.clientWidth;
+            }),
+          ),
+        );
+      // Just after the window crosses 760 px the layout is still settling. Too wide for longer is a fault.
+      let extra = await measure();
+      for (let tries = 0; tries < 10 && extra.some(Boolean); tries++) {
+        await page.waitForTimeout(100);
+        extra = await measure();
+      }
       assert.deepEqual(extra, [0, 0, 0, 0], `${tab} is too wide at ${width}`);
     }
   }

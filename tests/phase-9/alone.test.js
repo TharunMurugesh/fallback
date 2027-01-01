@@ -344,6 +344,23 @@ describe("step D on the page", { concurrency: 3 }, () => {
     await approveCards(page);
     assert.match(await headline(page), /^Don't count on it/);
   });
+  test("T9.89 suppliers that don't reply aren't called ones that don't take part", async (t) => {
+    const page = await visit(t);
+    for (const site of ["alpha", "beta"]) await page.route(`${sites.url(site)}/**`, (route) => route.abort());
+    await withTwoOwn(page);
+    const text = await page.innerText("#nobody");
+    assert.match(text, /Neither supplier replied/);
+    assert.match(text, /may be down, or your browser or network may be blocking them/);
+    assert.doesNotMatch(text, /Neither supplier answers drills yet|so this is normal/);
+    assert.equal(await page.locator("#nobody [data-list]").count(), 2, "their lists can still be typed");
+    await page.unroute(`${sites.url("alpha")}/**`);
+    await page.click("#try-again");
+    await page.locator("#card").waitFor();
+    await approveCards(page);
+    const mixed = await page.innerText("#nobody");
+    assert.match(mixed, /No answer from either supplier/);
+    assert.match(mixed, /doesn't answer drills yet\. .+ didn't reply/);
+  });
   test("T9.25 a drill where one of them answers doesn't say it", async (t) => {
     const page = await visit(t);
     await runDrill(page);

@@ -31,6 +31,7 @@ import {
   timesIn,
   tokensOf,
   tooLongAWait,
+  waitsIn,
 } from "./terms.js";
 import { mayOverlap, unitsDiffer, WITHOUT_A_NOTE } from "./words.js";
 
@@ -164,7 +165,7 @@ export class Needs {
         isAbout(sentence, text, this.#names) && (!hasAnswer || ON_AMOUNTS.test(sentence));
       if (conditions.some(isLeftOpen)) passedOn.add(index + 1);
       // The company behind can't shorten the supplier's own wait, so its answer would only hide that "no".
-      if (this.isAboutTheFailure(text) || tooLongAWait(reply, text) || this.#isCovered(text, reply))
+      if (this.isAboutTheFailure(text) || this.#tooLongAWait(reply, text) || this.#isCovered(text, reply))
         passedOn.delete(index + 1);
     });
     this.#passedOn = { host, needs: passedOn };
@@ -178,6 +179,10 @@ export class Needs {
 
   get #firstReply() {
     return [...this.#companies.values()][0]?.reply ?? "";
+  }
+
+  #tooLongAWait(reply, text) {
+    return tooLongAWait(reply, text, this.#failure);
   }
 
   /** Whether the supplier alone offers enough. Then there is nothing to ask for. */
@@ -230,7 +235,7 @@ export class Needs {
     const by = behind ?? first;
     if (!decider || (behind && !hasTimesOf(text, decider.question))) return none("depends", by);
 
-    const finding = this.#findings.get(number);
+    const finding = this.#findings.get(number) ?? this.#forgotten(text, decider.reply);
     // The company behind had nothing to add, so what the supplier said stands (FR-84).
     if (behind && (decider.reply === null || finding?.status === "nobody knows")) {
       const own = this.#ownWordsOn(text, supplier.reply);
@@ -242,7 +247,7 @@ export class Needs {
     const quote = found?.text ?? "";
     if (this.isAboutTheFailure(text))
       return { ...this.#withoutTheFailedCompany(finding.status, quote, decider.reply), by };
-    const tooLong = tooLongAWait(decider.reply, text);
+    const tooLong = this.#tooLongAWait(decider.reply, text);
     if (tooLong) return { status: "no", by, quote: tooLong };
     // Code can compare hours itself. It never turns a model's doubt into a "yes", only into a "no".
     const hours = kindsIn(text) === "when" ? hoursFor(decider.reply, text) : null;
@@ -256,12 +261,16 @@ export class Needs {
     // The model once ruled out 300 a day because of "up to 17 an hour", which is 408 a day.
     const isEnough = units !== null && units.offered >= units.converted && !SAYS_NO.test(normal(found.text));
     const worth = (sentence, own = already) =>
-      proofOf(sentence, text, decider.reply ?? "", own, this.#names, this.#texts);
+      proofOf(sentence, text, decider.reply ?? "", own, this.#names, this.#texts, this.#takenBy(number));
     const offered = behind ? offeredFor(supplier.reply, text, this.#names) : 0;
     // Enough only if the two amounts are separate, and nobody said so. The supplier is the one who can.
     if (offered > already && worth(found.text) === "depends" && worth(found.text, offered) !== "depends") {
       const note = mayOverlap({ offered, added: largestAmount(found.text) });
       return { status: "depends", by: first, quote: this.#ownWordsOn(text, supplier.reply), note };
+    }
+    if (finding.status === "no" && canCompare(found.text, text) && worth(found.text) !== "depends") {
+      // The sentence offers enough, so it can't be why this is a "no". Code doesn't turn a model's "no" into a "yes".
+      return { status: worth(found.text) === "yes" ? "says so" : "depends", by, quote };
     }
     if (finding.status === "no" && isAbout(found.text, text, this.#names) && !isEnough)
       return { status: "no", by, quote };
@@ -273,6 +282,33 @@ export class Needs {
       if (status === "says so") return { status, by, quote };
     }
     return { status: "depends", by, quote, ...(units && { note: unitsDiffer(units) }) };
+  }
+
+  /**
+   * The sentences that our agents gave as the reason why another need isn't a plain "yes". Code never makes such a
+   * need a "yes", so they pull the answer as a whole down already.
+   */
+  #takenBy(number) {
+    return [...this.#findings].flatMap(([other, { status, quote }]) => {
+      if (other === number || status === "yes") return [];
+      const replies = [...this.#companies.values()].map(({ reply }) => reply ?? "");
+      return replies.flatMap((reply) => sentencesOf(findSentence(reply, quote)?.text ?? ""));
+    });
+  }
+
+  /**
+   * What code makes of a need that the model left out of its report: the first sentence about it, which decides
+   * nothing by itself. Null when there is none, or when nothing was reported, because the reading isn't over then.
+   */
+  #forgotten(text, reply) {
+    if (this.#findings.size === 0) return null;
+    const isAboutIt = (sentence) =>
+      this.isAboutTheFailure(text)
+        ? normal(sentence).includes(normal(this.#failure))
+        : isAbout(sentence, text, this.#names);
+    const known = sentencesOf(reply).filter((sentence) => !DOESNT_KNOW.test(normal(sentence)));
+    const quote = this.#tooLongAWait(reply, text) ?? known.find(isAboutIt);
+    return quote ? { status: "depends", quote } : null;
   }
 
   /** The supplier's sentence on a need that it left to another company. Empty when it has none about that need. */
@@ -307,6 +343,10 @@ export class Needs {
     return { status: isRead ? "yes" : "says so", quote };
   }
 }
+
+/** Whether both have an amount, or both a length of time. "About a week" says enough about a sender name, but not in numbers. */
+const canCompare = (sentence, need) =>
+  largestAmount(need) > 0 ? largestAmount(sentence) > 0 : LIMIT.test(need) && waitsIn(sentence).length > 0;
 
 /** @param {Status} status @param {string | null} by */
 const none = (status, by) => ({ status, by, quote: "" });

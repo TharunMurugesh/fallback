@@ -33,10 +33,10 @@ const COUNTS = "half an,a,an,one,two,three,four,five,six,seven,eight,nine,ten,el
 const LENGTH = `(half an|an?|\\d+(?:\\.\\d+)?|${COUNTS.slice(3).join("|")})[\\s-]+(?:working\\s+)?(min|minute|hour|day|week)s?\\b`;
 export const LIMIT = new RegExp(`\\b(?:within|in|under|in less than|no later than)\\s+${LENGTH}`, "i");
 const WAIT = new RegExp(
-  `\\b(waits?|takes?|needs?|within|after|in)\\s+((?:(?:is|of|for|another|about|around|roughly|approximately|at least|at most|up to|under|less than)\\s+)*)${LENGTH}`,
+  `\\b(waits?(?:(?: time)? for (?:(?:an?|any|each|every|the|new|standby) )*customers?)?|takes?|needs?|within|after|in)\\s+((?:(?:is|of|for|another|about|around|roughly|approximately|at least|at most|up to|under|less than)\\s+)*)${LENGTH}`,
   "gi",
 );
-const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
+export const GOES_ON = /^(?:but|however|though|this|that|it|if|unless|only|provided)\b/i;
 
 const OWN =
   "own|teams?|desk|support|staff|sales|services?|night|day|stock|stores?|warehouse|office|contract|terms|policy|plans?|standby|limits?|facts|side|dashboard|portal|api|app|website|site|page|form|account|platform|systems?|servers?|network|software|customers?|clients?";
@@ -270,17 +270,44 @@ export const waitsIn = (sentence) =>
     isTheMost: /^within$/i.test(word) || /at most|up to|under|less than/i.test(more),
   }));
 
+/** "If an outage hits many firms at once", up to the next comma. */
+const IF_CLAUSE = /\b(?:only )?(?:if|in case|assuming)\b[^,.;]*/gi;
+const AN_OUTAGE = /\boutages?\b|\bmany (?:firms|companies|customers|businesses)\b/i;
+/** "If our telecom has an outage" and "if there is no outage" are about something else, and so is how long it lasts. */
+const ANOTHER_CASE = /\b(?:our|no|not|without|unless|lasts?)\b|n't\b|\d/i;
+
+/**
+ * A sentence without the conditions that hold in every drill. A drill is about an outage, so "if an outage hits many
+ * firms" is what the visitor asked about, and not something that may not happen.
+ * @param {string} sentence @param {string} failure The name of the company that fails, or "".
+ */
+function inAnOutage(sentence, failure) {
+  const isTheDrill = (clause) => {
+    const isNamed = failure !== "" && normal(clause).includes(normal(failure));
+    return (isNamed || AN_OUTAGE.test(clause)) && !ANOTHER_CASE.test(clause.replaceAll(failure || "\n", " "));
+  };
+  return sentence.replace(IF_CLAUSE, (clause) => (isTheDrill(clause) ? " " : clause));
+}
+
 /**
  * The sentence with a wait that is longer than the need allows, or null. Code can compare the two, so no
  * model's reading decides it. A sentence with two lengths isn't clear.
+ * @param {string} reply @param {string} need @param {string} [failure] The name of the company that fails.
  */
-export function tooLongAWait(reply, need) {
+export function tooLongAWait(reply, need, failure = "") {
   const limit = limitIn(need);
   if (limit === null) return null;
   const found = sentencesOf(reply).find((sentence) => {
     const [wait, another] = waitsIn(sentence);
     const isSameThing = isAbout(sentence, need) || (STARTING.test(need) && STARTING.test(sentence));
-    return wait && !another && !wait.isTheMost && wait.minutes > limit && isSameThing && !CONDITION.test(sentence);
+    return (
+      wait &&
+      !another &&
+      !wait.isTheMost &&
+      wait.minutes > limit &&
+      isSameThing &&
+      !CONDITION.test(inAnOutage(sentence, failure))
+    );
   });
   return found?.trim() ?? null;
 }

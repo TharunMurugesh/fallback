@@ -23,7 +23,7 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | [4. The page](#phase-4-the-page) | 31 Dec | The demo works without a key | **Done, 26 Dec** |
 | [5. Challenge in the page](#phase-5-challenge-in-the-page) | 2 Jan | The whole demo works | **Done, 26 Dec** |
 | [6. Open to others](#phase-6-open-to-others) | 5 Jan | Outside suppliers and the user's own readings work | **Done**, with the optional features (task 5), 26 Dec |
-| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. Step E is done, 28 Dec. The new recording, the 20 challenges and T9.1 are open. **After the evaluation of 31 Dec:** step I, T9.81 to T9.84, 1 Jan |
+| [9. Answers to the review](#phase-9-answers-to-the-review) | 3 Jan | Tools are open, agents drop nothing, a firm can use it alone, and the evidence is published | **Step A:** T9.2 to T9.5 pass, 27 Dec. T9.1 is open. **Step B:** T9.6 to T9.12 pass, 27 Dec. Both are live. **Step C:** T9.13 to T9.18 pass, 27 Dec. **Step D:** live, 27 Dec. T9.26 passes, 28 Dec. **Step F:** live, 27 Dec. **After the evaluation of 28 Dec:** T9.38 to T9.53, T9.58, T9.59, and T9.61 to T9.63 pass. Step E is done, 28 Dec. The new recording, the 20 challenges and T9.1 are open. **After the evaluation of 31 Dec:** step I, T9.81 to T9.84, 1 Jan. Step J, the faults found on the live site that day: T9.85 to T9.89, T3.8, T3.9 and T5.11 |
 | [7. Quality](#phase-7-quality) | 3 Jan | Everything passes on the live sites | T7.1 to T7.7 passed on 26 Dec, and run again after phase 9. T7.9 passed on 27 Dec. T7.8 needs a person |
 | [8. Submission](#phase-8-submission) | 5 Jan | Submitted by 6 Jan, 12:00 IST | Not started |
 
@@ -118,6 +118,8 @@ Version 2.0, 2026-12-27. It turns the [order of building](architecture.md#13-ord
 | T3.5 | manual | Five live runs each on Gemma and GLM. A model passes if at least four finish and ask about the right gap | FR-61, FR-67 |
 | T3.6 | manual | One challenge uses under 330 of the 10,000 free units a day | FR-67 |
 | T3.7 | manual | The challenge's checker passes on Fallback and one supplier, live, with no key set | CR-01, CR-02 |
+| T3.8 | auto | The proxy takes only text from the four roles of a chat, and a large IPv6 network gets what three visitors get | QR-38 |
+| T3.9 | auto | A model that doesn't begin in time is told to stop, and its reply isn't read | QR-38, FR-100 |
 
 **Running the live trial**
 1. Sign in with `npx wrangler login`. Put the names and the seven hosts in `sites/hosts.json`. The proxy's host is `fallback-models.<your subdomain>.workers.dev`.
@@ -183,6 +185,7 @@ A scripted model stands in for the free ones in our tests. It proves that the pa
 | T5.8 | auto | The assistant explains the result on the page and can't do anything the page's controls can't | FR-06, FR-63 |
 | T5.9 | manual | 20 live challenges in a row meet the pass marks | QR-02 |
 | T5.10 | manual | Read-through: the challenger picks a sensible gap, the verdict clearly outranks the chat, and steps without a model are marked | FR-25, FR-41, FR-60 |
+| T5.11 | auto | "Clear everything" deletes the visitor's own AI key too, and says so first | FR-73 |
 
 **Running the 20 challenges (T5.9)**
 1. Deploy with `npm run deploy -- --trial`. Twenty challenges need about 180 model calls and 2,000 of the day's 10,000 units.
@@ -398,6 +401,11 @@ The evaluation of 28 December found ways to a false "yes", questions to companie
 | T9.82 | auto | I. A double-click on "Ask 2 companies" doesn't cancel the drill, on a computer and a phone. It can be cancelled a moment later | FR-105 |
 | T9.83 | auto | I. Under a "No", "Try another backup" is the main button. Under a backup that stays up, our agents are, and the first example is "within an hour" | FR-105 |
 | T9.84 | auto | I. Before a drill with the user's own suppliers, the page says that nobody answers yet and what they will get | FR-105, FR-74 |
+| T9.85 | auto | J. "If an outage hits many firms, a new one waits two hours" is a "no" for "within an hour", as with "when". An outage of the supplier itself is still a condition | FR-99, FR-101 |
+| T9.86 | auto | J. A model's "no" doesn't stand on a sentence that offers enough. Too little, a delay or another kind of answer stays a "no" | FR-96, FR-99 |
+| T9.87 | auto | J. A sentence that decides another need, a repeat and "from day one" don't spoil a proved "yes". No mix of a supplier's sentences makes a false one | FR-96 |
+| T9.88 | auto | J. A need that the model left out of its report shows the sentence about it, or a "no" for a wait that is too long. Never a "yes" | FR-99 |
+| T9.89 | auto | J. Suppliers that don't reply aren't called ones that don't take part, and the page offers to ask again | FR-53, FR-74 |
 | T9.54 | manual | H. `trials/sealed-2/`, written and committed after the rules were fixed, ran twice on all three designs. The pass marks are those of QR-06, and the results are published | QR-49 |
 
 The optional parts (FR-77, QR-05) get their tests here when they are started. QR-43 is built: the README has the steps, and `tests/phase-3/deploy.test.js` checks that a deploy refuses names that aren't on the account. Nobody has followed those steps on another account yet.

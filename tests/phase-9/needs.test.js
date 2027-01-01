@@ -537,7 +537,9 @@ test("whatever step comes last, every need has a true status", () => {
   assert.deepEqual(statuses(afterBothReplies()), ["not worked out", "not worked out"]);
   const needs = afterFirstReply();
   needs.report([{ need: 1, status: "nobody knows", quote: "" }]);
-  assert.deepEqual(statuses(needs), ["nobody knows", "not worked out"]);
+  // The model left the second one out, so code shows the sentence about it (T9.88).
+  assert.deepEqual(statuses(needs), ["nobody knows", "depends"]);
+  assert.equal(needs.list[1].quote, "We switch customers on at any hour.");
 });
 
 describe("T9.40 a second company is asked only when the supplier's reply leaves it something", () => {

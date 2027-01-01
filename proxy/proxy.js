@@ -18,6 +18,9 @@ export const TICKET_HEADER = "X-Fallback-Ticket";
 export const STOPPED_HEADER = "X-Fallback-Stopped";
 export const MODEL_HEADER = "X-Fallback-Model";
 
+/** Who can speak in a chat. The runtime sends no others. */
+const ROLES = ["system", "user", "assistant", "tool"];
+
 /** How long one call may wait for a busy provider in all. A whole challenge has 90 seconds. */
 const LONGEST_WAIT = 30_000;
 /** How long a provider may take to start its reply. */
@@ -165,11 +168,22 @@ async function readInput(request, model) {
   if (!Array.isArray(body.messages) || body.messages.length === 0) {
     return { status: 400, problem: "The request has no messages." };
   }
+  if (!body.messages.every(isText)) {
+    return { status: 400, problem: `Messages can have only text, from these roles: ${ROLES.join(", ")}.` };
+  }
   if (body.tools !== undefined && !Array.isArray(body.tools)) return { status: 400, problem: "tools must be a list." };
   return {
     messages: body.messages,
     ...(body.tools?.length && { tools: body.tools, tool_choice: "auto" }),
   };
+}
+
+/** A picture or a sound could cost more than its size says, and a link in one would be fetched by the provider. */
+function isText(message) {
+  if (!ROLES.includes(message?.role)) return false;
+  const { content } = message;
+  if (Array.isArray(content)) return content.every((part) => part?.type === "text" && typeof part.text === "string");
+  return typeof content === "string" || (content ?? null) === null; // An agent that only calls a tool says nothing.
 }
 
 /** Waits for the first piece, so a provider that fails at once can still be replaced. */
@@ -185,6 +199,10 @@ async function started(ask, input, cost, settle) {
   });
   const begin = async () => {
     const reader = (await ask(input, abort.signal)).getReader();
+    // A provider can go on writing a reply that nobody waits for any more, and we would pay for it.
+    const stop = () => reader.cancel(late).catch(() => {});
+    if (abort.signal.aborted) stop();
+    else abort.signal.addEventListener("abort", stop, { once: true });
     return { reader, first: await reader.read() };
   };
   const { reader, first } = await Promise.race([begin(), timeout]).finally(() => clearTimeout(timer));

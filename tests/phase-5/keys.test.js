@@ -86,6 +86,30 @@ describe("T5.5 the visitor's own key", () => {
     assert.deepEqual(modelCalls(google), []);
   });
 
+  test("T5.11 'Clear everything' deletes it too, says so first, and asks nobody anything", async () => {
+    await runSecondBackup(page, sites);
+    await addKey(GOOGLE_KEY);
+    await backToDrill(page);
+    if (!(await page.locator("#start-again").isVisible())) await page.click("#change");
+    assert.equal(await page.innerText("#start-again"), "Clear everything, your AI key too");
+    await Promise.all([page.waitForEvent("load"), page.click("#start-again")]);
+    await assistantReady(page);
+    assert.deepEqual(await holding(page, GOOGLE_KEY), []);
+    assert.equal(await page.locator("#verdict").count(), 0);
+  });
+  test("T5.11 without a key, clearing doesn't load the page again", async () => {
+    await runSecondBackup(page, sites);
+    await assistantReady(page);
+    await page.evaluate(() => {
+      globalThis.isSamePage = true;
+    });
+    if (!(await page.locator("#start-again").isVisible())) await page.click("#change");
+    assert.equal(await page.innerText("#start-again"), "Clear everything and start over");
+    await page.click("#start-again");
+    await page.locator("#verdict").waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => globalThis.isSamePage), true);
+  });
+
   const refusals = {
     401: /didn't accept the key/,
     402: /out of credit/,

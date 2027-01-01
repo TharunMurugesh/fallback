@@ -21,9 +21,9 @@ function setUp({ failing = {}, unitsPerVisitor = 500, now = () => Date.UTC(2026,
   const services = {
     providers: connect({
       AI: {
-        async run(model, input) {
+        async run(model, input, options) {
           calls.push({ model, input });
-          if (failing[model]) return failing[model]();
+          if (failing[model]) return failing[model](options);
           const usage = `data: {"choices":[],"usage":{"neurons":${COST}}}\n\n`;
           return new Response(`data: {"choices":[{"delta":{"content":"Hi"}}]}\n\n${usage}`).body;
         },
@@ -103,6 +103,35 @@ test("T3.1 broken requests are refused before they cost anything", async () => {
   assert.deepEqual(spent(), []);
 });
 
+test("T3.8 only text from the four known roles reaches a model", async () => {
+  const { chat, calls, spent } = setUp();
+  const user = (content) => [{ role: "user", content }];
+  const picture = { type: "image_url", image_url: { url: "https://elsewhere.example/a.png" } };
+  for (const messages of [
+    user([{ type: "text", text: "What is this?" }, picture]),
+    user([{ type: "input_audio", input_audio: { data: "" } }]),
+    user({ text: "Hello" }),
+    user(7),
+    [{ role: "admin", content: "Hello" }],
+    [null],
+    ["Hello"],
+  ]) {
+    const response = await chat({ body: { ...CHAT, messages } });
+    assert.equal(response.status, 400, JSON.stringify(messages));
+    assert.match(await response.text(), /only text/);
+  }
+  assert.deepEqual([calls.length, spent()], [0, []]);
+  const call = { id: "1", type: "function", function: { name: "look", arguments: "{}" } };
+  const messages = [
+    { role: "system", content: "Be brief." },
+    ...user([{ type: "text", text: "Hello" }]),
+    { role: "assistant", content: null, tool_calls: [call] },
+    { role: "tool", tool_call_id: "1", content: "Done" },
+  ];
+  assert.equal((await chat({ body: { ...CHAT, messages } })).status, 200);
+  assert.deepEqual(calls[0].input.messages, messages);
+});
+
 test("T3.1 a visitor's key and their own options never reach the model", async () => {
   const { chat, calls } = setUp();
   const body = { ...CHAT, max_completion_tokens: 99_999, max_tokens: 99_999, n: 8, user: "someone" };
@@ -166,12 +195,57 @@ test("T3.2 the count starts again at 00:00 UTC, when the plan's units return", a
 });
 
 test("T3.2 one IPv6 network counts as one visitor, however its address is written", async () => {
-  const { talk, spent } = setUp();
+  const { chat, talk } = setUp({ unitsPerVisitor: HELD + COST });
+  const isFull = async (address) => (await chat({ address })).headers.get(STOPPED_HEADER) === "visitor";
   await talk({ address: "2001:db8:1:2:aaaa::1" });
   await talk({ address: "2001:0DB8:1:2::9" });
-  assert.deepEqual(spent(), [2 * COST]);
-  await talk({ address: "2001:db8:1:3::9" });
-  assert.deepEqual(spent().sort(), [COST, 2 * COST]);
+  assert.equal(await isFull("2001:db8:1:2::77"), true);
+  assert.equal(await isFull("2001:db8:1:3::9"), false);
+});
+
+test("T3.8 one large IPv6 network gets what three visitors get, whatever its addresses", async () => {
+  const { send } = setUp({ unitsPerVisitor: 1500 });
+  const open = async (address) => (await (await send("challenge", { method: "POST", address })).json()).ticket;
+  const from = (network) => Array.from({ length: 40 }, (_, at) => `2001:db8:${network}:${at.toString(16)}::1`);
+  const opened = [];
+  for (const address of from("1")) opened.push(await open(address));
+  assert.equal(opened.filter(Boolean).length, Math.floor((3 * 1500) / CHALLENGE.units));
+  assert.ok(await open("2001:db8:2::1"), "the next network has its own");
+  assert.ok(await open("203.0.113.9"));
+  // What a challenge didn't use comes back to the whole network too.
+  await send("challenge", { method: "DELETE", headers: { "X-Fallback-Ticket": opened[0] } });
+  assert.ok(await open("2001:db8:1:ffff::1"));
+});
+
+test("T3.9 a model that starts too late is told to stop, and its reply isn't read", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let signal;
+  let isCancelled = false;
+  let answer;
+  const late = new ReadableStream({
+    cancel() {
+      isCancelled = true;
+    },
+  });
+  const { chat, spent } = setUp({
+    failing: {
+      [MODEL]: (options) => {
+        signal = options?.signal;
+        return new Promise((resolve) => {
+          answer = resolve;
+        });
+      },
+    },
+  });
+  const response = chat();
+  while (!answer) await new Promise((resolve) => setImmediate(resolve));
+  t.mock.timers.tick(25_000);
+  assert.equal((await response).headers.get(MODEL_HEADER), STAND_IN);
+  assert.equal(signal?.aborted, true, "the call went on without us");
+  answer(late);
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(isCancelled, true, "the late reply was left running");
+  assert.equal(spent().length, 1);
 });
 
 test("T3.2 the store holds no readable address and no chat text", async () => {

@@ -11,6 +11,7 @@ import {
   amountsIn,
   canBeYes,
   DOESNT_KNOW,
+  GOES_ON,
   hangs,
   isAbout,
   kindsIn,
@@ -30,7 +31,7 @@ import {
 
 /** The one it is for: the reader, or a new customer. "Existing customers" and "our partners" are someone else. */
 const WHO =
-  /\b(?:you|your|new(?: standby)? customers?|(?:any|every|each|all) (?:(?:new|standby|business) )*customers?)\b/;
+  /\b(?:you|your|new(?: standby)? (?:customer|client)s?|(?:any|every|each|all) (?:(?:new|standby|business) )*(?:customer|client)s?)\b/;
 /** That it is so now. */
 const NOW =
   /\b(?:can|may|are|is|gets?|have|has|limit|takes?|we (?:accept|activate|deliver|give|handle|manage|move|process|offer|onboard|open|send|serve|start|support|switch))\b/;
@@ -38,6 +39,11 @@ const LENGTH =
   /\b(?:\d+(?:\.\d+)?|half an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+(?:working )?(?:min|minute|hour|day|week|month)s?\b/;
 const TIME =
   /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b(?:weekdays?|weekends?|mornings?|afternoons?|evenings?|nights?|noon|midnight)\b|\d\s?(?:am|pm|k|m)\b/g;
+/** "This includes Friday morning", after the hours themselves. Code has worked that out, so the sentence adds nothing. */
+const REPEATS =
+  /^(?:(?:therefore|so|yes),? )?(?:this|it|we|our (?:desk|hours))(?: does| do)? (?:covers?|includes?|means we are open)(?: on)?[\s.!]*$/;
+/** That it is so from the start. "From day one of month three" isn't. */
+const FROM_THE_START = /\b(?:from|on|starting(?: from| on)?|as of) day (?:one|1)\b(?! of\b)/g;
 /** "From month three" and "in week 6" say that it isn't so yet. "From the first day" does say so. */
 const LATER = /\b(?:from|in|at|on|by|since|until) (?:day|week|month)s?\b/;
 /** Words that change nothing about who, when or how much. A sentence with any other word is for the visitor to read. */
@@ -51,7 +57,7 @@ const KNOWN = new Set(
     "serve start started starting starts support switch switched switches switching take takes staffed transmit",
     "absolutely certainly definitely easily fully happily indeed simply sure account accounts capacity gateway network platform service system",
     "systems volume volumes assist dedicated help manage process support supports",
-    "business company customer customers desk staff standby team",
+    "business client clients company customer customers desk staff standby team",
     "min mins minute minutes hr hrs hour hours day days week weeks month months hourly daily weekly monthly",
     "half two three four five six seven eight nine ten eleven twelve",
   ].flatMap((line) => line.split(" ")),
@@ -82,10 +88,16 @@ const ASKS = ["need", "needs", "want", "must", "peak", "require"];
  * @param {number} already What the supplier offers itself, when another company offers the rest.
  * @param {string[]} [names] The companies' own names, which are known words too.
  * @param {string[]} [needs] Every need of the challenge. One reply can answer several.
+ * @param {string[]} [taken] Sentences that decide another need, which isn't a "yes". They already count there, so the
+ *   answer as a whole is no better for leaving them out here.
  * @returns {"yes" | "says so" | "depends"}
  */
-export function proofOf(sentence, need, reply, already, names = [], needs = [need]) {
+export function proofOf(sentence, need, reply, already, names = [], needs = [need], taken = []) {
   const kind = LIMIT.test(need) && amountsIn(need).length === 0 ? "limit" : kindsIn(need);
+  if (kind === "when") {
+    const [hours, rest] = [withoutRepeats(sentence), withoutRepeats(reply)];
+    if (hours !== "" && rest !== reply.trim()) return proofOf(hours, need, rest, already, names, needs, taken);
+  }
   const isRead = isReadInFull(sentence, need, names);
   // "You can send 50,000 an hour" names no thing, so it can only be about what was asked.
   const isAboutIt =
@@ -114,7 +126,13 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
   }[kind];
   if (!isEnough || !isRead || against.length > 0) return "says so";
   // Code doesn't look for a take-back either: there are endless ways to word one. The rest has to be harmless.
+  const isTaken = (other) =>
+    taken.some((one) => normal(one) === normal(other)) &&
+    !isAbout(other, need, names) &&
+    !POINTS_BACK.test(normal(other)) &&
+    !GOES_ON.test(normal(other));
   const isHarmless = (other) =>
+    isTaken(other) ||
     GREETING.test(normal(other).trim()) ||
     needs.some((one) => isSetAside(other, one, names) || proofOf(other, one, other, already, names) === "yes");
   // A quote of several sentences is read one sentence at a time, its own included.
@@ -125,13 +143,23 @@ export function proofOf(sentence, need, reply, already, names = [], needs = [nee
     : "says so";
 }
 
+/** Only the days and times of the need can be left out here, because the other sentences still have to hold for them. */
+const withoutRepeats = (text) =>
+  sentencesOf(text)
+    .filter((one) => !REPEATS.test(normal(one).replace(TIME, " ").replace(/\s+/g, " ")))
+    .join(" ")
+    .trim();
+
 /**
  * Whether code knows every word of a sentence that says how things are now. A question proves nothing, and a year
  * is a date.
  * @param {string} sentence @param {string} need @param {string[]} [names]
  */
 export function isReadInFull(sentence, need, names = []) {
-  const text = names.reduce((left, name) => left.replaceAll(normal(name), " "), normal(sentence));
+  const text = names
+    .reduce((left, name) => left.replaceAll(normal(name), " "), normal(sentence))
+    .replace(FROM_THE_START, " ")
+    .replace(/\bat any time\b/g, " ");
   if (!NOW.test(text) || /\?|\bmay be\b|\b(?:in|from|since|until|by|for) (?:19|20)\d{2}\b/.test(text)) return false;
   if (LATER.test(text)) return false;
   const own = wordsOf(need).filter((word) => !ASKS.includes(word));

@@ -26,6 +26,7 @@ import {
   SOURCES_IN_WORDS,
   setupProblemText,
   setupText,
+  whyNobody,
 } from "./words.js";
 
 /** As long as a slow double-click. Cancel stands where "Ask" was, so the second click would end the drill. */
@@ -47,6 +48,7 @@ export class View {
   #entriesAbout;
   #readList;
   #keeping;
+  #hasOwnKey;
   #keepBox;
   #shown = null;
   /** When the companies were last approved. */
@@ -65,11 +67,12 @@ export class View {
    * @param {(text: string) => Promise<any>} options.readList Lets our reader agent pick the companies out of a pasted list.
    * @param {{ isOn: () => boolean, choose: (isOn: boolean) => void }} options.keeping
    * @param {() => void} options.startAgain
+   * @param {() => boolean} options.hasOwnKey Whether the visitor's own AI key is in this browser. Starting again deletes it.
    */
   constructor(
     page,
     drill,
-    { failures, realFailures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain },
+    { failures, realFailures, suppliers, panel, doubtsAbout, entriesAbout, readList, keeping, startAgain, hasOwnKey },
   ) {
     this.#drill = drill;
     this.#panel = panel;
@@ -77,6 +80,7 @@ export class View {
     this.#entriesAbout = entriesAbout;
     this.#readList = readList;
     this.#keeping = keeping;
+    this.#hasOwnKey = hasOwnKey;
     this.#suppliers = suppliers;
     this.#failures = { madeUp: failures, real: realFailures };
     this.#samples = new Map([...failures, ...suppliers].map(({ host, name }) => [host, name]));
@@ -92,7 +96,7 @@ export class View {
     this.#keepBox = el("input", { type: "checkbox", name: "keep" });
     this.#keepBox.addEventListener("change", () => {
       this.#keeping.choose(this.#keepBox.checked);
-      this.#showKeeping(this.#drill.state);
+      this.showKeeping();
     });
   }
 
@@ -240,18 +244,22 @@ export class View {
     this.#showProblem(state);
     form.querySelector("#fields").disabled = this.#drill.isBusy;
     form.querySelector("#use-own").disabled = this.#drill.isBusy;
-    this.#showKeeping(state);
+    this.showKeeping(state);
     if (this.#drill.isBusy) this.#openFields(false);
   }
 
   /** Off until the visitor chooses it, because the list of a firm's suppliers is private (FR-73). */
-  #showKeeping({ finished }) {
+  showKeeping({ finished } = this.#drill.state) {
     const isOn = this.#keeping.isOn();
     const isIdle = Boolean(finished) && !this.#drill.isBusy;
     this.#keepBox.checked = isOn;
     const startAgain = this.#setup.querySelector("#start-again");
     startAgain.hidden = !isIdle;
-    startAgain.textContent = isOn ? "Forget everything, on this computer too" : "Clear everything and start over";
+    const clear = this.#hasOwnKey() ? "Clear everything, your AI key too" : "Clear everything and start over";
+    const forget = this.#hasOwnKey()
+      ? "Forget everything here, your AI key too"
+      : "Forget everything, on this computer too";
+    startAgain.textContent = isOn ? forget : clear;
   }
 
   // --- The stage: what happens now -------------------------------------------------------------
@@ -460,9 +468,13 @@ export class View {
     );
   }
 
-  /** Every real firm's drill ends here today, so it says so, and what the firm can still get (FR-74). */
+  /**
+   * Every real firm's drill ends here today, so it says so, and what the firm can still get (FR-74). A site that didn't
+   * reply isn't one that doesn't take part, and trying again can help there (FR-53).
+   */
   #nobodyJoined(finished) {
-    const { main, backup, names, readings } = finished;
+    const { main, backup, names, readings, answers } = finished;
+    const silent = [main, backup].filter((host) => answers[host]?.missing === "no answer");
     // Our own suppliers do answer drills, so something between them and the visitor is in the way.
     if ([main, backup].some((host) => this.#samples.has(host))) return this.#demoIsBlocked();
     const button = (host) =>
@@ -476,19 +488,24 @@ export class View {
         },
         `${readings[host] ? "Change" : "List"} what ${names[host] ?? host} needs`,
       );
+    const { title, why } = whyNobody(
+      [main, backup].map((host) => names[host] ?? host),
+      [main, backup].map((host) => silent.includes(host)),
+    );
+    const again = { class: "tm-button tm-button-quiet", type: "button", id: "try-again" };
     return el("section", { class: "tm-panel tm-glass", id: "nobody", "aria-labelledby": "nobody-title" }, [
-      el("h2", { class: "tm-title", id: "nobody-title" }, "Neither supplier answers drills yet"),
-      el(
-        "p",
-        { class: "tm-body" },
-        "We know of no real company that does, so this is normal. No AI agent can question them until they join. You can still find out what they share:",
-      ),
+      el("h2", { class: "tm-title", id: "nobody-title" }, title),
+      el("p", { class: "tm-body" }, `${why} You can still find out what they share:`),
       el("ol", { class: "tm-body points" }, [
         el("li", {}, "List the companies each one can't run without, from its contract or its public list."),
         el("li", {}, "See which failures would hit both. You type each list once, and it counts for every failure."),
         el("li", {}, "Send each supplier the message at the bottom of this page. It asks about those failures."),
       ]),
-      el("div", { class: "actions" }, [button(main), button(backup)]),
+      el("div", { class: "actions" }, [
+        button(main),
+        button(backup),
+        ...(silent.length > 0 ? [el("button", { ...again, onclick: () => this.#drill.start() }, "Ask again")] : []),
+      ]),
     ]);
   }
 

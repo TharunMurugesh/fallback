@@ -26,6 +26,8 @@ const keeping = new Keeping(
 );
 /** Loaded after the drill can start, because a phone would wait for it (QR-10). */
 let recording = /** @type {import("./recording.js").Recording | null} */ (null);
+/** The same. The key can be there without the assistant, so it isn't asked for it. */
+let ownKey = /** @type {typeof import("./own-key.js") | null} */ (null);
 const challenges = new Challenges({ onChange: showChallenges });
 const assistant = new Assistant(document, { challenges, onChange: () => panel.show(drill.state) });
 const panel = new ChallengePanel({ challenges, assistant, playRecording: () => recording?.play() });
@@ -52,7 +54,9 @@ const view = new View(document, drill, {
     assistant.stop(); // Before its record goes. Without one, nobody could answer its card, and it would never end.
     challenges.clear();
     drill.reset();
+    if (ownKey?.hasOwnKey()) ownKey.deleteOwnKey(); // Last, because it loads the page again.
   },
+  hasOwnKey: () => ownKey?.hasOwnKey() ?? false,
 });
 /** Draws what the assistant suggests. It loads with the assistant, because nobody else suggests a drill. */
 let suggestion = null;
@@ -60,6 +64,7 @@ view.show(drill.state);
 shell.show(drill.state, challenges.state);
 bringBack();
 
+window.addEventListener("hashchange", () => view.showKeeping()); // A key may have been saved in another tab of the page.
 window.addEventListener("pagehide", keep); // For a note typed since the last change.
 if (document.readyState === "complete") loadTheRest();
 else window.addEventListener("load", loadTheRest, { once: true });
@@ -161,6 +166,12 @@ function loadTheRest() {
   // and push the buttons away.
   document.fonts.load('1em "Kerf Mono"').catch(console.error);
   import("./reading-view.js").catch(console.error); // The form that view.js opens after a drill.
+  import("./own-key.js")
+    .then((loaded) => {
+      ownKey = loaded;
+      view.showKeeping();
+    })
+    .catch(console.error);
   startAssistant();
 }
 

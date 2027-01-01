@@ -293,13 +293,13 @@ It follows the pattern in the challenge's own hosting guide (FR-67). Drills, cha
 |---|---|
 | Where | One Cloudflare Worker on the free plan, on its own host. It reaches Cloudflare's models through a binding, with no key. The keys of Vaaya and Groq are secrets of the Worker |
 | Manifest | On all six sites, `llm_router.base_url` is the proxy, `publisher_funded` is true, and `byok_router` is Otari. The runtime never sends a visitor's key to `base_url` |
-| Requests it accepts | Our six origins, the one model named in the network files, and a capped size. It drops any `Authorization` header and sets the output cap itself |
+| Requests it accepts | Our six origins, the one model named in the network files, a capped size, and messages with only text, from the four roles of a chat. It drops any `Authorization` header and sets the output cap itself |
 | Order | Gemma at Cloudflare, Gemma at Vaaya, Qwen at Groq, GLM at Cloudflare. One for each challenge and each chat message (FR-100) |
-| Limits | 1,500 units a day for each visitor at all providers together, 15% of Cloudflare's 10,000 (about 12 challenges), and what the providers give a day for everyone. A request can be 16 KB, and a reply 500 tokens |
+| Limits | 1,500 units a day for each visitor at all providers together, 15% of Cloudflare's 10,000 (about 12 challenges), three times that for a large IPv6 network (a /48), and what the providers give a day for everyone. A request can be 16 KB, and a reply 500 tokens |
 | Counting | One SQLite-backed Durable Object, a small Cloudflare store that is [on the free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/). It keeps the units used by each visitor's scrambled address for one day, and no chat text |
 | Before a challenge | The page asks for a ticket (`POST /v1/challenge`). It sets 240 units aside for up to 16 calls and 10 minutes. The answer names the provider that will run it. With less left there is no ticket, and the answer says whether it is the visitor's limit or everyone's. After a failure the page asks again with `?skip=` and the providers that failed. Afterwards the page gives the ticket back (`DELETE /v1/challenge`), and the rest returns to the visitor ([D-10](architecture.md#d-10-how-the-free-allowance-is-shared)) |
 | When it runs out | Status 200 and a chat reply that says whose limit it is and offers the visitor's own key, as the organisers advise, plus a header that tells the page to stop a running challenge. We use 200 because the challenge's checker treats a 429 as a router that is down |
-| When the model fails | One more try, if nothing has been sent back yet. Then a chat message goes to the next provider, and a challenge starts again there. A provider has 25 seconds to begin its reply |
+| When the model fails | One more try, if nothing has been sent back yet. Then a chat message goes to the next provider, and a challenge starts again there. A provider has 25 seconds to begin its reply, and is then told to stop |
 | Money at risk | None. There is no paid plan behind it |
 
 For our own 20-run test we use a test copy without the per-visitor limit. It shares the same daily units, so we run no tests on it while judging is open.
@@ -358,7 +358,7 @@ require-trusted-types-for 'script'; trusted-types agentify-website
 | A supplier lists a false telecom that it controls | A company with a borrowed name, or on the supplier's own site, confirms nothing. One with a new name still counts, and a line under the headline says that only the supplier names it ([D-8](architecture.md#d-8-how-far-a-suppliers-witness-is-trusted)) |
 | The user's own reading leaks which suppliers a firm uses | It stays in the page and in that tab's `sessionStorage`, which no other site can read and which is gone when the tab closes. It is never sent to a supplier. The assistant's model provider sees it only if the user opens the chat, and the page says so first |
 | The second question tells a telecom who relies on it | The page refuses a question that contains the supplier's name or host |
-| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. The limit goes by cost, so one address gets at most 15% of Cloudflare's day (QR-38). Seven addresses could use that up, and then two other providers take over. Visitors' own keys and the recording still work |
+| Someone drains the free model proxy | A daily limit for each visitor, and no paid plan. The limit goes by cost, so one address gets at most 15% of Cloudflare's day (QR-38). Seven IPv4 addresses or three large IPv6 networks could use that up, and then two other providers take over. Visitors' own keys and the recording still work |
 | A user mistakes their own reading for the supplier's word | The headline starts "On your own reading" and never says plain "holds" |
 | A supplier hangs or sends too much | 20-second limit; answers over 8 KB are dropped |
 | An old answer is reused | It must match the drill ID, failure and length, and be under 365 days old |

@@ -74,14 +74,14 @@ export class ProviderError extends Error {
 
 /**
  * The providers that can be used here, by ID, each as one function.
- * @param {{ AI: { run: (model: string, input: object) => Promise<any> } } & Record<string, any>} env
+ * @param {{ AI: { run: (model: string, input: object, options?: { signal?: AbortSignal }) => Promise<any> } } & Record<string, any>} env
  * @param {typeof globalThis.fetch} [fetch]
  * @returns {Map<string, Ask>}
  */
 export function connect(env, fetch = globalThis.fetch.bind(globalThis)) {
   const asks = new Map();
   for (const provider of PROVIDERS) {
-    if (!provider.address) asks.set(provider.id, (input) => askCloudflare(env.AI, provider, input));
+    if (!provider.address) asks.set(provider.id, (input, signal) => askCloudflare(env.AI, provider, input, signal));
     else if (env[provider.key ?? ""]) {
       const key = env[provider.key ?? ""];
       asks.set(provider.id, (input, signal) => askByHttp(fetch, provider, key, input, signal));
@@ -90,10 +90,10 @@ export function connect(env, fetch = globalThis.fetch.bind(globalThis)) {
   return asks;
 }
 
-async function askCloudflare(ai, { model }, input) {
+async function askCloudflare(ai, { model }, input, signal) {
   try {
     // Reasoning first would use about twice the units.
-    return await ai.run(model, { ...input, chat_template_kwargs: { enable_thinking: false } });
+    return await ai.run(model, { ...input, chat_template_kwargs: { enable_thinking: false } }, { signal });
   } catch (/** @type {any} */ error) {
     throw new ProviderError(isOutOfUnits(error) ? "used up" : "failed", String(error?.message ?? error));
   }

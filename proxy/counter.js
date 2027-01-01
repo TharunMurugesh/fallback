@@ -14,6 +14,13 @@ import { PROVIDERS } from "./providers.js";
  */
 export const CHALLENGE = { units: 240, calls: 16, minutes: 10 };
 
+/**
+ * One large IPv6 network (a /48) gets as much as this many visitors. It can have 65,536 smaller ones, each of which
+ * counts as a visitor, so without this a single owner could use up everybody's day. A company or a phone network can
+ * be behind one, so it isn't as little as one visitor gets.
+ */
+const VISITORS_IN_A_NETWORK = 3;
+
 /** A chat message has no units set aside. Most take two or three calls. */
 const CALLS_IN_A_MESSAGE = 4;
 
@@ -75,7 +82,7 @@ export class Counter {
    * @returns {Promise<{ ticket: string, provider: string } | { why: Refusal }>}
    */
   async open(address, limit, { offered, skip = [] }) {
-    const visitor = await this.#scramble(network(address));
+    const visitor = await this.#visitor(address);
     // Nothing below waits, so two requests at once can't both take the last units.
     if (this.#left(visitor, limit) < CHALLENGE.units) return { why: "visitor" };
     const found = this.#choose(offered, skip, CHALLENGE);
@@ -107,7 +114,7 @@ export class Counter {
    * @returns {Promise<Charge | { why: Refusal }>}
    */
   async take({ address, ticket, words, isFirst, units }, limit, { offered, skip = [] }) {
-    const caller = await this.#scramble(network(address));
+    const caller = await this.#visitor(address);
     const id = ticket ?? (await this.#scramble(`${caller} ${words}`));
     this.#endOldTickets();
     const [open] = this.#rows("SELECT * FROM tickets WHERE id = ?", id);
@@ -211,18 +218,29 @@ export class Counter {
     return this.sql.exec(query, ...values).toArray();
   }
 
+  /** Who a call counts for: the visitor, and for IPv6 also the large network around it, with a space between them. */
+  async #visitor(address) {
+    const own = await this.#scramble(network(address));
+    return address.includes(":") ? `${own} ${await this.#scramble(`${network(address, 3)}, all of it`)}` : own;
+  }
+
   #left(visitor, limit) {
     this.#endOldTickets();
-    const [row] = this.#rows("SELECT units FROM spent WHERE visitor = ?", visitor);
-    return limit - (row?.units ?? 0);
+    const left = visitor.split(" ").map((name, at) => {
+      const [row] = this.#rows("SELECT units FROM spent WHERE visitor = ?", name);
+      return limit * (at === 0 ? 1 : VISITORS_IN_A_NETWORK) - (row?.units ?? 0);
+    });
+    return Math.min(...left);
   }
 
   #spend(visitor, units, provider) {
-    this.sql.exec(
-      "INSERT INTO spent (visitor, units) VALUES (?, ?) ON CONFLICT (visitor) DO UPDATE SET units = units + excluded.units",
-      visitor,
-      units,
-    );
+    for (const name of visitor.split(" ")) {
+      this.sql.exec(
+        "INSERT INTO spent (visitor, units) VALUES (?, ?) ON CONFLICT (visitor) DO UPDATE SET units = units + excluded.units",
+        name,
+        units,
+      );
+    }
     this.#spendFrom(provider, units);
   }
 
@@ -272,8 +290,8 @@ export class Counter {
 const usedUp = (pool) => `${pool}, used up`;
 const poolOf = (provider) => PROVIDERS.find(({ id }) => id === provider)?.pool ?? provider;
 
-/** One home or phone gets a whole /64 of IPv6 addresses, so those count as one visitor. */
-function network(address) {
+/** One home or phone gets a whole /64 of IPv6 addresses, so those count as one visitor. Three groups are a /48. */
+function network(address, size = 4) {
   if (!address.includes(":")) return address;
   const [start, end] = address.split("::");
   const groups = start ? start.split(":") : [];
@@ -283,7 +301,7 @@ function network(address) {
     groups.push(...after);
   }
   return groups
-    .slice(0, 4)
+    .slice(0, size)
     .map((group) => group.padStart(4, "0").toLowerCase())
     .join(":");
 }

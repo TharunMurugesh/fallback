@@ -225,8 +225,10 @@ test("T9.16 the label and what isn't covered stand under the headline on a small
   assert.equal(await labelOn(page), "No");
   assert.equal(await mark(), "#shape-dont_count");
 
-  const found = page.locator("#causes li").nth(1);
-  assert.match(await found.textContent(), new RegExp(`${NAMES["telecom-u"]} says no. ".*closed at night`));
+  // 10,000 set aside and 20,000 more is enough, so the model's "no" on the amount doesn't stand (T9.86).
+  const causes = await page.locator("#causes li").allTextContents();
+  assert.match(causes[0], new RegExp(`${NAMES["telecom-u"]} says no. ".*closed at night`));
+  assert.match(causes[1], /^Unknown "We send 25,000 codes an hour": .*20,000 texts an hour/);
   await page.locator("#verdict").evaluate((element) => element.scrollIntoView({ block: "start", behavior: "instant" }));
   const [need, panel] = await Promise.all(
     ["#causes li:last-child", "#panel"].map((part) =>
@@ -265,7 +267,7 @@ describe("T9.17 stopped after any step, every need has a true status", () => {
     await runWithNote();
     await challenge(page, [true, true]);
     const entry = await newest(page);
-    assert.deepEqual([statuses(entry), entry.stopped], [["no", "no"], null]);
+    assert.deepEqual([statuses(entry), entry.stopped], [["depends", "no"], null]);
   });
   for (const [when, { hangs, statuses: expected, cards, by }] of Object.entries(steps)) {
     test(when, async () => {

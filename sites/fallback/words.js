@@ -84,6 +84,32 @@ export function answerInShort(answer, question, host) {
   return { text: `Back after ${duration(answer.back_after_minutes)}${by}`, state: isInTime ? "good" : "bad" };
 }
 
+/**
+ * Why no supplier could be used: neither takes part, neither replied, or one of each.
+ * @param {string[]} names Both suppliers. @param {boolean[]} isSilent Whether each one didn't reply.
+ */
+export function whyNobody(names, isSilent) {
+  const normal = "We know of no real company that does, so this is normal.";
+  const blocked = (who) => `${who} may be down, or your browser or network may be blocking them.`;
+  if (!isSilent.includes(true)) {
+    return {
+      title: "Neither supplier answers drills yet",
+      why: `${normal} No AI agent can question them until they join.`,
+    };
+  }
+  if (!isSilent.includes(false)) {
+    return {
+      title: "Neither supplier replied",
+      why: `${blocked("Their sites")} So we can't tell whether they answer drills. We know of no real company that does.`,
+    };
+  }
+  const silent = isSilent.indexOf(true);
+  return {
+    title: "No answer from either supplier",
+    why: `${names[1 - silent]} doesn't answer drills yet. ${names[silent]} didn't reply: ${blocked("its site").replace("them", "it")}`,
+  };
+}
+
 const PROBLEMS_IN_SHORT = {
   "not asked": "Not asked",
   "no answer": "No answer. The site may be down, or may block other sites",

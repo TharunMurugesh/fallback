@@ -58,7 +58,7 @@ export class Assistant {
       const [{ boot }, { API_KEY_PROVIDERS }, keys, { Challenger }, { missingParts }, ...parts] = await Promise.all([
         import("./runtime/index.js"),
         import("./runtime/ui.js"),
-        import("./runtime/byok.js"),
+        import("./own-key.js"),
         import("./challenge.js"),
         import("./runtime-parts.js"),
         import("./guarded-turn.js"),
@@ -339,16 +339,12 @@ export class Assistant {
     this.#parts.watchModelAddress(panel, panel.querySelector("#local-model"));
   }
 
-  #offerToDelete({ loadByokStore, deleteByokProfile, saveTabByokSetup, loadTabByokSetup }) {
+  #offerToDelete({ hasOwnKey, deleteOwnKey }) {
     const button = this.#page.querySelector("#delete-key");
     const show = () => {
-      button.hidden = loadByokStore().profiles.length === 0 && loadTabByokSetup().key === "";
+      button.hidden = !hasOwnKey();
     };
-    button.addEventListener("click", () => {
-      for (const { id } of loadByokStore().profiles) deleteByokProfile(id);
-      saveTabByokSetup(null);
-      location.reload(); // The runtime also holds the key in memory.
-    });
+    button.addEventListener("click", deleteOwnKey);
     this.#page.querySelector("#assistant").addEventListener("click", show); // "Save setup" doesn't load the page again.
     show();
   }
