@@ -88,16 +88,16 @@ Real events, real companies and their sources are in [the proof](docs/proof.md#t
 
 The app is one page, and every tab is in its HTML. So a program that runs no JavaScript can read all of it at [fallback-drill.pages.dev](https://fallback-drill.pages.dev).
 
-| To check                                              | Open                                                                                    |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| A finished drill and every number, inside the app     | [Proof, All the evidence](https://fallback-drill.pages.dev/#all-evidence)               |
-| The same as data                                      | [evidence.json](https://fallback-drill.pages.dev/evidence.json)                         |
-| A guide to the site for programs                      | [llms.txt](https://fallback-drill.pages.dev/llms.txt)                                   |
-| Each judging criterion, claim by claim                | [docs/proof.md](docs/proof.md)                                                          |
-| How the parts work together                           | [docs/architecture.md](docs/architecture.md)                                            |
-| What it must do, and the evidence for the problem     | [docs/requirements.md](docs/requirements.md)                                            |
-| Every run of the agents, the weaker ones too          | [trials/README.md](trials/README.md)                                                    |
-| That the tests pass on each push                      | [GitHub Actions](https://github.com/TharunMurugesh/fallback/actions/workflows/test.yml) |
+| To check                                          | Open                                                                                    |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A finished drill and every number, inside the app | [Proof, All the evidence](https://fallback-drill.pages.dev/#all-evidence)               |
+| The same as data                                  | [evidence.json](https://fallback-drill.pages.dev/evidence.json)                         |
+| A guide to the site for programs                  | [llms.txt](https://fallback-drill.pages.dev/llms.txt)                                   |
+| Each judging criterion, claim by claim            | [docs/proof.md](docs/proof.md)                                                          |
+| How the parts work together                       | [docs/architecture.md](docs/architecture.md)                                            |
+| What it must do, and the evidence for the problem | [docs/requirements.md](docs/requirements.md)                                            |
+| Every run of the agents, the weaker ones too      | [trials/README.md](trials/README.md)                                                    |
+| That the tests pass on each push                  | [GitHub Actions](https://github.com/TharunMurugesh/fallback/actions/workflows/test.yml) |
 
 ## Who looks after it
 
