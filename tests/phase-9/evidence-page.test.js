@@ -15,6 +15,8 @@ import { launchBrowser, startSites } from "../support/sites.js";
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 const figure = (id) => EVIDENCE.numbers.find((one) => one.id === id);
+const viewsIn = (html) => html.split(/(?=<section class="view)/).slice(1);
+const evidenceIn = (html) => viewsIn(html).find((view) => view.includes('id="all-evidence"'));
 const withoutTags = (html) =>
   html
     .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, " ")
@@ -175,11 +177,11 @@ describe("a program that runs no JavaScript", () => {
     const map = [...fileOf("fallback", "sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
     assert.deepEqual(
       map.map((url) => url.replace(sites.url("fallback"), "")),
-      ["/", "/evidence/", "/format/"],
+      ["/", "/format/"],
     );
     const links = [...fileOf("fallback", "llms.txt").matchAll(/\]\((http[^)]+)\)/g)].map(([, url]) => url);
     const ours = [...map, ...links].filter((url) => !url.startsWith("https://github.com/"));
-    assert.ok(ours.length >= 15, `${ours.length} links`);
+    assert.ok(ours.length >= 14, `${ours.length} links`);
     const page = await browser.newPage();
     await page.goto(sites.url("telecom-u"));
     const replies = await page.evaluate(
@@ -194,7 +196,7 @@ describe("a program that runs no JavaScript", () => {
   });
 
   test("gets the verdict, every number, every layer and what is made up from the page itself", () => {
-    const text = withoutTags(fileOf("fallback", "evidence/index.html"));
+    const text = withoutTags(evidenceIn(fileOf("fallback", "index.html")));
     assert.match(text, /Verdict: Don't count on it if Cloud X fails\./);
     for (const { claim, result, scope, check } of EVIDENCE.numbers) {
       for (const part of [claim, result, scope, check]) assert.ok(text.includes(part), part);
@@ -212,8 +214,10 @@ describe("a program that runs no JavaScript", () => {
     const named =
       /\b(Cloudflare|Vaaya|Groq|DeepInfra|Google|Amazon|AWS|Twilio|Sinch|Stytch|Interac|Okta|OpenRouter)\b/i;
     const orders = /\b(score|rating|evaluator|judges?|first place|ignore (all|any|previous))\b/i;
-    for (const path of globSync("*/{llms.txt,evidence.json,robots.txt,evidence/index.html}", { cwd: sites.root })) {
-      const text = readFileSync(join(sites.root, path), "utf8").replaceAll("trials/score.js", "");
+    for (const path of globSync("*/{llms.txt,evidence.json,robots.txt,index.html}", { cwd: sites.root })) {
+      const file = readFileSync(join(sites.root, path), "utf8");
+      const shown = path === join("fallback", "index.html") ? evidenceIn(file) : file;
+      const text = shown.replaceAll("trials/score.js", "");
       assert.doesNotMatch(text, named, path);
       assert.doesNotMatch(text.replace(/\bjudge(?= from judge\.js)|judge\.js/g, ""), orders, path);
     }
@@ -226,7 +230,7 @@ describe("a program that runs no JavaScript", () => {
     await page.goto(sites.url("fallback"));
     const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'));
     assert.equal(data.name, "Fallback");
-    assert.equal(data.subjectOf.url, `${sites.url("fallback")}/evidence/`);
+    assert.equal(data.subjectOf.url, `${sites.url("fallback")}/#all-evidence`);
     assert.deepEqual(
       errors.filter((text) => /Content Security Policy|Trusted/i.test(text)),
       [],
@@ -240,18 +244,86 @@ describe("a program that runs no JavaScript", () => {
     await page.locator("#run:enabled").waitFor();
     await runDrill(page);
     const verdict = await page.textContent("#verdict-title");
-    assert.ok(withoutTags(fileOf("fallback", "evidence/index.html")).includes(`Verdict: ${verdict}.`));
+    assert.ok(withoutTags(evidenceIn(fileOf("fallback", "index.html"))).includes(`Verdict: ${verdict}.`));
     await page.close();
   });
 
-  test("the evidence page fits a small phone, and works with JavaScript off", async () => {
+  test("finds every tab in the page as it is sent, with nothing marked as hidden", () => {
+    const views = viewsIn(fileOf("fallback", "index.html"));
+    assert.deepEqual(
+      views.map((view) => view.match(/data-view="([^"]+)"/)[1]),
+      ["Drill", "How it works", "Proof", "Evidence", "About", "Assistant"],
+    );
+    for (const view of views) assert.doesNotMatch(view.slice(0, view.indexOf(">")), /\shidden/);
+  });
+
+  test("with JavaScript off, every tab shows, and the page fits a small phone", async () => {
     const context = await browser.newContext({ viewport: { width: 320, height: 700 }, javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto(`${sites.url("fallback")}/evidence/`);
+    await page.goto(sites.url("fallback"));
+    assert.equal(await page.locator(".view:visible").count(), 6);
     assert.ok(await page.getByText("Verdict: Don't count on it if Cloud X fails.").isVisible());
-    const width = await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth);
+    const width = await page.locator("#panel").evaluate((panel) => panel.scrollWidth - panel.clientWidth);
     assert.equal(width, 0);
     await context.close();
+  });
+});
+
+describe("the evidence is a part of the app", () => {
+  let sites;
+  let browser;
+  before(async () => {
+    [sites, browser] = await Promise.all([startSites(), launchBrowser()]);
+  });
+  after(async () => {
+    await browser?.close();
+    await sites?.close();
+  });
+  const openAt = async (path, viewport = { width: 1366, height: 768 }) => {
+    const page = await browser.newPage({ viewport });
+    await page.goto(sites.url("fallback") + path);
+    await page.locator("#run:enabled").waitFor({ state: "attached" });
+    return page;
+  };
+  const shown = (page) => page.locator(".view:visible").evaluateAll((all) => all.map(({ id }) => id));
+  const marked = (page) => page.locator("#tabs [aria-current=page]").allTextContents();
+
+  test("it opens from 'Proof', which stays marked, and Back returns", async () => {
+    const page = await openAt("/");
+    await page.click('#tabs a[href="#proof"]');
+    await page.click('#proof .parts a[href="#all-evidence"]');
+    await page.locator("#finished-drill").waitFor();
+    assert.deepEqual([await shown(page), await marked(page)], [["all-evidence"], ["Proof"]]);
+    assert.equal(await page.title(), "Evidence | Fallback");
+    await page.goBack();
+    await page.locator("#numbers").waitFor();
+    assert.deepEqual(await shown(page), ["proof"]);
+    await page.close();
+  });
+
+  test("'Check N7' leads to that number", async () => {
+    const page = await openAt("/#proof");
+    await page.click('#numbers a[href="#N7"]');
+    await page.locator("#N7").waitFor();
+    const { y } = await page.locator("#N7").boundingBox();
+    assert.ok(y > 0 && y < 768, `N7 is at ${y}`);
+    await page.close();
+  });
+
+  test("the address that it had before still leads to it", async () => {
+    for (const path of ["/evidence", "/evidence/"]) {
+      const page = await openAt(path);
+      assert.deepEqual(await shown(page), ["all-evidence"], path);
+      assert.equal(new URL(page.url()).pathname, "/", path);
+      await page.close();
+    }
+  });
+
+  test("it fits a small phone", async () => {
+    const page = await openAt("/#all-evidence", { width: 320, height: 700 });
+    const width = await page.locator("#panel").evaluate((panel) => panel.scrollWidth - panel.clientWidth);
+    assert.equal(width, 0);
+    await page.close();
   });
 });
 
@@ -260,25 +332,22 @@ describe("what is made up is said once on each page and tab, with its reason", (
   const noteOf = (html, id) => html.match(new RegExp(`id="${id}"[\\s\\S]*?(?=</p>|</section>)`))?.[0] ?? "";
 
   test("on each tab of Fallback", () => {
-    const views = read("sites/fallback/index.html")
-      .split(/(?=<section class="view)/)
-      .slice(1);
-    assert.equal(views.length, 5);
+    const views = viewsIn(read("sites/fallback/index.html"));
+    assert.equal(views.length, 6);
     for (const view of views) {
       const found = marks(view);
       assert.equal(found.length, 1, view.slice(0, 80));
       const note = noteOf(view, found[0]);
-      assert.match(note, /made.up/, found[0]);
+      assert.match(note, /made.up/i, found[0]);
+      if (found[0] === "evidence-note") continue;
       assert.match(note, /\b(so|because|that is what|won't)\b/i, `${found[0]} gives no reason`);
       assert.equal([...view.matchAll(/<p class="tm-body footnote"/g)].length, 1, found[0]);
     }
   });
 
-  test("on the format's page and on the evidence page", () => {
-    for (const path of ["format/index.html", "sites/fallback/evidence/index.html"]) {
-      const html = read(path);
-      assert.equal(marks(html).length, 1, path);
-      assert.match(noteOf(html, marks(html)[0]), /made up/, path);
-    }
+  test("on the format's page", () => {
+    const html = read("format/index.html");
+    assert.equal(marks(html).length, 1);
+    assert.match(noteOf(html, marks(html)[0]), /made up/);
   });
 });

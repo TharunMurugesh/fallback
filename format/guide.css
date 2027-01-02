@@ -130,34 +130,6 @@ thead th {
   #fields ~ .table th {
     width: 34%;
   }
-  .stacks :is(tbody, tr, th, td) {
-    display: block;
-  }
-  .stacks thead {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-  .stacks tr {
-    padding: 12px 0;
-    border-top: 1px solid var(--tm-line);
-  }
-  .stacks tr:first-child {
-    border-top: 0;
-  }
-  .stacks :is(th[scope="row"], td) {
-    padding: 2px 0;
-    border-top: 0;
-  }
-  .stacks th[scope="row"] {
-    font-weight: var(--tm-bold);
-  }
-  .stacks td[data-label]::before {
-    content: attr(data-label) " ";
-    font-weight: var(--tm-medium);
-  }
 }
 @media (min-width: 640px) {
   .two {

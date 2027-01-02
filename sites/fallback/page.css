@@ -233,6 +233,15 @@ body:not([data-tab="drill"]) .jumps {
   min-width: 0;
   gap: var(--tm-space-5);
 }
+.view:not([data-open]) {
+  display: none;
+}
+@media (scripting: none) {
+  .view:not([data-open]) {
+    display: grid;
+    margin-top: var(--tm-space-7);
+  }
+}
 .view > .tm-lead {
   max-width: 78ch;
 }
@@ -698,6 +707,37 @@ body:not([data-phase="setup"]) .stage {
 .stacks .check {
   white-space: nowrap;
 }
+.join code {
+  color: var(--tm-ink);
+  font-family: var(--tm-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.join .kind {
+  display: block;
+  color: var(--tm-muted);
+  font-size: 13px;
+}
+.parts {
+  justify-self: start;
+}
+.parts a {
+  display: inline-flex;
+  min-height: var(--part);
+  align-items: center;
+  padding: 0 14px;
+  border-radius: calc(var(--tm-r-control) - var(--tm-inset));
+  color: var(--tm-text);
+  font: var(--tm-medium) 13px / 1 var(--tm-sans);
+  text-decoration: none;
+}
+.parts a:hover {
+  color: var(--tm-ink);
+}
+.parts [aria-current] {
+  background: color-mix(in srgb, var(--tm-ink) 12%, transparent);
+  color: var(--tm-ink);
+}
 .note-mark {
   padding: 4px 3px 4px 1px;
   color: var(--tm-accent);
@@ -1106,6 +1146,9 @@ summary:is(.tm-label, .technical-title)::before,
 .join > .tm-body + .tm-title {
   margin-top: 12px;
 }
+.join > .tm-table + .tm-lead {
+  margin-top: 8px;
+}
 .join > .aside {
   margin-top: 6px;
   font-style: italic;
@@ -1205,7 +1248,7 @@ a.go {
   max-width: 90ch;
 }
 .key > .tm-button,
-.about .join > .tm-button {
+.join > .tm-button {
   justify-self: start;
 }
 

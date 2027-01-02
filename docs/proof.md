@@ -2,7 +2,7 @@
 
 Each claim, its number, how to check it and what it covers. Last changed on 2 January 2027.
 
-The fastest check is the site itself: open [fallback-drill.pages.dev](https://fallback-drill.pages.dev), choose "Run this drill" and approve both cards. No account or key is needed. A program that runs no JavaScript can read [the same evidence as a page](https://fallback-drill.pages.dev/evidence/) or [as data](https://fallback-drill.pages.dev/evidence.json).
+The fastest check is the site itself: open [fallback-drill.pages.dev](https://fallback-drill.pages.dev), choose "Run this drill" and approve both cards. No account or key is needed. The same evidence is in the app under [Proof, "All the evidence"](https://fallback-drill.pages.dev/#all-evidence), and [as data](https://fallback-drill.pages.dev/evidence.json). Every tab is in the page's HTML, so a program that runs no JavaScript can read all of them.
 
 ## Every number, and how to check it
 

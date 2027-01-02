@@ -117,8 +117,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, urls) {
     join(folder, "companies.js"),
     `// Written by scripts/build.js from sites/hosts.json.\n${lines.join("")}`,
   );
-  fillFrontPage(folder, listed, urls.fallback);
-  moveAndFill(folder, "evidence/index.html", "evidence/index.html", evidenceWords(urls));
+  fillFrontPage(folder, listed, urls);
   writeFileSync(join(folder, "robots.txt"), robotsText(urls.fallback, true));
   writeFileSync(join(folder, "sitemap.xml"), siteMap(urls.fallback));
   writeFileSync(join(folder, "llms.txt"), guideForPrograms(urls));
@@ -149,7 +148,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, urls) {
   }
 }
 
-function fillFrontPage(folder, listed, url) {
+function fillFrontPage(folder, listed, urls) {
   const drill = firstDrill(listed);
   const names = Object.fromEntries([listed.CLOUD_X, ...listed.COMPANIES].map(({ host, name }) => [host, name]));
   const links = scriptsBehind(join(folder, "main.js"))
@@ -158,8 +157,9 @@ function fillFrontPage(folder, listed, url) {
   moveAndFill(folder, "index.html", "index.html", {
     first_drill: setupText(drill, (field) => names[drill[field]]),
     scripts: links.join("\n    "),
-    site_url: url,
+    site_url: urls.fallback,
     ...frontPageWords(),
+    ...evidenceWords(urls),
   });
 }
 

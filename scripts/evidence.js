@@ -53,10 +53,8 @@ const cell = (text, label = "") => `<td role="cell"${label && ` data-label="${la
 /** @param {Record<string, string>} urls */
 export function evidenceWords(urls) {
   const drill = first();
-  const pad = " ".repeat(14);
+  const pad = " ".repeat(16);
   return {
-    site_url: urls.fallback,
-    checked_on: EVIDENCE.checked_on,
     drill_setting: asHtml(drill.setting),
     drill_headline: asHtml(drill.headline),
     drill_why: asHtml(drill.why.join(" ")),
@@ -64,11 +62,11 @@ export function evidenceWords(urls) {
       .map(({ site, name, role, says, needs }) =>
         row(
           [
-            head(`<a href="${urls[site]}/">${asHtml(name)}</a>`),
+            head(`<a class="text-link" href="${urls[site]}/">${asHtml(name)}</a>`),
             cell(role),
             cell(asHtml(says), "Answer:"),
             cell(needs.length > 0 ? asHtml(list(needs)) : "Nobody", "Can't run without:"),
-            cell(`<a href="${urls[site]}/facts.json">facts.json</a>`),
+            cell(`<a class="text-link" href="${urls[site]}/facts.json">facts.json</a>`),
           ],
           pad,
         ),
@@ -89,7 +87,7 @@ export function evidenceWords(urls) {
       .map(({ id, name, status, does, use, source }) =>
         row(
           [
-            head(`${id}. <a href="${CODE}${source}">${asHtml(name)}</a>`),
+            head(`${id}. <a class="text-link" href="${CODE}${source}">${asHtml(name)}</a>`),
             cell(`<strong>${status}</strong>`),
             cell(asHtml(does)),
             cell(asHtml(use), "Use it:"),
@@ -105,7 +103,7 @@ export function evidenceWords(urls) {
             head(`${id}. ${asHtml(claim)}`, id),
             cell(`<strong>${asHtml(result)}.</strong> ${asHtml(scope)}`),
             cell(
-              `<span class="when">${how}</span> <code>${asHtml(check)}</code> <a href="${CODE}${source}">Source</a>`,
+              `<span class="kind">${how}</span> <code>${asHtml(check)}</code> <a class="text-link" href="${CODE}${source}">Source</a>`,
             ),
           ],
           pad,
@@ -133,7 +131,7 @@ export function frontPageWords() {
           [
             head(asHtml(claim)),
             cell(`<strong>${asHtml(result)}</strong>`),
-            cell(`<a class="text-link check" href="evidence/#${id}">Check ${id}</a>`),
+            cell(`<a class="text-link check" href="#${id}">Check ${id}</a>`),
           ],
           pad,
         ),
@@ -158,7 +156,7 @@ export const robotsText = (origin, hasMap = false) =>
 
 /** @param {string} origin */
 export function siteMap(origin) {
-  const pages = ["/", "/evidence/", "/format/"].map((path) => `  <url><loc>${origin}${path}</loc></url>`);
+  const pages = ["/", "/format/"].map((path) => `  <url><loc>${origin}${path}</loc></url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -178,11 +176,11 @@ export function guideForPrograms(urls) {
     "",
     `> ${EVIDENCE.one_line} It asks both suppliers, and the companies behind them, one question on their own websites: "If this fails, do you still work?" Fixed rules give the verdict. AI agents then ask about the visitor's own needs, and can only lower that answer.`,
     "",
-    "A drill runs in the browser, so it needs JavaScript. The evidence page doesn't: it has a finished drill, the layers and every number as plain HTML.",
+    "A drill runs in the browser, so it needs JavaScript. Every tab of the app is plain HTML on its front page, with a finished drill, the layers and every number.",
     "",
     "## Read first",
     "",
-    `- [The evidence, on one page](${origin}/evidence/): a worked drill, the layers, the numbers and what is made up`,
+    `- [The app](${origin}/): every tab. Under "All the evidence" are a finished drill, the layers, the numbers and what is made up`,
     `- [The same as data](${origin}/evidence.json): each number with its command, its source and its scope`,
     `- [The answer format](${origin}/format/): how a company answers drills from its own site`,
     `- [The code](https://github.com/TharunMurugesh/fallback): Apache 2.0, with [the proof](${CODE}docs/proof.md), [the architecture](${CODE}docs/architecture.md) and [the requirements](${CODE}docs/requirements.md)`,

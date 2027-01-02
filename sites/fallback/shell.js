@@ -121,9 +121,10 @@ export class Shell {
   #show(view) {
     const isFirst = this.#open === null;
     if (!isFirst) this.#places.set(this.#open, this.#panel.scrollTop);
-    for (const other of this.#views) other.hidden = other !== view;
+    for (const other of this.#views) other.toggleAttribute("data-open", other === view);
+    const own = `#${view.dataset.tab ?? view.id}`;
     for (const tab of this.#tabs) {
-      if (tab.hash === `#${view.id}`) tab.setAttribute("aria-current", "page");
+      if (tab.hash === own) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
     const { view: name } = view.dataset;

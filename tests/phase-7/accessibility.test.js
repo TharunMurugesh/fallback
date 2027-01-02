@@ -115,6 +115,8 @@ describe("no serious accessibility findings on Fallback", { concurrency: 2 }, ()
         await check("how it works");
         await openTab(page, "proof");
         await check("the proof");
+        await page.click('#proof .parts a[href="#all-evidence"]');
+        await check("all the evidence");
         await openTab(page, "about");
         await check("about");
         await page.locator("#about [data-register]").click();
@@ -153,14 +155,13 @@ describe("no serious accessibility findings on the other pages", { concurrency: 
     });
   }
 
-  test("the format guide, the evidence page and the page for a wrong address", async () => {
+  test("the format guide and the page for a wrong address", async () => {
     const found = [];
     for (const colorScheme of ["light", "dark"]) {
       const context = await browser.newContext({ ...DESKTOP, colorScheme });
       const page = await context.newPage();
       for (const address of [
         `${sites.url("fallback")}/format/`,
-        `${sites.url("fallback")}/evidence/`,
         `${sites.url("fallback")}/nothing`,
         `${sites.url("telecom-t")}/nothing`,
       ]) {

@@ -88,7 +88,7 @@ describe("the real cases on 'Proof'", () => {
     const checks = page.locator("#numbers tbody a");
     assert.equal(await checks.count(), 6);
     for (const link of await checks.all()) {
-      const [, id] = (await link.getAttribute("href")).match(/^evidence\/#(N\d+)$/);
+      const [, id] = (await link.getAttribute("href")).match(/^#(N\d+)$/);
       assert.equal(await link.textContent(), `Check ${id}`);
     }
     const link = page.getByRole("link", { name: "the proof for each claim, and what it covers" });

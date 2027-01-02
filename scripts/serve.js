@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, resolve, sep } from "node:path";
+import { extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, DEFAULT_PORT } from "./build.js";
@@ -32,9 +32,21 @@ export function createSiteServer({ root, handlers = {} }) {
     const isASite = /^[a-z][a-z-]*$/.test(site) && existsSync(folder);
     if (!isASite) return response.writeHead(404).end("No such site");
     if (request.method !== "GET" && request.method !== "HEAD") return response.writeHead(405).end();
+    const { pathname } = new URL(request.url, "http://site");
+    const moved = newAddress(folder, pathname);
+    if (moved) return response.writeHead(302, { location: moved }).end();
     const canUnzip = /\bgzip\b/.test(request.headers["accept-encoding"] ?? "");
-    sendFile(folder, new URL(request.url, "http://site").pathname, response, canUnzip);
+    sendFile(folder, pathname, response, canUnzip);
   });
+}
+
+function newAddress(folder, path) {
+  const file = join(folder, "_redirects");
+  if (!existsSync(file)) return undefined;
+  const rules = readFileSync(file, "utf8")
+    .split("\n")
+    .map((line) => line.split(" "));
+  return rules.find(([from]) => from === path)?.[1];
 }
 
 function sendFile(folder, path, response, canUnzip) {
@@ -65,7 +77,7 @@ function findFile(folder, path) {
   }
   if (name.includes("\0")) return null;
   const file = resolve(folder, `.${name.endsWith("/") ? `${name}index.html` : name}`);
-  const isPublic = file.startsWith(folder + sep) && file !== join(folder, "_headers");
+  const isPublic = file.startsWith(folder + sep) && !["_headers", "_redirects"].includes(relative(folder, file));
   return isPublic && existsSync(file) && statSync(file).isFile() ? file : null;
 }
 

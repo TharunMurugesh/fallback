@@ -6,7 +6,7 @@
   "linter": { "rules": { "preset": "recommended", "correctness": { "noUndeclaredVariables": "error" } } },
   "overrides": [
     {
-      "includes": ["sites/fallback/index.html", "sites/fallback/evidence/index.html"],
+      "includes": ["sites/fallback/index.html"],
       "linter": { "rules": { "a11y": { "noRedundantRoles": "off" } } }
     }
   ]

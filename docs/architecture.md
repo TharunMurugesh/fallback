@@ -867,7 +867,7 @@ flowchart LR
 
 **In words:** the build makes six folders from our files and an unchanged copy of the challenge's runtime. The tests run on those folders. The five companies go online first and Fallback last, and then a real drill and the challenge's checker run on the live sites.
 
-The build also writes what a program reads: `robots.txt` and `llms.txt` on all six sites, and on Fallback a `sitemap.xml` and [the evidence page](https://fallback-drill.pages.dev/evidence/). That page's drill is worked out by the same rules that run on the site, and its numbers come from `evidence.json`, so neither can drift from the code (QR-59).
+The build also writes what a program reads: `robots.txt` and `llms.txt` on all six sites, and on Fallback a `sitemap.xml`. It fills the app's own page too. Under ["All the evidence"](https://fallback-drill.pages.dev/#all-evidence) is a finished drill, worked out by the same rules that run on the site. The numbers there come from `evidence.json`, so neither can drift from the code (QR-59). All six parts of the app are in one HTML file. The page's style shows one at a time, and all of them when JavaScript is off.
 
 | Environment | Hosts | Model |
 |---|---|---|
