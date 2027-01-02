@@ -324,7 +324,7 @@ export class View {
           { class: "rows across" },
           card.map((company, index) =>
             el("li", {}, [
-              el("label", { class: "choice" }, [
+              el("label", { class: "tm-check choice" }, [
                 boxes[index],
                 el("span", {}, [
                   el("strong", {}, [el("bdi", {}, company.name)]),

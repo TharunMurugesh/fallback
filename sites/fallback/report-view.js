@@ -42,7 +42,7 @@ export function takeAway(finished, { doubts, entries }, keepBox) {
     ]),
     details,
     ...(silent.length > 0 ? [messages(finished, silent)] : []),
-    el("label", { class: "choice tm-body", id: "keeping" }, [
+    el("label", { class: "tm-check choice tm-body", id: "keeping" }, [
       keepBox,
       el("span", {}, [
         el("strong", {}, "Keep my suppliers on this computer"),

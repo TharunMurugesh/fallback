@@ -27,6 +27,8 @@
   --tm-highlight: #ff8a12;
   --tm-good: #1b6b3a;
   --tm-bad: #b3202c;
+  --tm-glow-1: #a84300;
+  --tm-glow-2: #ff8a12;
 }
 
 :root[data-theme="dark"] {
@@ -39,4 +41,6 @@
   --tm-highlight: #ff8a12;
   --tm-good: #7fd3a0;
   --tm-bad: #ff9494;
+  --tm-glow-1: #a84300;
+  --tm-glow-2: #ff8a12;
 }

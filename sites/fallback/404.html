@@ -3,13 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Page not found</title>
-    <link rel="icon" href="data:,">
+    <meta name="theme-color" content="#fbfbfb">
+    <title>Page not found | Fallback</title>
+    <link rel="icon" href="/logo.png" type="image/png">
+    <script src="/tm-ui/tm-theme-boot.js"></script>
+    <link rel="preload" href="/tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/tm-ui/tm-ui.css">
+    <link rel="stylesheet" href="/palette.css">
+    <link rel="stylesheet" href="/lost.css">
   </head>
-  <body>
-    <main>
-      <h1>Page not found</h1>
-      <p><a href="/">Go to the start page</a></p>
+  <body class="tm-page">
+    <main class="lost">
+      <h1 class="tm-heading">Page <span class="tm-accent">not found</span></h1>
+      <p class="tm-lead">There is nothing at this address. It may have been typed wrong, or the page has moved.</p>
+      <p><a class="tm-button" href="/">Go to the start page</a></p>
     </main>
   </body>
 </html>

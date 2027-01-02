@@ -1,0 +1,8 @@
+.lost {
+  display: grid;
+  width: min(1440px, 100% - 56px);
+  justify-items: start;
+  gap: var(--tm-space-4);
+  margin-inline: auto;
+  padding-block: 28px 48px;
+}

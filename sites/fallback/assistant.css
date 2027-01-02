@@ -4,7 +4,7 @@
   --ns-bg: transparent;
   --ns-muted: var(--tm-muted);
   --ns-border: var(--tm-line-field);
-  --ns-primary: var(--tm-accent);
+  --ns-primary: var(--tm-ink);
   --ns-accent: var(--tm-highlight);
   --ns-panelbg: transparent;
   --ns-msgbg: var(--tm-hover);
@@ -12,7 +12,7 @@
   --ns-user-fg: var(--tm-paper);
   --ns-radius: var(--tm-r-control);
   display: grid;
-  gap: 16px;
+  gap: var(--tm-space-4);
 }
 #assistant .ns-chat,
 #assistant .ns-agents {
@@ -31,6 +31,7 @@
 #assistant button {
   min-height: 40px;
   font-family: var(--tm-sans);
+  font-weight: var(--tm-medium);
 }
 #assistant
   :is(.ns-inputbar, .ns-consent-actions, .ns-linker-form, .ns-settings-body, .ns-widget)
@@ -40,6 +41,17 @@
 #assistant :is(.ns-anode, .ns-modal-card, .ns-modal-card pre, .ns-mact, .ns-widget, .ns-w-choice, .ns-tbox) {
   background: var(--tm-surface);
   color: var(--tm-ink);
+}
+#assistant .ns-rich a {
+  color: var(--tm-accent);
+}
+#assistant :is(.ns-agents, .ns-graph, .ns-log) h3,
+#assistant .ns-modal-card h5 {
+  color: var(--tm-muted);
+  font-size: 13px;
+  font-weight: var(--tm-medium);
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 #assistant #ns-delete-profile {
   display: none;

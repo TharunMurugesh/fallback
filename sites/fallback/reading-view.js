@@ -130,7 +130,7 @@ function outcomeFields({ failure_name, lasts_minutes }, name, earlier) {
   const before = earlier && (earlier.answer ?? NOT_SAID);
   const option = (value, text) => {
     const input = el("input", { type: "radio", name: "outcome", value, checked: before === value });
-    return { input, element: el("label", { class: "choice" }, [input, el("span", {}, text)]) };
+    return { input, element: el("label", { class: "tm-check choice" }, [input, el("span", {}, text)]) };
   };
   const works = option("works", "It keeps working");
   const recovers = option("recovers", "It stops, and is back after a while");
@@ -237,7 +237,7 @@ function needsFields(finished, host, earlier, readList) {
       "Its cloud or telecom, for example. Without at least one, a supplier that keeps working can't be confirmed. If you say what happens to it, we can ask these companies too, once you approve.",
     ),
     ...boxes.map(({ company, input }) =>
-      el("label", { class: "choice" }, [
+      el("label", { class: "tm-check choice" }, [
         input,
         el("span", {}, [el("bdi", {}, company.name), el("span", { class: "tm-code host" }, company.host)]),
       ]),
@@ -310,7 +310,7 @@ function pastedList(finished, host, known, readList) {
     found.replaceChildren(
       ...rows.map(({ company, tick, address }) =>
         el("li", { class: "found-company" }, [
-          el("label", { class: "choice" }, [
+          el("label", { class: "tm-check choice" }, [
             tick,
             el("span", {}, [
               el("bdi", {}, company.name),

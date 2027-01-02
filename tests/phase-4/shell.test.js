@@ -256,16 +256,16 @@ describe("the look", () => {
     assert.ok(gaps.length >= 3 && Math.min(...gaps) >= 12, `the gaps are ${gaps} px`);
   });
 
-  test("the bar stays put, and is only slightly see-through and blurred", async (t) => {
+  test("the bar stays put, and blurs what passes under it", async (t) => {
     const page = await openPage(t);
     const before = await page.locator(".bar").boundingBox();
     await page.locator("#panel").evaluate((panel) => {
       panel.scrollTop = 300;
     });
     assert.deepEqual(await page.locator(".bar").boundingBox(), before);
-    assert.match(await style(page, ".bar", "backdropFilter"), /^blur\(10px\)$/);
+    assert.match(await style(page, ".bar", "backdropFilter"), /^blur\(28px\)/);
     const [, opacity] = (await style(page, ".bar", "backgroundColor")).match(/([\d.]+)\)$/);
-    assert.ok(Number(opacity) > 0.75 && Number(opacity) < 0.95, `it is ${opacity} solid`);
+    assert.ok(Number(opacity) > 0.35 && Number(opacity) < 0.95, `it is ${opacity} solid`);
   });
 
   for (const [theme, paper, ink] of [

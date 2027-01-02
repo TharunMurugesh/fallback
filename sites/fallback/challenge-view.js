@@ -109,7 +109,7 @@ export class ChallengePanel {
       el(
         "button",
         {
-          class: "example",
+          class: "tm-chip example",
           type: "button",
           onclick: () => {
             note.value = text;
@@ -129,7 +129,7 @@ export class ChallengePanel {
     const ownNeeds = el("div", { class: "own-needs" }, [
       el("label", { class: "tm-field" }, ["Anything about how you use them?", note]),
       el("div", { class: "examples" }, [el("span", { class: "tm-body" }, "For example"), ...examples]),
-      el("label", { class: "choice tm-body" }, [
+      el("label", { class: "tm-check choice tm-body" }, [
         alsoAsk,
         el("span", {}, [el("span", {}, ["Also ask if they can switch you on while ", failure, " is down"])]),
       ]),
