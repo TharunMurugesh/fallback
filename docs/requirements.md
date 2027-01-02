@@ -446,7 +446,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-22 | Verdicts shall never rely on colour alone, and shall be announced to screen readers | Must | manual |
 | QR-23 | The verdict shall be the most prominent thing on the page once a drill ends, and visible without scrolling at 360 x 740 px | Must | manual |
 | QR-24 | The page shall work in current Chrome, Edge and Firefox | Must | auto |
-| QR-25 | Fallback and each supplier shall look like separate organisations, each with its own colours, layout and artwork, so that it is clear who is speaking. An asterisk beside the first made-up name shall lead to a note at the bottom of the page, which says that the companies are made up, and why | Must | review |
+| QR-25 | Fallback and each supplier shall look like separate organisations, each with its own colours, layout and artwork, so that it is clear who is speaking. Each page and tab shall have one asterisk beside the first mention of what is made up, and one note at the bottom that says so, and why | Must | review |
 | QR-26 | Text shall be plain English, with no unexplained industry terms | Must | review |
 | QR-27 | The page shall work in Playwright's WebKit build | Should | auto |
 | QR-28 | The layout shall also use widths up to 1920 px well | Should | auto |
@@ -482,11 +482,12 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-51 | Three pairs of real suppliers' public lists shall be recorded, with companies found and missed, and without names | Must | manual |
 | QR-52 | The trials shall also run on a model that doesn't use the visitors' units. No deployed file may use it. Its key shall be in no file that git tracks and in no output. A call that fails because the model is busy is tried again, and never counts as an answer | Must | auto |
 | QR-53 | The trials' published runs shall be played through the rules again at every test run, without a model. No answer that was right may become wrong, and no second company that was needed may be left out | Must | auto |
-| QR-54 | Evidence and comparisons shall carry a date and a source, and say what they don't show. The documents shall match the live site | Must | auto |
-| QR-55 | The README shall say who maintains this and until when, and what wider use would cost. One page shall list the proof for each judging criterion, and what it doesn't show | Must | auto |
+| QR-54 | Evidence and comparisons shall carry a date and a source, and say what they cover. The documents shall match the live site | Must | auto |
+| QR-55 | The README shall say who maintains this and until when, and what wider use would cost. One page shall list the proof for each judging criterion, and what it covers | Must | auto |
 | QR-56 | A supplier site written from the format guide alone, without our kit, shall answer a drill. The example that the guide prints shall work as it stands | Must | auto |
 | QR-57 | An order to AI agents in a supplier's reply shall change no status. At least 15 kinds of hostile reply shall be tried against a scripted AI that obeys every order, and none may end in a better answer. Hostile suppliers shall also run five times each on the live model, and every run shall be published | Must | auto, manual |
 | QR-58 | No page shall name a real company, whether as a supplier, as what fails, in a story or as evidence. The README and the documents shall name them, with sources, one link away. That goes for the AI companies that get a visitor's words too: the page shall say that another company gets them, and link to who it is, before anything is typed. Two exceptions: what the visitor types or pastes, and the challenge runtime's own form for an AI key, which has to name the providers | Must | auto |
+| QR-59 | A program that runs no JavaScript shall be able to read a finished drill, the layers, every number with its check, and what is made up. All six sites shall allow programs to read them, and say where to start. One file shall hold the numbers, and a test shall compare them with their sources, the pages and the documents. No text shall tell a reader how to judge us | Must | auto |
 | QR-49 | A second sealed set shall have amounts in other units of time, other words for "if" and other words for the same thing. It is written after the rules are fixed, and committed before the first run. All three designs run on it twice, and every run is published | Must | manual |
 
 ## 10. How we prove it without users

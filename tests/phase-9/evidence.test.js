@@ -74,7 +74,7 @@ describe("the real cases on 'Proof'", () => {
     }
   });
 
-  test("test numbers are on the proof page, one link away, and not here", async (t) => {
+  test("its numbers each lead to their check, and the longer story is on the proof page, one link away", async (t) => {
     const page = await openPage(browser, sites.url("fallback"));
     t.after(() => page.context().close());
     await page.click('#tabs a[href="#proof"]');
@@ -82,10 +82,16 @@ describe("the real cases on 'Proof'", () => {
     const text = await page.innerText("#proof");
     assert.match(
       text,
-      /The companies here are made up\. A drill compares what companies say, and doesn't test their systems\./,
+      /are made up\. That is what makes these numbers possible[\s\S]*A drill compares what companies say, and doesn't test their systems\./,
     );
-    assert.doesNotMatch(text, /simulated|one verdict in|Okta|\d+ of \d+|%/);
-    const link = page.getByRole("link", { name: "the proof for each claim, and what isn't proven yet" });
+    assert.doesNotMatch(text, /one verdict in|Okta/);
+    const checks = page.locator("#numbers tbody a");
+    assert.equal(await checks.count(), 6);
+    for (const link of await checks.all()) {
+      const [, id] = (await link.getAttribute("href")).match(/^evidence\/#(N\d+)$/);
+      assert.equal(await link.textContent(), `Check ${id}`);
+    }
+    const link = page.getByRole("link", { name: "the proof for each claim, and what it covers" });
     assert.match(await link.getAttribute("href"), /\/fallback\/blob\/main\/docs\/proof\.md$/);
     const proof = read("docs/proof.md");
     assert.match(proof, /about one verdict in six/);
@@ -145,7 +151,7 @@ describe("our own case on 'Proof'", () => {
     const text = await page.innerText("#self-test");
     assert.match(text, /Our tests found the shared service, not Fallback\. The two were busy, not down\./);
     assert.match(text, /behind both is a company that lists the same cloud/);
-    assert.match(text, /No outside company uses Fallback yet\./);
+    assert.match(text, /Fallback is new, and no outside company uses it yet\./);
   });
 
   test("whoever reads a visitor's words is one link away before they type", async (t) => {
@@ -229,12 +235,12 @@ describe("the README and the proof page", () => {
     assert.doesNotMatch(readme, /in progress/i);
   });
 
-  test("the proof page covers each criterion, and says what each claim doesn't show", () => {
+  test("the proof page covers each criterion, and says what each claim covers", () => {
     for (const criterion of ["Technological Implementation", "Design", "Potential Impact", "Quality of the Idea"]) {
       const rows = tableAfter(proof, `## ${criterion}`);
       assert.ok(rows.length >= 3, criterion);
     }
-    assert.match(proof, /What it doesn't show/);
+    assert.equal([...proof.matchAll(/^\| Claim \| Check it \| What it covers \|$/gm)].length, 4);
   });
 
   test("the number of type-checked files is right", () => {

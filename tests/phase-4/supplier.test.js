@@ -29,8 +29,9 @@ test("FR-51 facts alone give the second backup's site, file for file, but for it
       .map((entry) => join(entry.parentPath, entry.name).slice(join(folder, site).length + 1));
   const agentFiles = /assistant|manifest|links|agent-mcp|well-known/;
   const looks = /^(index\.html|brand\.css)$/;
+  const forPrograms = /^(robots|llms)\.txt$/;
   const [ours, theirs] = [files("ours/backup-two"), files("theirs")].map((list) =>
-    list.filter((name) => !agentFiles.test(name)).sort(),
+    list.filter((name) => !agentFiles.test(name) && !forPrograms.test(name)).sort(),
   );
   assert.deepEqual(theirs, ours);
   for (const name of theirs.filter((file) => !looks.test(file))) {

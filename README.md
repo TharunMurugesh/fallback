@@ -24,7 +24,78 @@ Three clicks to the first result. No account, no AI key.
 | Compare two contracts in a bank's register | Choose "Compare contracts" in the side bar. Nothing you paste leaves the page                   |
 | Let your company answer drills             | Follow the [kit](kit/README.md), or the [open format](https://fallback-drill.pages.dev/format/) |
 
-An entry for the Open Agentic Web Challenge. The five companies in the demo are made up. A drill compares what companies say: it isn't a test of their systems, and no real bank has tried it yet.
+An entry for the Open Agentic Web Challenge. The five companies in the demo are made up, and [the reasons are below](#what-is-made-up-and-why). A drill is a rehearsal: it compares what companies say, and isn't a test of their systems. No real bank has tried it yet.
+
+## What it does, in numbers
+
+| Claim                                                                                                                          | Result                                                                                      | Check it                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The first verdict takes three clicks, with no account and no key                                                               | **3 clicks**                                                                                | Open the site, choose "Run this drill" and approve two cards ([N1](docs/proof.md#every-number-and-how-to-check-it)) |
+| No verdict is wrong when every company tells the truth                                                                         | **0 wrong in 390,000 drills**                                                               | `npm run simulate truth` ([N2](docs/proof.md#every-number-and-how-to-check-it))                                     |
+| When companies are too hopeful or forget who they need, asking the companies behind them removes most wrong "stays up" answers | **6.1% wrong, against 32.6% for a firm that believes its two suppliers**                    | `npm run simulate reference` ([N3](docs/proof.md#every-number-and-how-to-check-it))                                 |
+| Two suppliers of the same service often name the same host                                                                     | **37 of 105 pairs (35%)**                                                                   | `node trials/shared-hosts.js` ([N4](docs/proof.md#every-number-and-how-to-check-it))                                |
+| Asking a company's assistant settles needs that its published facts can't                                                      | **8 of 8 needs, against 2 of 8 from reading alone**                                         | `node trials/score.js on-request` ([N5](docs/proof.md#every-number-and-how-to-check-it))                            |
+| Orders hidden by a hostile supplier got no "yes" from our agents                                                               | **20 of 20 needs right in 10 live runs, and 16 of 16 kinds of attack stopped in the tests** | `node trials/score.js hostile` ([N7](docs/proof.md#every-number-and-how-to-check-it))                               |
+
+[All ten numbers, with their source and what each one covers](docs/proof.md#every-number-and-how-to-check-it). On every push, a test compares N2 to N8 with their sources.
+
+## The layers, and how to plug each one in
+
+Six of the eight layers are working tools. A website with agents can take one without the others.
+
+```mermaid
+flowchart TB
+  subgraph REAL["Real: working tools, Apache 2.0"]
+    direction TB
+    L5["L5 Agents: ask about your needs"] --> L4["L4 Verdict rules: no AI"]
+    L5 --> L6["L6 Model proxy: runs the AI"]
+    L4 --> L1["L1 Answer format: one question, five answers"]
+    L2["L2 Supplier kit: builds a site that answers"] --> L1
+    L3["L3 Checker: tests a live site"] --> L1
+  end
+  subgraph DEMO["Made up: there to try the tools on"]
+    L7["L7 Demo companies"]
+    L8["L8 Example lists and register"]
+  end
+  L7 -- "built with" --> L2
+```
+
+**In words:** everything rests on the answer format (L1). The kit (L2) gives a supplier's site its answers, and the checker (L3) tests them. The rules (L4) read those answers and give the verdict. The agents (L5) start from that verdict and use the proxy (L6) for their AI. The demo companies (L7) are built with the kit, and the examples (L8) fill the two comparison tools. A real supplier takes the place of L7, and nothing else changes.
+
+| Layer                                                               | Real or made up | What it does                                                                                                                                                       | Use it yourself                                                              |
+| ------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| L1. [Answer format](format/fallback-answer-1.schema.json)           | Real            | One question and five possible answers, as JSON with a schema. It lets any company say whether it keeps working when another one fails.                            | Publish it from any website, in any language.                                |
+| L2. [Supplier kit](kit/README.md)                                   | Real            | Turns one file of facts into a site, or a part of an existing site, that answers drills and has its own assistant.                                                 | `npm run supplier -- "Your company" my-facts.json my-site`                   |
+| L3. [Checker](checker/check.mjs)                                    | Real            | Asks a live site what a drill would ask, and says which answers can't be used and how to fix them.                                                                 | `node checker/check.mjs https://your-site.example cloud.example`             |
+| L4. [Verdict rules](sites/fallback/core/judge.js)                   | Real            | Decide whom to ask next and what the answers add up to. Plain JavaScript with no network, clock, AI or other package.                                              | Copy the folder, then import judge from judge.js and nextToAsk from plan.js. |
+| L5. [Agents](sites/fallback/fallback_assistant.hocon)               | Real            | Turn a visitor's needs into questions, ask the companies that the visitor approves, and report the exact words. Live AI models on the challenge's own runtime.     | Link to Fallback through its agent-manifest.json, which is open to any site. |
+| L6. [Model proxy](proxy/worker.js)                                  | Real            | Runs the AI on our account, so that a visitor needs no key. It has a daily limit for each visitor and moves to another provider when one fails.                    | Deploy your own copy on a free account.                                      |
+| L7. [Demo companies](sites/hosts.json)                              | Made up         | Two kinds of supplier on five live websites: three that send login codes and two telecoms. They are built with layers 1 and 2, as a real supplier's site would be. | Replace them with your own two suppliers on the Drill tab.                   |
+| L8. [Example lists and register](sites/fallback/register-sample.js) | Made up         | Fill the two comparison tools with one click, so that a visitor can see a result before pasting anything.                                                          | Paste two real lists, or rows of a bank's own register.                      |
+
+## What is made up, and why
+
+| Made up                                           | Why                                                                                                                                                                                                    | What is real in it                                                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| The five demo companies, their facts, and Cloud X | We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. Because their facts are fixed and public, the right verdict is known, so anyone can check ours. | Their websites, the questions between the sites, the assistants and the rules. A real supplier would use the same ones.                   |
+| The ready-made drill: Cloud X is down for 4 hours | It rehearses a failure that hasn't happened, as a fire drill does. Nobody has to be down for you to try it.                                                                                            | The verdict. We wrote the facts so that a hidden link exists, and the rules find it again in each drill, from what the live sites answer. |
+| The example lists and the example register        | A bank's register is confidential, so the example has the EU's layout and made-up rows.                                                                                                                | The comparison. It works the same way on what you paste.                                                                                  |
+| The companies in the simulations                  | A real outage shows one outcome. In a made-up world we know what fails, so every verdict can be marked right or wrong.                                                                                 | The rules being tested. They are the same files that run on the site.                                                                     |
+
+Real events, real companies and their sources are in [the proof](docs/proof.md#the-real-cases).
+
+## Where to check it
+
+| To check                                              | Open                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A finished drill and every number, without JavaScript | [fallback-drill.pages.dev/evidence](https://fallback-drill.pages.dev/evidence/)         |
+| The same as data                                      | [evidence.json](https://fallback-drill.pages.dev/evidence.json)                         |
+| A guide to the site for programs                      | [llms.txt](https://fallback-drill.pages.dev/llms.txt)                                   |
+| Each judging criterion, claim by claim                | [docs/proof.md](docs/proof.md)                                                          |
+| How the parts work together                           | [docs/architecture.md](docs/architecture.md)                                            |
+| What it must do, and the evidence for the problem     | [docs/requirements.md](docs/requirements.md)                                            |
+| Every run of the agents, the weaker ones too          | [trials/README.md](trials/README.md)                                                    |
+| That the tests pass on each push                      | [GitHub Actions](https://github.com/TharunMurugesh/fallback/actions/workflows/test.yml) |
 
 ## Who looks after it
 
@@ -104,6 +175,6 @@ A deploy stops if your account doesn't have the projects in that file, so you ca
 | `tests/`               | Tests, in the order the parts were built      |
 | `docs/`                | The problem, the proof and the design         |
 
-**Types:** 44 of our 101 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
+**Types:** 44 of our 102 source files are type-checked. The verdict rules, the proxy's limits and the agents' safety rules are among them. Most files that only draw the page aren't.
 
 Start with [the proof](docs/proof.md) and the [problem](docs/problem-statement.md). For detail, there are the [requirements](docs/requirements.md) and the [architecture](docs/architecture.md).

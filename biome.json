@@ -5,6 +5,9 @@
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "linter": { "rules": { "preset": "recommended", "correctness": { "noUndeclaredVariables": "error" } } },
   "overrides": [
-    { "includes": ["sites/fallback/index.html"], "linter": { "rules": { "a11y": { "noRedundantRoles": "off" } } } }
+    {
+      "includes": ["sites/fallback/index.html", "sites/fallback/evidence/index.html"],
+      "linter": { "rules": { "a11y": { "noRedundantRoles": "off" } } }
+    }
   ]
 }

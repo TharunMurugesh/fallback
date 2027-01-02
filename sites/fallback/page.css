@@ -695,6 +695,9 @@ body:not([data-phase="setup"]) .stage {
   min-height: min(100dvh, 1100px);
   align-content: start;
 }
+.stacks .check {
+  white-space: nowrap;
+}
 .note-mark {
   padding: 4px 3px 4px 1px;
   color: var(--tm-accent);

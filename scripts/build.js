@@ -7,6 +7,7 @@ import { firstDrill } from "../sites/fallback/first-drill.js";
 import { setupText } from "../sites/fallback/words.js";
 import { parseHocon } from "../vendor/runtime/hocon.js";
 import { pageWords } from "./company-page.js";
+import { companyGuide, evidenceWords, frontPageWords, guideForPrograms, robotsText, siteMap } from "./evidence.js";
 import { COMPANIES, fillHosts, liveHosts, localHosts, NAMES } from "./hosts.js";
 import { MODELS } from "./local-proxy.js";
 import { checkedRecording } from "./recording.js";
@@ -29,18 +30,24 @@ export function build({ out, hosts, localHosts = [], model = MODELS.default }) {
   if (!hosts.proxy) throw new Error("No host for the model proxy");
   const setup = { hosts, model, proxyUrl: `${web("proxy")}/v1` };
   rmSync(out, { recursive: true, force: true });
-  for (const site of COMPANIES) buildCompany(site, join(out, site), setup);
-  buildFallback(join(out, "fallback"), setup, localHosts, COMPANIES.map(web));
+  const urls = Object.fromEntries([...COMPANIES, "fallback"].map((site) => [site, web(site)]));
+  for (const site of COMPANIES) buildCompany(site, join(out, site), setup, urls);
+  buildFallback(join(out, "fallback"), setup, localHosts, urls);
   checkNothingLeft(out);
 }
 
-function buildCompany(site, folder, { hosts, ...setup }) {
+function buildCompany(site, folder, { hosts, ...setup }, urls) {
   const facts = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
   const names = Object.fromEntries([...COMPANIES, "cloud-x"].map((other) => [hosts[other], NAMES[other]]));
   const look = join(ROOT, "sites", site, "brand.css");
   const theme = readFileSync(look, "utf8").includes('[data-theme="dark"]') ? "dark" : "light";
   buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts, names, isMadeUp: true, theme });
   cpSync(look, join(folder, "brand.css"));
+  writeFileSync(join(folder, "robots.txt"), robotsText(urls[site]));
+  writeFileSync(
+    join(folder, "llms.txt"),
+    companyGuide(NAMES[site], facts, { own: urls[site], fallback: urls.fallback }),
+  );
 }
 
 /**
@@ -95,7 +102,7 @@ These facts aren't on your page, but you tell them to anyone who asks. If the qu
 ${lines(onRequest)}`;
 }
 
-function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOrigins) {
+function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, urls) {
   copy("sites/fallback", folder);
   copy("format", join(folder, "format"));
   copy("vendor/runtime", join(folder, "runtime"));
@@ -110,7 +117,11 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
     join(folder, "companies.js"),
     `// Written by scripts/build.js from sites/hosts.json.\n${lines.join("")}`,
   );
-  fillFrontPage(folder, listed);
+  fillFrontPage(folder, listed, urls.fallback);
+  moveAndFill(folder, "evidence/index.html", "evidence/index.html", evidenceWords(urls));
+  writeFileSync(join(folder, "robots.txt"), robotsText(urls.fallback, true));
+  writeFileSync(join(folder, "sitemap.xml"), siteMap(urls.fallback));
+  writeFileSync(join(folder, "llms.txt"), guideForPrograms(urls));
   writeJson(join(folder, "recording.json"), checkedRecording(join(ROOT, "recordings/challenge.json"), ROOT));
   moveAndFill(folder, "fallback_assistant.hocon", "fallback_assistant.hocon", { model });
   buildNetwork(folder, {
@@ -118,7 +129,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
     name: "fallback_assistant",
     frontMan: "lead",
     proxyUrl,
-    peers: { allowed_peers: companyOrigins, peer_policy: { mode: "open", deny_origins: [] } },
+    peers: { allowed_peers: COMPANIES.map((site) => urls[site]), peer_policy: { mode: "open", deny_origins: [] } },
     actions: {
       module: "./site-actions.js",
       agentTools: [
@@ -138,7 +149,7 @@ function buildFallback(folder, { hosts, model, proxyUrl }, localHosts, companyOr
   }
 }
 
-function fillFrontPage(folder, listed) {
+function fillFrontPage(folder, listed, url) {
   const drill = firstDrill(listed);
   const names = Object.fromEntries([listed.CLOUD_X, ...listed.COMPANIES].map(({ host, name }) => [host, name]));
   const links = scriptsBehind(join(folder, "main.js"))
@@ -147,6 +158,8 @@ function fillFrontPage(folder, listed) {
   moveAndFill(folder, "index.html", "index.html", {
     first_drill: setupText(drill, (field) => names[drill[field]]),
     scripts: links.join("\n    "),
+    site_url: url,
+    ...frontPageWords(),
   });
 }
 

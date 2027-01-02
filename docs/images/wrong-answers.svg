@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 452" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+  <title id="t">How many "stays up" answers were wrong</title>
+  <desc id="d">Share of wrong "stays up" answers in five simulated worlds, Fallback first, then a firm that believes its two suppliers. Everyone tells the truth: 0% and 0%. 3 answers in 10 are too hopeful: 0.7% and 29.3%. 3 companies in 10 forget one they need: 5.6% and 7.3%. Both of these mistakes: 6.1% and 32.6%. Each company knows only its own list: 8.4% and 45.7%.</desc>
+  <rect width="820" height="452" rx="12" fill="#ffffff"/>
+  <text x="28" y="38" font-size="19" font-weight="600" fill="#121212">How many "stays up" answers were wrong</text>
+  <text x="28" y="61" font-size="13.5" fill="#595959">80,000 simulated drills in each row, with made-up companies. Lower is better.</text>
+  <rect x="28" y="80" width="12" height="12" rx="3" fill="#c2500a"/><text x="47" y="91" font-size="13.5" fill="#333333">Fallback asks the companies behind too</text>
+  <rect x="312" y="80" width="12" height="12" rx="3" fill="#3f6fa8"/><text x="331" y="91" font-size="13.5" fill="#333333">A firm believes its two suppliers</text>
+  <line x1="300" x2="300" y1="118" y2="418" stroke="#8a8a8a"/><text x="300" y="438" font-size="12.5" text-anchor="middle" fill="#595959">0%</text>
+  <line x1="392" x2="392" y1="118" y2="418" stroke="#e4e4e4"/><text x="392" y="438" font-size="12.5" text-anchor="middle" fill="#595959">10%</text>
+  <line x1="484" x2="484" y1="118" y2="418" stroke="#e4e4e4"/><text x="484" y="438" font-size="12.5" text-anchor="middle" fill="#595959">20%</text>
+  <line x1="576" x2="576" y1="118" y2="418" stroke="#e4e4e4"/><text x="576" y="438" font-size="12.5" text-anchor="middle" fill="#595959">30%</text>
+  <line x1="668" x2="668" y1="118" y2="418" stroke="#e4e4e4"/><text x="668" y="438" font-size="12.5" text-anchor="middle" fill="#595959">40%</text>
+  <line x1="760" x2="760" y1="118" y2="418" stroke="#e4e4e4"/><text x="760" y="438" font-size="12.5" text-anchor="middle" fill="#595959">50%</text>
+  <text x="286" y="153" font-size="13.5" text-anchor="end" fill="#121212">Everyone tells the truth</text>
+  <text x="307.0" y="142.5" font-size="13" font-weight="600" fill="#121212">0%</text>
+  <text x="307.0" y="162.5" font-size="13" font-weight="600" fill="#121212">0%</text>
+  <text x="286" y="213" font-size="13.5" text-anchor="end" fill="#121212">3 answers in 10 are too hopeful</text>
+  <path d="M300 189.0h2.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-2.4z" fill="#c2500a"/><text x="313.4" y="202.5" font-size="13" font-weight="600" fill="#121212">0.7%</text>
+  <path d="M300 209.0h265.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-265.6z" fill="#3f6fa8"/><text x="576.6" y="222.5" font-size="13" font-weight="600" fill="#121212">29.3%</text>
+  <text x="286" y="273" font-size="13.5" text-anchor="end" fill="#121212">3 companies in 10 forget one they need</text>
+  <path d="M300 249.0h47.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-47.5z" fill="#c2500a"/><text x="358.5" y="262.5" font-size="13" font-weight="600" fill="#121212">5.6%</text>
+  <path d="M300 269.0h63.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-63.2z" fill="#3f6fa8"/><text x="374.2" y="282.5" font-size="13" font-weight="600" fill="#121212">7.3%</text>
+  <text x="286" y="333" font-size="13.5" text-anchor="end" fill="#121212">Both of these mistakes</text>
+  <path d="M300 309.0h52.1a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-52.1z" fill="#c2500a"/><text x="363.1" y="322.5" font-size="13" font-weight="600" fill="#121212">6.1%</text>
+  <path d="M300 329.0h295.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-295.9z" fill="#3f6fa8"/><text x="606.9" y="342.5" font-size="13" font-weight="600" fill="#121212">32.6%</text>
+  <text x="286" y="393" font-size="13.5" text-anchor="end" fill="#121212">Each company knows only its own list</text>
+  <path d="M300 369.0h73.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-73.3z" fill="#c2500a"/><text x="384.3" y="382.5" font-size="13" font-weight="600" fill="#121212">8.4%</text>
+  <path d="M300 389.0h416.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-416.4z" fill="#3f6fa8"/><text x="727.4" y="402.5" font-size="13" font-weight="600" fill="#121212">45.7%</text>
+</svg>

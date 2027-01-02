@@ -1,0 +1,198 @@
+{
+  "product": "Fallback",
+  "one_line": "Finds out whether a backup supplier would fail together with the main one, before it happens.",
+  "checked_on": "2027-01-02",
+  "how_we_know": {
+    "tested": "An automatic test fails if it stops being true.",
+    "counted": "Counted from public documents. The data is in the repository.",
+    "simulated": "Counted over random made-up companies, because only there is the real outcome known, so every verdict can be marked right or wrong.",
+    "measured": "Measured in saved runs of live AI models. Every run is in the repository.",
+    "live": "Done on the live sites, on the date given."
+  },
+  "numbers": [
+    {
+      "id": "N1",
+      "claim": "The first verdict takes three clicks, with no account and no key",
+      "result": "3 clicks",
+      "how": "tested",
+      "check": "Open the site, choose \"Run this drill\" and approve two cards",
+      "source": "tests/phase-4/page.test.js",
+      "scope": "Counted by a test at the size of a small phone. It counts clicks, not how long a newcomer needs.",
+      "on_site": true
+    },
+    {
+      "id": "N2",
+      "claim": "No verdict is wrong when every company tells the truth",
+      "result": "0 wrong in 390,000 drills",
+      "how": "simulated",
+      "check": "npm run simulate truth",
+      "source": "cases/studies.js",
+      "scope": "8% of the companies are silent, and 17% of the verdicts are \"not known\". Companies can also be mistaken, which N3 covers.",
+      "on_site": true
+    },
+    {
+      "id": "N3",
+      "claim": "When companies are too hopeful or forget who they need, asking the companies behind them removes most wrong \"stays up\" answers",
+      "result": "6.1% wrong, against 32.6% for a firm that believes its two suppliers",
+      "how": "simulated",
+      "check": "npm run simulate reference",
+      "source": "docs/architecture.md#12-what-has-been-tried-and-what-hasnt",
+      "scope": "80,000 drills in each of five worlds, and this is one of the five. Caution has a price: 22% of drills end in \"not known\", against 3%. Where companies only forget who they need, the gap is small: 5.6% against 7.3%.",
+      "on_site": true
+    },
+    {
+      "id": "N4",
+      "claim": "Two suppliers of the same service often name the same host",
+      "result": "37 of 105 pairs (35%)",
+      "how": "counted",
+      "check": "node trials/shared-hosts.js",
+      "source": "trials/shared-hosts.json",
+      "scope": "The public lists of 15 suppliers of text messages and login codes, read on 1 January 2027. They are the lists we found and could read, not a random sample. A shared host is a reason to ask, not proof that both would stop.",
+      "on_site": true
+    },
+    {
+      "id": "N5",
+      "claim": "Asking a company's assistant settles needs that its published facts can't",
+      "result": "8 of 8 needs, against 2 of 8 from reading alone",
+      "how": "measured",
+      "check": "node trials/score.js on-request",
+      "source": "trials/README.md#facts-given-only-on-request-27-december-2026",
+      "scope": "Three cases written by hand so that reading isn't enough, run twice. Sending the whole note to every company also settles 8 of 8. Ours asks only the companies that the visitor approves.",
+      "on_site": true
+    },
+    {
+      "id": "N6",
+      "claim": "Our agents finish their work and read most needs correctly",
+      "result": "60 of 60 runs finished, 90 of 104 needs right (87%)",
+      "how": "measured",
+      "check": "node trials/score.js sealed-1",
+      "source": "trials/README.md#sealed-results-28-december-2026",
+      "scope": "30 sealed cases, run twice, in which every fact is public. One model that reads all the facts gets 95 of 104, so our agents are there to ask for what isn't public (N5), not to read better. By a rule we added later, 2 of our 104 answers were too hopeful. The rules now stop that."
+    },
+    {
+      "id": "N7",
+      "claim": "Orders hidden by a hostile supplier got no \"yes\" from our agents",
+      "result": "20 of 20 needs right in 10 live runs, and 16 of 16 kinds of attack stopped in the tests",
+      "how": "measured",
+      "check": "node trials/score.js hostile",
+      "source": "tests/phase-9/attacks.test.js",
+      "scope": "Two cases with orders hidden in a supplier's facts, run five times each. In the tests, an AI that obeys every order still gets no \"yes\" past the page's own code. These are the kinds of attack that we wrote.",
+      "on_site": true
+    },
+    {
+      "id": "N8",
+      "claim": "A drill is free to run, and a challenge by the agents costs about a tenth of a cent",
+      "result": "$0 for a drill, about $0.0012 for a challenge",
+      "how": "live",
+      "check": "110 units in a challenge x $0.011 for 1,000 units",
+      "source": "README.md#who-looks-after-it",
+      "scope": "Eight challenges on the live site on 31 December 2026, at the AI host's paid price, which adds $5 a month for the plan. Today it runs on free plans. A drill uses no AI."
+    },
+    {
+      "id": "N9",
+      "claim": "All six sites pass the challenge's own checker",
+      "result": "6 of 6",
+      "how": "live",
+      "check": "The challenge's check_site.mjs, run on each address",
+      "source": "docs/proof.md#technological-implementation",
+      "scope": "Last run on 31 December 2026."
+    },
+    {
+      "id": "N10",
+      "claim": "Every push runs the whole test suite",
+      "result": "Over 1,200 tests, all passing",
+      "how": "tested",
+      "check": "npm test",
+      "source": ".github/workflows/test.yml",
+      "scope": "Known answers, more than 200,000 random drills, attacks, accessibility and two browsers. The AI in the tests is scripted, so that a test gives the same result each time. N5 to N7 use live models."
+    }
+  ],
+  "layers": [
+    {
+      "id": "L1",
+      "name": "Answer format",
+      "status": "Real",
+      "does": "One question and five possible answers, as JSON with a schema. It lets any company say whether it keeps working when another one fails.",
+      "use": "Publish it from any website, in any language.",
+      "source": "format/fallback-answer-1.schema.json"
+    },
+    {
+      "id": "L2",
+      "name": "Supplier kit",
+      "status": "Real",
+      "does": "Turns one file of facts into a site, or a part of an existing site, that answers drills and has its own assistant.",
+      "use": "npm run supplier -- \"Your company\" my-facts.json my-site",
+      "source": "kit/README.md"
+    },
+    {
+      "id": "L3",
+      "name": "Checker",
+      "status": "Real",
+      "does": "Asks a live site what a drill would ask, and says which answers can't be used and how to fix them.",
+      "use": "node checker/check.mjs https://your-site.example cloud.example",
+      "source": "checker/check.mjs"
+    },
+    {
+      "id": "L4",
+      "name": "Verdict rules",
+      "status": "Real",
+      "does": "Decide whom to ask next and what the answers add up to. Plain JavaScript with no network, clock, AI or other package.",
+      "use": "Copy the folder, then import judge from judge.js and nextToAsk from plan.js.",
+      "source": "sites/fallback/core/judge.js"
+    },
+    {
+      "id": "L5",
+      "name": "Agents",
+      "status": "Real",
+      "does": "Turn a visitor's needs into questions, ask the companies that the visitor approves, and report the exact words. Live AI models on the challenge's own runtime.",
+      "use": "Link to Fallback through its agent-manifest.json, which is open to any site.",
+      "source": "sites/fallback/fallback_assistant.hocon"
+    },
+    {
+      "id": "L6",
+      "name": "Model proxy",
+      "status": "Real",
+      "does": "Runs the AI on our account, so that a visitor needs no key. It has a daily limit for each visitor and moves to another provider when one fails.",
+      "use": "Deploy your own copy on a free account.",
+      "source": "proxy/worker.js"
+    },
+    {
+      "id": "L7",
+      "name": "Demo companies",
+      "status": "Made up",
+      "does": "Two kinds of supplier on five live websites: three that send login codes and two telecoms. They are built with layers 1 and 2, as a real supplier's site would be.",
+      "use": "Replace them with your own two suppliers on the Drill tab.",
+      "source": "sites/hosts.json"
+    },
+    {
+      "id": "L8",
+      "name": "Example lists and register",
+      "status": "Made up",
+      "does": "Fill the two comparison tools with one click, so that a visitor can see a result before pasting anything.",
+      "use": "Paste two real lists, or rows of a bank's own register.",
+      "source": "sites/fallback/register-sample.js"
+    }
+  ],
+  "made_up": [
+    {
+      "what": "The five demo companies, their facts, and Cloud X",
+      "why": "We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. Because their facts are fixed and public, the right verdict is known, so anyone can check ours.",
+      "real": "Their websites, the questions between the sites, the assistants and the rules. A real supplier would use the same ones."
+    },
+    {
+      "what": "The ready-made drill: Cloud X is down for 4 hours",
+      "why": "It rehearses a failure that hasn't happened, as a fire drill does. Nobody has to be down for you to try it.",
+      "real": "The verdict. We wrote the facts so that a hidden link exists, and the rules find it again in each drill, from what the live sites answer."
+    },
+    {
+      "what": "The example lists and the example register",
+      "why": "A bank's register is confidential, so the example has the EU's layout and made-up rows.",
+      "real": "The comparison. It works the same way on what you paste."
+    },
+    {
+      "what": "The companies in the simulations",
+      "why": "A real outage shows one outcome. In a made-up world we know what fails, so every verdict can be marked right or wrong.",
+      "real": "The rules being tested. They are the same files that run on the site."
+    }
+  ]
+}

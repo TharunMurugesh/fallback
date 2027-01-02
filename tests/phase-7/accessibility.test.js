@@ -153,13 +153,14 @@ describe("no serious accessibility findings on the other pages", { concurrency: 
     });
   }
 
-  test("the format guide and the page for a wrong address", async () => {
+  test("the format guide, the evidence page and the page for a wrong address", async () => {
     const found = [];
     for (const colorScheme of ["light", "dark"]) {
       const context = await browser.newContext({ ...DESKTOP, colorScheme });
       const page = await context.newPage();
       for (const address of [
         `${sites.url("fallback")}/format/`,
+        `${sites.url("fallback")}/evidence/`,
         `${sites.url("fallback")}/nothing`,
         `${sites.url("telecom-t")}/nothing`,
       ]) {

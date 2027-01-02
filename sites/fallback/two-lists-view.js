@@ -50,7 +50,9 @@ export function openTwoLists(readList) {
     boxes[0].value = SAMPLE.main.text;
     boxes[1].value = SAMPLE.backup.text;
     show(SAMPLE.main, SAMPLE.backup);
-    result.append(exampleNote("comparison"));
+    result.append(
+      exampleNote("comparison", "It singles out no real supplier, and works the same way on two lists that you paste."),
+    );
   };
   const quiet = { class: "tm-button tm-button-quiet", type: "button" };
   const start = el("button", { class: "tm-button", type: "button", id: "lists-compare", onclick: compare }, "Compare");

@@ -35,7 +35,7 @@
         <h2 class="tm-title" id="answers">The five answers</h2>
         <div class="tm-panel tm-glass table">
           <table>
-            <thead><tr><th scope="col">Answer</th><th scope="col">When to give it</th><th scope="col">Example</th></tr></thead>
+            <thead><tr><th scope="col">Answer</th><th scope="col">When to give it</th><th scope="col">Example<a class="note-mark" href="#example-note" aria-label="Note about the examples">*</a></th></tr></thead>
             <tbody>
               <tr><th scope="row"><code>works</code></th><td>You keep working.</td><td><a href="examples/works.json">works.json</a></td></tr>
               <tr><th scope="row"><code>recovers</code></th><td>You stop, and know when you are back.</td><td><a href="examples/recovers.json">recovers.json</a></td></tr>
@@ -176,6 +176,8 @@ export function registerActions(actions) {
         <h2 class="tm-title" id="versions">Versions</h2>
         <p class="tm-body">This is version 1. It may gain optional fields, and readers skip fields they don't know. Any change that would break an answer you already publish gets a new number, and this address stays.</p>
       </section>
+
+      <p class="tm-body footnote" id="example-note" role="note"><span aria-hidden="true">*</span> The companies in the examples are made up. Their addresses end in .example, which is reserved for documents, so no example can be taken for a real company's answer. The format, the schema and the check on this page are real, and work on your own site.</p>
     </main>
   </body>
 </html>

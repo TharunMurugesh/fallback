@@ -30,6 +30,8 @@ flowchart TB
   AG --> L
 ```
 
+**In words:** the visitor works on one page. That page asks each company's own site for an exact answer, without AI, and the core rules turn the answers into a verdict. Two agents on the same page can then question the companies' assistants, each time after the visitor's approval. Our only server is the model proxy, and a drill never uses it.
+
 **Six rules shape everything else.**
 1. **Code decides, agents question.** No model output can change the verdict. The assistant can suggest a change, but only a click applies it.
 2. **Each company speaks for itself.** An answer counts only if it came from that company's own host.
@@ -37,6 +39,23 @@ flowchart TB
 4. **Missing means not known.** Silence, refusal and errors never turn into "holds", and never into "don't count on this backup" either.
 5. **Drills don't depend on the assistant.** If the agents fail to load, drills still work.
 6. **Models read, code counts.** A model may split a note, word a question and read a reply. Code keeps the list of needs, notices what was left out, and accepts "yes" only with the company's own words.
+
+### 1.1 The layers, and what is made up
+
+A layer needs at most the ones before it in this table, so a website with agents can take one and leave the rest. L5 is the exception: it uses L6, or a key of the visitor's own. [How to use each one](../README.md#the-layers-and-how-to-plug-each-one-in).
+
+| Layer | Real or made up | What it does | Where |
+| --- | --- | --- | --- |
+| L1. Answer format | Real | One question and five possible answers, as JSON with a schema. It lets any company say whether it keeps working when another one fails. | [`format/fallback-answer-1.schema.json`](../format/fallback-answer-1.schema.json) |
+| L2. Supplier kit | Real | Turns one file of facts into a site, or a part of an existing site, that answers drills and has its own assistant. | [`kit/README.md`](../kit/README.md) |
+| L3. Checker | Real | Asks a live site what a drill would ask, and says which answers can't be used and how to fix them. | [`checker/check.mjs`](../checker/check.mjs) |
+| L4. Verdict rules | Real | Decide whom to ask next and what the answers add up to. Plain JavaScript with no network, clock, AI or other package. | [`sites/fallback/core/judge.js`](../sites/fallback/core/judge.js) |
+| L5. Agents | Real | Turn a visitor's needs into questions, ask the companies that the visitor approves, and report the exact words. Live AI models on the challenge's own runtime. | [`sites/fallback/fallback_assistant.hocon`](../sites/fallback/fallback_assistant.hocon) |
+| L6. Model proxy | Real | Runs the AI on our account, so that a visitor needs no key. It has a daily limit for each visitor and moves to another provider when one fails. | [`proxy/worker.js`](../proxy/worker.js) |
+| L7. Demo companies | Made up | Two kinds of supplier on five live websites: three that send login codes and two telecoms. They are built with layers 1 and 2, as a real supplier's site would be. | [`sites/hosts.json`](../sites/hosts.json) |
+| L8. Example lists and register | Made up | Fill the two comparison tools with one click, so that a visitor can see a result before pasting anything. | [`sites/fallback/register-sample.js`](../sites/fallback/register-sample.js) |
+
+**Why L7 and L8 are made up.** We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. Fixed, public facts also mean that the right verdict is known, so the tests can compare ours with it. The companies are built with L1 and L2 and nothing else, so a real supplier can take their place without a change to any other layer.
 
 ## 2. The sites
 
@@ -138,6 +157,8 @@ flowchart LR
   answer --> host
 ```
 
+**In words:** the files at the edge touch the page or the network, those in the middle run the workflow, and the core only calculates. No arrow leaves the core, which is why it can be tested, or reused, without the rest.
+
 | Module | Job |
 |---|---|
 | `host.js` | Turns an address into a company ID, or rejects it. Compares names |
@@ -234,6 +255,8 @@ sequenceDiagram
   P->>V: Don't count on this backup: Telecom T says it will be down for 4 h 10 min
 ```
 
+**In words:** the visitor approves the first question, and both suppliers answer. The backup says that it works, but it needs Telecom T, so the page asks for a second approval. Telecom T says that it will be down for 4 h 10 min. The backup's claim no longer stands, and the verdict says so.
+
 ### 4.1 States
 
 ```mermaid
@@ -251,6 +274,8 @@ stateDiagram-v2
   card --> done: cancel, back to the earlier verdict
   asking --> done: cancel, back to the earlier verdict
 ```
+
+**In words:** a drill goes from set-up to a card, from the card to asking, and back to a new card for as long as someone is left to ask. Then it is done. Cancelling always returns to the last finished verdict, or to the set-up if there is none.
 
 **A new run never damages the old one.** A change or rerun works on a copy. The copy replaces the finished drill only when it reaches `done`. Cancelling throws the copy away and shows the earlier verdict again.
 
@@ -435,6 +460,8 @@ flowchart LR
   f --> g["A supplier that answers replaces the reading"]
 ```
 
+**In words:** the firm types or pastes each supplier's list once. The page then shows the failures that would hit both. From there the firm can run one as a drill on its own reading, or send each supplier a ready-made message. When a supplier answers, its answer takes the place of the reading.
+
 - **What the firm didn't type in:** which companies are behind both suppliers, which failure to look at first, and the exact question for each supplier.
 - **The message** names the failures and lengths, asks for one of the format's five answers and for the companies behind the service, and links to the guide and the kit. It doesn't name the firm's other supplier. The user sends it, not the page.
 - **What the agents do here:** they read pasted lists. They can't question a company that hasn't joined, and the page says that where the challenge would be (FR-74). An agent that speaks for a real company is out of scope.
@@ -498,6 +525,8 @@ sequenceDiagram
   P->>V: Stays up if Cloud X fails. Will it work for you? No, with every cause
   P->>P: Turn has ended: lift the guard, empty the links
 ```
+
+**In words:** the visitor says what they need, and the challenger turns it into one question for the backup. The reply depends on the telecom, so the challenger asks that one too. Each question waits for the visitor's approval. Code then checks that the quoted words are really in the replies. Here the telecom's desk is closed on a Saturday night, so the answer becomes "No", although the drill's own verdict was good.
 
 **Why two questions.** The first reply sounds like a yes to both needs. Only the telecom can say whether its desk is open on a Saturday night, and it doesn't know what this user needs. The second question can't be written until the first reply arrives. It is the same idea as the drill: the company behind the supplier can overturn what the supplier says. Whether several agents do this better than one model with both companies' facts is measured, not assumed (QR-07).
 
@@ -764,6 +793,8 @@ flowchart LR
   facts --> page["Its own web page"]
 ```
 
+**In words:** a supplier writes one file, `facts.json`, and everything else comes from it: the exact answers to other sites, the assistant's knowledge and the text on its page. So the three can't contradict each other.
+
 - Every supplier site has its own page **and** the runtime's chat panel. The challenge's checker fails a site without one.
 - Each site's manifest carries the tag `fallback-answer/1`, and its description says that the site answers drills and that its facts are at `/facts.json`. So a program can go from Fallback's manifest to a supplier, and from there to the companies it says it needs, with public files alone (FR-57).
 - A builder edits `facts.json`, the page's look and the agent's name. The rest of the kit stays as it is (FR-51).
@@ -833,6 +864,10 @@ flowchart LR
   sup --> fb["Deploy Fallback"]
   fb --> smoke["Live drill and challenge checker"]
 ```
+
+**In words:** the build makes six folders from our files and an unchanged copy of the challenge's runtime. The tests run on those folders. The five companies go online first and Fallback last, and then a real drill and the challenge's checker run on the live sites.
+
+The build also writes what a program reads: `robots.txt` and `llms.txt` on all six sites, and on Fallback a `sitemap.xml` and [the evidence page](https://fallback-drill.pages.dev/evidence/). That page's drill is worked out by the same rules that run on the site, and its numbers come from `evidence.json`, so neither can drift from the code (QR-59).
 
 | Environment | Hosts | Model |
 |---|---|---|

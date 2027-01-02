@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbfbfb">
+    <meta name="description" content="A finished drill, the layers of Fallback, every number with the way to check it, and what is made up and why.">
+    <title>The evidence, on one page | Fallback</title>
+    <link rel="canonical" href="{{site_url}}/evidence/">
+    <link rel="alternate" href="../evidence.json" type="application/json" title="The same as data">
+    <link rel="icon" href="../logo.png" type="image/png">
+    <script src="../tm-ui/tm-theme-boot.js"></script>
+    <link rel="preload" href="../tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../tm-ui/tm-ui.css">
+    <link rel="stylesheet" href="../palette.css">
+    <link rel="stylesheet" href="../format/guide.css">
+    <script type="module" src="../tm-ui/tm-theme.js"></script>
+  </head>
+  <body class="tm-page">
+    <header class="tm-bar tm-glass bar">
+      <a class="brand" href="../"><img src="../logo.png" width="28" height="28" alt="">Fallback</a>
+      <button class="tm-icon-button tm-theme-toggle" type="button" aria-label="Switch between light and dark" data-tm-theme-toggle>
+        <svg class="tm-icon tm-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+        <svg class="tm-icon tm-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </header>
+
+    <main class="guide">
+      <div class="intro">
+        <h1 class="tm-heading">The evidence, <span class="tm-accent">on one page</span></h1>
+        <p class="tm-lead">Fallback finds out whether a backup supplier would fail together with the main one. It asks both, and the companies behind them, one question on their own websites: "If this fails, do you still work?" Fixed rules give the verdict.</p>
+        <p class="tm-body">This page needs no JavaScript. The same facts are in <a href="../evidence.json">evidence.json</a>. To run the drill yourself, <a href="../">open Fallback</a>.</p>
+      </div>
+
+      <section aria-labelledby="drill">
+        <h2 class="tm-title" id="drill">A finished drill<a class="note-mark" href="#made-up" aria-label="Note about these companies">*</a></h2>
+        <p class="tm-body"><strong>{{drill_setting}}</strong>, would the backup take over? The firm accepts 1 hour without service. These are the answers, in the order in which they were asked for:</p>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Company</th><th role="columnheader" scope="col">Role</th><th role="columnheader" scope="col">Its answer</th><th role="columnheader" scope="col">Can't run without</th><th role="columnheader" scope="col">Its own file</th></tr></thead>
+            <tbody role="rowgroup">
+{{drill_rows}}
+            </tbody>
+          </table>
+        </div>
+        <p class="tm-lead"><strong>Verdict: {{drill_headline}}.</strong></p>
+        <p class="tm-body">{{drill_why}} The backup looked safe until the company behind it was asked.</p>
+        <p class="tm-body">The same rules, for each company that could fail for 4 hours:</p>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">What fails</th><th role="columnheader" scope="col">With Brindletext as the backup</th><th role="columnheader" scope="col">With Quillping as the backup</th></tr></thead>
+            <tbody role="rowgroup">
+{{grid_rows}}
+            </tbody>
+          </table>
+        </div>
+        <p class="tm-body">Nobody typed these verdicts. When the site is built, the rules work them out from the companies' files.</p>
+      </section>
+
+      <section aria-labelledby="layers">
+        <h2 class="tm-title" id="layers">The layers, and how to plug each one in</h2>
+        <p class="tm-body">Six of the eight are working tools under the Apache 2.0 licence. A website with agents can take one without the others. The last two are there so that you can try the tools at once.</p>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Layer</th><th role="columnheader" scope="col">Real or made up</th><th role="columnheader" scope="col">What it does</th><th role="columnheader" scope="col">Use it yourself</th></tr></thead>
+            <tbody role="rowgroup">
+{{layer_rows}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="numbers">
+        <h2 class="tm-title" id="numbers">Every number, and how to check it</h2>
+        <p class="tm-body">Run the commands in a copy of <a href="https://github.com/TharunMurugesh/fallback">our code</a>, after <code>npm ci</code>.</p>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Claim</th><th role="columnheader" scope="col">Result, and what it covers</th><th role="columnheader" scope="col">Check it</th></tr></thead>
+            <tbody role="rowgroup">
+{{number_rows}}
+            </tbody>
+          </table>
+        </div>
+        <p class="tm-body">What the word above each check means:</p>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Word</th><th role="columnheader" scope="col">How we know</th></tr></thead>
+            <tbody role="rowgroup">
+{{how_rows}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="made-up">
+        <h2 class="tm-title" id="made-up"><span aria-hidden="true">*</span> What is made up, why, and what is real</h2>
+        <div class="tm-panel tm-glass table">
+          <table role="table" class="stacks">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Made up</th><th role="columnheader" scope="col">Why</th><th role="columnheader" scope="col">What is real in it</th></tr></thead>
+            <tbody role="rowgroup">
+{{made_up_rows}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

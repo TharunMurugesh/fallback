@@ -8,7 +8,7 @@
 
 > A bank uses two suppliers to send login OTPs, so that if one fails, the other takes over. Then the cloud that runs the main supplier fails. The backup says it will keep working. But its telecom runs on the cloud that failed, and nobody asked the telecom. Both stop, and customers who need an OTP can't log in. The bank had a backup on paper, but not in practice.
 
-The bank is a made-up example.
+The bank is a made-up example, because no bank has shared such a case with us. [Real events, with their sources](proof.md#the-real-cases).
 
 **Who has it, what the law asks, and what it can cost:**
 

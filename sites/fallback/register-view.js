@@ -29,7 +29,9 @@ export function openRegister() {
     result.replaceChildren(
       ...(pair.hidden ? [] : resultOf(register, main.value, backup.value)),
       ...problemsIn(register.problems),
-      ...(chains.value === SAMPLE_CHAINS && !pair.hidden ? [exampleNote("register")] : []),
+      ...(chains.value === SAMPLE_CHAINS && !pair.hidden
+        ? [exampleNote("register", "A bank's own is confidential, and yours never leaves this page.")]
+        : []),
     );
   };
   for (const input of [chains, providers, main, backup]) input.addEventListener("input", compare);

@@ -6,7 +6,24 @@
     <meta name="theme-color" content="#fbfbfb">
     <meta name="description" content="Pick a failure and find out whether your backup supplier would go down with your main one.">
     <title>Fallback: will your backup fail too?</title>
+    <link rel="canonical" href="{{site_url}}/">
+    <link rel="alternate" href="llms.txt" type="text/plain" title="Fallback for programs that read">
     <link rel="icon" href="logo.png" type="image/png">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Fallback",
+        "description": "Finds out whether a backup supplier would fail together with the main one, before it happens. The companies in its demo are made up.",
+        "url": "{{site_url}}/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any, in a web browser",
+        "isAccessibleForFree": true,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": { "@type": "Person", "name": "Tharun Murugesh" },
+        "subjectOf": { "@type": "WebPage", "name": "The evidence, on one page", "url": "{{site_url}}/evidence/" }
+      }
+    </script>
     <script src="tm-ui/tm-theme-boot.js"></script>
     <script src="sidebar-boot.js"></script>
     <link rel="preload" href="tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
@@ -113,13 +130,13 @@
 
             <div class="stage" id="stage"></div>
           </div>
-          <p class="tm-body footnote" id="made-up" role="note"><span aria-hidden="true">*</span> The companies in this demo, such as Mottlecode and Cloud X, are made up. We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. The drill itself works: each supplier answers from its own website, and the same rules judge your own suppliers. <a class="text-link" href="#who-for">Back to the top</a></p>
+          <p class="tm-body footnote" id="made-up" role="note"><span aria-hidden="true">*</span> The companies in this demo, such as Mottlecode and Cloud X, are made up. We know of no real supplier that answers drills yet, and we won't put words in a real company's mouth. The drill is a rehearsal, so nobody has to be down for you to try it. It works: each supplier answers from its own website, and the same rules judge your own suppliers. <a class="text-link" href="#who-for">Back to the top</a></p>
         </section>
 
         <section class="view how" id="how" data-view="How it works" aria-labelledby="how-title" hidden>
           <h2 class="tm-heading" id="how-title" tabindex="-1">How it works</h2>
           <ol class="steps">
-            <li class="tm-card tm-glass"><h3 class="tm-title">Ask the same question</h3><p class="tm-body">Both suppliers are asked whether they still work if this failure happens. Each one answers from its own website.</p></li>
+            <li class="tm-card tm-glass"><h3 class="tm-title">Ask the same question</h3><p class="tm-body">Both suppliers<a class="note-mark" href="#how-note" aria-label="Note about the suppliers in the demo">*</a> are asked whether they still work if this failure happens. Each one answers from its own website.</p></li>
             <li class="tm-card tm-glass"><h3 class="tm-title">Look one step further</h3><p class="tm-body">If a supplier says it stays up, Fallback asks the companies it needs too. That is where a hidden link shows.</p></li>
             <li class="tm-card tm-glass"><h3 class="tm-title">Compare the answers</h3><p class="tm-body">Fixed rules on this page work out whether the backup stays up. No AI takes part, so the same answers always give the same result.</p></li>
           </ol>
@@ -129,11 +146,33 @@
             <li class="tm-card tm-glass"><h4 class="tm-title">Approve each question</h4><p class="tm-body">They ask the backup's own assistant. What it replies decides whether to ask the company behind it too. Nothing is sent until you agree.</p></li>
             <li class="tm-card tm-glass"><h4 class="tm-title">Read what they found</h4><p class="tm-body">Each reply is an AI model's, not a promise, so it is pinned beside the answer. What our agents find can lower this answer, but never raise it. A need that nobody settled is "Unknown".</p></li>
           </ol>
-          <p class="tm-body">Read next: <a class="text-link" href="#proof">what is proven, and what isn't</a>.</p>
+          <div class="tm-card tm-glass join" id="layers">
+            <h3 class="tm-title">The layers, and which ones you can reuse</h3>
+            <p class="tm-body">Six of the eight are working tools. Any website with agents can take one without the others: <a class="text-link" href="evidence/#layers">how to plug each one in</a>.</p>
+            <table role="table" class="tm-table stacks">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Layer</th><th role="columnheader" scope="col">Real or made up</th><th role="columnheader" scope="col">What it does</th></tr></thead>
+              <tbody role="rowgroup">
+{{layers}}
+              </tbody>
+            </table>
+          </div>
+          <p class="tm-body">Read next: <a class="text-link" href="#proof">the proof, and how to check it</a>.</p>
+          <p class="tm-body footnote" id="how-note" role="note"><span aria-hidden="true">*</span> In the ready-made drill the suppliers are made up, and their facts are fixed and public. So the right verdict is known, and you can check ours against it. Every step above runs the same way with your own two suppliers. <a class="text-link" href="#how">Back to the top</a></p>
         </section>
 
         <section class="view proof" id="proof" data-view="Proof" aria-labelledby="proof-title" hidden>
-          <h2 class="tm-heading" id="proof-title" tabindex="-1">What is proven, and what isn't</h2>
+          <h2 class="tm-heading" id="proof-title" tabindex="-1">The proof, and how to check it</h2>
+          <div class="tm-card tm-glass join" id="numbers">
+            <h3 class="tm-title">What we claim, in numbers<a class="note-mark" href="#proof-note" aria-label="Note about the companies behind these numbers">*</a></h3>
+            <p class="tm-body">Each number has a command or a click that gives it again, and says what it covers.</p>
+            <table role="table" class="tm-table stacks">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Claim</th><th role="columnheader" scope="col">Result</th><th role="columnheader" scope="col">Check it</th></tr></thead>
+              <tbody role="rowgroup">
+{{numbers}}
+              </tbody>
+            </table>
+            <p class="tm-body"><a class="text-link" href="evidence/">All ten, on one page that needs no JavaScript</a>, or <a class="text-link" href="evidence.json">as data</a>.</p>
+          </div>
           <div class="tm-card tm-glass join" id="real-case">
             <h3 class="tm-title">This has happened</h3>
             <p class="tm-body">In July 2022, one carrier's outage took down a country's payment network, despite its "redundant networks". It then added a second carrier.</p>
@@ -155,26 +194,27 @@
               </tbody>
             </table>
             <p class="tm-body aside">Our tests found the shared service, not Fallback. The two were busy, not down. Our backups share something too: behind both is a company that lists the same cloud. If that cloud fails, both could stop, and only our main provider would be left. <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md#our-own-case" rel="noopener">All the names and sources</a>.</p>
-            <p class="tm-body">No outside company uses Fallback yet.</p>
+            <p class="tm-body">Fallback is new, and no outside company uses it yet. You don't have to wait for one: <a class="text-link" href="#about">comparing your own two suppliers</a> works today.</p>
           </div>
-          <p class="tm-body limits">The companies here are made up. A drill compares what companies say, and doesn't test their systems. It needs no account, and we keep nothing from it.</p>
-          <p class="tm-body limits">Don't take our word for it: here is <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md" rel="noopener">the proof for each claim, and what isn't proven yet</a>. All of the code is open too.</p>
+          <p class="tm-body">Don't take our word for it: here is <a class="text-link" href="https://github.com/TharunMurugesh/fallback/blob/main/docs/proof.md" rel="noopener">the proof for each claim, and what it covers</a>. All of the code is open too.</p>
+          <p class="tm-body footnote" id="proof-note" role="note"><span aria-hidden="true">*</span> The companies in the demo and in the simulations are made up. That is what makes these numbers possible: where we know what really fails, every verdict can be marked right or wrong. A drill compares what companies say, and doesn't test their systems. It needs no account, and we keep nothing from it. <a class="text-link" href="#proof">Back to the top</a></p>
         </section>
 
         <section class="view about" id="about" data-view="About" aria-labelledby="about-title" hidden>
           <h2 class="tm-heading" id="about-title" tabindex="-1">About Fallback</h2>
           <p class="tm-lead">Many firms pay for a second supplier in case the first one fails. Fallback checks whether the same failure would stop both, before it happens.</p>
+          <p class="tm-body">Try it on your own two suppliers, or first on our five demo companies.<a class="note-mark" href="#about-note" aria-label="Note about the demo companies">*</a></p>
           <ul class="steps">
             <li class="tm-card tm-glass"><h3 class="tm-title">Who it's for</h3><p class="tm-body">Anyone who relies on one supplier and pays for another as a backup, such as a bank that sends its login codes by text.</p></li>
             <li class="tm-card tm-glass"><h3 class="tm-title">What you get</h3><p class="tm-body">A plain verdict on the backup, whose word each part rests on, and what to ask your suppliers next.</p></li>
-            <li class="tm-card tm-glass"><h3 class="tm-title">What it can't do</h3><p class="tm-body">It compares what companies say. It doesn't test their systems, and no verdict is a promise.</p></li>
+            <li class="tm-card tm-glass"><h3 class="tm-title">What a verdict rests on</h3><p class="tm-body">What companies say on their own sites, with a name and a date beside each answer. It is a rehearsal, not a test of their systems, so no verdict is a promise.</p></li>
           </ul>
           <h3 class="tm-title how-more">Where to go</h3>
           <ul class="steps four">
             <li><a class="tm-card tm-glass go" href="#drill"><strong class="tm-title">Run a drill</strong><span class="tm-body">Start here. A ready-made one takes about a minute.</span></a></li>
             <li><a class="tm-card tm-glass go" href="#assistant-section"><strong class="tm-title">Ask the assistant</strong><span class="tm-body">Say what worries you, and it suggests a drill.</span></a></li>
             <li><a class="tm-card tm-glass go" href="#how"><strong class="tm-title">See how it works</strong><span class="tm-body">What happens at each step, and where AI is used.</span></a></li>
-            <li><a class="tm-card tm-glass go" href="#proof"><strong class="tm-title">Check the proof</strong><span class="tm-body">Real cases, our own test, and what isn't proven.</span></a></li>
+            <li><a class="tm-card tm-glass go" href="#proof"><strong class="tm-title">Check the proof</strong><span class="tm-body">Each number, how to check it, and real cases.</span></a></li>
           </ul>
           <div class="tm-card tm-glass join">
             <h3 class="tm-title">Use it with your own suppliers</h3>
@@ -188,11 +228,12 @@
             <h3 class="tm-title">Let your own company answer</h3>
             <p class="tm-body">Any company can answer drills from its own website, without asking us. The format is open: see the <a class="text-link" href="format/">guide to the answer format</a>, its <a class="text-link" href="format/fallback-answer-1.schema.json">schema</a>, and what to leave out.</p>
           </div>
+          <p class="tm-body footnote" id="about-note" role="note"><span aria-hidden="true">*</span> The demo companies are made up, so that we never speak for a real one. Their websites, answers and assistants are live, and built with the same kit that a real supplier would use. <a class="text-link" href="#about">Back to the top</a></p>
         </section>
 
         <section class="view assistant" id="assistant-section" data-view="Assistant" aria-labelledby="assistant-title" hidden>
           <h2 class="tm-heading" id="assistant-title" tabindex="-1">Ask the assistant</h2>
-          <p class="tm-body">Tell it what worries you, and it suggests a drill. You decide whether to run it. An AI model reads what you type, so leave out anything confidential.</p>
+          <p class="tm-body">Tell it what worries you, and it suggests a drill.<a class="note-mark" href="#assistant-note" aria-label="Note about the companies it suggests">*</a> You decide whether to run it. An AI model reads what you type, so leave out anything confidential.</p>
           <p class="tm-body" id="assistant-status" role="status">Loading the assistant.</p>
           <div id="suggestion"></div>
           <div class="tm-panel tm-solid" id="assistant">
@@ -215,8 +256,9 @@
               <div data-ns-slot="header"></div>
             </details>
           </div>
+          <p class="tm-body footnote" id="assistant-note" role="note"><span aria-hidden="true">*</span> Until you choose your own suppliers, it suggests drills with made-up companies, so nothing that an AI says here can be taken for a real company's word. The assistant is a live AI model. <a class="text-link" href="#assistant-section">Back to the top</a></p>
         </section>
-        <noscript><p class="tm-lead">Fallback needs JavaScript, because every answer is fetched and compared in your browser.</p></noscript>
+        <noscript><p class="tm-lead">A drill needs JavaScript, because every answer is fetched and compared in your browser. <a class="text-link" href="evidence/">A finished drill, and the evidence behind it</a>, can be read without it.</p></noscript>
         <p class="tm-sr" id="status" role="status"></p>
       </main>
     </div>
