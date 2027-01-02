@@ -139,10 +139,10 @@ test("QR-25 each of our companies has a look of its own, and says that it is mad
   build({ out, hosts: liveHosts() });
   const looks = COMPANIES.map((site) => {
     const html = readFileSync(join(out, site, "index.html"), "utf8");
-    assert.match(html, /class="service">[^<]*<a class="note-mark" href="#made-up"/, site);
+    assert.match(html, /class="tm-lead service">[^<]*<a class="note-mark" href="#made-up"/, site);
     assert.match(html, /id="made-up"[^\n]* is a made-up company in the demo of Fallback/, site);
     const css = readFileSync(join(out, site, "brand.css"), "utf8");
-    return ["paper", "accent", "text-font"].map((setting) => css.match(new RegExp(`--${setting}: (.*);`))?.[1]);
+    return ["tm-paper", "tm-accent", "width"].map((setting) => css.match(new RegExp(`--${setting}: (.*);`))?.[1]);
   });
   for (const values of [0, 1, 2].map((index) => looks.map((look) => look[index]))) {
     assert.equal(new Set(values).size, COMPANIES.length, values.join(" | "));

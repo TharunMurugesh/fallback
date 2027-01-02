@@ -1,102 +1,78 @@
 :root {
-  color-scheme: light;
-  --paper: #fff;
-  --card: #fff;
-  --ink: #1c1e21;
-  --muted: #54595f;
-  --line: #c3c8ce;
-  --accent: #33506b;
-  --on-accent: #fff;
-  --text-font: system-ui, sans-serif;
-  --title-font: var(--text-font);
-  --radius: 8px;
+  --tm-paper: #ffffff;
+  --tm-surface: #ffffff;
+  --tm-ink: #1c1e21;
+  --tm-text: #1c1e21;
+  --tm-muted: #54595f;
+  --tm-accent: #33506b;
+  --tm-highlight: #33506b;
+  --tm-glow-1: #33506b;
+  --tm-glow-2: #33506b;
   --width: 64rem;
 }
-* {
-  box-sizing: border-box;
-}
 body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 1rem / 1.55 var(--text-font);
   overflow-wrap: break-word;
 }
 header,
 main {
   width: min(100%, var(--width));
   margin-inline: auto;
-  padding: 1.5rem 1rem;
+  padding: var(--tm-space-5) var(--tm-space-4);
 }
-h1,
-h2 {
+header .service {
+  margin-top: var(--tm-space-1);
+}
+main {
+  display: grid;
+  gap: var(--tm-space-5);
+}
+main > * {
+  min-width: 0;
+}
+main > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--tm-space-4);
+}
+main :is(ul, dl) {
   margin: 0;
-  font-family: var(--title-font);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-h1 {
-  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
-}
-h2 {
-  margin-bottom: 0.75rem;
-  font-size: 1.25rem;
-}
-p,
-ul,
-dl {
-  margin: 0 0 1rem;
-}
-.service {
-  margin: 0.25rem 0 0;
-  font-size: 1.125rem;
 }
 .terms ul {
   padding-left: 1.2em;
 }
 .terms li + li {
-  margin-top: 0.5rem;
+  margin-top: var(--tm-space-2);
 }
 .outages div {
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: var(--tm-space-3) 0;
+  border-bottom: 1px solid var(--tm-line);
 }
 .outages dt {
-  font-weight: 700;
+  color: var(--tm-ink);
+  font-weight: var(--tm-medium);
 }
 .outages dd {
   margin: 0;
 }
-.outages p {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-main {
-  display: grid;
-  gap: 2rem;
-}
-main > * {
-  min-width: 0;
-}
 main > .made-up {
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9375rem;
+  padding-top: var(--tm-space-4);
+  border-top: 1px solid var(--tm-line);
 }
 .note-mark {
   padding: 0 0.5rem 0 0.125rem;
   color: inherit;
-  font-weight: 700;
   text-decoration: none;
 }
-a {
-  color: var(--accent);
+main a:not(.tm-button) {
+  color: var(--tm-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+@media (max-width: 599px) {
+  main > section {
+    padding: var(--tm-space-5);
+  }
 }
 @media (min-width: 800px) {
   main {
@@ -109,53 +85,69 @@ a {
 }
 
 #assistant {
-  --ns-font: var(--text-font);
-  --ns-fg: var(--ink);
+  --ns-font: var(--tm-sans);
+  --ns-fg: var(--tm-ink);
   --ns-bg: transparent;
   --ns-panelbg: transparent;
-  --ns-muted: var(--muted);
-  --ns-border: var(--line);
-  --ns-primary: var(--accent);
-  --ns-user-bg: var(--accent);
-  --ns-user-fg: var(--on-accent);
-  --ns-msgbg: color-mix(in srgb, var(--ink) 7%, var(--card));
-  --ns-radius: var(--radius);
+  --ns-muted: var(--tm-muted);
+  --ns-border: var(--tm-line-field);
+  --ns-primary: var(--tm-accent);
+  --ns-accent: var(--tm-highlight);
+  --ns-user-bg: var(--tm-accent);
+  --ns-user-fg: var(--tm-surface);
+  --ns-msgbg: color-mix(in srgb, var(--tm-ink) 7%, var(--tm-surface));
+  --ns-radius: var(--tm-r-control);
   display: grid;
-  gap: 1rem;
+  gap: var(--tm-space-4);
 }
 #assistant [data-ns-slot="chat"] {
   height: 32rem;
 }
+#assistant .ns-msg {
+  font-size: 15px;
+  line-height: 1.48;
+}
 #assistant :is(.ns-chat, .ns-agents) {
-  border-radius: var(--radius);
-  background: var(--card);
+  border-radius: var(--tm-r-card);
+  background: var(--tm-surface);
 }
 #assistant :is(input, select, textarea) {
-  min-height: 2.75rem;
-  background: var(--card);
-  color: var(--ink);
+  min-height: 44px;
+  border-radius: var(--tm-r-control);
+  background: var(--tm-surface);
+  color: var(--tm-ink);
   font-family: inherit;
 }
 #assistant ::placeholder {
-  color: var(--muted);
+  color: var(--tm-muted);
   opacity: 1;
 }
 #assistant button {
-  min-height: 2.75rem;
-  border-radius: var(--radius);
+  min-height: 44px;
+  border-radius: var(--tm-r-control);
   font-family: inherit;
+  font-weight: var(--tm-medium);
 }
 #assistant :is(.ns-inputbar, .ns-settings-body) button:not(.ghost, #ns-newchat) {
-  color: var(--on-accent);
+  color: var(--tm-surface);
 }
 #assistant :is(.ns-anode, .ns-modal-card, .ns-modal-card pre, .ns-mact) {
-  background: var(--card);
-  color: var(--ink);
+  background: var(--tm-surface);
+  color: var(--tm-ink);
+}
+#assistant :is(.ns-agents, .ns-graph, .ns-log) h3,
+#assistant .ns-modal-card h5 {
+  color: var(--tm-muted);
+  font-size: 13px;
+  font-weight: var(--tm-medium);
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 #assistant .ns-llmbadge {
-  border: 1px solid var(--line);
+  border: 1px solid var(--tm-line);
   background: transparent;
-  color: var(--muted);
+  color: var(--tm-muted);
+  overflow-wrap: anywhere;
 }
 #assistant .ns-llmbadge.pending {
   display: none;
@@ -165,9 +157,6 @@ a {
 }
 #assistant .ns-header {
   flex-wrap: wrap;
-}
-#assistant .ns-llmbadge {
-  overflow-wrap: anywhere;
 }
 @media (min-width: 900px) {
   #assistant {

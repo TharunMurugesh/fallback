@@ -1,17 +1,14 @@
 :root {
-  --paper: #f4f1f5;
-  --card: #fdfcfd;
-  --ink: #2a1626;
-  --muted: #655263;
-  --line: #2a162640;
-  --accent: #7a1f5c;
-  --text-font: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
-  --title-font: "Palatino Linotype", Palatino, "Book Antiqua", serif;
-  --radius: 0;
+  --tm-paper: #f4f1f5;
+  --tm-surface: #fdfcfd;
+  --tm-ink: #2a1626;
+  --tm-text: #2a1626;
+  --tm-muted: #655263;
+  --tm-accent: #7a1f5c;
+  --tm-highlight: #c4748f;
+  --tm-glow-1: #7a1f5c;
+  --tm-glow-2: #c4748f;
   --width: 58rem;
-}
-body {
-  font-size: 0.9375rem;
 }
 header {
   width: 100%;
@@ -19,23 +16,14 @@ header {
   background: linear-gradient(#e9b9a0, #c4748f 70%, #7a1f5c) #c4748f;
   clip-path: polygon(0 0, 100% 0, 100% 72%, 84% 88%, 70% 78%, 52% 100%, 34% 82%, 18% 92%, 0 76%);
 }
-h1 {
-  font-weight: 700;
-}
 main {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding-top: 0;
-}
-main > section {
-  padding-block: 1.5rem;
-  border-top: 2px solid var(--ink);
+  padding-top: var(--tm-space-4);
 }
 @media (min-width: 800px) {
-  :is(.terms, .outages) {
-    display: grid;
+  main > :is(.terms, .outages) {
     grid-template-columns: 14rem minmax(0, 1fr);
-    column-gap: 2rem;
+    column-gap: var(--tm-space-6);
   }
   .outages p {
     grid-column: 2;

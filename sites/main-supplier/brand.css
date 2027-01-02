@@ -1,11 +1,13 @@
 :root {
-  --paper: #f3f6ff;
-  --ink: #101a3a;
-  --muted: #4a5478;
-  --line: #c5cfee;
-  --accent: #1f3fd1;
-  --text-font: "Segoe UI", "Helvetica Neue", Roboto, sans-serif;
-  --radius: 14px;
+  --tm-paper: #f3f6ff;
+  --tm-surface: #ffffff;
+  --tm-ink: #101a3a;
+  --tm-text: #101a3a;
+  --tm-muted: #4a5478;
+  --tm-accent: #1f3fd1;
+  --tm-highlight: #1f3fd1;
+  --tm-glow-1: #1f3fd1;
+  --tm-glow-2: #1f3fd1;
   --width: 60rem;
 }
 header {
@@ -19,15 +21,12 @@ header {
   color: #fff;
   text-align: center;
 }
-h1 {
-  font-weight: 800;
-  letter-spacing: -0.03em;
+header .service {
+  margin-inline: auto;
+  color: inherit;
 }
-.terms,
-.outages {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--card);
+main {
+  padding-top: var(--tm-space-6);
 }
 .outages div:last-of-type {
   border: 0;

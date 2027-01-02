@@ -1,3 +1,6 @@
 :root {
-  --accent: #33506b;
+  --tm-accent: #33506b;
+  --tm-highlight: #33506b;
+  --tm-glow-1: #33506b;
+  --tm-glow-2: #33506b;
 }

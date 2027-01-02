@@ -1,32 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{theme}}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{brand}}: {{service}}</title>
     <link rel="icon" href="data:,">
+    <link rel="preload" href="tm-ui/fonts/kerf.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="tm-ui/tm-ui.css">
     <link rel="stylesheet" href="company.css">
     <link rel="stylesheet" href="brand.css">
     <script type="module" src="assistant.js"></script>
   </head>
-  <body>
+  <body class="tm-page">
     <header>
-      <h1>{{brand}}</h1>
-      <p class="service">{{service}}{{note_mark}}</p>
+      <h1 class="tm-display">{{brand}}</h1>
+      <p class="tm-lead service">{{service}}{{note_mark}}</p>
     </header>
     <main>
       {{terms}}
-      <section class="outages">
-        <h2>If another company goes down</h2>
-        <dl>
+      <section class="outages tm-panel tm-glass">
+        <h2 class="tm-title">If another company goes down</h2>
+        <dl class="tm-body">
           {{answers}}
         </dl>
-        <p>{{needs}} {{source}} <a href="facts.json">The same as data</a></p>
+        <p class="tm-body">{{needs}} {{source}} <a href="facts.json">The same as data</a></p>
       </section>
-      <section class="ask">
-        <h2>Ask {{brand}}</h2>
+      <section class="ask tm-panel tm-glass">
+        <h2 class="tm-title">Ask {{brand}}</h2>
         {{more}}
-        <p id="assistant-status" role="status">Loading the assistant.</p>
+        <p class="tm-body" id="assistant-status" role="status">Loading the assistant.</p>
         <div id="assistant">
           <div data-ns-slot="header"></div>
           <div data-ns-slot="chat"></div>

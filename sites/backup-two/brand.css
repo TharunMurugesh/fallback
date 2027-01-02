@@ -1,11 +1,13 @@
 :root {
-  --paper: #dff5ea;
-  --ink: #0c2f27;
-  --muted: #3c5e55;
-  --line: #b3d9c9;
-  --accent: #0a6a50;
-  --text-font: "Trebuchet MS", "Gill Sans", Verdana, sans-serif;
-  --radius: 26px;
+  --tm-paper: #dff5ea;
+  --tm-surface: #ffffff;
+  --tm-ink: #0c2f27;
+  --tm-text: #0c2f27;
+  --tm-muted: #3c5e55;
+  --tm-accent: #0a6a50;
+  --tm-highlight: #0a6a50;
+  --tm-glow-1: #0a6a50;
+  --tm-glow-2: #0a6a50;
   --width: 70rem;
 }
 header {
@@ -17,7 +19,7 @@ header::before {
   display: block;
   width: 5.5rem;
   aspect-ratio: 1;
-  margin-bottom: 1rem;
+  margin-bottom: var(--tm-space-4);
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -29,30 +31,22 @@ header::before {
     transparent 62%
   );
 }
-h1 {
-  font-weight: 700;
-}
-main > section {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--card);
-}
 .terms ul {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--tm-space-3);
   padding: 0;
   list-style: none;
 }
 .terms li {
-  padding: 0.9rem 1.1rem;
-  border-radius: 18px 18px 18px 4px;
+  padding: var(--tm-space-3) var(--tm-space-4);
+  border-radius: var(--tm-r-card) var(--tm-r-card) var(--tm-r-card) 4px;
   background: #dff5ea;
 }
 .terms li + li {
   margin: 0;
 }
 @media (min-width: 900px) {
-  body {
+  body.tm-page {
     display: grid;
     grid-template-columns: 17rem minmax(0, 1fr);
     width: min(100%, var(--width));
@@ -62,5 +56,8 @@ main > section {
     position: sticky;
     top: 0;
     align-self: start;
+  }
+  header .tm-display {
+    font-size: 44px;
   }
 }

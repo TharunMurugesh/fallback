@@ -446,7 +446,7 @@ In row 2 the main supplier may be unclear. The page then adds: "We couldn't conf
 | QR-22 | Verdicts shall never rely on colour alone, and shall be announced to screen readers | Must | manual |
 | QR-23 | The verdict shall be the most prominent thing on the page once a drill ends, and visible without scrolling at 360 x 740 px | Must | manual |
 | QR-24 | The page shall work in current Chrome, Edge and Firefox | Must | auto |
-| QR-25 | Fallback and each supplier shall look like separate organisations, so that it is clear who is speaking. An asterisk beside the first made-up name shall lead to a note at the bottom of the page, which says that the companies are made up, and why | Must | review |
+| QR-25 | Fallback and each supplier shall look like separate organisations, each with its own colours, layout and artwork, so that it is clear who is speaking. An asterisk beside the first made-up name shall lead to a note at the bottom of the page, which says that the companies are made up, and why | Must | review |
 | QR-26 | Text shall be plain English, with no unexplained industry terms | Must | review |
 | QR-27 | The page shall work in Playwright's WebKit build | Should | auto |
 | QR-28 | The layout shall also use widths up to 1920 px well | Should | auto |

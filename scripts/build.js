@@ -37,20 +37,26 @@ export function build({ out, hosts, localHosts = [], model = MODELS.default }) {
 function buildCompany(site, folder, { hosts, ...setup }) {
   const facts = JSON.parse(fillHosts(readFileSync(join(ROOT, "sites", site, "facts.json"), "utf8"), hosts));
   const names = Object.fromEntries([...COMPANIES, "cloud-x"].map((other) => [hosts[other], NAMES[other]]));
-  buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts, names, isMadeUp: true });
-  cpSync(join(ROOT, "sites", site, "brand.css"), join(folder, "brand.css"));
+  const look = join(ROOT, "sites", site, "brand.css");
+  const theme = readFileSync(look, "utf8").includes('[data-theme="dark"]') ? "dark" : "light";
+  buildSupplier(folder, { ...setup, id: site, brand: NAMES[site], facts, names, isMadeUp: true, theme });
+  cpSync(look, join(folder, "brand.css"));
 }
 
 /**
  * @param {string} folder
- * @param {{ id: string, brand: string, facts: Record<string, any>, model: string, proxyUrl?: string, names?: Record<string, string>, isMadeUp?: boolean }} company
+ * @param {{ id: string, brand: string, facts: Record<string, any>, model: string, proxyUrl?: string, names?: Record<string, string>, isMadeUp?: boolean, theme?: "light" | "dark" }} company
  */
-export function buildSupplier(folder, { id, brand, facts, model, proxyUrl, names = {}, isMadeUp = false }) {
+export function buildSupplier(
+  folder,
+  { id, brand, facts, model, proxyUrl, names = {}, isMadeUp = false, theme = "light" },
+) {
   copy("kit", folder, (path) => !KIT_GUIDE.includes(basename(path)));
   copy("vendor/runtime", join(folder, "runtime"));
+  copy("sites/fallback/tm-ui", join(folder, "tm-ui"), (path) => !path.endsWith(".js"));
   writeJson(join(folder, "facts.json"), publishedFacts(facts));
-  const page = join(folder, "index.html");
-  writeFileSync(page, fillHosts(readFileSync(page, "utf8"), pageWords({ brand, facts, names, isMadeUp })));
+  moveAndFill(folder, "index.html", "index.html", { ...pageWords({ brand, facts, names, isMadeUp }), theme });
+  moveAndFill(folder, "404.html", "404.html", { theme });
 
   const name = `${id.replaceAll("-", "_")}_assistant`;
   const words = {
